@@ -1,10 +1,49 @@
 'use strict';
 
+// ─── Safe storage ─────────────────────────────────────────────────────────────
+// Merely READING window.localStorage throws a SecurityError in Safari with all cookies blocked,
+// in locked-down in-app browsers (WebViews), in sandboxed frames and under some enterprise
+// profiles; writes throw QuotaExceededError when storage is full. An unguarded read during boot
+// aborted the whole script and left a blank page. Every storage call goes through these shims.
+// A value is held in memory only when the real store refuses it, so preferences still work for
+// the rest of the visit and the app always boots.
+function na_makeStore(kind) {
+  var mem = {};
+  function backing() { try { return window[kind]; } catch (e) { return null; } }
+  return {
+    getItem: function (k) {
+      if (Object.prototype.hasOwnProperty.call(mem, k)) return mem[k];
+      try { var s = backing(); if (s) return s.getItem(k); } catch (e) {}
+      return null;
+    },
+    setItem: function (k, v) {
+      v = String(v);
+      try { var s = backing(); if (s) { s.setItem(k, v); delete mem[k]; return; } } catch (e) {}
+      mem[k] = v;
+    },
+    removeItem: function (k) {
+      delete mem[k];
+      try { var s = backing(); if (s) s.removeItem(k); } catch (e) {}
+    },
+  };
+}
+var NA_LS = na_makeStore('localStorage');
+var NA_SS = na_makeStore('sessionStorage');
+
+// AbortSignal.timeout() is missing before Safari 16 / Chrome 103; calling it throws TypeError and
+// the feature that needed it fails. This falls back to an AbortController and a timer.
+function na_timeoutSignal(ms) {
+  if (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) return AbortSignal.timeout(ms);
+  var c = new AbortController();
+  setTimeout(function () { c.abort(); }, ms);
+  return c.signal;
+}
+
 // ─── State ────────────────────────────────────────────────────────────────────
 let activeMonth    = new Date().getMonth();
 let selectedMonths = new Set([new Date().getMonth()]);
 let yearMode       = false;
-let activeLayers   = new Set();   // default: clean map — user activates layers themselves
+let activeLayers   = new Set();   // default: clean map: user activates layers themselves
 let showBorders    = false;
 let showPolitical  = true;   // country borders + territory overlays on by default
 let map            = null;
@@ -36,24 +75,67 @@ let _roadDebounce = null;
 // Holiday markers (rendered from static COUNTRY_HOLIDAYS data)
 let _holidayMarkers = [];
 
+// ─── Visit counting and the Visitors layer: configuration ───────────────────────────────────────
+// NA_ANALYTICS_SITE is the ONLY switch for visit counting. Leave it empty and the page makes no
+// analytics request of any kind. To switch counting on, set it to the site code of the analytics
+// account (for GoatCounter, the "name" in https://name.goatcounter.com). The site code is not a
+// secret; the API key is, and never belongs in this file. Steps: docs/visitors-layer.md. The script
+// loads after boot, never when Do Not Track is on.
+const NA_ANALYTICS_SITE = 'nomadicalmanac';
+// The count script is a pinned copy served from this site (same origin), not from the vendor host.
+// Its SHA-256 is recorded in docs/visitors-layer.md and checked by scripts/test_count_js_pin.py.
+// Do not edit lib/count.js by hand; the update procedure is in the same document.
+const NA_ANALYTICS_SRC  = './lib/count.js';
+// Countries with fewer visits than this are never drawn, whatever the data file says. The file is
+// filtered at generation too (scripts/update_visitors.py, MIN_FLOOR); this is the second, independent
+// check, and scripts/test_update_visitors.py fails if the two numbers ever differ. The count is a
+// visit count, not a head count, and the data file's history is public, so the floor is 10 and the
+// updater also publishes every count rounded down to a multiple of 5.
+const NA_VISITORS_FLOOR = 10;
+// Region level (visits by state or province): ON (slice G). This is the master switch.
+// While it is false, no region data is read from data/visitors.json, no region pin, legend row or
+// text is created, and no request beyond today's is made; the Visitors layer then behaves exactly as
+// it did before region existed (scripts/test_visitor_regions_off.py proves that path by setting this
+// constant to false in a temporary copy). While it is true, a region pin appears only when the data
+// file holds a region at or above NA_VISITORS_REGION_FLOOR whose country is itself published; with
+// no `regions` in the file the layer looks and requests exactly as before. Region is more granular
+// than country and so more sensitive. The owner reported on 2026-11-11 that Omri Siri signed off on
+// region reporting (owner's statement, not verified, not legal advice). The privacy notice names
+// region while this is true and must keep matching what is collected. Record and steps:
+// docs/visitors-layer.md, section "Region level".
+const NA_VISITORS_REGIONS = true;
+// Regions with fewer visits than this are never drawn, whatever the data file says. It is higher
+// than the country floor on purpose: a region is a smaller group than a country, so the same count
+// points at fewer people. The file may raise it (minRegionVisits), never lower it, and it is never
+// below the effective country floor. scripts/update_visitors.py (MIN_REGION_FLOOR) writes with the
+// same number; a test fails if the two differ.
+const NA_VISITORS_REGION_FLOOR = 25;
+// Visitors layer state. It is deliberately NOT part of activeLayers: it is a pin overlay with no
+// 0-3 score, and activeLayers drives the choropleth, the glyph chips and the Combined View.
+// state: idle -> loading -> ready | empty | error. The data file is fetched only once the layer is
+// first switched on. regions / regionMarkers / regionData stay empty while NA_VISITORS_REGIONS is
+// false (regionData: idle -> loading | failed, for the lazy admin-1 polygons that give region centres).
+let _naVisitors = { active: false, state: 'idle', rows: [], updated: '', markers: [], json: null,
+                    regions: [], regionMarkers: [], regionData: 'idle' };
+
 // Click-toggle tooltip: tracks which feature's popup is currently open.
 // Clicking the same feature again closes the tooltip (toggle behavior).
 let _activeTooltipKey = null;
-let _tempUnit         = localStorage.getItem('na_temp') || 'C';   // 'C' or 'F' — persisted
-var _distUnit         = localStorage.getItem('na_dist') || 'km';  // 'km' or 'mi' — persisted
-var _elevUnit         = localStorage.getItem('na_elev') || 'm';   // 'm' or 'ft' — persisted
-var _rainUnit         = localStorage.getItem('na_rain') || 'mm';  // 'mm' or 'in' — persisted
+let _tempUnit         = NA_LS.getItem('na_temp') || 'C';   // 'C' or 'F': persisted
+var _distUnit         = NA_LS.getItem('na_dist') || 'km';  // 'km' or 'mi': persisted
+var _elevUnit         = NA_LS.getItem('na_elev') || 'm';   // 'm' or 'ft': persisted
+var _rainUnit         = NA_LS.getItem('na_rain') || 'mm';  // 'mm' or 'in': persisted
 // Mirror unit prefs onto window so functions that read window._tempUnit (e.g. the
 // climate wheel) stay in sync with the lexically-scoped globals.
 if (typeof window !== 'undefined') { window._tempUnit = _tempUnit; window._distUnit = _distUnit; window._elevUnit = _elevUnit; window._rainUnit = _rainUnit; }
-var _mapStyle         = localStorage.getItem('na_mapstyle') || 'satellite'; // basemap style
-var _dateFormat       = localStorage.getItem('na_datefmt') || 'DMY'; // 'DMY' or 'MDY'
-var _clockFormat      = localStorage.getItem('na_clockfmt') || '24h'; // '24h' or '12h'
+var _mapStyle         = NA_LS.getItem('na_mapstyle') || 'satellite'; // basemap style
+var _dateFormat       = NA_LS.getItem('na_datefmt') || 'DMY'; // 'DMY' or 'MDY'
+var _clockFormat      = NA_LS.getItem('na_clockfmt') || '24h'; // '24h' or '12h'
 var _basemapLayer     = null;  // reference to the current basemap tile layer
 var _basemapUserPinned = false; // true once the traveller explicitly picks a basemap; then the Day/Night theme stops auto-swapping satellite <-> night-lights
-var _naBootstrapping  = true;  // true during initial boot — the theme must NOT auto-swap the satellite basemap on first load (the site opens on satellite + the day/light default). Cleared once boot completes; later theme toggles then sync normally.
+var _naBootstrapping  = true;  // true during initial boot: the theme must NOT auto-swap the satellite basemap on first load (the site opens on satellite + the day/light default). Cleared once boot completes; later theme toggles then sync normally.
 var _labelLayer       = null;  // reference to the place-labels overlay tile layer
-var _labelsOn         = (localStorage.getItem('na_labels') !== '0'); // place labels visible?
+var _labelsOn         = (NA_LS.getItem('na_labels') !== '0'); // place labels visible?
 let climateZoneLayer  = null;
 let _elevationTileLayer = null;
 let _climateRenderer  = null;
@@ -90,12 +172,12 @@ const _DERIVABLE_FIELDS = ['weather','family','solo','remote','corrupt','health'
 let _admin1CityData = {};   // admin-1 subCode -> { field:[12] }
 let _admin2CityData = {};   // admin-2 shapeID -> { field:[12] }
 
-// Transport tile layers — config + runtime state bundled per layer
+// Transport tile layers: config + runtime state bundled per layer
 const TRANSPORT_LAYERS = {
   roads: {
     label: '🛣 Roads',
     // Vector overlay: road geometries fetched from Overpass, rendered as colored
-    // L.polylines on transportPane.  No tile download — fully transparent, every
+    // L.polylines on transportPane.  No tile download: fully transparent, every
     // segment is individually clickable.  Requires zoom ≥ 9.
     vector: true,
     url: null, opts: {},
@@ -124,10 +206,10 @@ const TRANSPORT_LAYERS = {
   },
   wildfires: {
     label: '🔥 Wildfires',
-    // NASA GIBS WMTS — public endpoint, no API key required.
+    // NASA GIBS WMTS: public endpoint, no API key required.
     // Layer: VIIRS_SNPP_Thermal_Anomalies_375m_All (Suomi NPP satellite thermal anomalies).
     // TileMatrixSet: GoogleMapsCompatible_Level8 (max zoom 8).
-    // 404 on a tile = no hotspot detected there — Leaflet skips silently.
+    // 404 on a tile = no hotspot detected there: Leaflet skips silently.
     // URL is computed at activation using yesterday's date for full tile coverage.
     url: null,   // computed at activation in buildTransportButtons()
     wms: false,
@@ -139,14 +221,14 @@ const TRANSPORT_LAYERS = {
     label: '🌲 Parks',
     // Vector rendering: green polygon borders fetched from Overpass (boundary=national_park
     // + leisure=nature_reserve). The NatGeo tile overlay has been replaced so the basemap
-    // satellite imagery remains visible — only the park boundaries are drawn on top.
+    // satellite imagery remains visible, only the park boundaries are drawn on top.
     vector: true,   // signals _fetchAndRenderParkBorders() instead of L.tileLayer()
     url: null, opts: {},
     layer: null, active: false,
   },
 };
 
-// POI layers — Overpass-queried point markers; separate from TRANSPORT_LAYERS
+// POI layers: Overpass-queried point markers; separate from TRANSPORT_LAYERS
 // (which are tile-based) because POI layers re-query on every map moveend.
 const POI_LAYERS = {
   camping: {
@@ -305,12 +387,12 @@ function _deriveCityClimate(features, getCode, isoOf, cities, store) {
   });
 }
 
-let _visitedSet = new Set(JSON.parse((() => { try { return localStorage.getItem('na_visited') || '[]'; } catch (_) { return '[]'; } })()));
+let _visitedSet = new Set(JSON.parse((() => { try { return NA_LS.getItem('na_visited') || '[]'; } catch (_) { return '[]'; } })()));
 
 function _persistVisited() {
   try {
-    localStorage.setItem('na_visited', JSON.stringify([..._visitedSet]));
-  } catch (_) { /* quota or private mode — silently ignore */ }
+    NA_LS.setItem('na_visited', JSON.stringify([..._visitedSet]));
+  } catch (_) { /* quota or private mode: silently ignore */ }
 }
 
 function markVisited(iso2) {
@@ -343,7 +425,7 @@ function _renderVisitedControl(iso2, btn) {
     ? 'width:100%;margin-top:8px;padding:5px;background:rgba(34,197,94,0.16);border:1px solid rgba(34,197,94,0.45);border-radius:5px;color:#4ade80;font-size:8px;cursor:pointer;font-family:var(--fm);letter-spacing:1px'
     : 'width:100%;margin-top:8px;padding:5px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.25);border-radius:5px;color:#4ade80;font-size:8px;cursor:pointer;font-family:var(--fm);letter-spacing:1px';
   btn.innerHTML = on
-    ? '&#x2713; VISITED — TAP TO UNMARK'
+    ? '&#x2713; VISITED: TAP TO UNMARK'
     : '+ MARK AS VISITED';
 }
 
@@ -356,11 +438,11 @@ function isVisited(iso2) {
 var _wishlist = new Set();
 
 function _loadWishlist() {
-  try { var d = JSON.parse(localStorage.getItem('na_wishlist')||'[]'); if (Array.isArray(d)) _wishlist = new Set(d); } catch(e){}
+  try { var d = JSON.parse(NA_LS.getItem('na_wishlist')||'[]'); if (Array.isArray(d)) _wishlist = new Set(d); } catch(e){}
 }
 
 function _saveWishlist() {
-  try { localStorage.setItem('na_wishlist', JSON.stringify(Array.from(_wishlist))); } catch(e){}
+  try { NA_LS.setItem('na_wishlist', JSON.stringify(Array.from(_wishlist))); } catch(e){}
 }
 
 function _toggleWishlist(iso2) {
@@ -393,7 +475,7 @@ function _shareTrip() {
     if (typeof _haversineKm === 'function') totalKm += _haversineKm(_tripPins[i-1].lat,_tripPins[i-1].lng,_tripPins[i].lat,_tripPins[i].lng);
   }
   if (totalKm > 0) lines.push('Total route distance: ' + _dist(totalKm));
-  lines.push('Planned with Nomadic Almanac — https://samuellclemens.github.io/Nomadic-Almanac/');
+  lines.push('Planned with Nomadic Almanac: https://samuellclemens.github.io/Nomadic-Almanac/');
   var text = lines.join('\n');
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(function(){showToast('📋 Trip copied to clipboard!');}).catch(function(){_fallbackShare(text);});
@@ -425,8 +507,8 @@ function _countryFlag(iso2) {
 }
 
 // ─── Currency / distance / language globals ───────────────────────────────────
-var _currCode = localStorage.getItem('na_curr') || 'USD';
-// Static FX snapshot — units of each currency per 1 USD. Self-hosted (no live
+var _currCode = NA_LS.getItem('na_curr') || 'USD';
+// Static FX snapshot: units of each currency per 1 USD. Self-hosted (no live
 // API / external runtime dependency). Refresh at deploy time and bump the date.
 var _RATES_AS_OF = 'June 2026';
 var _RATES = {
@@ -492,13 +574,13 @@ function na_detectDefaultCurrency() {
   return 'USD';
 }
 // First visit (no stored choice): default to the locale's currency.
-try { if (!localStorage.getItem('na_curr')) _currCode = na_detectDefaultCurrency(); } catch (_e) {}
+try { if (!NA_LS.getItem('na_curr')) _currCode = na_detectDefaultCurrency(); } catch (_e) {}
 if (!_RATES[_currCode]) _currCode = 'USD';
 
 function na_setCurrency(code) {
   if (!_RATES[code]) code = 'USD';
   _currCode = code;
-  try { localStorage.setItem('na_curr', code); } catch (_e) {}
+  try { NA_LS.setItem('na_curr', code); } catch (_e) {}
   var btn = document.getElementById('btn-currency'); if (btn) btn.textContent = code;
   document.querySelectorAll('.na-curr-opt').forEach(function (b) { b.classList.toggle('active', b.dataset.curr === code); });
   document.querySelectorAll('.na-curr-current').forEach(function (el) { el.textContent = code; });
@@ -548,7 +630,7 @@ function _cycleCurrency() {
   na_setCurrency(_CURR_KEYS[(idx + 1) % _CURR_KEYS.length]);
 }
 
-var _lang = localStorage.getItem('na_lang') || 'en';
+var _lang = NA_LS.getItem('na_lang') || 'en';
 var _STRINGS = {
   en: { weather:'Weather', safety:'Safety', cost:'Cost', internet:'Internet', visa:'Visa Access', english:'English Proficiency', healthcare:'Healthcare', tapwater:'Tap Water', nightlife:'Nightlife', scam:'Scam Risk', malaria:'Malaria Risk', compare:'Compare', journal:'Journal', packing:'Packing List', wishlist:'Wishlist', share:'Share Trip', tipping:'Tipping', noTipping:'No Tipping', tipOptional:'Tip Optional', tipAppreciated:'Tip Appreciated', tipExpected:'Tipping Expected', countryIntel:'Country Intelligence', origin:'Origin', character:'Character', complexity:'Honest Complexity', bestFor:'Best For', notKnown:'What Locals Know', loading:'Loading', noData:'No Data', layers:'Layers', filters:'Filters', compare2:'Compare', share2:'Share', save:'Save', close:'Close', search:'Search', language:'Language', currency:'Currency', units:'Units', darkMode:'Dark Mode', about:'About' },
   es: { weather:'Clima', safety:'Seguridad', cost:'Costo', internet:'Internet', visa:'Visa', english:'Inglés', healthcare:'Salud', tapwater:'Agua Potable', nightlife:'Vida Nocturna', scam:'Riesgo de Estafa', malaria:'Riesgo de Malaria', compare:'Comparar', journal:'Diario', packing:'Lista de Equipaje', wishlist:'Lista de Deseos', share:'Compartir', tipping:'Propinas', noTipping:'Sin propinas', tipOptional:'Propina opcional', tipAppreciated:'Propina apreciada', tipExpected:'Propina esperada', countryIntel:'Inteligencia del pais', origin:'Origen', character:'Caracter', complexity:'Complejidad honesta', bestFor:'Mejor para', notKnown:'Lo que saben los locales', loading:'Cargando', noData:'Sin datos', layers:'Capas', filters:'Filtros', compare2:'Comparar', share2:'Compartir', save:'Guardar', close:'Cerrar', search:'Buscar', language:'Idioma', currency:'Moneda', units:'Unidades', darkMode:'Modo oscuro', about:'Acerca de' },
@@ -590,7 +672,7 @@ var _I18N = {
     'nav.explore':'Explore','nav.journey':'Journey','nav.layers':'Layers','nav.settings':'Settings','nav.more':'More',
     'group.explore':'Explore','group.journey':'Your Journey','group.intelligence':'Intelligence','group.settings':'Settings',
     'hdr.search':'Search','hdr.theme':'Toggle day/night theme','hdr.share':'Share',
-    'welcome.title':'Welcome to the Nomadic Almanac','welcome.body':'Your interactive atlas of where to go and when. Tap any country to open its full travel guide — costs, safety, weather, visas, key phrases and more. Slide through the months to watch the seasons change, and switch on layers to compare the world your way.','welcome.sub':'Tip: zoom in for region and province detail, and pick your passport to colour the map by where you can travel visa-free.','welcome.tour':'Take the guided tour','welcome.explore':'Explore on my own','welcome.language':'Language','welcome.tutorial':'How it works','welcome.faq':'FAQ',
+    'welcome.title':'Welcome to the Nomadic Almanac','welcome.body':'Your interactive atlas of where to go and when. Tap any country to open its full travel guide: costs, safety, weather, visas, key phrases and more. Slide through the months to watch the seasons change, and switch on layers to compare the world your way.','welcome.sub':'Tip: zoom in for region and province detail, and pick your passport to colour the map by where you can travel visa-free.','welcome.tour':'Take the guided tour','welcome.explore':'Explore on my own','welcome.language':'Language','welcome.tutorial':'How it works','welcome.faq':'FAQ',
     'prefs.title':'Preferences','prefs.mapView':'Map View','prefs.labels':'Place Labels','prefs.units':'Units','prefs.temp':'Temperature','prefs.dist':'Distance','prefs.elev':'Elevation','prefs.dateFormat':'Date Format','prefs.clock':'Clock','prefs.language':'Language','prefs.currency':'Currency','prefs.theme':'Theme','prefs.tour':'Replay guided tour','prefs.tutorial':'Written tutorial','prefs.faq':'FAQ','prefs.on':'On','prefs.off':'Off','prefs.dark':'Dark','prefs.light':'Light','prefs.palette':'Colour-Blind Palette','prefs.auto':'Auto',
     'bm.satellite':'Satellite','bm.streets':'Streets','bm.dark':'Dark','bm.terrain':'Terrain','bm.night':'Night Lights',
     'doss.glance':'At a Glance','doss.emergency':'Emergency','doss.cost':'Cost of Living','doss.health':'Health','doss.climate':'Climate','doss.safety':'Safety','doss.tipping':'Tipping','doss.visa':'Visa Access','doss.timezone':'Time Zone','doss.holidays':'Holidays & Events','doss.history':'History','doss.phrasebook':'Phrasebook','doss.intel':'Country Intelligence','doss.language':'Language','doss.capital':'Capital','doss.population':'Population','doss.currency':'Currency','doss.languages':'Languages','doss.power':'Power','doss.calling':'Calling Code','doss.driving':'Driving','doss.region':'Region','doss.tapwater':'Tap Water','doss.etiquette':'Etiquette & Customs','doss.transport':'Getting Around','doss.connectivity':'Connectivity','doss.payments':'Money & Payments',
@@ -610,14 +692,14 @@ var _I18N = {
   he: {},
 };
 
-// Hebrew (he) — full curated interface translation. Right-to-left.
+// Hebrew (he): full curated interface translation. Right-to-left.
 Object.assign(_I18N.he, {
   'nav.worldMap':'מפת העולם','nav.bestMonth':'החודש הטוב ביותר','nav.passport':'דרכון וויזה',
   'nav.planner':'מתכנן הטיול','nav.compare':'השוואת מדינות','nav.preferences':'העדפות',
   'nav.explore':'גילוי','nav.journey':'מסע','nav.layers':'שכבות','nav.settings':'הגדרות','nav.more':'עוד',
   'group.explore':'גילוי','group.journey':'המסע שלך','group.intelligence':'מודיעין','group.settings':'הגדרות',
   'hdr.search':'חיפוש','hdr.theme':'מצב יום/לילה','hdr.share':'שיתוף',
-  'welcome.title':'ברוכים הבאים אל Nomadic Almanac','welcome.body':'אטלס אינטראקטיבי של לאן לנסוע ומתי. הקישו על כל מדינה כדי לפתוח את מדריך הטיול המלא שלה — עלויות, בטיחות, מזג אוויר, ויזות, ביטויים שימושיים ועוד. החליקו בין החודשים כדי לראות את העונות משתנות, והדליקו שכבות כדי להשוות את העולם בדרך שלכם.','welcome.sub':'טיפ: הגדילו את התצוגה לפרטי אזורים ומחוזות, ובחרו את הדרכון שלכם כדי לצבוע את המפה לפי היעדים שאליהם תוכלו לנסוע ללא ויזה.','welcome.tour':'צאו לסיור מודרך','welcome.explore':'לחקור בעצמי','welcome.language':'שפה','welcome.tutorial':'איך זה עובד','welcome.faq':'שאלות נפוצות',
+  'welcome.title':'ברוכים הבאים אל Nomadic Almanac','welcome.body':'אטלס אינטראקטיבי של לאן לנסוע ומתי. הקישו על כל מדינה כדי לפתוח את מדריך הטיול המלא שלה: עלויות, בטיחות, מזג אוויר, ויזות, ביטויים שימושיים ועוד. החליקו בין החודשים כדי לראות את העונות משתנות, והדליקו שכבות כדי להשוות את העולם בדרך שלכם.','welcome.sub':'טיפ: הגדילו את התצוגה לפרטי אזורים ומחוזות, ובחרו את הדרכון שלכם כדי לצבוע את המפה לפי היעדים שאליהם תוכלו לנסוע ללא ויזה.','welcome.tour':'צאו לסיור מודרך','welcome.explore':'לחקור בעצמי','welcome.language':'שפה','welcome.tutorial':'איך זה עובד','welcome.faq':'שאלות נפוצות',
   'prefs.title':'העדפות','prefs.mapView':'תצוגת מפה','prefs.labels':'תוויות מקומות','prefs.units':'יחידות','prefs.temp':'טמפרטורה','prefs.dist':'מרחק','prefs.elev':'גובה','prefs.dateFormat':'תבנית תאריך','prefs.clock':'שעון','prefs.language':'שפה','prefs.currency':'מטבע','prefs.theme':'ערכת נושא','prefs.tour':'הפעלת הסיור המודרך מחדש','prefs.tutorial':'מדריך כתוב','prefs.faq':'שאלות נפוצות','prefs.on':'פעיל','prefs.off':'כבוי','prefs.dark':'כהה','prefs.light':'בהיר','prefs.auto':'אוטומטי','prefs.palette':'פלטה לעיוורי צבעים',
   'bm.satellite':'לוויין','bm.streets':'רחובות','bm.dark':'כהה','bm.terrain':'שטח','bm.night':'אורות לילה',
   'doss.glance':'במבט חטוף','doss.emergency':'חירום','doss.cost':'יוקר המחיה','doss.health':'בריאות','doss.climate':'אקלים','doss.safety':'בטיחות','doss.tipping':'טיפים','doss.visa':'גישת ויזה','doss.timezone':'אזור זמן','doss.holidays':'חגים ואירועים','doss.history':'היסטוריה','doss.phrasebook':'שיחון','doss.intel':'מודיעין מדינה','doss.language':'שפה','doss.capital':'בירה','doss.population':'אוכלוסייה','doss.currency':'מטבע','doss.languages':'שפות','doss.power':'חשמל','doss.calling':'קידומת חיוג','doss.driving':'נהיגה','doss.region':'אזור','doss.tapwater':'מי ברז','doss.etiquette':'נימוסים ומנהגים','doss.transport':'תחבורה','doss.connectivity':'קישוריות','doss.payments':'כסף ותשלומים',
@@ -630,7 +712,7 @@ Object.assign(_I18N.he, {
 
 // English spelling sub-preference for the single 'English' entry: 'uk' or 'us'.
 var _enSpelling = 'us';
-try { var _ss = localStorage.getItem('na_en_spelling'); if (_ss === 'uk' || _ss === 'us') _enSpelling = _ss; } catch (_e) {}
+try { var _ss = NA_LS.getItem('na_en_spelling'); if (_ss === 'uk' || _ss === 'us') _enSpelling = _ss; } catch (_e) {}
 
 function na_detectDefaultLang() {
   try {
@@ -651,7 +733,7 @@ function na_detectDefaultLang() {
 }
 
 // On first visit (no stored choice) default to the browser locale.
-try { if (!localStorage.getItem('na_lang')) _lang = na_detectDefaultLang(); } catch (_e) {}
+try { if (!NA_LS.getItem('na_lang')) _lang = na_detectDefaultLang(); } catch (_e) {}
 if (_lang === 'en-GB') { _enSpelling = 'uk'; _lang = 'en'; }   // legacy split → single English, British spelling
 else if (_lang === 'en-US') { _enSpelling = 'us'; _lang = 'en'; }
 if (_lang === 'iw') _lang = 'he';                              // legacy ISO code for Hebrew → modern 'he'
@@ -694,7 +776,7 @@ function na_setLang(code) {
   if (!_I18N[code]) code = 'en';      // unknown code → English
   _lang = code;
   if (code === 'en' && _LANG_META.en) _LANG_META.en.flag = (_enSpelling === 'uk') ? '🇬🇧' : '🇺🇸';
-  try { localStorage.setItem('na_lang', code); localStorage.setItem('na_en_spelling', _enSpelling); } catch (_e) {}
+  try { NA_LS.setItem('na_lang', code); NA_LS.setItem('na_en_spelling', _enSpelling); } catch (_e) {}
   var meta = _LANG_META[code] || _LANG_META.en;
   try {
     document.documentElement.setAttribute('lang', code);
@@ -731,7 +813,7 @@ function _cycleLang() {
   na_setLang(_LANG_KEYS[(idx + 1) % _LANG_KEYS.length]);
 }
 
-// (Floating language FAB removed — language selection lives in Preferences and
+// (Floating language FAB removed: language selection lives in Preferences and
 // on the welcome card. na_buildLangPicker / na_wireLangPicker remain for those.)
 
 // Distance helper
@@ -743,14 +825,14 @@ function _dist(km) {
 
 function _toggleDistUnit() {
   _distUnit = _distUnit === 'km' ? 'mi' : 'km';
-  localStorage.setItem('na_dist', _distUnit);
+  NA_LS.setItem('na_dist', _distUnit);
   var btn = document.getElementById('btn-dist-unit');
   if (btn) btn.textContent = _distUnit === 'km' ? 'km' : 'mi';
   _buildRoutePanel && _buildRoutePanel();
   if (typeof _updateTripPlannerPanel === 'function') _updateTripPlannerPanel();
 }
 
-// HTML escape helper — applied to ALL user-supplied or external-data strings
+// HTML escape helper: applied to ALL user-supplied or external-data strings
 // before they are interpolated into innerHTML. Prevents stored XSS from pin
 // names, OSM tag values, and any other untrusted text.
 function _esc(s) {
@@ -773,7 +855,7 @@ function _safeUrl(u) {
 
 // Renders a "Website → Open" tooltip row as a real clickable link, or '' when the
 // URL is missing/unsafe. The href is scheme-validated (_safeUrl) and attribute-
-// escaped (_esc), so — unlike values passed through the escaping row() helper —
+// escaped (_esc), so, unlike values passed through the escaping row() helper,
 // this anchor is intentionally emitted as live HTML and stays clickable.
 function _websiteRow(url) {
   const u = _safeUrl(url);
@@ -791,7 +873,7 @@ function na_setRatingPalette(name) {
   var pal = RC_PALETTES[name] || RC_PALETTES.classic;
   for (var i = 0; i < 4 && i < pal.length; i++) { RC[i] = pal[i]; }   // RC2 aliases RC
   window._naPalette = name;
-  try { localStorage.setItem('na_palette', name); } catch (_e) {}
+  try { NA_LS.setItem('na_palette', name); } catch (_e) {}
   if (typeof _glyphHTMLCache !== 'undefined') _glyphHTMLCache = {};    // chips cache embeds RC colours
   if (typeof refresh === 'function')            { try { refresh(); } catch (_e) {} }
   if (typeof renderLayerGlyphs === 'function')  { try { renderLayerGlyphs(); } catch (_e) {} }
@@ -800,7 +882,7 @@ function na_setRatingPalette(name) {
 // Apply any stored palette preference before first paint (no repaint needed yet).
 (function () {
   try {
-    var p = localStorage.getItem('na_palette');
+    var p = NA_LS.getItem('na_palette');
     if (p && typeof RC_PALETTES !== 'undefined' && RC_PALETTES[p]) {
       for (var i = 0; i < 4 && i < RC_PALETTES[p].length; i++) { RC[i] = RC_PALETTES[p][i]; }
       window._naPalette = p;
@@ -815,7 +897,7 @@ function _validatePin(p) {
   if (typeof p.id !== 'string' || !/^tp_\d+$/.test(p.id)) return null;
   if (typeof p.lat !== 'number' || typeof p.lng !== 'number') return null;
   if (typeof p.name !== 'string') return null;
-  // Sanitise name length — truncate anything implausibly long
+  // Sanitise name length: truncate anything implausibly long
   const out = { id: p.id, lat: p.lat, lng: p.lng, name: p.name.slice(0, 120) };
   // Preserve the country code so the planner flag survives a reload.
   if (typeof p.iso2 === 'string' && /^[A-Za-z]{2}$/.test(p.iso2)) out.iso2 = p.iso2.toUpperCase();
@@ -824,7 +906,7 @@ function _validatePin(p) {
 
 function _loadTripPins() {
   try {
-    const raw = localStorage.getItem('na_trip_pins');
+    const raw = NA_LS.getItem('na_trip_pins');
     const parsed = raw ? JSON.parse(raw) : [];
     _tripPins = Array.isArray(parsed)
       ? parsed.map(_validatePin).filter(Boolean)
@@ -834,16 +916,16 @@ function _loadTripPins() {
 
 function _saveTripPins() {
   try {
-    localStorage.setItem('na_trip_pins', JSON.stringify(_tripPins));
+    NA_LS.setItem('na_trip_pins', JSON.stringify(_tripPins));
   } catch (_) { /* quota or private mode */ }
 }
 
 const _JOURNAL_KEY = 'na_journal';
 function _getJournal() {
-  try { return JSON.parse(localStorage.getItem(_JOURNAL_KEY) || '{}'); } catch(_) { return {}; }
+  try { return JSON.parse(NA_LS.getItem(_JOURNAL_KEY) || '{}'); } catch(_) { return {}; }
 }
 function _saveJournal(j) {
-  try { localStorage.setItem(_JOURNAL_KEY, JSON.stringify(j)); } catch(_) {}
+  try { NA_LS.setItem(_JOURNAL_KEY, JSON.stringify(j)); } catch(_) {}
 }
 function _getNote(iso2) { return _getJournal()[iso2] || ''; }
 function _saveNote(iso2, text) {
@@ -995,7 +1077,7 @@ function _renderTripPinMarker(pin, index) {
     setTimeout(() => { _featureClicked = false; }, 10);
 
     const idx = _tripPins.findIndex(p => p.id === pin.id);
-    // Build tooltip HTML — pin.name is escaped to prevent XSS
+    // Build tooltip HTML: pin.name is escaped to prevent XSS
     const html = `<div class="tth">
       <h3 id="tt-name">📍 ${_esc(pin.name)}</h3>
       <div class="ts" id="tt-sub">Trip Pin #${idx + 1}</div>
@@ -1008,7 +1090,7 @@ function _renderTripPinMarker(pin, index) {
       </div>
     </div>`;
     toggleTooltip('trip-pin:' + pin.id, html, ev.originalEvent.clientX, ev.originalEvent.clientY);
-    // Attach listeners programmatically — never use inline onclick with data from storage
+    // Attach listeners programmatically, never use inline onclick with data from storage
     const ttEl = document.getElementById('tt');
     if (ttEl) {
       const rBtn = ttEl.querySelector('#tp-rename-btn');
@@ -1180,7 +1262,7 @@ function _updateTripPlannerPanel() {
     return;
   }
   _tripPins.forEach((pin, i) => {
-    // Build list item using DOM methods — never innerHTML with pin.name (XSS risk)
+    // Build list item using DOM methods, never innerHTML with pin.name (XSS risk)
     const li = document.createElement('li');
     li.className = 'trip-pin-item';
 
@@ -1192,7 +1274,7 @@ function _updateTripPlannerPanel() {
     nameSpan.style.cssText = 'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
     // Prefix the country flag when the pin remembers which country it belongs to.
     const _pinFlag = (pin.iso2 && typeof getFlag === 'function') ? getFlag(pin.iso2) : '';
-    nameSpan.textContent = (_pinFlag ? _pinFlag + ' ' : '') + pin.name;   // textContent — safe, no HTML parsing
+    nameSpan.textContent = (_pinFlag ? _pinFlag + ' ' : '') + pin.name;   // textContent: safe, no HTML parsing
     nameSpan.addEventListener('click', () => {
       if (map) map.flyTo([pin.lat, pin.lng], Math.max(map.getZoom(), 8), { duration: 0.8 });
     });
@@ -1246,14 +1328,14 @@ function initTripPlanner() {
     panel.classList.toggle('open');
   });
 
-  // Add Pin button — toggles continuous placement mode.
+  // Add Pin button: toggles continuous placement mode.
   document.getElementById('btn-add-pin').addEventListener('click', () => {
     _setPlacingPin(!_placingPin);
     // Make sure the panel is open so the user can see the pin list grow.
     if (_placingPin) panel.classList.add('open');
   });
 
-  // Clear All button — two-click confirmation (no blocking window.confirm)
+  // Clear All button: two-click confirmation (no blocking window.confirm)
   let _clearPending = false;
   document.getElementById('btn-clear-pins').addEventListener('click', () => {
     if (_tripPins.length === 0) return;
@@ -1278,7 +1360,7 @@ function initTripPlanner() {
     if (btn) { btn.textContent = 'Clear All'; btn.style.color = ''; }
   });
 
-  // Share button — copies current URL (with encoded pins) to clipboard
+  // Share button: copies current URL (with encoded pins) to clipboard
   const shareBtn = document.createElement('button');
   shareBtn.id = 'btn-share-trip';
   shareBtn.className = 'trip-action-btn';
@@ -1296,7 +1378,7 @@ function initTripPlanner() {
   });
   document.getElementById('trip-panel-actions').appendChild(shareBtn);
 
-  // Packing List button — toggles the floating packing panel
+  // Packing List button: toggles the floating packing panel
   const packingBtn = document.createElement('button');
   packingBtn.id = 'btn-packing-list';
   packingBtn.className = 'trip-action-btn';
@@ -1305,7 +1387,7 @@ function initTripPlanner() {
   packingBtn.addEventListener('click', function() { _togglePackingPanel(); });
   document.getElementById('trip-panel-actions').appendChild(packingBtn);
 
-  // Share Trip card button — copies a human-readable trip card to clipboard
+  // Share Trip card button: copies a human-readable trip card to clipboard
   const shareTripCardBtn = document.createElement('button');
   shareTripCardBtn.id = 'btn-share-trip-card';
   shareTripCardBtn.className = 'trip-action-btn';
@@ -1314,13 +1396,13 @@ function initTripPlanner() {
   shareTripCardBtn.addEventListener('click', function() { _shareTrip(); });
   document.getElementById('trip-panel-actions').appendChild(shareTripCardBtn);
 
-  // Map click handler — place a pin whenever "Add Pin" mode is active.
+  // Map click handler: place a pin whenever "Add Pin" mode is active.
   //
   // Pin placement takes priority over every feature tooltip: the country / admin /
   // territory / city click handlers now bail out early while _placingPin is true
   // (see their handlers), so they neither open a tooltip nor set _featureClicked.
   // That means a click anywhere over land drops a pin instead of being swallowed
-  // by the full-coverage country polygon underneath the cursor — the bug that
+  // by the full-coverage country polygon underneath the cursor: the bug that
   // made pin placement impossible.
   //
   // Placement is CONTINUOUS: each click adds the next waypoint and we stay in
@@ -1376,7 +1458,7 @@ let pinnedCountries = [];   // ordered list of ISO-2 codes pinned to comparison
 
 // ─── Map Init ────────────────────────────────────────────────────────────────
 function initMap() {
-  // #map is a flex child of <body> — it fills exactly the space below #topbar.
+  // #map is a flex child of <body>: it fills exactly the space below #topbar.
   // No JS height calculation needed; CSS flexbox handles it automatically.
   map = L.map('map', {
     center: [20, 0],
@@ -1384,7 +1466,7 @@ function initMap() {
     minZoom: 2,
     maxZoom: 18,
     worldCopyJump: true,        // snap back to primary copy when panning past ±180°
-    // Latitude-only clamp — matches the -75/83 world bounds used below for
+    // Latitude-only clamp: matches the -75/83 world bounds used below for
     // min-zoom/fit-bounds, keeping the view off the blank polar space past real
     // tile coverage. Longitude is left at ±Infinity (i.e. unclamped) on purpose:
     // clamping it too would fight worldCopyJump's own ±180 wrap-around correction
@@ -1394,7 +1476,7 @@ function initMap() {
     // MUST stay false. preferCanvas was tried (2026-06-10) and reverted: with
     // this app's stacked custom panes Leaflet creates one full-viewport canvas
     // PER PANE, and only the topmost canvas under the cursor hit-tests its own
-    // layers — DOM clicks never reach the canvases beneath, which killed every
+    // layers: DOM clicks never reach the canvases beneath, which killed every
     // country/admin-1/admin-2 polygon click (the politicalPane canvas sat over
     // the choroplethPane). Re-enabling requires solving cross-canvas event
     // forwarding first.
@@ -1414,7 +1496,7 @@ function initMap() {
   map.whenReady(function () {
     lockWorldMinZoom();
     // Frame the whole world on first load, centered for whatever viewport the
-    // visitor has — a fixed center/zoom left mobile widths (and anything not
+    // visitor has: a fixed center/zoom left mobile widths (and anything not
     // near [22,14]) looking at little more than Africa/Europe with the rest
     // of the world cropped off. Skipped when a URL hash already requested a
     // specific view (#zoom=&center=), which is applied right after boot.
@@ -1422,7 +1504,7 @@ function initMap() {
   });
   map.on('resize', lockWorldMinZoom);
 
-  // climatePane sits BELOW all choropleth panes — climate-zone polygons are
+  // climatePane sits BELOW all choropleth panes: climate-zone polygons are
   // a background texture; country/province/county fills render above them.
   map.createPane('climatePane');
   map.getPane('climatePane').style.zIndex = '290';
@@ -1481,37 +1563,48 @@ function initMap() {
     _resizeDebounce = setTimeout(() => { if (map) map.invalidateSize(); }, 150);
   }, { passive: true });
 
-  // Basemap tile configurations — satellite is the default; user can switch in Preferences.
+  // Basemap tile configurations: satellite is the default; user can switch in Preferences.
+  // CARTO's free raster tiles (basemaps.cartocdn.com) were removed in favour of Esri's keyless
+  // services because CARTO now answers EVERY tile request with one fixed "API KEY REQUIRED"
+  // image. It arrives as HTTP 200, so Leaflet's tileerror never fires and the watermark shows
+  // on top of the map. maxNativeZoom values below were measured per service: past them Esri
+  // serves a constant placeholder tile instead of a 404.
+  var ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+  // Place-name overlays. Streets and Terrain already print their own names, so they get no
+  // overlay (it would draw every label twice); labels:null marks that.
+  // holder: the credit is skipped when the basemap's own attribution already names that holder.
+  var LABELS_IMAGERY = { url: ESRI + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', maxNativeZoom: 19, opacity: 0.85, holder: 'Esri', credit: 'Labels &copy; Esri' };
+  var LABELS_DARK    = { url: ESRI + 'Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',     maxNativeZoom: 16, opacity: 0.85, holder: 'Esri', credit: 'Labels &copy; Esri' };
   var BASEMAP_CONFIGS = {
     satellite: {
-      url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-      attribution: 'Tiles &copy; Esri',
-      maxZoom: 19,
+      url: ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      attribution: 'Tiles &copy; Esri, Maxar, Earthstar Geographics',
+      maxZoom: 19, maxNativeZoom: 19, labels: LABELS_IMAGERY,
     },
     streets: {
-      url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png',
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-      maxZoom: 20, subdomains: 'abcd',
+      url: ESRI + 'World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+      attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxZoom: 19, maxNativeZoom: 19, labels: null,
     },
     dark: {
-      url: 'https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png',
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-      maxZoom: 20, subdomains: 'abcd',
+      url: ESRI + 'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+      attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxZoom: 19, maxNativeZoom: 16, labels: LABELS_DARK,
     },
     nightlights: {
-      // NASA GIBS — VIIRS City Lights / Black Marble. Keyless public WMTS, static
+      // NASA GIBS: VIIRS City Lights / Black Marble. Keyless public WMTS, static
       // composite (no date dimension). Earth from space at night: city lights and lit
       // coastlines. Native to z8; maxNativeZoom upscales deeper zooms instead of 404.
       url: 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_CityLights_2012/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpg',
-      attribution: 'Earth at Night &mdash; NASA Earth Observatory / GIBS (VIIRS City Lights)',
-      maxZoom: 19, maxNativeZoom: 8,
+      attribution: 'Earth at Night: NASA Earth Observatory / GIBS (VIIRS City Lights)',
+      maxZoom: 19, maxNativeZoom: 8, labels: LABELS_IMAGERY,
     },
     terrain: {
-      // OpenTopoMap — keyless topographic relief (Google-Terrain-like). Native to
+      // OpenTopoMap: keyless topographic relief (Google-Terrain-like). Native to
       // z17; maxNativeZoom lets Leaflet upscale tiles to z19 instead of 404-ing.
       url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
       attribution: 'Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM | Style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)',
-      maxZoom: 19, maxNativeZoom: 17, subdomains: 'abc',
+      maxZoom: 19, maxNativeZoom: 17, subdomains: 'abc', labels: null,
     },
   };
   window._BASEMAP_CONFIGS = BASEMAP_CONFIGS;  // expose for na_setBasemap
@@ -1521,26 +1614,16 @@ function initMap() {
   // satellite at launch (the dark theme must not pull the map into a dark map).
   if (_mapStyle === 'dark' || _mapStyle === 'nightlights') {
     _mapStyle = 'satellite';
-    try { localStorage.setItem('na_mapstyle', 'satellite'); } catch (e) {}
+    try { NA_LS.setItem('na_mapstyle', 'satellite'); } catch (e) {}
   }
   var style = (_mapStyle && BASEMAP_CONFIGS[_mapStyle]) ? _mapStyle : 'satellite';
-  var bc    = BASEMAP_CONFIGS[style];
-  _basemapLayer = L.tileLayer(bc.url, {
-    attribution: bc.attribution,
-    maxZoom:     bc.maxZoom     || 19,
-    subdomains:  bc.subdomains  || '',
-    errorTileUrl: '',
-  }).addTo(map);
+  _mapStyle = style;   // an unknown stored value must not outlive this line (labels and credits key off it)
+  _basemapLayer = na_newBasemapLayer(BASEMAP_CONFIGS[style]).addTo(map);
+  na_watchBasemap(_basemapLayer, style);
 
-  // Place-labels overlay — kept in a reference so it can be toggled on/off
-  // independently of the basemap (the on-map switcher exposes a Labels control).
-  _labelLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png', {
-    subdomains: 'abcd',
-    maxZoom: 20,
-    opacity: 0.7,
-    pane: 'labelPane',
-  });
-  if (_labelsOn) _labelLayer.addTo(map);
+  // Place-labels overlay, kept in a reference so it can be toggled on/off independently of
+  // the basemap (the on-map switcher exposes a Labels control). Built per basemap style.
+  na_applyLabelLayer();
 }
 
 // ─── Month Selector ───────────────────────────────────────────────────────────
@@ -1556,7 +1639,7 @@ function buildMonthSelector() {
     btn.dataset.idx = i;
     btn.setAttribute('aria-label', (typeof MONTHS_F !== 'undefined' && MONTHS_F[i]) ? MONTHS_F[i] : m);
     // Keyboard activation: the mouse path uses mousedown for drag-select, which
-    // keyboard cannot reach — so Enter/Space explicitly selects the single month.
+    // keyboard cannot reach, so Enter/Space explicitly selects the single month.
     btn.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMonth(i); }
     });
@@ -1641,7 +1724,7 @@ const PRIMARY_LAYER_KEYS = ['weather','safety','cost','internet','visa'];
 // All secondary layer keys (kept for reference / legacy functions).
 const SECONDARY_LAYER_KEYS = ['health','beaches','family','solo','remote','crowds','corrupt','disaster','lgbtq','vaccines','road'];
 
-// Category groups — each becomes a dropdown button in the topbar row.
+// Category groups: each becomes a dropdown button in the topbar row.
 const CAT_GROUPS = [
   { id:'health-safety', label:'Health & Safety', emoji:'💊', keys:['health','vaccines','road','corrupt','disaster','healthcare','femalesafety','malaria'] },
   { id:'lifestyle',     label:'Lifestyle',       emoji:'👤', keys:['solo','lgbtq','family','remote','kids','cannabis','nomad','nightlife'] },
@@ -1649,16 +1732,22 @@ const CAT_GROUPS = [
   { id:'environment',   label:'Environment',     emoji:'🌿', keys:['parks','beaches','crowds'] },
 ];
 
-// Canonical layer toggle — the single entry point every layer surface routes
+// Canonical layer toggle: the single entry point every layer surface routes
 // through (topbar pills, sidebar items, mobile sheet, keyboard shortcuts). Handles
 // choropleth layers and the elevation tile overlay uniformly: refresh() applies
 // toggleElevationLayer(activeLayers.has('elevation')), so no special-casing here.
 function toggleLayer(key) {
   if (!key) return;
-  if (activeLayers.has(key)) activeLayers.delete(key);
+  // The Visitors pin overlay keeps its own on/off flag (see _naVisitors); everything else below,
+  // refresh() included, then treats it like any other layer surface.
+  if (key === 'visitors') {
+    _naVisitors.active = !_naVisitors.active;
+    if (_naVisitors.active && _naVisitors.state === 'error') _naVisitors.state = 'idle';   // retry after a failed load
+  }
+  else if (activeLayers.has(key)) activeLayers.delete(key);
   else activeLayers.add(key);
   const pill = document.querySelector('.lb[data-key="' + key + '"]');
-  if (pill) { pill.classList.toggle('on', activeLayers.has(key)); pill.setAttribute('aria-pressed', activeLayers.has(key) ? 'true' : 'false'); }
+  if (pill) { pill.classList.toggle('on', _naLayerOn(key)); pill.setAttribute('aria-pressed', _naLayerOn(key) ? 'true' : 'false'); }
   _announceLayerToggle(key);
   syncMoreButtonState();
   syncCatButtons();
@@ -1693,7 +1782,7 @@ function makeLbButton(key, layer) {
 }
 
 function syncMoreButtonState() {
-  // Legacy stub — kept so any saved references don't throw.
+  // Legacy stub: kept so any saved references don't throw.
   // Category buttons now handle their own active state.
 }
 function syncCatButtons() {
@@ -1736,7 +1825,7 @@ function buildLayerButtons() {
     const catDd = document.createElement('div');
     catDd.id = 'cat-dd-' + group.id;
     catDd.className = 'cat-dropdown';
-    catDd.style.cssText = 'position:fixed;z-index:1600;background:var(--panel);border:1px solid var(--b2);border-radius:10px;padding:10px;display:none;flex-direction:column;gap:4px;min-width:185px;max-width:250px;box-shadow:0 10px 36px rgba(0,0,0,.88);backdrop-filter:blur(20px);max-height:80vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(201,168,76,0.3) transparent';
+    catDd.style.cssText = 'position:fixed;z-index:1600;background:var(--panel);border:1px solid var(--b2);border-radius:10px;padding:10px;display:none;flex-direction:column;gap:4px;min-width:185px;max-width:250px;box-shadow:0 10px 36px rgba(0,0,0,.88);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);max-height:80vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(201,168,76,0.3) transparent';
     document.body.appendChild(catDd);
 
     // Group header label
@@ -1763,7 +1852,7 @@ function buildLayerButtons() {
     container.appendChild(catBtn);
   });
 
-  // ── 🛂 Borders (standalone — was inside Overlays dropdown) ────────────────
+  // ── 🛂 Borders (standalone: was inside Overlays dropdown) ────────────────
   const borderBtn = document.createElement('button');
   borderBtn.id = 'btn-borders';
   borderBtn.className = 'lb';
@@ -1778,7 +1867,7 @@ function buildLayerButtons() {
   });
   container.appendChild(borderBtn);
 
-  // ── 🗺 Political (last — most users leave this on and never touch it) ──────
+  // ── 🗺 Political (last: most users leave this on and never touch it) ──────
   const politicalBtn = document.createElement('button');
   politicalBtn.id = 'btn-political';
   politicalBtn.className = 'lb';
@@ -1857,7 +1946,7 @@ let _tzActive          = false; // module-scope flag; read by updateLegend / syn
 // Maps UTC offset [-12, +14] to a distinct HSL hue.
 // 9 highly saturated, perceptually distinct base colors.
 // Adjacent UTC offsets (±1h) always fall in different palette slots because
-// (offset+12) % 9 steps by 1 each hour — the cycle length (9) is > 1.
+// (offset+12) % 9 steps by 1 each hour: the cycle length (9) is > 1.
 // This guarantees no two neighboring zones share the same hue.
 const TZ_PALETTE = [
   '#ef4444', // 0  vivid red
@@ -1963,7 +2052,7 @@ function _makeDropdown(id) {
     'position:fixed;z-index:1600;background:var(--panel);border:1px solid var(--b2)',
     'border-radius:10px;padding:10px;display:none;flex-direction:column;gap:4px',
     'min-width:210px;max-width:260px;box-shadow:0 10px 36px rgba(0,0,0,.88)',
-    'backdrop-filter:blur(20px);max-height:80vh;overflow-y:auto',
+    '-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);max-height:80vh;overflow-y:auto',
     'scrollbar-width:thin;scrollbar-color:rgba(201,168,76,0.3) transparent',
   ].join(';');
   document.body.appendChild(dd);
@@ -2001,7 +2090,7 @@ function buildTransportButtons() {
 
   // Build a toggle button for a TRANSPORT_LAYERS tile/vector overlay. Reused by the
   // Explore dropdown for the nature/hazard overlays (national-park borders, wildfires)
-  // that were previously — incorrectly — filed under "Transport".
+  // that were previously, incorrectly, filed under "Transport".
   function mkTransportBtn(key) {
     const def = TRANSPORT_LAYERS[key];
     const btn = document.createElement('button');
@@ -2022,11 +2111,11 @@ function buildTransportButtons() {
         } else {
           if (!def.layer) {
             if (key === 'wildfires') {
-              // NASA GIBS WMTS — VIIRS Suomi-NPP thermal anomaly detections.
+              // NASA GIBS WMTS: VIIRS Suomi-NPP thermal anomaly detections.
               // Layer name changed from retired VIIRS_SNPP_Fires_375m to current
               // VIIRS_SNPP_Thermal_Anomalies_375m_All (verified 2026-06-02 via GetCapabilities).
               // TileMatrixSet for this layer is GoogleMapsCompatible_Level8 (max zoom 8).
-              // 404 responses are expected for tiles with no fire detections — Leaflet
+              // 404 responses are expected for tiles with no fire detections: Leaflet
               // silently skips missing tiles, so the overlay remains transparent over
               // calm areas and only lights up red where hotspots are detected.
               const d  = new Date(); d.setUTCDate(d.getUTCDate() - 1);
@@ -2176,7 +2265,7 @@ function getRating(arr) {
 // Per-layer rating for a single country (0=best … 3=worst, null if no data for
 // that layer). SINGLE SOURCE OF TRUTH: getCountryRating aggregates these with
 // worst-case (Math.max), and the multi-layer glyph overlay renders one chip per
-// layer from the very same values — so the choropleth fill and the glyph chips
+// layer from the very same values, so the choropleth fill and the glyph chips
 // can never disagree.
 function countryLayerRating(iso2, lk) {
   const d = CD[iso2];
@@ -2253,7 +2342,7 @@ function _cdA1(code) {
 
 // Like getCountryRating but checks CD_A1[subCode] first for province-specific
 // data, then falls back to CD[parentIso2] for any layer not overridden.
-// Uses worst-case aggregation (Math.max) — same rationale as getCountryRating.
+// Uses worst-case aggregation (Math.max): same rationale as getCountryRating.
 function getAdmin1Rating(subCode, parentIso2) {
   const d1 = subCode ? _cdA1(subCode) : null;
   const d2 = CD[parentIso2];
@@ -2261,7 +2350,7 @@ function getAdmin1Rating(subCode, parentIso2) {
   const layers = [...activeLayers];
   if (layers.length === 0) return null;
   const ratings = layers.map(lk => {
-    // Explicit CD_A1 overrides outrank the country scalar tables — a province
+    // Explicit CD_A1 overrides outrank the country scalar tables: a province
     // entry only carries a layer when it meaningfully differs from the parent
     // (e.g. Sulu safety:3 inside an otherwise-moderate Philippines).
     const _ov = v => Array.isArray(v) ? getRating(v) : v;
@@ -2322,7 +2411,7 @@ function getAdmin1Rating(subCode, parentIso2) {
 // Returns true when the selected passport nationality is explicitly banned from
 // entering iso2 (VISA_DATA entry type === 'banned').  Used by getCountryStyle
 // to render entry-denied countries with a distinct black + red-border visual so
-// they are unmistakable at world zoom — not just dark red like "visa required."
+// they are unmistakable at world zoom, not just dark red like "visa required."
 function isBannedEntry(iso2) {
   if (!selectedNationality) return false;
   if (!(activeLayers.has('visa') || activeLayers.has('strength'))) return false;
@@ -2342,7 +2431,7 @@ function getCountryStyle(iso2, hover) {
     return { fillColor: '#000', fillOpacity: 0, color: 'rgba(201,168,76,0.04)', weight: 0.3 };
   }
 
-  // Banned entry: near-black fill + red dashed border — visually unmistakable
+  // Banned entry: near-black fill + red dashed border: visually unmistakable
   if (isBannedEntry(iso2)) {
     return {
       fillColor:   '#1a0000',
@@ -2483,7 +2572,7 @@ function getAdmin2Style(shapeID, parentAdmin1Code, iso2, hover) {
 // Marker-icon cache: visual signature -> shared L.divIcon. The expensive part of a
 // marker is the per-call canvas draw + synchronous toDataURL() PNG encode; many
 // cities share the same layer/rating/size, so caching turns ~290 encodes per
-// refresh into a handful — the single biggest win for layer/month/passport speed.
+// refresh into a handful: the single biggest win for layer/month/passport speed.
 var _markerIconCache = {};
 
 function makeMarkerIcon(city, zoom) {
@@ -2492,7 +2581,7 @@ function makeMarkerIcon(city, zoom) {
   // n === 0 (no active layer) is intentional: draw a neutral "discovery" dot so
   // notable cities are visible on the clean satellite map before a layer is chosen.
 
-  // Dots shrink as the user zooms in — a city fills a screen at zoom 12+ so
+  // Dots shrink as the user zooms in: a city fills a screen at zoom 12+ so
   // a large dot would obscure it.  At world zoom dots are larger so they are
   // easy to find and click.  Radii are 25% smaller than the original ramp
   // (8/7/6/5/4 → 6/5/4.5/4/3) for a lighter, less cluttered map.
@@ -2501,7 +2590,7 @@ function makeMarkerIcon(city, zoom) {
   const lw = SZ <= 4 ? 1 : 1.5;  // thinner stroke on small markers
 
   // Compute the rating(s) once and build a cache signature. getRating is cheap;
-  // the encode is not — so we key on everything that changes the pixels.
+  // the encode is not, so we key on everything that changes the pixels.
   let sig, ratings = null;
   if (n === 0) {
     sig = 'n0:' + SZ;
@@ -2521,7 +2610,7 @@ function makeMarkerIcon(city, zoom) {
   const cx = SZ, cy = SZ, r = SZ - lw;
 
   if (n === 0) {
-    // Clean-open discovery marker — a luminous parchment dot with a gold ring
+    // Clean-open discovery marker: a luminous parchment dot with a gold ring
     // and a dark pip, so it reads as a place pin without implying any score.
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(232,213,163,0.82)'; ctx.fill();
@@ -2620,7 +2709,7 @@ function buildTerritoryTooltip(id, name, type, adminIso) {
   const dataId = CD[id] ? id : (adminIso && CD[adminIso] ? adminIso : null);
   const rows = dataId
     ? buildLayerRows(CD[dataId], {iso2: dataId})
-    : '<div style="color:#5a4a20;font-size:8px;padding:4px 0">Contested — no unified travel data available.</div>';
+    : '<div style="color:#5a4a20;font-size:8px;padding:4px 0">Contested: no unified travel data available.</div>';
   return `<div class="tth">
     <h3 id="tt-name">${name}</h3>
     <div class="ts" id="tt-sub">${sub}</div>
@@ -2632,14 +2721,15 @@ function buildTerritoryTooltip(id, name, type, adminIso) {
 function initPoliticalLayers() {
   if (!_geoData) return;
 
-  // Country border lines — lines only, not interactive
-  borderLinesLayer = L.geoJSON(_geoData, {
+  // Country border lines: lines only, not interactive. Created empty and filled in slices below,
+  // so the 250 extra polygons never run as one long task (see _naAddFeaturesSliced).
+  borderLinesLayer = L.geoJSON(null, {
     pane: 'politicalPane',
     interactive: false,
     style: () => ({ fill: false, color: 'rgba(255,255,255,0.35)', weight: 0.90 }),
   });
 
-  // Territory polygons — Gaza, West Bank, Golan Heights
+  // Territory polygons: Gaza, West Bank, Golan Heights
   const features = TERRITORIES.map(t => ({
     type: 'Feature',
     properties: { id: t.id, name: t.name, type: t.type, adminIso: t.adminIso || null },
@@ -2670,6 +2760,14 @@ function initPoliticalLayers() {
     borderLinesLayer.addTo(map);
     territoryLayerGroup.addTo(map);
   }
+
+  // Build the border lines in the background. They are decoration (not click targets), so boot
+  // does not wait for them. Their paths land after the territory polygons in the SVG, which would
+  // draw the lines over the territory fills; once the last one exists, restore the original
+  // stacking (territories on top, exactly as when the lines were built first).
+  _naAddFeaturesSliced(borderLinesLayer, _geoData.features).then(function () {
+    if (map && map.hasLayer(territoryLayerGroup)) territoryLayerGroup.eachLayer(function (l) { l.bringToFront(); });
+  }).catch(function (e) { console.warn('Border lines unavailable:', e && e.message); });
 }
 
 function renderPoliticalLayers() {
@@ -2687,16 +2785,86 @@ function renderPoliticalLayers() {
   }
 }
 
+// ─── Time-slicing helpers (first-load main-thread cost) ───────────────────────
+// The country GeoJSON is about 190 000 vertices. Parsing it and building two Leaflet polygon layers
+// from it (the choropleth and the political borders) used to run as ONE task: about 0.6 s on a
+// laptop and 1.5 to 2.3 s on a phone-class CPU, during which taps, scrolling and tile painting all
+// waited. The helpers below cut that work into slices of a few milliseconds. The end state is
+// identical (same features, same order, same styles); only the moment each polygon appears differs.
+
+// Let the browser run input, paint and tile decoding, then resume. scheduler.yield() keeps the
+// continuation's priority where supported. The fallback is a posted message rather than
+// setTimeout(0): timers are clamped to 4 ms once nested, and to 1 s in a background tab, which
+// would stretch the build out; a posted message is neither.
+function _naYield() {
+  if (typeof scheduler !== 'undefined' && scheduler && typeof scheduler.yield === 'function') return scheduler.yield();
+  return new Promise(function (resolve) {
+    if (typeof MessageChannel === 'function') {
+      var ch = new MessageChannel();
+      ch.port1.onmessage = function () { ch.port1.onmessage = null; resolve(); };
+      ch.port2.postMessage(0);
+    } else {
+      setTimeout(resolve, 0);
+    }
+  });
+}
+const NA_SLICE_MS = 10;   // work budget per slice: well under the 50 ms long-task threshold
+
+// Add GeoJSON features to a layer group one at a time, yielding whenever a slice has used its budget.
+// Behaves like L.geoJSON(featureCollection) followed by addTo(map), except that the group may
+// already be on the map: addData() adds each new polygon to the map itself.
+async function _naAddFeaturesSliced(group, features) {
+  var t0 = performance.now();
+  for (var i = 0; i < features.length; i++) {
+    group.addData(features[i]);
+    if (performance.now() - t0 > NA_SLICE_MS) { await _naYield(); t0 = performance.now(); }
+  }
+}
+
+// Parse a GeoJSON FeatureCollection response without one long task. res.json() parses the whole
+// 3.5 MB body at once. This reads the text, splits it at the feature boundaries and parses a few
+// features per slice, producing the same object. Anything unexpected (other formatting, a split
+// inside a string, a parse error) falls back to one plain JSON.parse of the whole text, so the
+// result can never differ from res.json().
+async function _naParseFeatureCollection(res) {
+  var text = await res.text();
+  var HEAD = '{"type":"FeatureCollection","features":[';
+  var TAIL = ']}';
+  var SEP  = '},{"type":"Feature"';
+  if (text.startsWith(HEAD) && text.endsWith(TAIL)) {
+    try {
+      var features = [];
+      var end = text.length - TAIL.length;
+      var pos = HEAD.length;
+      var t0 = performance.now();
+      while (pos < end) {
+        var next = text.indexOf(SEP, pos);
+        var last = next === -1 || next >= end;
+        features.push(JSON.parse(text.slice(pos, last ? end : next + 1)));
+        if (last) break;
+        pos = next + 2;
+        if (performance.now() - t0 > NA_SLICE_MS) { await _naYield(); t0 = performance.now(); }
+      }
+      if (features.length) return { type: 'FeatureCollection', features: features };
+    } catch (e) { /* fall through to the whole-document parse */ }
+  }
+  return JSON.parse(text);
+}
+
 // ─── Choropleth ───────────────────────────────────────────────────────────────
 async function initChoropleth() {
   let data;
+  // Declared outside the try so the catch can clear them. Cleared only on success, the 5 s
+  // "Loading map data" timer used to fire AFTER a failed fetch and overwrite the "Country data
+  // unavailable" message with a loading message that never resolved.
+  let timeout = null, slowTimer = null;
   try {
-    // Self-hosted in data/countries.geojson — eliminates external CDN dependency.
+    // Self-hosted in data/countries.geojson: eliminates external CDN dependency.
     // Abort after 60 s (generous for slow 3G connections).
     // Show a status message after 5 s so users know why the map has no colours.
     const ctrl    = new AbortController();
-    const timeout = setTimeout(() => ctrl.abort(), 60000);
-    const slowTimer = setTimeout(() => {
+    timeout = setTimeout(() => ctrl.abort(), 60000);
+    slowTimer = setTimeout(() => {
       const st = document.getElementById('map-status');
       if (st) { st.textContent = '⏳ Loading map data… This may take a moment on slower connections.'; st.style.display = 'block'; }
     }, 5000);
@@ -2704,11 +2872,14 @@ async function initChoropleth() {
     clearTimeout(timeout);
     clearTimeout(slowTimer);
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    data = await res.json();
+    data = await _naParseFeatureCollection(res);
   } catch (e) {
-    console.warn('Country GeoJSON unavailable — map will render without choropleth:', e.message);
+    clearTimeout(timeout);
+    clearTimeout(slowTimer);
+    console.warn('Country GeoJSON unavailable: map will render without choropleth:', e.message);
     const st = document.getElementById('map-status');
-    if (st) { st.textContent = '⚠ Country data unavailable — check your connection and reload.'; st.style.display = 'block'; }
+    if (st) { st.textContent = '⚠ Country data unavailable: check your connection and reload.'; st.style.display = 'block'; }
+    _naCountriesSettled();
     return;
   }
   _geoData = data;  // cache for border-lines layer
@@ -2719,7 +2890,10 @@ async function initChoropleth() {
     if (iso2 && iso2 !== '-99') countryNames[iso2] = name;
   });
 
-  geojsonLayer = L.geoJSON(data, {
+  // Built empty and already on the map, then filled in slices (see _naAddFeaturesSliced). Each
+  // polygon's style is computed as it is created, so layers toggled mid-build are honoured, and
+  // renderChoropleth() (called by refresh()) restyles whatever exists at that moment.
+  geojsonLayer = L.geoJSON(null, {
     pane: 'choroplethPane',
     style: feature => {
       const iso2 = getIso2(feature.properties);
@@ -2750,6 +2924,8 @@ async function initChoropleth() {
       });
     },
   }).addTo(map);
+  await _naAddFeaturesSliced(geojsonLayer, data.features);
+  _naCountriesSettled();
 }
 
 function renderChoropleth() {
@@ -2831,7 +3007,7 @@ async function initAdmin1Choropleth() {
 
     // IMPORTANT: only suppress the country-level choropleth polygon for countries
     // that have *explicit* province/state entries in CD_A1.  The Natural Earth
-    // admin-1 file covers ~230 countries — if we add all of them to
+    // admin-1 file covers ~230 countries, if we add all of them to
     // _coveredByAdmin1 the country layer becomes entirely transparent and the map
     // renders as large flat colour blobs (province borders at 0.22 px are
     // invisible at low zoom).  We want province-level detail only where we have
@@ -2855,7 +3031,9 @@ async function initAdmin1Choropleth() {
     });
 
     // Borrow real climate from the cities inside each province (used only where
-    // CD_A1 has no explicit value for a layer). Computed once, before first paint.
+    // CD_A1 has no explicit value for a layer). Computed once, before first paint, so it waits for
+    // the city table (data-cities.js loads after boot; normally it is long since there).
+    await _naWhenCities();
     try {
       const a1cities = (typeof CITIES !== 'undefined')
         ? CITIES.filter(c => c && _coveredByAdmin1.has(c.country)) : [];
@@ -2904,18 +3082,19 @@ async function initAdmin1Choropleth() {
 
     // A view restored directly at county zoom (deep link / saved state) never
     // fires a zoom change, and admin-2 discovery needs admin1ChoroLayer to
-    // exist — so evaluate it once here, now that the layer is on the map.
+    // exist, so evaluate it once here, now that the layer is on the map.
     if (map.getZoom() >= 6) onZoomAdmin2();
 
   } catch (e) {
-    console.warn('Admin-1 choropleth unavailable — falling back to country level:', e.message);
+    console.warn('Admin-1 choropleth unavailable: falling back to country level:', e.message);
   }
+  _naRegionsAdmin1Settled();   // visitor region pins wait for the polygons; a no-op while NA_VISITORS_REGIONS is false
 }
 
 // ─── Admin-2 Choropleth (county/municipality level) ───────────────────────────
 // Self-hosted GeoJSON files live in data/admin2/{ISO3}_ADM2_simplified.geojson.
 // Files are fetched per-country on demand when the user zooms to level 6+.
-// geoBoundaries CC-BY 4.0 — see data/admin2/README.md for attribution and
+// geoBoundaries CC-BY 4.0: see data/admin2/README.md for attribution and
 // instructions on downloading/refreshing the source files.
 
 async function loadAdmin2Country(iso2) {
@@ -2932,6 +3111,9 @@ async function loadAdmin2Country(iso2) {
     const res = await fetch(`data/admin2/${iso3}_ADM2_simplified.geojson`);
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const geojson = await res.json();
+    // The county climate below derives from the city table (data-cities.js loads after boot):
+    // wait for it before publishing the file, so the cache entry still reads as in flight.
+    await _naWhenCities();
     _admin2Cache[iso2] = geojson;
     if (statusEl) statusEl.style.display = 'none';
 
@@ -3001,7 +3183,7 @@ function getVisibleAdmin1Countries(bounds) {
       // Antimeridian-spanning features (Alaska 359°, Chukotka 360°) have
       // degenerate world-wide bounds that intersect EVERY viewport, which
       // made the multi-MB USA/RUS county files download on any county zoom
-      // anywhere on Earth. Skip them — the US/RU stay discoverable through
+      // anywhere on Earth. Skip them: the US/RU stay discoverable through
       // every one of their other admin-1 features.
       if (b.getEast() - b.getWest() > 180) return;
       if (bounds.intersects(b)) visible.add(iso2);
@@ -3044,7 +3226,7 @@ function onZoomAdmin2() {
 
   visible.forEach(iso2 => {
     if (!(iso2 in _admin2Cache)) {
-      loadAdmin2Country(iso2);   // async — adds to map when fetch completes
+      loadAdmin2Country(iso2);   // async: adds to map when fetch completes
     } else if (_admin2Cache[iso2] && _admin2Layers[iso2] && !map.hasLayer(_admin2Layers[iso2])) {
       _admin2Layers[iso2].addTo(map);
       _coveredByAdmin2.add(iso2);
@@ -3061,7 +3243,7 @@ function onZoomAdmin2() {
 }
 
 // ─── City Markers ─────────────────────────────────────────────────────────────
-// Country capitals only — computed once from COUNTRY_CAPITALS (ISO-2 → capital
+// Country capitals only: computed once from COUNTRY_CAPITALS (ISO-2 → capital
 // name) by matching against the CITIES list. Used for the first zoom tier.
 let _capitalCitiesCache = null;
 function _capitalCities() {
@@ -3091,6 +3273,8 @@ function renderCityMarkers() {
     }
     return;
   }
+  // Table not loaded yet (data-cities.js arrives after boot): ask for it; _naCitiesArrived re-runs this.
+  if (!_naCitiesDone) { _naEnsureCities(); return; }
   const list = zoom < 5 ? _capitalCities() : CITIES;
   // Viewport-gated like the glyph clusters: only cities inside the padded
   // bounds get DOM markers; the debounced moveend handler fills in newly
@@ -3133,8 +3317,8 @@ function renderCityMarkers() {
 // The signature multi-layer visualization. With ONE active layer the area is
 // filled with that layer's score colour (handled in getCountryStyle). With TWO
 // OR MORE active layers the fill drops to a faint worst-case wash and each layer
-// is rendered as its own "enamel chip" — the layer's symbol on an opaque,
-// score-coloured rounded chip with a dark-inner / gold-outer double stroke —
+// is rendered as its own "enamel chip": the layer's symbol on an opaque,
+// score-coloured rounded chip with a dark-inner / gold-outer double stroke,
 // clustered at the country centroid, so several layers read individually in the
 // same space. Reveal-by-zoom keeps the world view calm; chips appear on zoom-in.
 var layerGlyphMarkers = [];
@@ -3304,14 +3488,14 @@ out body;`;
       const res  = await fetch('https://overpass-api.de/api/interpreter', {
         method: 'POST',
         body: 'data=' + encodeURIComponent(query),
-        signal: AbortSignal.timeout(22000),
+        signal: na_timeoutSignal(22000),
       });
       if (!res.ok) return;
       const json = await res.json();
       const elements = (json.elements || []).filter(el => el.lat && el.lon);
       _borderPoiCache[key] = elements;
       if (showBorders) _placeBorderPois(elements);
-    } catch(_) { /* network error — silently skip, user can pan to retry */ }
+    } catch(_) { /* network error: silently skip, user can pan to retry */ }
   }, 400);
 }
 
@@ -3417,7 +3601,7 @@ function renderBeachMarkers() {
 let eventMarkers = [];
 function renderEventMarkers() {
   // On-map seasonal-event emoji icons (e.g. rain over India, a guitar over London)
-  // are disabled by design — they cluttered the map. The event details still appear
+  // are disabled by design: they cluttered the map. The event details still appear
   // as text inside the country/city dossier. Clear any existing markers and stop.
   eventMarkers.forEach(m => m.remove());
   eventMarkers = [];
@@ -3460,8 +3644,8 @@ function buildBeachTooltip(beach) {
     'naturist': 'Naturist / Fully nude',
     'clothing-required': 'Covered clothing required',
   };
-  const dc = dcMap[beach.dresscode] || beach.dresscode || '—';
-  const fac = beach.facilities || '—';
+  const dc = dcMap[beach.dresscode] || beach.dresscode || 'n/a';
+  const fac = beach.facilities || 'n/a';
   const note = beach.note ? `<div class="ttdesc" style="margin-top:4px">${beach.note}</div>` : '';
   return `<div class="tth">
     <h3 id="tt-name">${beach.name}</h3>
@@ -3474,7 +3658,7 @@ function buildBeachTooltip(beach) {
       <div class="tti">
         <div class="ttln">Status</div>
         <div class="ttrat" style="color:${scol}">${(beach.status || 'open').toUpperCase()}</div>
-        <div class="ttdesc">Best season: ${beach.season || '—'}</div>
+        <div class="ttdesc">Best season: ${beach.season || 'n/a'}</div>
       </div>
     </div>
     <div class="ttr">
@@ -3526,7 +3710,7 @@ async function _fetchAndRenderBeaches() {
     if (activeLayers.has('beaches') && map.getZoom() >= 7) _renderBeachCircles(elements);
     if (st) st.style.display = 'none';
   } catch(err) {
-    const msg = err.message === 'Rate limit' ? '⚠ Rate limit — wait a moment and pan to retry' : '⚠ Beach data unavailable';
+    const msg = err.message === 'Rate limit' ? '⚠ Rate limit: wait a moment and pan to retry' : '⚠ Beach data unavailable';
     if (st) { st.textContent = msg; st.style.display = 'block'; setTimeout(() => { st.style.display = 'none'; }, 4000); }
   }
 }
@@ -3572,7 +3756,7 @@ function _buildOsmBeachTooltip(t) {
   return `<div class="tth">
     <h3 id="tt-name">${_esc(t.name || 'Beach')}</h3>
     <div class="ts" id="tt-sub">${_esc(t['addr:country'] || '')}</div>
-    <div class="tm" id="tt-period">PUBLIC BEACH — OSM</div>
+    <div class="tm" id="tt-period">PUBLIC BEACH: OSM</div>
   </div><div class="ttb" id="tt-body">${fields || '<div style="color:var(--dim);font-size:8px;padding:4px 0">No additional OSM data for this beach.</div>'}</div>`;
 }
 
@@ -3600,7 +3784,7 @@ function _refreshLinkedCamping() {
 
 async function _fetchAndRenderPOI(key, forceRender) {
   const def = POI_LAYERS[key];
-  // forceRender bypasses the active check — used when a linked layer (trails/parks)
+  // forceRender bypasses the active check: used when a linked layer (trails/parks)
   // auto-activates camping without the camping button being toggled on.
   if (!def || (!def.active && !forceRender) || !map) return;
   const zoom = map.getZoom();
@@ -3658,7 +3842,7 @@ async function _fetchAndRenderPOI(key, forceRender) {
     if (def.active && map.getZoom() >= def.minZoom) _renderPOICircles(key, elements);
     if (st) st.style.display = 'none';
   } catch(err) {
-    const msg = err.message === 'Rate limit' ? `⚠ Rate limit — wait and pan to retry` : `⚠ ${def.label} data unavailable`;
+    const msg = err.message === 'Rate limit' ? `⚠ Rate limit: wait and pan to retry` : `⚠ ${def.label} data unavailable`;
     if (st) { st.textContent = msg; st.style.display = 'block'; setTimeout(() => { st.style.display = 'none'; }, 4000); }
   }
 }
@@ -3740,7 +3924,7 @@ function _buildCampingTooltip(t) {
   return `<div class="tth">
     <h3 id="tt-name">${_esc(t.name || 'Camp Site')}</h3>
     <div class="ts" id="tt-sub">${_esc(t.operator || '')}</div>
-    <div class="tm" id="tt-period">CAMPING — OSM</div>
+    <div class="tm" id="tt-period">CAMPING: OSM</div>
   </div><div class="ttb" id="tt-body">${fields || '<div style="color:var(--dim);font-size:8px;padding:4px 0">No additional OSM data for this campsite.</div>'}</div>`;
 }
 
@@ -3757,7 +3941,7 @@ function _buildParkTooltip(t) {
   return `<div class="tth">
     <h3 id="tt-name">${_esc(t.name || 'Protected Area')}</h3>
     <div class="ts" id="tt-sub">${_esc(t.operator || '')}</div>
-    <div class="tm" id="tt-period">${_esc(kind.toUpperCase())} — OSM</div>
+    <div class="tm" id="tt-period">${_esc(kind.toUpperCase())}: OSM</div>
   </div><div class="ttb" id="tt-body">${fields || '<div style="color:var(--dim);font-size:8px;padding:4px 0">No additional OSM data for this area.</div>'}</div>`;
 }
 
@@ -3792,7 +3976,7 @@ function _buildViewpointTooltip(t) {
   return `<div class="tth">
     <h3 id="tt-name">${_esc(t.name || 'Viewpoint')}</h3>
     <div class="ts" id="tt-sub">${_esc(t['addr:city'] || t.loc_name || '')}</div>
-    <div class="tm" id="tt-period">VIEWPOINT — OSM</div>
+    <div class="tm" id="tt-period">VIEWPOINT: OSM</div>
   </div>
   <div class="ttb" id="tt-body">
     ${fields || '<div style="color:var(--dim);font-size:8px;padding:4px 0">No additional OSM data for this viewpoint.</div>'}
@@ -3815,7 +3999,7 @@ function _buildClimbingTooltip(t) {
   return `<div class="tth">
     <h3 id="tt-name">${_esc(t.name || 'Climbing Area')}</h3>
     <div class="ts" id="tt-sub">${_esc(t.operator || t['addr:city'] || '')}</div>
-    <div class="tm" id="tt-period">🧗 ROCK CLIMBING — OSM</div>
+    <div class="tm" id="tt-period">🧗 ROCK CLIMBING: OSM</div>
   </div><div class="ttb" id="tt-body">${fields || '<div style="color:var(--dim);font-size:8px;padding:4px 0">No additional OSM data for this site.</div>'}</div>`;
 }
 
@@ -3833,7 +4017,7 @@ function _buildHotspringTooltip(t) {
   return `<div class="tth">
     <h3 id="tt-name">${_esc(t.name || 'Hot Spring')}</h3>
     <div class="ts" id="tt-sub">${_esc(t.operator || t['addr:city'] || '')}</div>
-    <div class="tm" id="tt-period">♨ HOT SPRING — OSM</div>
+    <div class="tm" id="tt-period">♨ HOT SPRING: OSM</div>
   </div><div class="ttb" id="tt-body">${fields || '<div style="color:var(--dim);font-size:8px;padding:4px 0">No additional OSM data for this spring.</div>'}</div>`;
 }
 
@@ -3852,28 +4036,28 @@ function _buildAirportTooltip(t) {
   return `<div class="tth">
     <h3 id="tt-name">${_esc(t.name || 'Airport')}</h3>
     <div class="ts" id="tt-sub">${t.iata ? '✈ ' + _esc(t.iata) : ''} ${_esc(t['addr:city'] || '')}</div>
-    <div class="tm" id="tt-period">AIRPORT — OSM</div>
+    <div class="tm" id="tt-period">AIRPORT: OSM</div>
   </div><div class="ttb" id="tt-body">${fields || '<div style="color:var(--dim);font-size:8px;padding:4px 0">No additional OSM data for this airport.</div>'}</div>`;
 }
 
 function _buildBirdwatchingTooltip(t) {
   const row = (lbl, val) => val ? `<div class="ttr"><div class="tti"><div class="ttln">${lbl}</div><div class="ttrat">${_esc(val)}</div></div></div>` : '';
   const fields = [row('Species',t['species']||t['bird_species']||''),row('Habitat',t['habitat']||t['natural']||''),row('Access',t.access||''),row('Fee',t.fee||''),row('Hours',t['opening_hours']||'')].join('');
-  return `<div class="tth"><h3 id="tt-name">${_esc(t.name||'Bird Watching Site')}</h3><div class="ts" id="tt-sub">${_esc(t.operator||t['addr:city']||'')}</div><div class="tm" id="tt-period">🐦 BIRD WATCHING — OSM</div></div><div class="ttb" id="tt-body">${fields||'<div style="color:var(--dim);font-size:8px;padding:4px 0">No additional data for this site.</div>'}</div>`;
+  return `<div class="tth"><h3 id="tt-name">${_esc(t.name||'Bird Watching Site')}</h3><div class="ts" id="tt-sub">${_esc(t.operator||t['addr:city']||'')}</div><div class="tm" id="tt-period">🐦 BIRD WATCHING: OSM</div></div><div class="ttb" id="tt-body">${fields||'<div style="color:var(--dim);font-size:8px;padding:4px 0">No additional data for this site.</div>'}</div>`;
 }
 function _buildSurfingTooltip(t) {
   const row = (lbl, val) => val ? `<div class="ttr"><div class="tti"><div class="ttln">${lbl}</div><div class="ttrat">${_esc(val)}</div></div></div>` : '';
   const fields = [row('Break Type',t['surfing:break_type']||t['wave_type']||''),row('Difficulty',t['surfing:difficulty']||t['difficulty']||''),row('Best Season',t['surfing:season']||t['opening_hours']||''),row('Access',t.access||''),row('Fee',t.fee||'')].join('');
-  return `<div class="tth"><h3 id="tt-name">${_esc(t.name||'Surf Spot')}</h3><div class="ts" id="tt-sub">${_esc(t.operator||t['addr:city']||'')}</div><div class="tm" id="tt-period">🏄 SURF SPOT — OSM</div></div><div class="ttb" id="tt-body">${fields||'<div style="color:var(--dim);font-size:8px;padding:4px 0">No additional data.</div>'}</div>`;
+  return `<div class="tth"><h3 id="tt-name">${_esc(t.name||'Surf Spot')}</h3><div class="ts" id="tt-sub">${_esc(t.operator||t['addr:city']||'')}</div><div class="tm" id="tt-period">🏄 SURF SPOT: OSM</div></div><div class="ttb" id="tt-body">${fields||'<div style="color:var(--dim);font-size:8px;padding:4px 0">No additional data.</div>'}</div>`;
 }
 function _buildDivingTooltip(t) {
   const row = (lbl, val) => val ? `<div class="ttr"><div class="tti"><div class="ttln">${lbl}</div><div class="ttrat">${_esc(val)}</div></div></div>` : '';
   const fields = [row('Sport',t.sport||t.leisure||''),row('Depth',t['diving:depth']||t['max_depth']||''),row('Visibility',t['diving:visibility']||''),row('Cert.',t['diving:certification']||''),row('Access',t.access||''),row('Fee',t.fee||'')].join('');
-  return `<div class="tth"><h3 id="tt-name">${_esc(t.name||'Dive Site')}</h3><div class="ts" id="tt-sub">${_esc(t.operator||t['addr:city']||'')}</div><div class="tm" id="tt-period">🤿 DIVE / SNORKEL — OSM</div></div><div class="ttb" id="tt-body">${fields||'<div style="color:var(--dim);font-size:8px;padding:4px 0">No additional data.</div>'}</div>`;
+  return `<div class="tth"><h3 id="tt-name">${_esc(t.name||'Dive Site')}</h3><div class="ts" id="tt-sub">${_esc(t.operator||t['addr:city']||'')}</div><div class="tm" id="tt-period">🤿 DIVE / SNORKEL: OSM</div></div><div class="ttb" id="tt-body">${fields||'<div style="color:var(--dim);font-size:8px;padding:4px 0">No additional data.</div>'}</div>`;
 }
 function _buildAttractionsTooltip(t) {
   const row = (lbl, val) => val ? `<div class="ttr"><div class="tti"><div class="ttln">${lbl}</div><div class="ttrat">${_esc(val)}</div></div></div>` : '';  const fields = [row('Type',t.tourism||t.historic||''),row('Hours',t.opening_hours||''),row('Fee',t.fee||''),_websiteRow(t.website||t['contact:website'])].join('');
-  return `<div class="tth"><h3 id="tt-name">${_esc(t.name||'Attraction')}</h3><div class="ts" id="tt-sub">${_esc(t.operator||t['addr:city']||'')}</div><div class="tm" id="tt-period">⭐ ATTRACTION — OSM</div></div><div class="ttb" id="tt-body">${fields||'<div style="color:var(--dim);font-size:8px;padding:4px 0">No additional data.</div>'}</div>`;
+  return `<div class="tth"><h3 id="tt-name">${_esc(t.name||'Attraction')}</h3><div class="ts" id="tt-sub">${_esc(t.operator||t['addr:city']||'')}</div><div class="tm" id="tt-period">⭐ ATTRACTION: OSM</div></div><div class="ttb" id="tt-body">${fields||'<div style="color:var(--dim);font-size:8px;padding:4px 0">No additional data.</div>'}</div>`;
 }
 
 function _buildHospitalsTooltip(t) {
@@ -3967,7 +4151,7 @@ function _buildTippingTooltip(iso2) {
           tipVal = String(ind);
         }
       } else {
-        tipVal = "—";
+        tipVal = "n/a";
       }
       gridCells += '<div class="tt-tip-industry-cell">'
         + '<span class="tt-tip-ind-icon">' + _esc(icon) + '</span>'
@@ -3983,7 +4167,7 @@ function _buildTippingTooltip(iso2) {
     if (detail && detail.serviceCharge === true) {
       scNotice = '<div class="tt-tip-sc-notice">'
         + '<span class="tt-tip-sc-icon">!</span>'
-        + '<span class="tt-tip-sc-text">Service charge may be included — check before tipping.</span>'
+        + '<span class="tt-tip-sc-text">Service charge may be included: check before tipping.</span>'
         + '</div>';
     }
 
@@ -3994,7 +4178,7 @@ function _buildTippingTooltip(iso2) {
       quickTipBox = '<div class="tt-tip-quicktip">' + _esc(quickTipText) + '</div>';
     }
 
-    // Tip calculator — uses restaurant tip pct if available
+    // Tip calculator: uses restaurant tip pct if available
     var calcPct = 0;
     if (industries.restaurant != null && typeof industries.restaurant === "object" && industries.restaurant !== null) {
       var rval = industries.restaurant.tip || industries.restaurant.pct || industries.restaurant.amount || "";
@@ -4009,13 +4193,7 @@ function _buildTippingTooltip(iso2) {
     var calculator = '<div class="tt-tip-calc">'
       + '<span class="tt-tip-calc-label">Tip calc (' + calcPct + '%):</span>'
       + '<input class="tt-tip-calc-input" type="number" min="0" step="0.01" placeholder="Bill amount"'
-      + ' oninput="(function(el){'
-      +   'var bill=parseFloat(el.value);'
-      +   'var res=document.getElementById(\'' + calcId + '\');'
-      +   'if(!res)return;'
-      +   'if(isNaN(bill)||bill<=0){res.textContent=\'\';return;}'
-      +   'res.textContent=\'Tip: \'+(bill*' + calcPct + '/100).toFixed(2);'
-      + '})(this)">'
+      + ' data-na-input="tipcalc" data-na-target="' + calcId + '" data-na-pct="' + calcPct + '">'
       + '<span class="tt-tip-calc-result" id="' + calcId + '"></span>'
       + '</div>';
 
@@ -4061,9 +4239,9 @@ var _intelCache = {};
 
 async function _getCountryIntelligence(iso2, countryName) {
   if (_intelCache[iso2]) return _intelCache[iso2];
-  var cached = sessionStorage.getItem("na_intel_" + iso2);
+  var cached = NA_SS.getItem("na_intel_" + iso2);
   if (cached) { try { var r = JSON.parse(cached); _intelCache[iso2]=r; return r; } catch(e){} }
-  var apiKey = sessionStorage.getItem("na_api_key");
+  var apiKey = NA_SS.getItem("na_api_key");
   if (!apiKey) return null;
   try {
     var resp = await fetch("https://api.anthropic.com/v1/messages", {
@@ -4077,7 +4255,7 @@ async function _getCountryIntelligence(iso2, countryName) {
       body: JSON.stringify({
         model: "claude-haiku-4-5",
         max_tokens: 600,
-        system: "You are a travel intelligence analyst. Be factual, neutral, and apolitical: do not take sides on disputed territories, sovereignty claims, or political conflicts — describe any contested topic in neutral terms. Never invent emergency numbers, visa rules, prices, or safety ratings; if unsure, stay general. Respond ONLY with a JSON object, no markdown fences.",
+        system: "You are a travel intelligence analyst. Be factual, neutral, and apolitical: do not take sides on disputed territories, sovereignty claims, or political conflicts: describe any contested topic in neutral terms. Never invent emergency numbers, visa rules, prices, or safety ratings; if unsure, stay general. Respond ONLY with a JSON object, no markdown fences.",
         messages: [{ role: "user", content: "Travel intelligence brief for " + countryName + " (ISO: " + iso2 + "). Return JSON with keys: origin (2 sentences on how/when the nation formed and what shapes it today), character (2 sentences on national identity and what surprises visitors), complexity (1 honest sentence about a tension a visitor should know), bestFor (array of 3 strings: what this country is uniquely best for), notKnown (1 sentence on what locals are proud of that outsiders rarely know)." }]
       })
     });
@@ -4087,13 +4265,13 @@ async function _getCountryIntelligence(iso2, countryName) {
     if (!text) return null;
     var json = JSON.parse(text.replace(/^```json\n?/,"").replace(/\n?```$/,""));
     _intelCache[iso2] = json;
-    sessionStorage.setItem("na_intel_" + iso2, JSON.stringify(json));
+    NA_SS.setItem("na_intel_" + iso2, JSON.stringify(json));
     return json;
   } catch(e) { return null; }
 }
 
 // Render a country intelligence brief. Prefers the static, pre-generated
-// dataset (COUNTRY_INTEL) so it works for everyone — offline, instantly, with no
+// dataset (COUNTRY_INTEL) so it works for everyone: offline, instantly, with no
 // API key. If a personal key is configured, a fresh live brief replaces it.
 function _renderIntelHTML(intel, containerEl, isLive) {
   if (!intel || !containerEl) return;
@@ -4114,6 +4292,8 @@ function _renderIntelHTML(intel, containerEl, isLive) {
 function _renderCountryIntel(iso2, countryName, containerEl) {
   if (!containerEl) return;
   var stat = (typeof COUNTRY_INTEL !== 'undefined' && COUNTRY_INTEL[iso2]) ? COUNTRY_INTEL[iso2] : null;
+  // Table not loaded yet (data-detail.js arrives after boot): keep "loading"; _naDetailArrived refills.
+  var pending = (typeof COUNTRY_INTEL === 'undefined');
   if (stat) {
     _renderIntelHTML(stat, containerEl);
   } else {
@@ -4121,13 +4301,13 @@ function _renderCountryIntel(iso2, countryName, containerEl) {
   }
   // Optional live enhancement when a personal API key is configured in session.
   var apiKey = null;
-  try { apiKey = sessionStorage.getItem('na_api_key'); } catch (_e) {}
+  try { apiKey = NA_SS.getItem('na_api_key'); } catch (_e) {}
   if (apiKey) {
     _getCountryIntelligence(iso2, countryName).then(function (live) {
       if (live) _renderIntelHTML(live, containerEl, true);
-      else if (!stat) containerEl.innerHTML = '<div class="intel-error">' + _esc(_t('common.noData')) + '</div>';
+      else if (!stat && !pending) containerEl.innerHTML = '<div class="intel-error">' + _esc(_t('common.noData')) + '</div>';
     });
-  } else if (!stat) {
+  } else if (!stat && !pending) {
     containerEl.innerHTML = '<div class="intel-error">' + _esc(_t('common.noData')) + '</div>';
   }
 }
@@ -4206,7 +4386,7 @@ function _buildRailStopTooltip(t) {
   return `<div class="tth">
     <h3>🚉 ${_esc(t.name || t['name:en'] || 'Station')}</h3>
     <div class="ts">${_esc(type.toUpperCase())}</div>
-    <div class="tm">RAIL STOP — OSM</div>
+    <div class="tm">RAIL STOP: OSM</div>
   </div><div class="ttb">${fields || '<div style="color:#888;font-size:9px;padding:4px 0">No additional data for this stop.</div>'}</div>`;
 }
 
@@ -4248,7 +4428,7 @@ async function _fetchAndRenderParkBorders() {
     if (TRANSPORT_LAYERS.natparks.active) _renderParkBorderVectors(els);
     if (st) st.style.display = 'none';
   } catch (err) {
-    const msg = err.message === 'Rate limit' ? '⚠ Rate limit — wait and pan to retry' : '⚠ Park boundary data unavailable';
+    const msg = err.message === 'Rate limit' ? '⚠ Rate limit: wait and pan to retry' : '⚠ Park boundary data unavailable';
     if (st) { st.textContent = msg; st.style.display = 'block'; setTimeout(() => { st.style.display = 'none'; }, 4000); }
   }
 }
@@ -4336,7 +4516,7 @@ async function _fetchAndRenderRoads() {
       if (TRANSPORT_LAYERS.roads.active) _renderRoadVectors(ways);
       if (st) st.style.display = 'none';
     } catch (err) {
-      const msg = err.message === 'Rate limit' ? '⚠ Rate limit — wait a moment and pan' : '⚠ Roads data unavailable';
+      const msg = err.message === 'Rate limit' ? '⚠ Rate limit: wait a moment and pan' : '⚠ Roads data unavailable';
       if (st) { st.textContent = msg; st.style.display = 'block'; setTimeout(() => { st.style.display = 'none'; }, 4000); }
     }
   }, 350);
@@ -4372,7 +4552,7 @@ function _renderRoadVectors(ways) {
       const html  = `<div class="tth">
         <h3 id="tt-name">${name}</h3>
         <div class="ts" id="tt-sub">${_esc(hw.replace(/_/g,' ').toUpperCase())}${ref}</div>
-        <div class="tm" id="tt-period">ROAD — OSM</div>
+        <div class="tm" id="tt-period">ROAD: OSM</div>
       </div><div class="ttb" id="tt-body">
         <div class="ttr"><div class="ttstrip" style="background:${color}"></div><div class="tti">
           <div class="ttln">ROUTE</div>
@@ -4388,7 +4568,7 @@ function _renderRoadVectors(ways) {
   });
 }
 
-// ─── Road Click Info (legacy — kept for map-click fallback on road tiles) ────
+// ─── Road Click Info (legacy: kept for map-click fallback on road tiles) ────
 // Queries Overpass for named roads and highway refs near the click point.
 
 async function fetchRoadInfo(lat, lng) {
@@ -4400,8 +4580,8 @@ async function fetchRoadInfo(lat, lng) {
     const ways = (data.elements || []);
 
     if (ways.length === 0) {
-      return `<div class="tth"><h3>🛣 No Road Found</h3><div class="ts">ROADS — OSM</div><div class="tm">Try clicking on a highlighted road</div></div>
-        <div class="ttb"><div style="color:#888;font-size:9px">No named road within 250 m. The overlay shows all road classes — click directly on a coloured road line for data.</div></div>`;
+      return `<div class="tth"><h3>🛣 No Road Found</h3><div class="ts">ROADS: OSM</div><div class="tm">Try clicking on a highlighted road</div></div>
+        <div class="ttb"><div style="color:#888;font-size:9px">No named road within 250 m. The overlay shows all road classes: click directly on a coloured road line for data.</div></div>`;
     }
 
     const HW_COLOR = {
@@ -4428,7 +4608,7 @@ async function fetchRoadInfo(lat, lng) {
 
     return `<div class="tth">
       <h3>🛣 Roads</h3>
-      <div class="ts">ROADS — OSM</div>
+      <div class="ts">ROADS: OSM</div>
       <div class="tm">Within 250 m of click point</div>
     </div><div class="ttb">${rows}</div>`;
 
@@ -4443,7 +4623,7 @@ function initClimateZones() {
   if (typeof CLIMATE_ZONES === 'undefined' || !CLIMATE_ZONES.length) return;
   // Dedicated SVG renderer in climatePane (z-index 290) so climate zones render
   // below the country / admin-1 choropleth (choroplethPane, z-index 300).
-  // CSS blur is applied to the climatePane container only — country borders stay crisp.
+  // CSS blur is applied to the climatePane container only: country borders stay crisp.
   _climateRenderer = L.svg({ pane: 'climatePane' });
   climateZoneLayer = L.geoJSON(
     {
@@ -4476,7 +4656,7 @@ function styleClimateZone(props) {
   if (v === null) return { fillOpacity: 0, opacity: 0, weight: 0 };
   return {
     fillColor: RC[Math.min(3, Math.max(0, v))],
-    // Lower opacity — climate zones are background texture below choropleth fill
+    // Lower opacity: climate zones are background texture below choropleth fill
     fillOpacity: 0.28,
     color: 'rgba(0,0,0,0)',
     opacity: 0,
@@ -4494,7 +4674,7 @@ function buildClimateZoneTooltip(props) {
       const filtered = {};
       politicalKeys.forEach(lk => { if (parentData[lk]) filtered[lk] = parentData[lk]; });
       if (Object.keys(filtered).length) {
-        politicalRows = `<div style="padding:4px 8px 2px;font-size:7.5px;color:#8a7a50;letter-spacing:0.06em;text-transform:uppercase;border-top:1px solid rgba(201,168,76,0.12);margin-top:4px">Political data — ${countryNames[props.parent] || props.parent}</div>` +
+        politicalRows = `<div style="padding:4px 8px 2px;font-size:7.5px;color:#8a7a50;letter-spacing:0.06em;text-transform:uppercase;border-top:1px solid rgba(201,168,76,0.12);margin-top:4px">Political data: ${countryNames[props.parent] || props.parent}</div>` +
           buildLayerRows(filtered, { iso2: props.parent });
       }
     }
@@ -4531,14 +4711,14 @@ function positionTooltip(cx, cy) {
 function showTooltip(html) {
   const tt = document.getElementById('tt');
   // Remember what to return focus to when the dialog closes (WCAG 2.4.3), but
-  // only when opening fresh — re-rendering an already-open dossier must not
+  // only when opening fresh: re-rendering an already-open dossier must not
   // overwrite the remembered element with the dossier itself.
   if (!tooltipVisible) {
     const ae = document.activeElement;
     _ttReturnFocus = (ae && ae !== document.body && !tt.contains(ae)) ? ae : null;
   }
   // Close button injected at the top so users can dismiss and copy text freely
-  const closeBtn = '<button id="tt-close" title="Close" aria-label="Close tooltip" onclick="hideTooltip()">&#x2715;</button>';
+  const closeBtn = '<button id="tt-close" title="Close" aria-label="Close tooltip" data-na-act="hideTooltip">&#x2715;</button>';
   tt.scrollTop = 0;
   tt.innerHTML = closeBtn + html;
   tt.style.display = 'block';
@@ -4637,26 +4817,7 @@ function _renderHolidayMarkers() {
     ? [0,1,2,3,4,5,6,7,8,9,10,11]
     : [...selectedMonths].length ? [...selectedMonths] : [activeMonth];
 
-  // Build a centroid lookup: COUNTRY_CENTERS (always available) plus _geoData bounds
-  // for any country not in COUNTRY_CENTERS.
-  const centroids = {};
-  if (typeof COUNTRY_CENTERS !== 'undefined') {
-    Object.entries(COUNTRY_CENTERS).forEach(([iso2, c]) => {
-      centroids[iso2] = { lat: c[0], lng: c[1] };
-    });
-  }
-  if (_geoData && _geoData.features) {
-    _geoData.features.forEach(f => {
-      const iso2 = getIso2(f.properties);
-      if (!iso2 || centroids[iso2]) return;   // already have it
-      try {
-        const b = L.geoJSON(f).getBounds();
-        const lat = (b.getSouth() + b.getNorth()) / 2;
-        const lng = (b.getWest()  + b.getEast())  / 2;
-        if (isFinite(lat) && isFinite(lng)) centroids[iso2] = { lat, lng };
-      } catch(_) {}
-    });
-  }
+  const centroids = _naCountryCentroids();
 
   // Union of every country that has a holiday OR a festival/event this month.
   const EV = (typeof COUNTRY_EVENTS !== 'undefined') ? COUNTRY_EVENTS : {};
@@ -4702,6 +4863,368 @@ function _renderHolidayMarkers() {
   });
 }
 
+// ─── Country centroids (shared by Events & Holidays and Visitors) ───────────────
+// COUNTRY_CENTERS (always available, about 95 countries) plus the centre of the _geoData bounds
+// for every country it lacks. A country that straddles the antimeridian (Fiji, Kiribati) has bounds
+// spanning the whole globe, whose midpoint lies in the Atlantic: for those the largest part counts.
+function _naFeatureBounds(f) {
+  let b = L.geoJSON(f).getBounds();
+  if (b.getEast() - b.getWest() > 180 && f.geometry && f.geometry.type === 'MultiPolygon') {
+    let best = null, bestArea = -1;
+    f.geometry.coordinates.forEach(poly => {
+      const pb = L.geoJSON({ type: 'Feature', geometry: { type: 'Polygon', coordinates: poly } }).getBounds();
+      const area = (pb.getEast() - pb.getWest()) * (pb.getNorth() - pb.getSouth());
+      if (area > bestArea) { bestArea = area; best = pb; }
+    });
+    if (best) b = best;
+  }
+  return b;
+}
+function _naCountryCentroids() {
+  const centroids = {};
+  if (typeof COUNTRY_CENTERS !== 'undefined') {
+    Object.entries(COUNTRY_CENTERS).forEach(([iso2, c]) => {
+      centroids[iso2] = { lat: c[0], lng: c[1] };
+    });
+  }
+  if (_geoData && _geoData.features) {
+    _geoData.features.forEach(f => {
+      const iso2 = getIso2(f.properties);
+      if (!iso2 || centroids[iso2]) return;   // already have it
+      try {
+        const b = _naFeatureBounds(f);
+        const lat = (b.getSouth() + b.getNorth()) / 2;
+        const lng = (b.getWest()  + b.getEast())  / 2;
+        if (isFinite(lat) && isFinite(lng)) centroids[iso2] = { lat, lng };
+      } catch(_) {}
+    });
+  }
+  return centroids;
+}
+
+// ─── Visitors layer ─────────────────────────────────────────────────────────────
+// One pin per country at its centre, sized by the number of visits (area follows the count). The
+// counts come from data/visitors.json, written by scripts/update_visitors.py from an analytics
+// service that never keeps IP addresses. The file is requested only when the layer is first switched
+// on. No file, an empty file or a file with nothing above the floor: "No visit data yet", never
+// invented numbers. Nothing here ever sees, stores or shows an IP address.
+function _naLayerOn(key) {
+  return activeLayers.has(key) || (key === 'visitors' && _naVisitors.active);
+}
+
+// Pure. Validates the file and returns the rows to draw, or null when its shape is wrong. Strict
+// allowlist: two-letter upper-case codes, finite numbers, whole counts, and the floor applied again
+// here whatever "minVisits" says (the file can only raise it), so a stale or hand-edited file can
+// never publish a small count.
+// @na-pure-begin (scripts/test_visitor_regions_off.py runs this block under a JavaScript engine)
+function _naVisitorsParse(j, centroids) {
+  if (!j || typeof j !== 'object' || !j.countries || typeof j.countries !== 'object' || Array.isArray(j.countries)) return null;
+  const floor = Math.max(NA_VISITORS_FLOOR, Math.floor(Number(j.minVisits)) || 0);
+  const rows = [];
+  Object.keys(j.countries).forEach(function (iso2) {
+    if (!/^[A-Z]{2}$/.test(iso2)) return;
+    const raw = j.countries[iso2];
+    if (typeof raw !== 'number' || !isFinite(raw)) return;
+    const count = Math.floor(raw);
+    if (count < floor) return;
+    const c = centroids[iso2];
+    if (!c) return;
+    rows.push({ iso2: iso2, count: count, lat: c.lat, lng: c.lng });
+  });
+  rows.sort(function (a, b) { return b.count - a.count || (a.iso2 < b.iso2 ? -1 : 1); });
+  const updated = (typeof j.updated === 'string' && /^\d{4}-\d{2}-\d{2}/.test(j.updated)) ? j.updated.slice(0, 10) : '';
+  return { rows: rows, updated: updated };
+}
+
+// Pure, and only ever called while NA_VISITORS_REGIONS is true (it checks again, so a stray call
+// still returns nothing). Region rows {code, iso2, count} from the file's optional "regions" object.
+// Strict allowlist: keys are ISO 3166-2 shaped codes (US-CA), counts are finite whole numbers. Three
+// floors apply and the file can only raise them: the region floor (NA_VISITORS_REGION_FLOOR or the
+// file's minRegionVisits), and never below the effective COUNTRY floor. A region whose country is not
+// itself one of the published country rows is refused, so no region can appear for a country that
+// is below the country floor. No coordinates here: they come from the admin-1 polygons at draw time.
+function _naRegionsParse(j, countryRows) {
+  if (!NA_VISITORS_REGIONS) return [];
+  if (!j || typeof j !== 'object' || !j.regions || typeof j.regions !== 'object' || Array.isArray(j.regions)) return [];
+  const countryFloor = Math.max(NA_VISITORS_FLOOR, Math.floor(Number(j.minVisits)) || 0);
+  const floor = Math.max(NA_VISITORS_REGION_FLOOR, countryFloor, Math.floor(Number(j.minRegionVisits)) || 0);
+  const published = {};
+  (countryRows || []).forEach(function (r) { published[r.iso2] = true; });
+  const rows = [];
+  Object.keys(j.regions).forEach(function (code) {
+    if (!/^[A-Z]{2}-[A-Z0-9]{1,3}$/.test(code)) return;
+    const iso2 = code.slice(0, 2);
+    if (!published[iso2]) return;
+    const raw = j.regions[code];
+    if (typeof raw !== 'number' || !isFinite(raw) || Math.floor(raw) !== raw) return;
+    if (raw < floor) return;
+    rows.push({ code: code, iso2: iso2, count: raw });
+  });
+  rows.sort(function (a, b) { return b.count - a.count || (a.code < b.code ? -1 : 1); });
+  return rows;
+}
+
+function _naVisitorsApply(j) {
+  const parsed = _naVisitorsParse(j, _naCountryCentroids());
+  if (!parsed || !parsed.rows.length) {
+    _naVisitors.rows = []; _naVisitors.updated = ''; _naVisitors.state = 'empty';
+    _naVisitors.regions = [];
+  } else {
+    _naVisitors.rows = parsed.rows; _naVisitors.updated = parsed.updated; _naVisitors.state = 'ready';
+    _naVisitors.regions = NA_VISITORS_REGIONS ? _naRegionsParse(j, parsed.rows) : [];
+  }
+}
+// @na-pure-end
+
+function _naVisitorsLoad() {
+  if (_naVisitors.state !== 'idle') return;
+  _naVisitors.state = 'loading';
+  fetch('data/visitors.json', { cache: 'no-cache', credentials: 'omit' })
+    .then(function (res) {
+      if (res.status === 404) return null;            // no file yet: the honest empty state
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then(function (j) {
+      _naVisitors.json = j;
+      _naVisitorsApply(j);
+    })
+    .catch(function () { _naVisitors.state = 'error'; })
+    .then(function () {
+      if (!_naVisitors.active) return;
+      _naVisitorsRender();
+      updateLegend();
+      if (typeof showToast === 'function' && _naVisitors.state !== 'ready') {
+        showToast('🌍 ' + _t(_naVisitors.state === 'error' ? 'visitors.error' : 'visitors.empty'));
+      }
+    });
+}
+
+function _naVisitorsClear() {
+  _naVisitors.markers.forEach(function (m) { m.remove(); });
+  _naVisitors.markers = [];
+  _naVisitors.regionMarkers.forEach(function (m) { m.remove(); });   // empty until a region reaches the floor
+  _naVisitors.regionMarkers = [];
+}
+
+// Idempotent and cheap: refresh() calls it on every change. Draws the pins when the layer is on and
+// the data is ready, removes them otherwise, and starts the first fetch on first activation.
+function _naVisitorsRender() {
+  if (!map) return;
+  if (!_naVisitors.active) {
+    _naVisitorsClear();
+    if (tooltipVisible && _activeTooltipKey && _activeTooltipKey.indexOf('visitors:') === 0) hideTooltip();
+    return;
+  }
+  if (_naVisitors.state === 'idle') { _naVisitorsLoad(); return; }
+  if (_naVisitors.state !== 'ready') return;
+  if (_naVisitors.markers.length) { _naRegionsRender(); return; }   // returns at once while there is no region to draw
+  const rows = _naVisitors.rows;
+  const max = rows[0].count;
+  rows.forEach(function (r) {
+    const d = Math.round(24 + 26 * Math.sqrt(r.count / max));   // 24 to 50 px, area follows the count
+    const text = r.count >= 10000 ? Math.round(r.count / 1000) + 'k' : r.count >= 1000 ? (Math.round(r.count / 100) / 10) + 'k' : String(r.count);
+    const html = '<div class="na-visit-pin" style="width:' + d + 'px;height:' + d + 'px;font-size:' + (d >= 38 ? 12 : d >= 30 ? 10 : 9) + 'px">' + text + '</div>';
+    const icon = L.divIcon({ className: 'na-visit-divicon', html: html, iconSize: [d, d], iconAnchor: [d / 2, d / 2] });
+    const name = (typeof countryNames !== 'undefined' && countryNames[r.iso2]) || r.iso2;
+    const marker = L.marker([r.lat, r.lng], {
+      pane: 'markersPane', icon: icon, keyboard: true,
+      title: name + ', ' + _t('visitors.visits') + ': ' + r.count,
+      alt: name + ', ' + _t('visitors.visits') + ': ' + r.count,
+      zIndexOffset: -d * 100,                                  // small pins stay on top of big ones
+    });
+    marker.on('click', function (ev) {
+      _featureClicked = true;
+      const el = marker.getElement();
+      const rect = el ? el.getBoundingClientRect() : null;
+      const x = rect ? rect.left + rect.width / 2 : (ev.originalEvent && ev.originalEvent.clientX) || 0;
+      const y = rect ? rect.top + rect.height / 2 : (ev.originalEvent && ev.originalEvent.clientY) || 0;
+      toggleTooltip('visitors:' + r.iso2, _naVisitorsTooltip(r, name), x, y);
+      setTimeout(function () { _featureClicked = false; }, 10);
+    });
+    marker.addTo(map);
+    _naVisitors.markers.push(marker);
+  });
+  _naRegionsRender();   // returns at once while there is no region to draw
+}
+
+// ─── Visitors layer, region level (state or province pins; switched ON, slice G) ───────────────
+// Every function in this section starts with the NA_VISITORS_REGIONS guard (a test checks it), so
+// if the switch is ever set back to false nothing here reads data, draws, shows text or makes a
+// request. While it is true, nothing here runs a request either until a region is in the data file.
+// Region pins are rounded SQUARES in teal; country pins are amber CIRCLES. They sit at the centre of
+// the admin-1 polygon (the same bounds-centre logic as the country pins, _naFeatureBounds), and are
+// sized like the country pins (area follows the count, same scale). The polygons come from
+// data/admin1.geojson through the existing lazy path (initAdmin1Choropleth); no new host.
+function _naRegionCentroids(codes) {
+  if (!NA_VISITORS_REGIONS) return {};
+  const out = {};
+  if (!_admin1GeoData || !_admin1GeoData.features) return out;
+  const want = {};
+  codes.forEach(function (c) { want[c] = true; });
+  const bestArea = {};
+  _admin1GeoData.features.forEach(function (f) {
+    const code = getAdmin1Code(f.properties);
+    if (!code || !want[code]) return;
+    try {
+      const b = _naFeatureBounds(f);
+      const lat = (b.getSouth() + b.getNorth()) / 2;
+      const lng = (b.getWest() + b.getEast()) / 2;
+      const area = (b.getEast() - b.getWest()) * (b.getNorth() - b.getSouth());
+      if (!isFinite(lat) || !isFinite(lng)) return;
+      // A code can be several polygon parts: the largest part gives the centre, like a country that
+      // straddles the date line.
+      if (bestArea[code] === undefined || area > bestArea[code]) { bestArea[code] = area; out[code] = { lat: lat, lng: lng }; }
+    } catch (_e) {}
+  });
+  return out;
+}
+
+// Starts the one lazy fetch of the admin-1 polygons (the same guarded path the province zoom uses).
+// initAdmin1Choropleth() calls _naRegionsAdmin1Settled() when it ends, whoever started it.
+function _naRegionsEnsureData() {
+  if (!NA_VISITORS_REGIONS) return;
+  const v = _naVisitors;
+  if (_admin1GeoData || v.regionData !== 'idle') return;
+  if (!_naCountriesSettledOnce) return;           // _naCountriesSettled() redraws later and calls us again
+  v.regionData = 'loading';
+  if (_admin1Loading) return;                     // a province-zoom load is already running
+  _admin1Loading = true;
+  initAdmin1Choropleth().finally(function () { _admin1Loading = false; });
+}
+
+function _naRegionsAdmin1Settled() {
+  if (!NA_VISITORS_REGIONS) return;
+  _naVisitors.regionData = _admin1GeoData ? 'ready' : 'failed';   // 'failed': pins stay off, no retry loop
+  if (_naVisitors.active && _admin1GeoData) { _naRegionsRender(); updateLegend(); }
+}
+
+function _naRegionsRender() {
+  if (!NA_VISITORS_REGIONS) return;
+  const v = _naVisitors;
+  if (!map || !v.active || v.state !== 'ready' || !v.rows.length || v.regionMarkers.length || !v.regions.length) return;
+  if (!_admin1GeoData) { if (v.regionData === 'idle') _naRegionsEnsureData(); return; }
+  const centres = _naRegionCentroids(v.regions.map(function (r) { return r.code; }));
+  const max = v.rows[0].count;
+  v.regions.forEach(function (r) {
+    const c = centres[r.code];
+    if (!c) return;                                // no polygon for this code: nothing is drawn
+    const d = Math.round(22 + 24 * Math.sqrt(Math.min(1, r.count / max)));   // 22 to 46 px
+    const text = r.count >= 10000 ? Math.round(r.count / 1000) + 'k' : r.count >= 1000 ? (Math.round(r.count / 100) / 10) + 'k' : String(r.count);
+    const html = '<div class="na-visit-pin na-visit-pin-region" style="width:' + d + 'px;height:' + d + 'px;font-size:' + (d >= 36 ? 11 : d >= 28 ? 10 : 9) + 'px">' + text + '</div>';
+    const icon = L.divIcon({ className: 'na-visit-divicon na-visit-divicon-region', html: html, iconSize: [d, d], iconAnchor: [d / 2, d / 2] });
+    const regionName = _admin1NameCache[r.code] || r.code;
+    const countryName = (typeof countryNames !== 'undefined' && countryNames[r.iso2]) || r.iso2;
+    const label = regionName + ', ' + countryName + ', ' + _t('visitors.visits') + ': ' + r.count;
+    const marker = L.marker([c.lat, c.lng], {
+      pane: 'markersPane', icon: icon, keyboard: true, title: label, alt: label,
+      zIndexOffset: 10000 - d * 100,               // above the country pins, small ones above big ones
+    });
+    marker.on('click', function (ev) {
+      _featureClicked = true;
+      const el = marker.getElement();
+      const rect = el ? el.getBoundingClientRect() : null;
+      const x = rect ? rect.left + rect.width / 2 : (ev.originalEvent && ev.originalEvent.clientX) || 0;
+      const y = rect ? rect.top + rect.height / 2 : (ev.originalEvent && ev.originalEvent.clientY) || 0;
+      toggleTooltip('visitors:' + r.code, _naRegionTooltip(r, regionName, countryName), x, y);
+      setTimeout(function () { _featureClicked = false; }, 10);
+    });
+    marker.addTo(map);
+    v.regionMarkers.push(marker);
+  });
+  if (v.regionMarkers.length) updateLegend();
+}
+
+function _naRegionTooltip(r, regionName, countryName) {
+  if (!NA_VISITORS_REGIONS) return '';
+  const n = (function () { try { return r.count.toLocaleString(); } catch (_) { return String(r.count); } })();
+  return '<div class="tth"><h3 id="tt-name">' + _esc(regionName + ', ' + countryName) + '</h3>'
+    + '<div class="ts" id="tt-sub">🌍 ' + _esc(_layerName('visitors').toUpperCase() + ' · ' + _t('visitors.region').toUpperCase()) + '</div>'
+    + (_naVisitors.updated ? '<div class="tm" id="tt-period">' + _esc(_t('visitors.updated') + ' ' + _naVisitors.updated) + '</div>' : '')
+    + '</div><div class="ttb" id="tt-body"><div class="ttdesc" style="font-size:12px">'
+    + _esc(_t('visitors.visits')) + ': <b>' + _esc(n) + '</b></div></div>';
+}
+
+// Legend rows for the region pins (a square key, the count shown, the floor). '' while no region pin is drawn.
+function _naRegionsLegendHtml() {
+  if (!NA_VISITORS_REGIONS) return '';
+  const v = _naVisitors;
+  if (v.state !== 'ready' || !v.regionMarkers.length) return '';
+  return '<div class="lr na-vis-scale"><span class="na-vis-dot na-vis-dot-region" style="width:14px;height:14px"></span>'
+    + '<span class="llabel-note">' + _esc(_t('visitors.regionKey')) + '</span></div>'
+    + '<div class="lr"><span class="llabel-note">' + _esc(_t('visitors.regionsShown') + ': ' + v.regionMarkers.length + ' · '
+      + _t('visitors.regionFloor').replace('{n}', String(NA_VISITORS_REGION_FLOOR))) + '</span></div>';
+}
+
+function _naVisitorsTooltip(r, name) {
+  const n = (function () { try { return r.count.toLocaleString(); } catch (_) { return String(r.count); } })();
+  return '<div class="tth"><h3 id="tt-name">' + _esc(name) + '</h3>'
+    + '<div class="ts" id="tt-sub">🌍 ' + _esc(_layerName('visitors').toUpperCase()) + '</div>'
+    + (_naVisitors.updated ? '<div class="tm" id="tt-period">' + _esc(_t('visitors.updated') + ' ' + _naVisitors.updated) + '</div>' : '')
+    + '</div><div class="ttb" id="tt-body"><div class="ttdesc" style="font-size:12px">'
+    + _esc(_t('visitors.visits')) + ': <b>' + _esc(n) + '</b></div></div>';
+}
+
+// Legend block: pin-size key from the real data, or the honest empty state, plus the plain-language
+// privacy note. Called from updateLegend().
+function _naVisitorsLegendHtml() {
+  const v = _naVisitors;
+  let h = '<div class="ll" id="legend-visitors"><div class="ll-name">' + _esc(LAYERS.visitors.emoji + ' ' + _layerName('visitors')) + '</div>';
+  if (v.state === 'ready') {
+    h += '<div class="lr na-vis-scale"><span class="na-vis-dot" style="width:10px;height:10px"></span>'
+      + '<span class="llabel">' + v.rows[v.rows.length - 1].count + '</span>'
+      + '<span class="na-vis-dot" style="width:18px;height:18px"></span>'
+      + '<span class="llabel">' + v.rows[0].count + '</span></div>'
+      + '<div class="lr"><span class="llabel-note">' + _esc(_t('visitors.size')) + '</span></div>'
+      + '<div class="lr"><span class="llabel-note">' + _esc(_t('visitors.shown') + ': ' + v.rows.length + (v.updated ? ' · ' + _t('visitors.updated') + ' ' + v.updated : '')) + '</span></div>'
+      + _naRegionsLegendHtml();   // '' while no region pin is drawn
+  } else {
+    const k = v.state === 'error' ? 'visitors.error' : (v.state === 'idle' || v.state === 'loading') ? 'visitors.loading' : 'visitors.empty';
+    h += '<div class="lr"><span class="llabel" id="legend-visitors-state">' + _esc(_t(k)) + '</span></div>';
+  }
+  h += '<div class="lr"><span class="llabel-note na-vis-privacy">' + _esc(_t('visitors.privacy')) + '</span></div></div>';
+  return h;
+}
+
+// ─── Visit counting (off unless NA_ANALYTICS_SITE is set) ───────────────────────
+// Do Not Track and Global Privacy Control both mean "do not count me".
+function _naDoNotTrack() {
+  const n = navigator || {};
+  return n.doNotTrack === '1' || n.doNotTrack === 'yes' || window.doNotTrack === '1'
+    || n.msDoNotTrack === '1' || n.globalPrivacyControl === true;
+}
+// The visitor's own opt-out. 'skipgc' is the vendor script's own switch ('t' means do not count),
+// so the Preferences control below and the vendor's #toggle-goatcounter fragment stay in step.
+// window.localStorage is used on purpose, not NA_LS: the vendor script reads that exact store.
+function _naOptedOut() {
+  try { return window.localStorage.getItem('skipgc') === 't'; } catch (_e) { return false; }
+}
+function _naSetOptOut(on) {
+  try {
+    if (on) window.localStorage.setItem('skipgc', 't');
+    else window.localStorage.removeItem('skipgc');
+    return true;
+  } catch (_e) { return false; }
+}
+function _naAnalyticsInit() {
+  const site = (typeof NA_ANALYTICS_SITE === 'string') ? NA_ANALYTICS_SITE.trim().toLowerCase() : '';
+  // Empty means off: nothing below runs and no request is made. A malformed code is treated the
+  // same, so a typo can never point the script or its beacon at another host.
+  if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(site)) return;
+  if (_naDoNotTrack()) return;
+  // The vendor script reads localStorage without a guard and throws where storage is blocked
+  // (Safari with cookies off, some in-app browsers): do not load it there. A visitor who chose
+  // "Do not count my visits" (skipgc = 't') never gets the script at all, not just a silent one.
+  let skip;
+  try { skip = window.localStorage.getItem('skipgc'); } catch (_e) { return; }
+  if (skip === 't') return;
+  const s = document.createElement('script');
+  s.async = true;
+  s.src = NA_ANALYTICS_SRC;
+  s.setAttribute('data-goatcounter', 'https://' + site + '.goatcounter.com/count');
+  document.head.appendChild(s);
+}
+
 // Clicking the same map feature twice toggles the tooltip off (dismiss).
 // key: unique string identifying the feature (e.g. 'country:FR', 'city:Paris').
 // If the feature's tooltip is already open, the tooltip is hidden.
@@ -4719,6 +5242,68 @@ function toggleTooltip(key, html, cx, cy) {
 // Track mouse position so positionTooltip() has a fallback coordinate.
 // Tooltip is click-anchored and no longer repositions on mousemove.
 document.addEventListener('mousemove', e => { _ttX = e.clientX; _ttY = e.clientY; });
+
+// ─── Delegated actions (the page's policy forbids inline event handlers) ───────────────────────────
+// Generated HTML marks a clickable element with data-na-act="<name>", with arguments in data-na-arg
+// and data-na-name, and a typing field with data-na-input="<name>". One capture-phase listener per
+// event type finds the nearest marked element and runs the matching entry below. Every name is a fixed
+// key of NA_ACTIONS and NA_INPUTS, so markup (including text that slipped past _esc) can never name an
+// arbitrary function. Capture phase keeps the old inline-handler order: the action runs before any
+// ancestor's bubble handler, whatever those do with the event. scripts/test_csp_policy.py fails if an
+// inline handler attribute is added to index.html or app.js, or if a name used in markup is missing here.
+const NA_ACTIONS = {
+  hideTooltip:     () => hideTooltip(),
+  toggleTempUnit:  () => toggleTempUnit(),
+  toggleRainUnit:  () => toggleRainUnit(),
+  toggleUnits:     () => na_toggleUnitSystem(),
+  togglePin:       (el) => togglePinCountry(el.dataset.naArg),
+  toggleVisited:   (el) => toggleVisited(el.dataset.naArg, el),
+  openCountry:     (el) => na_openCountryDossier(el.dataset.naArg, true),
+  journalOpen:     (el) => _openJournalEditor(el.dataset.naArg),
+  journalSave:     (el) => _saveJournalEntry(el.dataset.naArg),
+  journalCancel:   (el) => _closeJournalEditor(el.dataset.naArg),
+  shareCompareUrl: () => _shareCompareURL(),
+  closeCompare:    () => closeComparePanel(),
+  closeBestForX: () => {
+    const p = document.getElementById('best-for-x-panel');
+    if (p) p.style.display = 'none';
+  },
+  flyToCountry: (el) => {
+    const c = (typeof COUNTRY_CENTERS !== 'undefined') && COUNTRY_CENTERS[el.dataset.naArg];
+    if (c && map) map.flyTo(c, 5, { duration: 1.2 });
+  },
+  addTripPin: (el) => {
+    const iso2 = el.dataset.naArg, name = el.dataset.naName || '';
+    const c = (typeof COUNTRY_CENTERS !== 'undefined') && COUNTRY_CENTERS[iso2];
+    if (c && typeof _placeTripPinAt === 'function') {
+      _placeTripPinAt(c[0], c[1], name, iso2);
+      if (typeof showToast === 'function') showToast('📍 ' + name + ': added to your trip');
+    }
+  },
+};
+const NA_INPUTS = {
+  // Tip calculator in the tipping dossier: shows the tip for the bill typed, at the country's rate.
+  tipcalc: (el) => {
+    const res = document.getElementById(el.dataset.naTarget);
+    if (!res) return;
+    const bill = parseFloat(el.value);
+    if (isNaN(bill) || bill <= 0) { res.textContent = ''; return; }
+    res.textContent = 'Tip: ' + (bill * Number(el.dataset.naPct) / 100).toFixed(2);
+  },
+};
+document.addEventListener('click', function (e) {
+  const el = e.target && e.target.closest ? e.target.closest('[data-na-act]') : null;
+  if (!el) return;
+  const fn = Object.prototype.hasOwnProperty.call(NA_ACTIONS, el.dataset.naAct) ? NA_ACTIONS[el.dataset.naAct] : null;
+  if (fn) fn(el, e);
+}, true);
+document.addEventListener('input', function (e) {
+  const el = e.target && e.target.closest ? e.target.closest('[data-na-input]') : null;
+  if (!el) return;
+  const fn = Object.prototype.hasOwnProperty.call(NA_INPUTS, el.dataset.naInput) ? NA_INPUTS[el.dataset.naInput] : null;
+  if (fn) fn(el, e);
+}, true);
+
 // Allow keyboard users to dismiss an open tooltip with the Escape key.
 document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTooltip(); });
 
@@ -4726,8 +5311,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTooltip(
 // Silently no-ops if localStorage is unavailable (private browsing, quota full).
 function saveState() {
   try {
-    localStorage.setItem('na_layers',      JSON.stringify([...activeLayers]));
-    localStorage.setItem('na_nationality', selectedNationality || '');
+    NA_LS.setItem('na_layers',      JSON.stringify([...activeLayers]));
+    NA_LS.setItem('na_nationality', selectedNationality || '');
   } catch (_) {}
 }
 function loadState() {
@@ -4735,12 +5320,12 @@ function loadState() {
     // The month is intentionally NOT persisted: the almanac always opens on the
     // REAL current month (activeMonth defaults to new Date().getMonth()), so a
     // traveller opening the app in October sees October. Only an explicit URL
-    // hash (#month=N — shared links, mid-session reloads) overrides it via
+    // hash (#month=N: shared links, mid-session reloads) overrides it via
     // initURLState. Clean open: activeLayers is likewise NOT seeded from
     // localStorage, so a bare visit always opens on clean satellite.
     // Nationality, units and basemap still persist.
-    localStorage.removeItem('na_month');   // clear the legacy persisted month
-    const nat = localStorage.getItem('na_nationality');
+    NA_LS.removeItem('na_month');   // clear the legacy persisted month
+    const nat = NA_LS.getItem('na_nationality');
     if (nat) selectedNationality = nat;
   } catch (_) {}
 }
@@ -4810,10 +5395,10 @@ function buildCompositeScore(dataObj, iso2) {
 }
 
 // Toggles the temperature unit (°C ↔ °F) in the currently visible tooltip.
-// Works by updating data-celsius spans in-place — no full re-render needed.
+// Works by updating data-celsius spans in-place: no full re-render needed.
 function toggleTempUnit() {
   _tempUnit = _tempUnit === 'C' ? 'F' : 'C';
-  localStorage.setItem('na_temp', _tempUnit);
+  NA_LS.setItem('na_temp', _tempUnit);
   if (typeof window !== 'undefined') window._tempUnit = _tempUnit;
   document.querySelectorAll('.tt-temp-val').forEach(el => {
     const c = parseFloat(el.dataset.celsius);
@@ -4842,7 +5427,7 @@ function _fmtRainHTML(mm) {
 // Same in-place mechanism as toggleTempUnit: data-mm spans, no re-render.
 function toggleRainUnit() {
   _rainUnit = _rainUnit === 'mm' ? 'in' : 'mm';
-  try { localStorage.setItem('na_rain', _rainUnit); } catch (e) {}
+  try { NA_LS.setItem('na_rain', _rainUnit); } catch (e) {}
   if (typeof window !== 'undefined') window._rainUnit = _rainUnit;
   document.querySelectorAll('.tt-rain-val').forEach(el => {
     const mm = parseFloat(el.dataset.mm);
@@ -4866,10 +5451,10 @@ function na_setUnitSystem(sys) {
   _elevUnit = imp ? 'ft' : 'm';
   _rainUnit = imp ? 'in' : 'mm';
   try {
-    localStorage.setItem('na_temp', _tempUnit);
-    localStorage.setItem('na_dist', _distUnit);
-    localStorage.setItem('na_elev', _elevUnit);
-    localStorage.setItem('na_rain', _rainUnit);
+    NA_LS.setItem('na_temp', _tempUnit);
+    NA_LS.setItem('na_dist', _distUnit);
+    NA_LS.setItem('na_elev', _elevUnit);
+    NA_LS.setItem('na_rain', _rainUnit);
   } catch (_e) {}
   if (typeof window !== 'undefined') { window._tempUnit = _tempUnit; window._distUnit = _distUnit; window._elevUnit = _elevUnit; window._rainUnit = _rainUnit; }
   var distBtn = document.getElementById('btn-dist-unit');
@@ -4964,7 +5549,7 @@ function _fetchCurrentWeather(lat, lng, iso2, callback) {
   var key = iso2 || (Math.round(lat*2)/2 + ',' + Math.round(lng*2)/2);
   if (_weatherCache[key]) { callback(_weatherCache[key]); return; }
   var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(3) + '&longitude=' + lng.toFixed(3) + '&current_weather=true&wind_speed_unit=kmh';
-  fetch(url, {signal: AbortSignal.timeout(5000)})
+  fetch(url, {signal: na_timeoutSignal(5000)})
     .then(function(r){return r.json();})
     .then(function(d){
       if (d && d.current_weather) {
@@ -4987,7 +5572,7 @@ function _injectWeatherRow(iso2, lat, lng) {
       : Math.round(w.temperature) + '°C';
     el.innerHTML = '<div style="display:flex;align-items:center;gap:6px;padding:4px 0;border-top:1px solid rgba(255,255,255,0.06);margin-top:4px">' +
       '<span style="font-size:16px">' + emoji + '</span>' +
-      '<span style="font-size:9px;color:var(--sand)">' + temp + ' — ' + _esc(desc) + '</span>' +
+      '<span style="font-size:9px;color:var(--sand)">' + temp + ': ' + _esc(desc) + '</span>' +
       '<span style="font-size:8px;color:var(--dim);margin-left:auto">💨' + Math.round(w.windspeed) + 'km/h</span>' +
       '</div>';
   });
@@ -5060,7 +5645,7 @@ function buildWeatherDetails(iso2) {
      </div>`
   ).join('');
 
-  // Sunrise / sunset — computed for the representative month using solar declination
+  // Sunrise / sunset: computed for the representative month using solar declination
   let solarHtml = '';
   const center = (typeof COUNTRY_CENTERS !== 'undefined') ? COUNTRY_CENTERS[iso2] : null;
   const utcOff = (typeof CD_TIMEZONE !== 'undefined' && CD_TIMEZONE[iso2] != null) ? CD_TIMEZONE[iso2] : 0;
@@ -5068,9 +5653,9 @@ function buildWeatherDetails(iso2) {
     const repMonth = yearMode ? 5 : [...selectedMonths].sort((a, b) => a - b)[0]; // June for year mode
     const solar = calcSunriseSunset(center[0], center[1], utcOff, repMonth);
     if (solar.polar === 'night') {
-      solarHtml = `<div style="margin-top:6px;padding:5px 8px;background:rgba(30,20,60,0.35);border:1px solid rgba(100,80,200,0.2);border-radius:6px;font-size:8px;color:#a78bfa;text-align:center">🌑 Polar Night — sun does not rise this month</div>`;
+      solarHtml = `<div style="margin-top:6px;padding:5px 8px;background:rgba(30,20,60,0.35);border:1px solid rgba(100,80,200,0.2);border-radius:6px;font-size:8px;color:#a78bfa;text-align:center">🌑 Polar Night: sun does not rise this month</div>`;
     } else if (solar.polar === 'day') {
-      solarHtml = `<div style="margin-top:6px;padding:5px 8px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.2);border-radius:6px;font-size:8px;color:#fbbf24;text-align:center">☀️ Midnight Sun — sun does not set this month</div>`;
+      solarHtml = `<div style="margin-top:6px;padding:5px 8px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.2);border-radius:6px;font-size:8px;color:#fbbf24;text-align:center">☀️ Midnight Sun: sun does not set this month</div>`;
     } else {
       solarHtml = `<div style="margin-top:6px;display:flex;align-items:center;justify-content:space-around;padding:5px 8px;background:rgba(251,191,36,0.04);border:1px solid rgba(251,191,36,0.12);border-radius:6px">
         <div style="text-align:center">
@@ -5093,19 +5678,19 @@ function buildWeatherDetails(iso2) {
 
   return `<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(201,168,76,0.12)">
     <div id="weather-live-${iso2}" style="min-height:10px"></div>
-    <div class="ttln">MONTHLY CLIMATE — ${periodLabel()}</div>
+    <div class="ttln">MONTHLY CLIMATE: ${periodLabel()}</div>
     <div style="display:flex;gap:10px;margin-top:8px;align-items:flex-start">
       <div style="flex:1;background:rgba(201,168,76,0.05);border:1px solid rgba(201,168,76,0.12);border-radius:6px;padding:7px 9px;text-align:center">
         <div style="font-size:7.5px;color:rgba(201,168,76,0.55);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:4px">AVG TEMP</div>
         <div style="display:flex;align-items:center;justify-content:center;gap:5px">
           <span class="tt-temp-val" data-celsius="${avgTempC}" style="font-size:19px;font-weight:700;color:var(--sand)">${dispTemp}</span>
         </div>
-        <button class="tt-unit-btn" onclick="toggleTempUnit()" title="${unitTitle}" style="margin-top:5px;font-size:7px;color:var(--gold);background:rgba(201,168,76,0.10);border:1px solid rgba(201,168,76,0.25);border-radius:3px;padding:2px 6px;cursor:pointer;font-family:var(--fm);letter-spacing:0.5px;line-height:1.4">${unitLabel}</button>
+        <button class="tt-unit-btn" data-na-act="toggleTempUnit" title="${unitTitle}" style="margin-top:5px;font-size:7px;color:var(--gold);background:rgba(201,168,76,0.10);border:1px solid rgba(201,168,76,0.25);border-radius:3px;padding:2px 6px;cursor:pointer;font-family:var(--fm);letter-spacing:0.5px;line-height:1.4">${unitLabel}</button>
       </div>
       <div style="flex:1;background:rgba(96,165,250,0.05);border:1px solid rgba(96,165,250,0.15);border-radius:6px;padding:7px 9px;text-align:center">
         <div style="font-size:7.5px;color:rgba(96,165,250,0.65);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:4px">AVG RAINFALL</div>
         <div style="font-size:19px;font-weight:700;color:#93c5fd">${rainEmoji} <span class="tt-rain-val" data-mm="${avgRain}">${_fmtRainHTML(avgRain)}</span></div>
-        <button class="tt-rain-btn" onclick="toggleRainUnit()" title="${rainTitle}" style="margin-top:5px;font-size:7px;color:#93c5fd;background:rgba(96,165,250,0.10);border:1px solid rgba(96,165,250,0.25);border-radius:3px;padding:2px 6px;cursor:pointer;font-family:var(--fm);letter-spacing:0.5px;line-height:1.4">${rainLabel}</button>
+        <button class="tt-rain-btn" data-na-act="toggleRainUnit" title="${rainTitle}" style="margin-top:5px;font-size:7px;color:#93c5fd;background:rgba(96,165,250,0.10);border:1px solid rgba(96,165,250,0.25);border-radius:3px;padding:2px 6px;cursor:pointer;font-family:var(--fm);letter-spacing:0.5px;line-height:1.4">${rainLabel}</button>
       </div>
     </div>
     ${solarHtml}
@@ -5142,13 +5727,13 @@ function periodLabel() {
   return `${MONTHS[arr[0]]}–${MONTHS[arr[arr.length - 1]]} AVG`;
 }
 
-// context is optional: { iso2 } — used to append country-specific safety notes.
+// context is optional: { iso2 }: used to append country-specific safety notes.
 function buildLayerRows(dataObj, context) {
   const layerCtx = getActiveContext();
   const _monthLabel = (typeof MONTHS_F !== 'undefined' && MONTHS_F[activeMonth])
     ? MONTHS_F[activeMonth].toUpperCase() : '';
   const layerHeader = {
-    weather:  `<div class="ttln">WEATHER CONDITIONS — ${_monthLabel}</div>`,
+    weather:  `<div class="ttln">WEATHER CONDITIONS: ${_monthLabel}</div>`,
     cost:     `<div class="ttln">COST OF LIVING</div>`,
     safety:   `<div class="ttln">SAFETY INDEX</div>`,
     visa:     `<div class="ttln">VISA REQUIREMENTS</div>`,
@@ -5211,7 +5796,7 @@ function buildLayerRows(dataObj, context) {
   return html;
 }
 
-// "Plan / Book" deep-links — built entirely from data already held (name + coords +
+// "Plan / Book" deep-links: built entirely from data already held (name + coords +
 // active month), opening in a new tab with NO API keys. Turns the atlas into a tool a
 // traveller can act on. Providers: Google Flights, Booking, Rome2Rio, Google Maps,
 // GetYourGuide. Month is woven into the flights query when available.
@@ -5228,7 +5813,7 @@ function _buildPlanBook(label, lat, lng) {
     ['🎟', 'Tours', 'https://www.getyourguide.com/s/?q=' + q],
   ];
   var btns = links.map(function (l) {
-    return '<a class="pb-link" href="' + l[2] + '" target="_blank" rel="noopener noreferrer" title="' + l[1] + ' — ' + _esc(label) + '"><span class="pb-ic" aria-hidden="true">' + l[0] + '</span>' + l[1] + '</a>';
+    return '<a class="pb-link" href="' + l[2] + '" target="_blank" rel="noopener noreferrer" title="' + l[1] + ': ' + _esc(label) + '"><span class="pb-ic" aria-hidden="true">' + l[0] + '</span>' + l[1] + '</a>';
   }).join('');
   return '<div class="pb-section"><div class="pb-title">Plan / Book</div><div class="pb-links">' + btns + '</div></div>';
 }
@@ -5295,7 +5880,7 @@ function buildEmergencySection(iso2) {
   }).join('');
   return '<div class="na-emergency"><span class="na-emg-ico">🆘</span><div class="na-emg-body">' +
     '<div class="na-emg-chips">' + chips + '</div>' +
-    '<div class="na-emg-note" style="font-size:7px;color:rgba(201,168,76,0.55);margin-top:4px;letter-spacing:0.3px">Confirm locally — emergency numbers can change.</div>' +
+    '<div class="na-emg-note" style="font-size:7px;color:rgba(201,168,76,0.55);margin-top:4px;letter-spacing:0.3px">Confirm locally: emergency numbers can change.</div>' +
     '</div></div>';
 }
 
@@ -5400,9 +5985,12 @@ function _dsec(titleKey, inner, opts) {
 }
 
 function buildCountryTooltip(iso2) {
-  // Enriched dossier renders ALWAYS — country facts, history and phrasebook show
+  // The prose tables load after boot (data-detail.js). Built before they exist, this dossier lacks
+  // the prose: start the load now, and _naDetailArrived rebuilds the open dossier when it lands.
+  if (typeof COUNTRY_FACTS === 'undefined') { _naDossierWantsDetail = true; _naEnsureDetail(); }
+  // Enriched dossier renders ALWAYS: country facts, history and phrasebook show
   // even with no active layer; only the per-layer rows/sections gate on activeLayers.
-  // Robust name: countryNames is missing a few entries (e.g. FR) — fall back to
+  // Robust name: countryNames is missing a few entries (e.g. FR): fall back to
   // COUNTRY_NAMES so the title and Plan/Book links read the real country name.
   const name = countryNames[iso2] || (typeof COUNTRY_NAMES !== 'undefined' && COUNTRY_NAMES[iso2]) || iso2;
   const _cc = (typeof COUNTRY_CENTERS !== 'undefined' && COUNTRY_CENTERS[iso2]) || null;
@@ -5424,18 +6012,17 @@ function buildCountryTooltip(iso2) {
   const historySection   = (typeof buildHistorySection === 'function') ? buildHistorySection(iso2) : '';
   const extraSection      = (typeof buildExtraSection === 'function') ? buildExtraSection(iso2) : '';
   const phrasebookSection = (typeof buildPhrasebookSection === 'function') ? buildPhrasebookSection(iso2) : '';
-  const unitToggle = `<button class="na-unit-master" onclick="na_toggleUnitSystem()" title="Toggle all units — temperature, distance, elevation">${(typeof _unitsAreImperial === 'function' && _unitsAreImperial()) ? '°F · mi' : '°C · km'}</button>`;
+  const unitToggle = `<button class="na-unit-master" data-na-act="toggleUnits" title="Toggle all units: temperature, distance, elevation">${(typeof _unitsAreImperial === 'function' && _unitsAreImperial()) ? '°F · mi' : '°C · km'}</button>`;
   const tzSection      = buildTimezoneSection(iso2);
   const holSection     = buildHolidaysSection(iso2);
   const journalSection = buildJournalSection(iso2);
   const isPinned    = pinnedCountries.includes(iso2);
-  const _escName    = String(name || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
   // Action cluster lives at the bottom-right of the dossier header: Compare,
   // Wishlist, and Add-to-trip (drops a trip-planner pin at the country centre).
   const headerActions = `<div class="tt-head-actions">
-    <button class="tt-hact tt-pin-btn${isPinned ? ' pinned' : ''}" data-iso2="${iso2}" title="${_esc(_t('act.compare'))}" aria-label="${_esc(_t('act.compare'))}" aria-pressed="${isPinned ? 'true' : 'false'}" onclick="togglePinCountry('${iso2}')">&#x21C4;</button>
+    <button class="tt-hact tt-pin-btn${isPinned ? ' pinned' : ''}" data-iso2="${iso2}" title="${_esc(_t('act.compare'))}" aria-label="${_esc(_t('act.compare'))}" aria-pressed="${isPinned ? 'true' : 'false'}" data-na-act="togglePin" data-na-arg="${_esc(iso2)}">&#x21C4;</button>
     <button class="tt-hact tt-wish${_wishlist.has(iso2) ? ' on' : ''}" id="btn-wishlist-${iso2}" title="${_esc(_t('act.wishlist'))}" aria-label="${_esc(_t('act.wishlist'))}" aria-pressed="${_wishlist.has(iso2) ? 'true' : 'false'}">${_wishlist.has(iso2) ? '♥' : '♡'}</button>
-    <button class="tt-hact" title="${_esc(_t('act.addPin'))}" aria-label="${_esc(_t('act.addPin'))}" onclick="(function(){var c=(typeof COUNTRY_CENTERS!=='undefined')&&COUNTRY_CENTERS['${iso2}'];if(c&&typeof _placeTripPinAt==='function'){_placeTripPinAt(c[0],c[1],'${_escName}','${iso2}');if(typeof showToast==='function')showToast('📍 '+'${_escName}'+' — added to your trip');}})()">📍</button>
+    <button class="tt-hact" title="${_esc(_t('act.addPin'))}" aria-label="${_esc(_t('act.addPin'))}" data-na-act="addTripPin" data-na-arg="${_esc(iso2)}" data-na-name="${_esc(name || '')}">📍</button>
   </div>`;
   const pinSection = '';
   const bestTimeLine = (typeof BEST_TRAVEL_RANGE !== 'undefined' && BEST_TRAVEL_RANGE[iso2])
@@ -5443,10 +6030,10 @@ function buildCountryTooltip(iso2) {
     : '';
   const ctx = getActiveContext();
   const ctxLabels = {
-    roads:    '🛣 Roads Active — click roads for details',
-    rail:     '🚆 Rail Active — click stations for details',
-    trails:   '🥾 Trails Active — click trail for info',
-    natparks: '🌲 Parks Active — click border for info',
+    roads:    '🛣 Roads Active: click roads for details',
+    rail:     '🚆 Rail Active: click stations for details',
+    trails:   '🥾 Trails Active: click trail for info',
+    natparks: '🌲 Parks Active: click border for info',
     weather:  '🌤 Weather data shown below',
     cost:     '💰 Cost of living data below',
     safety:   '🛡 Safety index below',
@@ -5465,7 +6052,7 @@ function buildCountryTooltip(iso2) {
   // Reversible visited toggle: tapping marks the country visited; tapping again
   // unmarks it. State and styling are rendered by _renderVisitedControl.
   const _vOn = isVisited(iso2);
-  const visitedBtn = `<button onclick="toggleVisited('${iso2}', this)" aria-pressed="${_vOn ? 'true' : 'false'}" style="width:100%;margin-top:8px;padding:5px;background:rgba(34,197,94,${_vOn ? '0.16' : '0.08'});border:1px solid rgba(34,197,94,${_vOn ? '0.45' : '0.25'});border-radius:5px;color:#4ade80;font-size:8px;cursor:pointer;font-family:var(--fm);letter-spacing:1px">${_vOn ? '&#x2713; VISITED — TAP TO UNMARK' : '+ MARK AS VISITED'}</button>`;
+  const visitedBtn = `<button data-na-act="toggleVisited" data-na-arg="${_esc(iso2)}" aria-pressed="${_vOn ? 'true' : 'false'}" style="width:100%;margin-top:8px;padding:5px;background:rgba(34,197,94,${_vOn ? '0.16' : '0.08'});border:1px solid rgba(34,197,94,${_vOn ? '0.45' : '0.25'});border-radius:5px;color:#4ade80;font-size:8px;cursor:pointer;font-family:var(--fm);letter-spacing:1px">${_vOn ? '&#x2713; VISITED: TAP TO UNMARK' : '+ MARK AS VISITED'}</button>`;
   const flag = getFlag(iso2);
   const scoreChip = buildCompositeScore(CD[iso2] || {}, iso2);
   // Similar countries row
@@ -5476,7 +6063,7 @@ function buildCountryTooltip(iso2) {
       var simItems = simResults.map(function(s) {
         var sf = typeof _countryFlag === 'function' ? _countryFlag(s.iso2) : '';
         var sn = (typeof countryNames !== 'undefined' && countryNames[s.iso2]) || s.iso2;
-        return '<span onclick="(function(){var c=COUNTRY_CENTERS&&COUNTRY_CENTERS[\'' + s.iso2 + '\'];if(c&&map)map.flyTo(c,5,{duration:1.2});})()" title="' + _esc(sn) + '" style="cursor:pointer;margin-right:6px;white-space:nowrap">' + sf + ' ' + _esc(s.iso2) + '</span>';
+        return '<span data-na-act="flyToCountry" data-na-arg="' + _esc(s.iso2) + '" title="' + _esc(sn) + '" style="cursor:pointer;margin-right:6px;white-space:nowrap">' + sf + ' ' + _esc(s.iso2) + '</span>';
       }).join('');
       similarSection = '<div style="padding:4px 14px 8px;font-size:8.5px;color:rgba(232,213,163,0.65);border-top:1px solid rgba(201,168,76,0.1);margin-top:4px"><span style="color:rgba(201,168,76,0.5);letter-spacing:1px;font-size:7.5px;display:block;margin-bottom:3px">SIMILAR</span>' + simItems + '</div>';
     }
@@ -5536,7 +6123,7 @@ function buildBorderTooltip(bc) {
 function _countryGuideBtn(iso2, countryName) {
   if (!/^[A-Za-z]{2}$/.test(iso2 || '')) return '';
   const flag = getFlag(iso2);
-  return `<button type="button" class="tt-open-country" onclick="na_openCountryDossier('${iso2}', true)">` +
+  return `<button type="button" class="tt-open-country" data-na-act="openCountry" data-na-arg="${iso2}">` +
     `${flag ? flag + ' ' : ''}${_esc(countryName || iso2)} · ${_esc(_t('tt.countryGuide'))} →</button>`;
 }
 
@@ -5587,7 +6174,7 @@ function updateLegend() {
   const anyTransport = Object.values(TRANSPORT_LAYERS).some(d => d.active);
 
   const anyPOI = Object.values(POI_LAYERS).some(d => d.active);
-  if (active.length === 0 && !showBorders && !anyTransport && !_tzActive && !anyPOI) {
+  if (active.length === 0 && !showBorders && !anyTransport && !_tzActive && !anyPOI && !_naVisitors.active) {
     legend.style.display = 'none';
     return;
   }
@@ -5609,7 +6196,7 @@ function updateLegend() {
     else h4.insertBefore(document.createTextNode(titleText), h4.firstChild);
   }
   document.querySelectorAll('.llp-item').forEach(item => {
-    item.classList.toggle('active', activeLayers.has(item.dataset.key));
+    item.classList.toggle('active', _naLayerOn(item.dataset.key));
   });
   syncCatButtons();
 
@@ -5618,7 +6205,7 @@ function updateLegend() {
   // discoverable, then a decode key mapping each chip's emoji to its layer.
   if (geoLayers.length > 1) {
     const cvdOn = (typeof window !== 'undefined' && window._naPalette === 'cvd');
-    html += `<div class="legend-glyph-hint" style="font-size:8.5px;line-height:1.35;color:var(--na-text-secondary,#a89060);padding:2px 0 6px;letter-spacing:.2px">Each country shows one chip per layer — the chip colour is that layer's score (green → red)${cvdOn ? `, and the corner number is the tier (1 best → 4 worst)` : ``}. Zoom in to reveal them.</div>`;
+    html += `<div class="legend-glyph-hint" style="font-size:8.5px;line-height:1.35;color:var(--na-text-secondary,#a89060);padding:2px 0 6px;letter-spacing:.2px">Each country shows one chip per layer: the chip colour is that layer's score (green → red)${cvdOn ? `, and the corner number is the tier (1 best → 4 worst)` : ``}. Zoom in to reveal them.</div>`;
     html += `<div class="legend-decode-key" style="display:flex;flex-wrap:wrap;gap:4px 8px;padding:0 0 8px;margin-bottom:6px;border-bottom:1px solid rgba(201,168,76,0.10)">`;
     geoLayers.forEach(k => {
       const lyr = LAYERS[k] || {};
@@ -5644,11 +6231,11 @@ function updateLegend() {
     const lyrLabels = (typeof LAYER_LABELS !== 'undefined' && LAYER_LABELS[key]) || layer.levels;
     // Tile-overlay layers (e.g. elevation/terrain) have no 0–3 score ramp, so
     // `levels` is undefined. Show a single descriptive row instead of crashing
-    // updateLegend() — which previously aborted the whole refresh() (no markers,
+    // updateLegend(), which previously aborted the whole refresh() (no markers,
     // no overlay) the moment such a layer became active.
     if (!lyrLabels) {
       const nm = (typeof LAYERS !== 'undefined' && LAYERS[key]) ? _layerName(key) : ((layer && (layer.name || layer.label)) || key);
-      html += `<div class="ll"><div class="lr"><span class="llabel">${nm} — map overlay</span></div></div>`;
+      html += `<div class="ll"><div class="lr"><span class="llabel">${nm}: map overlay</span></div></div>`;
       return;
     }
     html += `<div class="ll">`;
@@ -5678,13 +6265,13 @@ function updateLegend() {
       + '<option value="">Select nationality…</option>'
       + opts
       + '</select>';
-    // Banned-entry swatch — only shown when a nationality with banned countries is selected
+    // Banned-entry swatch, only shown when a nationality with banned countries is selected
     const hasBanned = selectedNationality && typeof VISA_DATA !== 'undefined' &&
       Object.values(VISA_DATA).some(d => d[selectedNationality] && d[selectedNationality].t === 'banned');
     if (hasBanned) {
       html += `<div class="lr" style="margin-top:6px;padding-top:5px;border-top:1px solid rgba(201,168,76,0.08)">
         <div class="lsw" style="background:#1a0000;border:1.5px dashed #cc2222;border-radius:2px"></div>
-        <span class="llabel" style="color:#e57373">Entry Denied — passport not accepted</span>
+        <span class="llabel" style="color:#e57373">Entry Denied: passport not accepted</span>
       </div>`;
     }
     html += '</div>';
@@ -5693,7 +6280,7 @@ function updateLegend() {
   if (activeLayers.has('beaches')) {
     const beachZoom = map ? map.getZoom() : 0;
     if (beachZoom >= 7) {
-      // Live Overpass beach markers — colored by sand/pebble/rock surface
+      // Live Overpass beach markers: colored by sand/pebble/rock surface
       html += `<div class="ll">
         <div class="ll-name">Beach Locations (Live OSM)</div>
         <div class="lr"><div class="lsw" style="background:#F4D03F;border-radius:50%"></div><span class="llabel">Sandy beach</span></div>
@@ -5820,6 +6407,8 @@ function updateLegend() {
     </div>`;
   }
 
+  if (_naVisitors.active) html += _naVisitorsLegendHtml();
+
   if (_visitedSet.size > 0) {
     const vc = _visitedSet.size;
     html += `<div class="ll" style="text-align:center;padding-top:4px;border-top:1px solid rgba(34,197,94,0.15)">
@@ -5864,7 +6453,7 @@ function refresh() {
     if (hasGeoLayer) {
       climateZoneLayer.setStyle(f => styleClimateZone(f.properties));
       if (!map.hasLayer(climateZoneLayer)) climateZoneLayer.addTo(map);
-      // Soft-focus blur on climatePane only — choroplethPane country borders stay crisp
+      // Soft-focus blur on climatePane only: choroplethPane country borders stay crisp
       const cp = map.getPane('climatePane');
       if (cp) cp.style.filter = 'blur(4px)';
     } else {
@@ -5879,6 +6468,7 @@ function refresh() {
   renderPoliticalLayers();
   updateBestPanel();
   renderEventMarkers();
+  _naVisitorsRender();
   // Keep the sidebar/sheet layer-item active states in sync without idle polling.
   if (typeof na_updateLayerActiveStates === 'function') na_updateLayerActiveStates();
   // Re-evaluate the live crime overlay (no-op unless Safety is active and zoomed in).
@@ -5920,7 +6510,7 @@ function onZoom() {
       const def = POI_LAYERS[key];
       const linkedActive = key === 'camping' && (TRANSPORT_LAYERS.trails.active || POI_LAYERS.parks.active);
       if (!def.active && !linkedActive) return;
-      // Holidays use static data, not Overpass — route to its own renderer.
+      // Holidays use static data, not Overpass: route to its own renderer.
       if (key === 'holidays') { _renderHolidayMarkers(); return; }
       if (map.getZoom() >= def.minZoom) _fetchAndRenderPOI(key, linkedActive);
       else _clearPOIMarkers(key);
@@ -5953,7 +6543,7 @@ function buildTransportWaitTooltip(name, emoji) {
     <h3>${emoji} ${name}</h3>
     <div class="ts">QUERYING NEARBY FEATURES</div>
     <div class="tm">Fetching OpenStreetMap data…</div>
-  </div><div class="ttb"><div style="color:var(--dim);font-size:8px;padding:4px 0">Please wait — this may take a few seconds.</div></div>`;
+  </div><div class="ttb"><div style="color:var(--dim);font-size:8px;padding:4px 0">Please wait: this may take a few seconds.</div></div>`;
 }
 
 async function fetchTrailInfo(lat, lng) {
@@ -5993,7 +6583,7 @@ async function fetchTrailInfo(lat, lng) {
         <div class="tti">
           <div class="ttln">HIKING ROUTE</div>
           <div class="ttrat" style="color:#4ade80">${name}</div>
-          <div class="ttdesc">${parts || 'Named OSM route — zoom in and click directly on the trail for full details.'}</div>
+          <div class="ttdesc">${parts || 'Named OSM route: zoom in and click directly on the trail for full details.'}</div>
         </div></div>`;
     }).join('');
 
@@ -6014,7 +6604,7 @@ async function fetchTrailInfo(lat, lng) {
 
     return `<div class="tth">
       <h3>🥾 Hiking Trails</h3>
-      <div class="ts">NEARBY ROUTES — OSM DATA</div>
+      <div class="ts">NEARBY ROUTES: OSM DATA</div>
       <div class="tm">Within 5 km of click point</div>
     </div><div class="ttb">${routeRows}${pathRows}</div>`;
 
@@ -6072,7 +6662,7 @@ async function fetchRailInfo(lat, lng) {
 
     return `<div class="tth">
       <h3>🚆 Rail & Transit</h3>
-      <div class="ts">NEARBY STATIONS & LINES — OSM</div>
+      <div class="ts">NEARBY STATIONS & LINES: OSM</div>
       <div class="tm">Within 2.5 km of click point</div>
     </div><div class="ttb">${stationRows}${lineRows}</div>`;
 
@@ -6129,7 +6719,7 @@ async function fetchMaritimeInfo(lat, lng) {
 
     return `<div class="tth">
       <h3>⚓ Maritime</h3>
-      <div class="ts">PORTS & FERRY ROUTES — OSM</div>
+      <div class="ts">PORTS & FERRY ROUTES: OSM</div>
       <div class="tm">Within 6 km of click point</div>
     </div><div class="ttb">${portRows}${ferryRows}</div>`;
 
@@ -6188,11 +6778,11 @@ function initTransportClickHandlers() {
   });
 
 }
-// Tooltip is click-anchored — mouseout no longer dismisses it.
+// Tooltip is click-anchored: mouseout no longer dismisses it.
 
 // ─── Country Highlight (from UI hover) ───────────────────────────────────────
 // Called when the cursor enters/leaves a country name in the best-panel or
-// search results — highlights / restores the corresponding map polygon.
+// search results: highlights / restores the corresponding map polygon.
 function highlightCountry(iso2) {
   if (geojsonLayer) {
     geojsonLayer.eachLayer(l => {
@@ -6234,7 +6824,7 @@ function onZoomAdmin1() {
   const zoom       = map.getZoom();
   const shouldShow = zoom >= 5;
   // Lazy-load the large admin-1 geojson the first time the user reaches
-  // province-level zoom. This keeps ~39 MB off the initial page load — most
+  // province-level zoom. This keeps ~39 MB off the initial page load: most
   // sessions never zoom in this far. initAdmin1Choropleth() builds the layer
   // and calls back into onZoomAdmin1() to display it once the fetch resolves.
   if (shouldShow && !admin1ChoroLayer && !_admin1Loading) {
@@ -6250,7 +6840,7 @@ function onZoomAdmin1() {
   } else {
     if (map.hasLayer(admin1ChoroLayer)) admin1ChoroLayer.remove();
   }
-  // Re-render country fills — when admin-1 is hidden, country polygons that
+  // Re-render country fills, when admin-1 is hidden, country polygons that
   // were suppressed by _coveredByAdmin1 must become visible again.
   renderChoropleth();
   updateZoomAnnotation();
@@ -6264,7 +6854,7 @@ function onZoomAdmin1() {
 // hue, deliberately set apart from RC (green→red). Banned uses the dedicated near-black
 // style in getCountryStyle, so it is intentionally absent here.
 const VISA_TYPE_COLORS = {
-  free:  '#3E8E5A',  // visa-free — open
+  free:  '#3E8E5A',  // visa-free: open
   eta:   '#4FA3B8',  // ETA / pre-registration
   evisa: '#5B7FC9',  // e-visa (dusty blue)
   voa:   '#D4953B',  // visa on arrival (amber)
@@ -6291,7 +6881,7 @@ function visaTypeColor(destIso2, passport) {
 }
 
 // Passport coverage across the destinations present in this almanac's VISA_DATA.
-// Honestly scoped to the dataset — NOT a claim about all ~200 world states.
+// Honestly scoped to the dataset: NOT a claim about all ~200 world states.
 function visaCoverage(passport) {
   const out = { free:0, easy:0, req:0, banned:0, total:0 };
   if (!passport || typeof VISA_DATA === 'undefined') return out;
@@ -6334,11 +6924,11 @@ function getVisaRating(destIso2, passport) {
   // Visiting your own country / your own bloc
   if (destIso2 === passport) return null;
   if (EU_PASSPORTS.has(passport) && SCHENGEN_AREA.indexOf(destIso2) !== -1) return null;
-  if (typeof VISA_DATA === 'undefined' || !VISA_DATA[destIso2]) return 2;  // unknown — assume visa required
+  if (typeof VISA_DATA === 'undefined' || !VISA_DATA[destIso2]) return 2;  // unknown: assume visa required
   const entry = _resolveVisaEntry(destIso2, passport);
-  if (!entry) return 2;  // no data for this passport — default to required
+  if (!entry) return 2;  // no data for this passport: default to required
   const t = entry.t;
-  if (t === 'banned') return 3;  // entry refused — passport nationality banned
+  if (t === 'banned') return 3;  // entry refused: passport nationality banned
   if (t === 'free') return 0;
   if (t === 'eta' || t === 'evisa' || t === 'voa') return 1;
   return 2;              // 'req'
@@ -6351,7 +6941,7 @@ function getVisaRating(destIso2, passport) {
 // 3 = Restricted (embassy visa required or entry closed)
 function getStrengthRating(iso2) {
   if (!selectedNationality) return null;
-  // Own country — no rating applicable
+  // Own country: no rating applicable
   if (iso2 === selectedNationality) return null;
 
   const visaR = getVisaRating(iso2, selectedNationality);
@@ -6411,7 +7001,7 @@ function buildVisaSection(iso2) {
   if (!entry) {
     return `<div style="margin-top:6px;padding-top:7px;border-top:1px solid rgba(201,168,76,0.10)">
       <div style="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:5px">VISA &middot; ${natName}</div>
-      <div style="font-size:9px;color:#c89060">📋 Visa likely required — check your country's embassy for current requirements.</div>
+      <div style="font-size:9px;color:#c89060">📋 Visa likely required: check your country's embassy for current requirements.</div>
     </div>`;
   }
 
@@ -6419,7 +7009,7 @@ function buildVisaSection(iso2) {
   const cost = entry.c > 0 ? `&nbsp;&middot;&nbsp;<span style="color:#c9a84c">~$${entry.c} USD</span>` : `&nbsp;&middot;&nbsp;<span style="color:#43A047">Free</span>`;
   const days = entry.t === 'banned' ? '' : (entry.d > 0
     ? `&nbsp;&middot;&nbsp;Up to <strong>${entry.d} days</strong>`
-    : `&nbsp;&middot;&nbsp;<span style="color:#c9a84c">stay length varies — verify</span>`);
+    : `&nbsp;&middot;&nbsp;<span style="color:#c9a84c">stay length varies: verify</span>`);
 
   // Passport coverage bar
   const cov = visaCoverage(selectedNationality);
@@ -6483,7 +7073,7 @@ function buildVisaSection(iso2) {
 
       passportRankHtml = `
         <div class="tt-passport-rank" style="margin-top:7px;padding:8px;border:1px solid rgba(201,168,76,0.2);border-radius:4px">
-          <div style="font-size:6.5px;color:#c9a84c;letter-spacing:1.6px;text-transform:small-caps;font-variant:small-caps;margin-bottom:5px">YOUR PASSPORT — GLOBAL REACH</div>
+          <div style="font-size:6.5px;color:#c9a84c;letter-spacing:1.6px;text-transform:small-caps;font-variant:small-caps;margin-bottom:5px">YOUR PASSPORT: GLOBAL REACH</div>
           <div style="font-size:8px;color:#a0b080;margin-bottom:4px">Visa-free access to <strong style="color:#c9a84c">${selfCount}</strong> of <strong>${M}</strong> destinations tracked</div>
           <div class="tt-passport-rank-bar" style="height:5px;border-radius:2px;background:rgba(255,255,255,0.08);overflow:hidden;margin-bottom:5px">
             <div class="tt-passport-rank-fill" style="height:100%;width:${fillPct}%;background:#c9a84c;border-radius:2px"></div>
@@ -6602,7 +7192,7 @@ function buildHolidaysSection(iso2) {
   });
   if (!hols.length) return '';
   return `<div style="margin-top:6px;padding-top:7px;border-top:1px solid rgba(201,168,76,0.10)">
-    <div style="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:5px">🗓 PUBLIC HOLIDAYS — ${yearMode ? 'THIS YEAR' : MONTHS_F[activeMonth].toUpperCase()}</div>
+    <div style="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:5px">🗓 PUBLIC HOLIDAYS: ${yearMode ? 'THIS YEAR' : MONTHS_F[activeMonth].toUpperCase()}</div>
     ${hols.map(h => `<div style="font-size:8.5px;color:var(--sand);padding:2px 0;border-bottom:1px solid rgba(201,168,76,0.05)">${h}</div>`).join('')}
   </div>`;
 }
@@ -6628,9 +7218,9 @@ function buildCostDetailsSection(iso2) {
   const curr = (typeof CURRENCY !== 'undefined' && CURRENCY[iso2]) ? CURRENCY[iso2] : '';
 
   // Three daily-budget tiers derived from the per-item costs.
-  //  • Budget   — hostel + 3 street meals + local transport (backpacker)
-  //  • Mid-range — 3-star stay, restaurant meals, some taxis, a coffee and a drink
-  //  • Luxury    — 4–5-star stay, fine dining, private transport, drinks
+  //  • Budget  : hostel + 3 street meals + local transport (backpacker)
+  //  • Mid-range: 3-star stay, restaurant meals, some taxis, a coffee and a drink
+  //  • Luxury   : 4–5-star stay, fine dining, private transport, drinks
   const budgetDay = (d.hostel || 0) + (d.meal || 0) * 3 + (d.transport || 0);
   const midDay    = Math.round((d.hostel || 0) * 2.6 + (d.meal || 0) * 2 * 3 + (d.transport || 0) * 1.6 + (d.coffee || 0) + (d.beer || 0));
   const luxDay    = Math.round((d.hostel || 0) * 6 + (d.meal || 0) * 4 * 3 + (d.transport || 0) * 3 + (d.coffee || 0) * 2 + (d.beer || 0) * 3);
@@ -6704,7 +7294,7 @@ function buildHealthSection(iso2) {
   const malRaw = (typeof CD_MALARIA    !== 'undefined' && CD_MALARIA[iso2]     != null) ? CD_MALARIA[iso2]     : null;
 
   const hcLabels  = ['World-class', 'Good quality', 'Basic/variable', 'Limited'];
-  const twLabels  = ['Drinkable', 'Generally safe', 'Treat or buy bottled', 'Unsafe — bottled only'];
+  const twLabels  = ['Drinkable', 'Generally safe', 'Treat or buy bottled', 'Unsafe: bottled only'];
   const aqLabels  = ['Good', 'Moderate', 'Unhealthy for sensitive', 'Very unhealthy'];
   const malLabels = ['None', 'Low risk zone', 'Moderate risk', 'High risk'];
 
@@ -6726,7 +7316,7 @@ function buildHealthSection(iso2) {
                metricRow('Malaria Risk', malRaw, malLabels, MAL_COLORS);
 
   const malariaWarn = (malRaw != null && malRaw >= 2)
-    ? `<div style="margin-top:5px;padding:4px 6px;background:rgba(239,108,0,0.10);border:1px solid rgba(239,108,0,0.25);border-radius:4px;font-size:7px;color:#EF6C00;line-height:1.5">⚠ Antimalarial prophylaxis recommended — consult a doctor.</div>`
+    ? `<div style="margin-top:5px;padding:4px 6px;background:rgba(239,108,0,0.10);border:1px solid rgba(239,108,0,0.25);border-radius:4px;font-size:7px;color:#EF6C00;line-height:1.5">⚠ Antimalarial prophylaxis recommended: consult a doctor.</div>`
     : '';
 
   const waterWarn = (twRaw != null && twRaw >= 2)
@@ -6821,7 +7411,7 @@ function buildLanguageSection(iso2) {
   if (engRaw === 0 || engRaw === 1) {
     notes.push('English widely spoken');
   } else if (engRaw === 3) {
-    notes.push('Limited English — carry a phrasebook or translation app');
+    notes.push('Limited English: carry a phrasebook or translation app');
   }
   if (nomadRaw === 0) {
     notes.push('Top-rated digital nomad destination');
@@ -6840,7 +7430,7 @@ function buildLanguageSection(iso2) {
     : '';
 
   // (The phrasebook now lives in its own always-on dossier section,
-  // buildPhrasebookSection(), powered by PHRASES_BY_LANG — see buildCountryTooltip.)
+  // buildPhrasebookSection(), powered by PHRASES_BY_LANG: see buildCountryTooltip.)
 
   return `<div style="margin-top:8px;padding:8px 10px;background:rgba(201,168,76,0.04);border:1px solid rgba(201,168,76,0.10);border-radius:7px">
     <div style="font-size:6.5px;color:rgba(201,168,76,0.6);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:6px;font-weight:700">&#x1F5E3; LANGUAGE &amp; CONNECTIVITY</div>
@@ -6923,7 +7513,7 @@ function buildClimateWheelSection(iso2) {
       ? 'rgba(251,191,36,0.9)'
       : 'rgba(232,213,163,0.35)';
 
-    // ENHANCE 2: NOW indicator — gold "v" above the active column
+    // ENHANCE 2: NOW indicator: gold "v" above the active column
     const nowIndicator = isActive
       ? `<div style="font-size:7px;color:#c9a84c;text-align:center;line-height:1;margin-bottom:1px;font-weight:700">v</div>`
       : `<div style="font-size:7px;line-height:1;margin-bottom:1px">&nbsp;</div>`;
@@ -6983,7 +7573,7 @@ function buildClimateWheelSection(iso2) {
 
 
 // ─── Safety Section ──────────────────────────────────────────────────────────
-// ETHICS-SIGN-OFF: Mandatory context tab — framing reviewed. No red-dominant palette.
+// ETHICS-SIGN-OFF: Mandatory context tab: framing reviewed. No red-dominant palette.
 function buildSafetySection(iso2) {
   if (!activeLayers.has('safety')) return '';
   const safetyVal   = (typeof CD_SAFETY !== 'undefined' && CD_SAFETY[iso2] != null)   ? CD_SAFETY[iso2]   : null;
@@ -7023,7 +7613,7 @@ function buildSafetySection(iso2) {
     ? `<div style="margin-top:6px;padding-top:5px;border-top:1px solid rgba(201,168,76,0.08);font-size:7.5px;color:rgba(232,213,163,0.6);line-height:1.45;font-style:italic"><span style="color:rgba(201,168,76,0.5);font-style:normal">Local context: </span>${_esc(SAFETY_NOTES[iso2])}</div>`
     : '';
 
-  // Data reliability badge — derived from CD_SAFETY index value
+  // Data reliability badge: derived from CD_SAFETY index value
   let reliabilityBadge = '';
   if (typeof CD_SAFETY !== 'undefined' && CD_SAFETY[iso2] != null) {
     const rv = CD_SAFETY[iso2];
@@ -7032,7 +7622,7 @@ function buildSafetySection(iso2) {
     } else if (rv === 2) {
       reliabilityBadge = `<span class="tt-safety-reliability moderate" style="font-size:7px;color:#EF6C00;background:rgba(239,108,0,0.10);border:1px solid rgba(239,108,0,0.25);border-radius:3px;padding:1px 5px;white-space:nowrap">Data: MODERATE reliability</span>`;
     } else {
-      reliabilityBadge = `<span class="tt-safety-reliability low" style="font-size:7px;color:rgba(232,213,163,0.65);background:rgba(201,168,76,0.07);border:1px solid rgba(201,168,76,0.18);border-radius:3px;padding:1px 5px;white-space:nowrap">Data: LOW — conflict/authoritarian context</span>`;
+      reliabilityBadge = `<span class="tt-safety-reliability low" style="font-size:7px;color:rgba(232,213,163,0.65);background:rgba(201,168,76,0.07);border:1px solid rgba(201,168,76,0.18);border-radius:3px;padding:1px 5px;white-space:nowrap">Data: LOW: conflict/authoritarian context</span>`;
     }
   }
 
@@ -7051,7 +7641,7 @@ function buildSafetySection(iso2) {
       <div style="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase">SAFETY INDEX</div>
       <div style="font-size:7.5px;font-weight:700;color:${chipColor};background:rgba(0,0,0,0.25);border:1px solid ${chipColor}44;border-radius:3px;padding:2px 6px">${_esc(chipLabel)}</div>
     </div>
-    <div style="font-size:7px;color:rgba(232,213,163,0.38);line-height:1.4;margin-bottom:7px;font-style:italic">Index-based estimate only. Conditions change rapidly — check your government's current travel advisory before departure.</div>
+    <div style="font-size:7px;color:rgba(232,213,163,0.38);line-height:1.4;margin-bottom:7px;font-style:italic">Index-based estimate only. Conditions change rapidly: check your government's current travel advisory before departure.</div>
     ${_metricRow('Overall Safety', safetyVal, safetyLabels)}
     ${_metricRow('Female Solo Safety', femaleVal, femaleLabels)}
     ${_metricRow('Scam Risk', scamVal, scamLabels)}
@@ -7070,14 +7660,14 @@ function buildJournalSection(iso2) {
   const btnLabel = note ? 'Edit' : '+ Add Note';
   return '<div>' +
     '<div style="display:flex;align-items:center;justify-content:flex-end;margin-bottom:5px">' +
-    '<button id="jbtn-' + iso2 + '" onclick="_openJournalEditor(\'' + iso2 + '\')" style="font-size:7px;color:var(--gold);background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.2);border-radius:3px;padding:2px 7px;cursor:pointer;font-family:var(--fm)">' + btnLabel + '</button>' +
+    '<button id="jbtn-' + iso2 + '" data-na-act="journalOpen" data-na-arg="' + _esc(iso2) + '" style="font-size:7px;color:var(--gold);background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.2);border-radius:3px;padding:2px 7px;cursor:pointer;font-family:var(--fm)">' + btnLabel + '</button>' +
     '</div>' +
     '<div id="jnote-' + iso2 + '">' + noteHtml + '</div>' +
     '<div id="jed-' + iso2 + '" style="display:none;margin-top:5px">' +
     '<textarea id="jta-' + iso2 + '" maxlength="2000" placeholder="Your thoughts, tips, memories..." style="width:100%;min-height:70px;background:rgba(14,11,6,0.85);border:1px solid rgba(201,168,76,0.25);border-radius:5px;color:var(--sand);font-family:var(--fm);font-size:8.5px;padding:6px 8px;resize:vertical;outline:none;box-sizing:border-box">' + _esc(note) + '</textarea>' +
     '<div style="display:flex;gap:5px;margin-top:4px">' +
-    '<button onclick="_saveJournalEntry(\'' + iso2 + '\')" style="flex:1;padding:4px;font-family:var(--fm);font-size:8px;background:rgba(201,168,76,0.12);border:1px solid var(--b2);border-radius:4px;color:var(--gold);cursor:pointer">Save</button>' +
-    '<button onclick="_closeJournalEditor(\'' + iso2 + '\')" style="padding:4px 8px;font-family:var(--fm);font-size:8px;background:none;border:1px solid rgba(201,168,76,0.15);border-radius:4px;color:var(--dim);cursor:pointer">Cancel</button>' +
+    '<button data-na-act="journalSave" data-na-arg="' + _esc(iso2) + '" style="flex:1;padding:4px;font-family:var(--fm);font-size:8px;background:rgba(201,168,76,0.12);border:1px solid var(--b2);border-radius:4px;color:var(--gold);cursor:pointer">Save</button>' +
+    '<button data-na-act="journalCancel" data-na-arg="' + _esc(iso2) + '" style="padding:4px 8px;font-family:var(--fm);font-size:8px;background:none;border:1px solid rgba(201,168,76,0.15);border-radius:4px;color:var(--dim);cursor:pointer">Cancel</button>' +
     '</div></div></div>';
 }
 function _openJournalEditor(iso2) {
@@ -7125,8 +7715,14 @@ function initURLState() {
     // Multi-layer: comma-separated; a single bare slug stays backward compatible.
     const lyr = params.get('layer');
     if (lyr && typeof LAYERS !== 'undefined') {
-      const wanted = lyr.split(',').filter(k => k in LAYERS);
+      // 'visitors' is a pin overlay with its own flag, never a member of activeLayers.
+      const wanted = lyr.split(',').filter(k => k in LAYERS && k !== 'visitors');
       if (wanted.length) { activeLayers.clear(); wanted.forEach(k => activeLayers.add(k)); }
+    }
+    // Like the layers above: the hash only decides when it mentions them, so an unrelated hash edit
+    // (a month link, say) leaves the pin overlay as it is.
+    if (params.has('visitors') || lyr) {
+      _naVisitors.active = params.get('visitors') === '1' || (!!lyr && lyr.split(',').indexOf('visitors') >= 0);
     }
     // Map view: apply now if the map exists (hashchange path), else stash for boot.
     const z = parseFloat(params.get('zoom'));
@@ -7171,6 +7767,7 @@ function updateURLState() {
   const layers = [...activeLayers];
   let hash = 'month=' + activeMonth;
   if (layers.length) hash += '&layer=' + layers.join(',');   // all active layers, not just the first
+  if (_naVisitors.active) hash += '&visitors=1';
   if (selectedNationality) hash += '&nat=' + selectedNationality;
   if (map) {
     const ctr = map.getCenter();
@@ -7262,14 +7859,14 @@ function showToast(msg) {
 
 // Visible + spoken feedback when a layer is switched on or off, so the change is
 // never silent (a UX-audit gap). Safe to call before showToast is defined at
-// boot — it guards on the function's existence.
+// boot: it guards on the function's existence.
 function _announceLayerToggle(key) {
   if (!key || typeof LAYERS === 'undefined' || !LAYERS[key]) return;
-  var on = (typeof activeLayers !== 'undefined') && activeLayers.has(key);
+  var on = (typeof activeLayers !== 'undefined') && _naLayerOn(key);
   var emoji = LAYERS[key].emoji || '';
   var name = (typeof _layerName === 'function') ? _layerName(key) : key;
   if (typeof showToast === 'function') {
-    showToast((emoji ? emoji + ' ' : '') + name + ' — ' + (on ? 'layer on' : 'layer off'));
+    showToast((emoji ? emoji + ' ' : '') + name + ': ' + (on ? 'layer on' : 'layer off'));
   }
 }
 
@@ -7291,7 +7888,7 @@ function _surpriseMe() {
     activeLayers.clear(); prev.forEach(function(k){activeLayers.add(k);});
     if (totalScore <= geoLayers.length) candidates.push({iso2:iso2, score:totalScore});
   });
-  if (candidates.length === 0) { alert('No great matches found — try fewer layers active.'); return; }
+  if (candidates.length === 0) { alert('No great matches found: try fewer layers active.'); return; }
   candidates.sort(function(a,b){return a.score-b.score;});
   var top = candidates.slice(0, Math.max(5, Math.floor(candidates.length * 0.2)));
   var pick = top[Math.floor(Math.random() * top.length)];
@@ -7373,7 +7970,7 @@ function initSearch() {
   if (wrap && !document.getElementById('btn-surprise')) {
     var surpriseBtn = document.createElement('button');
     surpriseBtn.id = 'btn-surprise';
-    surpriseBtn.title = 'Surprise Me — find a great match!';
+    surpriseBtn.title = 'Surprise Me: find a great match!';
     surpriseBtn.textContent = '🎲';
     surpriseBtn.style.cssText = 'background:rgba(14,11,6,0.85);border:1px solid var(--gold);color:var(--gold);border-radius:6px;padding:3px 7px;font-size:13px;cursor:pointer;margin-left:4px;vertical-align:middle;line-height:1;flex-shrink:0';
     surpriseBtn.addEventListener('click', _surpriseMe);
@@ -7404,7 +8001,7 @@ function _initBestForXPanel() {
   for (var i = 0; i < 3; i++) {
     html += '<div style="margin-bottom:6px;display:flex;gap:6px;align-items:center">';
     html += '<select id="bfx-layer-' + i + '" style="flex:1;background:rgba(255,255,255,0.06);color:var(--sand);border:1px solid rgba(201,168,76,0.2);border-radius:4px;padding:3px;font-size:8px">';
-    html += '<option value="">— Layer ' + (i+1) + ' —</option>';
+    html += '<option value="">Choose layer ' + (i+1) + '</option>';
     layerKeys.forEach(function(k){html += '<option value="' + k + '">' + (typeof LAYERS!=='undefined'&&LAYERS[k]?LAYERS[k].emoji+' '+_layerName(k):k) + '</option>';});
     html += '</select>';
     html += '<select id="bfx-max-' + i + '" style="width:50px;background:rgba(255,255,255,0.06);color:var(--sand);border:1px solid rgba(201,168,76,0.2);border-radius:4px;padding:3px;font-size:8px">';
@@ -7413,7 +8010,7 @@ function _initBestForXPanel() {
   }
   html += '<button id="bfx-run" style="width:100%;padding:6px;background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.4);border-radius:6px;color:var(--gold);font-size:9px;cursor:pointer;margin-top:4px">🔍 Find Matching Countries</button>';
   html += '<div id="bfx-results" style="margin-top:8px;max-height:200px;overflow-y:auto"></div>';
-  html += '<button onclick="document.getElementById(\'best-for-x-panel\').style.display=\'none\'" style="position:absolute;top:8px;right:10px;background:none;border:none;color:var(--dim);cursor:pointer;font-size:12px">✕</button>';
+  html += '<button data-na-act="closeBestForX" style="position:absolute;top:8px;right:10px;background:none;border:none;color:var(--dim);cursor:pointer;font-size:12px">✕</button>';
   panel.innerHTML = html;
   document.body.appendChild(panel);
   var runBtn = document.getElementById('bfx-run');
@@ -7524,11 +8121,11 @@ function initLegendCollapsible() {
   if (btList) wrap.appendChild(btList);
 
   // Remove the static "FIELD GUIDE" text node from index.html. If left in place it
-  // renders alongside the layer name injected by updateLegend() — the "name twice" bug.
+  // renders alongside the layer name injected by updateLegend(): the "name twice" bug.
   h4.textContent = '';
   h4.style.cssText += ';display:flex;align-items:center;gap:4px;';
 
-  // Layer name — sits directly above the colour key and labels it. Left-aligned
+  // Layer name: sits directly above the colour key and labels it. Left-aligned
   // so it reads as the key's heading. Clicking it collapses / expands just the
   // key (Best This Month stays visible).
   const nameBtn = document.createElement('span');
@@ -7572,7 +8169,7 @@ function initLegendCollapsible() {
     nameBtn.title = isCollapsed ? 'Click to show the colour key' : 'Click to minimize the colour key';
   });
 
-  // Dropdown picker — shows all geographic layers
+  // Dropdown picker: shows all geographic layers
   const picker = document.createElement('div');
   picker.id = 'legend-layer-picker';
   document.body.appendChild(picker);
@@ -7586,6 +8183,13 @@ function initLegendCollapsible() {
     item.innerHTML = `<span style="font-size:13px">${layer.emoji}</span><span>${_layerName(key)}</span>`;
     item.addEventListener('click', e => {
       e.stopPropagation();
+      // The pin overlay keeps its own flag: toggleLayer() does the whole job (refresh, URL, save).
+      if (key === 'visitors') {
+        toggleLayer(key);
+        item.setAttribute('aria-checked', _naLayerOn(key) ? 'true' : 'false');
+        item.classList.toggle('active', _naLayerOn(key));
+        return;
+      }
       // Toggle this layer rather than replacing the whole active set, so opening
       // the picker on a multi-layer Combined View no longer silently wipes it.
       if (activeLayers.has(key)) {
@@ -7610,7 +8214,7 @@ function initLegendCollapsible() {
     picker.classList.toggle('open', !isOpen);
     if (!isOpen) {
       picker.querySelectorAll('.llp-item').forEach(item => {
-        const on = activeLayers.has(item.dataset.key);
+        const on = _naLayerOn(item.dataset.key);
         item.classList.toggle('active', on);
         item.setAttribute('aria-checked', on ? 'true' : 'false');
       });
@@ -7731,7 +8335,7 @@ function updateBestPanel() {
 
 // ─── Welcome Card ────────────────────────────────────────────────────────────
 // Shown once to first-time visitors. Unlike the old "flash" hint, it PERSISTS
-// until the traveller interacts with the site — any click, key press, or map
+// until the traveller interacts with the site: any click, key press, or map
 // gesture dismisses it. It also offers a guided walkthrough of the almanac.
 
 // Wire the welcome card's single-flag language picker: one flag at the bottom-
@@ -7802,13 +8406,13 @@ function _naWireHintFlag(card) {
     if (menu.hidden) openMenu(); else closeMenu();
   });
   // Expose a closer so the card's dismissal can tear down the menu's document
-  // listeners — otherwise they leak if the card is removed while the menu is open.
+  // listeners: otherwise they leak if the card is removed while the menu is open.
   card._naHintFlagClose = closeMenu;
   setFlag();
 }
 
 function showOnboardingHint() {
-  try { if (localStorage.getItem('na_hint_seen')) return; } catch (_) {}
+  try { if (NA_LS.getItem('na_hint_seen')) return; } catch (_) {}
   if (document.getElementById('onboarding-hint')) return;
   const el = document.createElement('div');
   el.id = 'onboarding-hint';
@@ -7818,7 +8422,7 @@ function showOnboardingHint() {
   el.setAttribute('aria-label', 'Welcome to the Nomadic Almanac');
   el.innerHTML = `
     <p class="hint-title" data-i18n="welcome.title">Welcome to the Nomadic Almanac</p>
-    <p data-i18n="welcome.body">Your interactive atlas of where to go and when. Tap any country to open its full travel guide — costs, safety, weather, visas, key phrases and more. Slide through the months to watch the seasons change, and switch on layers to compare the world your way.</p>
+    <p data-i18n="welcome.body">Your interactive atlas of where to go and when. Tap any country to open its full travel guide: costs, safety, weather, visas, key phrases and more. Slide through the months to watch the seasons change, and switch on layers to compare the world your way.</p>
     <p class="hint-sub" data-i18n="welcome.sub">Tip: zoom in for province and county detail, and choose your passport to colour the map by visa access.</p>
     <div class="hint-actions">
       <button type="button" class="hint-btn primary" id="na-hint-tour" data-i18n="welcome.tour">Take the guided tour</button>
@@ -7833,6 +8437,9 @@ function showOnboardingHint() {
         <div class="na-hint-flag-menu" role="menu" hidden></div>
         <button type="button" class="na-hint-flag-btn" aria-haspopup="true" aria-expanded="false" data-i18n-aria="welcome.language" data-i18n-title="welcome.language" aria-label="Language" title="Language"><span class="na-lang-current-flag" aria-hidden="true"></span><span class="na-lang-current-name"></span></button>
       </span>
+    </div>
+    <div class="hint-links hint-links-privacy">
+      <button type="button" class="hint-link" id="na-hint-privacy" data-i18n="prefs.privacy">Privacy</button>
     </div>`;
   document.body.appendChild(el);
 
@@ -7857,13 +8464,13 @@ function showOnboardingHint() {
     if (dismissed) return;
     dismissed = true;
     teardownListeners();
-    try { localStorage.setItem('na_hint_seen', '1'); } catch (_) {}
+    try { NA_LS.setItem('na_hint_seen', '1'); } catch (_) {}
     el.classList.add('na-hint-out');
     setTimeout(() => { if (el.parentNode) el.remove(); }, 320);
   }
   // Soft hide: visually dismiss but DO NOT latch na_hint_seen, so an incidental
   // map pan/zoom or stray tap lets the welcome card return next session until the
-  // user makes an explicit choice (UX-audit fix — was destroying onboarding forever).
+  // user makes an explicit choice (UX-audit fix: was destroying onboarding forever).
   function dismissSoft() {
     if (dismissed) return;
     dismissed = true;
@@ -7904,6 +8511,8 @@ function showOnboardingHint() {
   if (_htut) _htut.addEventListener('click', e => { e.stopPropagation(); dismiss(); if (typeof na_openTutorial === 'function') setTimeout(na_openTutorial, 360); });
   var _hfaq = el.querySelector('#na-hint-faq');
   if (_hfaq) _hfaq.addEventListener('click', e => { e.stopPropagation(); dismiss(); if (typeof na_openFaq === 'function') setTimeout(na_openFaq, 360); });
+  var _hpriv = el.querySelector('#na-hint-privacy');
+  if (_hpriv) _hpriv.addEventListener('click', e => { e.stopPropagation(); dismiss(); setTimeout(function () { na_openPrefsSheet('privacy'); }, 360); });
 
   // Any interaction anywhere else on the site dismisses the card. A short delay
   // ensures the page-load settling does not count as an interaction.
@@ -7923,11 +8532,11 @@ function showOnboardingHint() {
 // the "video" counterpart; this is the written reference and FAQ.
 var _NA_TUTORIAL = [
   { title: 'The world map', body: 'The almanac opens on a satellite view in dark mode. Drag to pan and scroll or pinch to zoom. Glowing dots mark notable cities; as you zoom in the map reveals more cities, then provinces, then counties.' },
-  { title: 'Open a country guide', body: 'Click any country to open its travel guide — emergency numbers, currency, power sockets, a phrasebook, climate, living costs, safety, visa access, a short history, and a country intelligence brief. Every section can be collapsed or expanded.' },
+  { title: 'Open a country guide', body: 'Click any country to open its travel guide: emergency numbers, currency, power sockets, a phrasebook, climate, living costs, safety, visa access, a short history, and a country intelligence brief. Every section can be collapsed or expanded.' },
   { title: 'Units and currency', body: 'Inside a country guide, one toggle switches every measurement at once (°C or °F, km or mi, m or ft). Choose your currency in Preferences and every cost figure converts automatically using a dated exchange-rate snapshot.' },
   { title: 'Intelligence layers', body: 'Open Layers from the bottom menu and switch on weather, safety, cost, visas, events and more. A single layer paints the map by score; stack several and each country shows one coloured chip per layer so you can compare them in place.' },
   { title: 'Travel through the year', body: 'Scrub the months to watch climate, crowds and prices shift. Every colour on the map reflects the month you have selected.' },
-  { title: 'Your passport', body: 'Choose your nationality and the map recolours every country by how easy it is for you to enter — from visa-free to visa-required.' },
+  { title: 'Your passport', body: 'Choose your nationality and the map recolours every country by how easy it is for you to enter, from visa-free to visa-required.' },
   { title: 'Plan and compare', body: 'Open the Trip Planner, press Add Pin and click the map to drop waypoints; a route line connects your journey. Compare countries side by side, and search anything with the search icon or the ⌘K / Ctrl+K shortcut.' },
   { title: 'Make it yours', body: 'Preferences holds your language, currency, units, map view, place labels and the guided tour. Pick your language with the flag on the welcome screen or in Preferences at any time.' },
 ];
@@ -7940,7 +8549,7 @@ var _NA_FAQ = [
   { q: 'Can I change the language?', a: 'Yes. Use the flag picker on the welcome screen or in Preferences. The interface defaults to your browser language and falls back to English where a translation is unavailable.' },
   { q: 'Can I change the currency?', a: 'Yes. Set it in Preferences and all cost figures convert to your chosen currency using a dated exchange-rate snapshot.' },
   { q: 'How do I read several layers at once?', a: 'Switch on multiple layers; each country then displays one small coloured chip per active layer, so you can compare them without losing the map underneath.' },
-  { q: 'Is my data private?', a: 'Yes. Your preferences, trip pins and journal entries are stored only in your browser. Nothing is sent to a server, and your default language is read from your browser, not your IP address.' },
+  { q: 'Is my data private?', a: 'Yes. Your preferences, trip pins and journal entries are stored only in your browser, and your default language is read from your browser, not your IP address. The one thing sent from your browser is an anonymous visit count by country and by state or province (no IP address is stored); you can switch it off in Preferences, under Privacy.' },
   { q: 'How do I reopen this help?', a: 'Open Preferences and choose Written tutorial, FAQ, or Replay guided tour whenever you like.' },
 ];
 
@@ -8138,7 +8747,7 @@ function endTour() {
   window.removeEventListener('resize', _tourState.onResize);
   if (_tourState.overlay && _tourState.overlay.parentNode) _tourState.overlay.remove();
   _tourState = null;
-  try { localStorage.setItem('na_hint_seen', '1'); } catch (_) {}
+  try { NA_LS.setItem('na_hint_seen', '1'); } catch (_) {}
 }
 
 // Expose so Preferences / keyboard shortcuts can relaunch the walkthrough.
@@ -8177,7 +8786,7 @@ function _shareCompareURL() {
   var url = window.location.href;
   if (navigator.clipboard) {
     navigator.clipboard.writeText(url).then(function() {
-      var btn = document.querySelector('[onclick="_shareCompareURL()"]');
+      var btn = document.querySelector('[data-na-act="shareCompareUrl"]');
       if (btn) { btn.textContent = '✓ Copied!'; setTimeout(function(){ btn.textContent = '⎘ Copy Comparison URL'; }, 1800); }
     });
   }
@@ -8186,9 +8795,9 @@ function _shareCompareURL() {
 function renderComparePanel() {
   var panel = document.getElementById('compare-panel');
   if (!panel) return;
-  // Content only — open/close is handled by openComparePanel/closeComparePanel, so
+  // Content only: open/close is handled by openComparePanel/closeComparePanel, so
   // this may run on boot (to prefill the empty state) without popping the panel open.
-  var closeBtn = '<button class="compare-close" aria-label="Close comparison" onclick="closeComparePanel()">✕</button>';
+  var closeBtn = '<button class="compare-close" aria-label="Close comparison" data-na-act="closeCompare">✕</button>';
   if (!pinnedCountries || pinnedCountries.length === 0) {
     panel.innerHTML = closeBtn + '<div class="compare-empty-state">' +
       '<svg width="32" height="32" viewBox="0 0 24 24" style="opacity:0.4;margin-bottom:10px"><use href="#icon-compare"/></svg>' +
@@ -8216,21 +8825,21 @@ function renderComparePanel() {
     var r = getCountryRating(iso2);
     activeLayers.clear();
     prev.forEach(function(k){ activeLayers.add(k); });
-    if (r === null || r === undefined) return '<span style="color:rgba(255,255,255,0.2);font-size:8px">—</span>';
+    if (r === null || r === undefined) return '<span style="color:rgba(255,255,255,0.2);font-size:8px">n/a</span>';
     var idx = Math.min(3, Math.max(0, r));
     var lbl = (labels && labels[idx]) ? labels[idx] : String(r);
     return '<span style="background:' + RCOL[idx] + ';color:#fff;font-size:7px;padding:1px 5px;border-radius:3px;font-weight:700">' + _esc(lbl) + '</span>';
   }
 
   function tempCell(iso2) {
-    if (typeof CD_CLIMATE === 'undefined' || !CD_CLIMATE[iso2]) return '—';
+    if (typeof CD_CLIMATE === 'undefined' || !CD_CLIMATE[iso2]) return 'n/a';
     var t = CD_CLIMATE[iso2].temp[activeMonth];
-    if (t == null) return '—';
+    if (t == null) return 'n/a';
     return (typeof _tempUnit !== 'undefined' && _tempUnit === 'F') ? (Math.round(t * 9 / 5 + 32) + '°F') : (t + '°C');
   }
 
   function budgetCell(iso2) {
-    if (typeof COST_DETAILS === 'undefined' || !COST_DETAILS[iso2]) return '—';
+    if (typeof COST_DETAILS === 'undefined' || !COST_DETAILS[iso2]) return 'n/a';
     var d = COST_DETAILS[iso2];
     return _money((d.hostel||0) + (d.meal||0)*3 + (d.transport||0)) + '/day';
   }
@@ -8245,7 +8854,7 @@ function renderComparePanel() {
     { key: 'healthcare', src: function(iso2){ return (typeof CD_HEALTHCARE !== 'undefined' && CD_HEALTHCARE[iso2] != null) ? CD_HEALTHCARE[iso2] : null; }, label: 'Healthcare' },
     { key: 'scam',       src: function(iso2){ return (typeof CD_SCAM       !== 'undefined' && CD_SCAM[iso2]       != null) ? CD_SCAM[iso2]       : null; }, label: 'Scam Risk' },
     { key: 'malaria',    src: function(iso2){ return (typeof CD_MALARIA    !== 'undefined' && CD_MALARIA[iso2]    != null) ? CD_MALARIA[iso2]    : null; }, label: 'Malaria' },
-    // Generic CD-array layers — resolved via activeLayers context
+    // Generic CD-array layers: resolved via activeLayers context
     { key: 'health',    src: null, label: 'Health' },
     { key: 'crowds',    src: null, label: 'Crowds' },
     { key: 'disaster',  src: null, label: 'Disaster' },
@@ -8316,7 +8925,7 @@ function renderComparePanel() {
     var verdictCells = countries.map(function(iso2) {
       var entry = countryAverages.find(function(c){ return c.iso2 === iso2; });
       if (!entry || entry.avg === null) {
-        return '<td style="padding:5px 8px;text-align:center;border-bottom:1px solid rgba(201,168,76,0.15);font-size:7.5px;color:rgba(255,255,255,0.25)">—</td>';
+        return '<td style="padding:5px 8px;text-align:center;border-bottom:1px solid rgba(201,168,76,0.15);font-size:7.5px;color:rgba(255,255,255,0.25)">n/a</td>';
       }
       if (iso2 === winner.iso2) {
         return '<td class="tt-verdict-winner" style="padding:5px 8px;text-align:center;border-bottom:1px solid rgba(201,168,76,0.15)">' +
@@ -8405,7 +9014,7 @@ function renderComparePanel() {
     countries.map(function(iso2){
       var flag = typeof getFlag==='function'?getFlag(iso2):'';
       var name = (typeof countryNames!=='undefined'&&countryNames[iso2])||iso2;
-      return '<th style="padding:5px 8px;font-size:8px;font-weight:700;color:var(--sand);text-align:center;border-bottom:1px solid rgba(201,168,76,0.15)">' + (flag||'') + ' ' + _esc(name.length>12?iso2:name) + '<br><button onclick="togglePinCountry(\'' + iso2 + '\')" style="font-size:7px;color:var(--dim);background:none;border:none;cursor:pointer;margin-top:2px">✕ remove</button></th>';
+      return '<th style="padding:5px 8px;font-size:8px;font-weight:700;color:var(--sand);text-align:center;border-bottom:1px solid rgba(201,168,76,0.15)">' + (flag||'') + ' ' + _esc(name.length>12?iso2:name) + '<br><button data-na-act="togglePin" data-na-arg="' + _esc(iso2) + '" style="font-size:7px;color:var(--dim);background:none;border:none;cursor:pointer;margin-top:2px">✕ remove</button></th>';
     }).join('');
 
   var dataRows = ROWS.map(function(row){
@@ -8427,7 +9036,7 @@ function renderComparePanel() {
     dataRows + climateRow + budgetRow +
     '</tbody></table></div>' +
     '<div style="padding:6px 10px 8px;font-size:7.5px;color:var(--dim);border-top:1px solid rgba(201,168,76,0.08);margin-top:4px">💡 Pin countries on the map to compare them. Click a country name to fly there.</div>' +
-    '<div style="padding:4px 10px 8px;text-align:right"><button onclick="_shareCompareURL()" style="font-size:7px;background:rgba(201,168,76,0.10);border:1px solid rgba(201,168,76,0.25);border-radius:4px;color:var(--gold);cursor:pointer;padding:3px 8px;font-family:var(--fm)">⎘ Copy Comparison URL</button></div>';
+    '<div style="padding:4px 10px 8px;text-align:right"><button data-na-act="shareCompareUrl" style="font-size:7px;background:rgba(201,168,76,0.10);border:1px solid rgba(201,168,76,0.25);border-radius:4px;color:var(--gold);cursor:pointer;padding:3px 8px;font-family:var(--fm)">⎘ Copy Comparison URL</button></div>';
 }
 
 
@@ -8470,7 +9079,7 @@ function initPOILayers() {
 
   // Generic POI layers: re-query on pan when active and zoom ≥ minZoom.
   // Camping is also re-queried when linked (trails or parks POI active).
-  // Holidays use static data (COUNTRY_HOLIDAYS + COUNTRY_CENTERS) — never Overpass.
+  // Holidays use static data (COUNTRY_HOLIDAYS + COUNTRY_CENTERS), never Overpass.
   // Guarding holidays here prevents the national-park Overpass query from running
   // under the holidays key, which would corrupt the holidays bboxCache with park data.
   Object.keys(POI_LAYERS).forEach(key => {
@@ -8480,7 +9089,7 @@ function initPOILayers() {
       def.debounce = setTimeout(() => {
         const linked = key === 'camping' && (TRANSPORT_LAYERS.trails.active || POI_LAYERS.parks.active);
         if (!def.active && !linked) return;
-        if (key === 'holidays') { _renderHolidayMarkers(); return; }   // static — no Overpass
+        if (key === 'holidays') { _renderHolidayMarkers(); return; }   // static: no Overpass
         if (map.getZoom() >= def.minZoom) _fetchAndRenderPOI(key, linked);
         else _clearPOIMarkers(key);
       }, 300);
@@ -8528,7 +9137,7 @@ function initPOILayers() {
     _glyphDebounce = setTimeout(() => { renderLayerGlyphs(); }, 200);
   });
 
-  // City dots are viewport-gated too — rebuild on pan so newly visible areas
+  // City dots are viewport-gated too: rebuild on pan so newly visible areas
   // get their markers. No-op below zoom 4 (renderCityMarkers early-returns).
   map.on('moveend', () => {
     clearTimeout(_cityDebounce);
@@ -8539,7 +9148,7 @@ function initPOILayers() {
   // constant zoom ≥ 6 into a new country left its counties unloaded.
   // Re-evaluate on pan; the zoom guard keeps world-view panning free.
   // The restyle calls repaint any stale off-viewport paths (refresh() only
-  // styles in-viewport features) — the _naStyleKey memo makes them ~free.
+  // styles in-viewport features): the _naStyleKey memo makes them ~free.
   map.on('moveend', () => {
     clearTimeout(_admin2MoveDebounce);
     _admin2MoveDebounce = setTimeout(() => {
@@ -8554,20 +9163,147 @@ var _admin2MoveDebounce = null;
 
 // Idle prefetch: warm the HTTP cache for the two big lazy assets so the first
 // zoom past province/county level feels instant instead of waiting on a
-// multi-MB fetch. Runs only after the window load event and during an idle
-// slot, so it never competes with boot work; failures are silently ignored
+// multi-MB fetch. Runs only after the window load event AND once the country
+// polygons have settled (built, or failed), and during an idle slot, so it
+// never competes with boot work or with the 1.2 MB country download: on a slow
+// link the old load-time start shared the connection with that download and
+// delayed the visitor's own polygons by seconds. Failures are silently ignored
 // (the real lazy-load paths fetch normally and remain the source of truth).
 function _idlePrefetchHeavyAssets() {
+  // About 3 MB of speculative download: skip it for people who asked to save data or are on a
+  // slow cellular link, where it would compete with the tiles and data they actually need.
+  var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if (conn && (conn.saveData || /^(slow-2g|2g|3g)$/.test(conn.effectiveType || ''))) { _naRegisterSW(); return; }
   var idle = window.requestIdleCallback || function (fn) { setTimeout(fn, 4000); };
   idle(function () {
     try {
       fetch('data/admin1.geojson', { priority: 'low' }).catch(function () {});
       fetch('data-admin2.js', { priority: 'low' }).catch(function () {});
     } catch (e) {}
+    // The worker's install precaches the same files: start it only now, with them already on the way
+    // (or cached), instead of at window load when it competed with the country polygons.
+    _naRegisterSW();
   });
 }
-if (document.readyState === 'complete') _idlePrefetchHeavyAssets();
-else window.addEventListener('load', _idlePrefetchHeavyAssets, { once: true });
+// na-boot.js defines window._naSwRegister (and a 20 s backstop timer); it is absent without service workers.
+function _naRegisterSW() { try { if (window._naSwRegister) window._naSwRegister(); } catch (_e) {} }
+// ─── Post-boot loading chain ────────────────────────────────────────────────
+// Only index.html, style.css, leaflet.js, data.js and app.js are on the first-paint path. The rest
+// loads afterwards, one step at a time so no step shares the connection with the 1.2 MB country
+// download or the first tiles:
+//   window load AND country polygons settled
+//     -> data-cities.js  (the city table, 0.12 MB gz)
+//     -> data-detail.js  (dossier prose, 0.23 MB gz)
+//     -> the visit-count script, only when NA_ANALYTICS_SITE is set (see the top of this file)
+//     -> the idle prefetch above (admin-1 and admin-2, 3 MB) and the service worker registration
+// Code that needs a step sooner asks for it (_naEnsureCities, _naEnsureDetail) and the chain then
+// simply finds that step done.
+var _naQuiet = false;                       // load and polygons both settled
+var _naChain = { cities: false, detail: false, analytics: false, tail: false };
+var _naLoadSeen = false;
+var _naCountriesSettledOnce = false;
+function _naChainNext() {
+  if (!_naQuiet) return;
+  if (!_naChain.cities) { _naEnsureCities(); return; }
+  if (!_naChain.detail) { _naEnsureDetail(); return; }
+  // Optional visit counting: a no-op (no request) while NA_ANALYTICS_SITE is empty, and one small
+  // script plus one beacon otherwise, so it does not wait behind the 3 MB prefetch below.
+  if (!_naChain.analytics) { _naChain.analytics = true; _naAnalyticsInit(); }
+  if (!_naChain.tail) { _naChain.tail = true; _idlePrefetchHeavyAssets(); }
+}
+function _naQuietCheck() {
+  if (_naLoadSeen && _naCountriesSettledOnce && !_naQuiet) { _naQuiet = true; _naChainNext(); }
+}
+function _naCountriesSettled() {
+  if (_naCountriesSettledOnce) return;
+  _naCountriesSettledOnce = true;
+  // Pins for countries without a COUNTRY_CENTERS entry need the polygons: redo a file read earlier.
+  if (_naVisitors.json) { _naVisitorsApply(_naVisitors.json); if (_naVisitors.active) { _naVisitorsClear(); _naVisitorsRender(); updateLegend(); } }
+  _naQuietCheck();
+}
+function _naOnLoad() { _naLoadSeen = true; _naQuietCheck(); }
+if (document.readyState === 'complete') _naOnLoad();
+else window.addEventListener('load', _naOnLoad, { once: true });
+
+// ─── City table (data-cities.js) ────────────────────────────────────────────
+// data.js defines `const CITIES = [];` and data-cities.js appends the 3,852 entries (1.2 MB, 0.12 MB
+// gz) after boot: city dots only draw from zoom 4, so the table is not needed for the first paint.
+// Readers: renderCityMarkers and the search box re-run when the table lands; the admin-1 and admin-2
+// builds, which derive province and county climate from the cities once, wait for it (_naWhenCities).
+var _naCitiesReq = false;
+var _naCitiesDone = false;
+var _naCitiesFails = 0;
+var _naCitiesWaiters = [];
+var _naSearchStale = false;   // search results were computed while the table was missing
+function _naCitiesSettle() {
+  _naChain.cities = true;
+  var w = _naCitiesWaiters; _naCitiesWaiters = [];
+  w.forEach(function (resolve) { resolve(); });
+  _naChainNext();
+}
+function _naEnsureCities() {
+  if (_naCitiesDone) { if (!_naChain.cities) _naCitiesSettle(); return; }
+  if (_naCitiesReq) return;
+  _naCitiesReq = true;
+  var s = document.createElement('script');
+  s.src = 'data-cities.js';
+  s.onload = function () { _naCitiesDone = true; _naCitiesArrived(); _naCitiesSettle(); };
+  // On failure allow one retry on a later demand (city dots ask on every pan, so not more);
+  // anything waiting carries on with the empty table, as it did when the table was missing before.
+  s.onerror = function () { _naCitiesFails++; _naCitiesReq = _naCitiesFails >= 2; _naCitiesSettle(); };
+  document.head.appendChild(s);
+}
+// Resolves once the table has loaded (or failed for good): for code that derives data from it once.
+function _naWhenCities() {
+  if (_naCitiesDone || _naCitiesFails >= 2) return Promise.resolve();
+  return new Promise(function (resolve) { _naCitiesWaiters.push(resolve); _naEnsureCities(); });
+}
+function _naCitiesArrived() {
+  try { if (typeof map !== 'undefined' && map) renderCityMarkers(); } catch (_e) {}
+  if (_naSearchStale) {
+    _naSearchStale = false;
+    var si = document.getElementById('na-search-input');
+    if (si && si.value.trim().length >= 2) { try { si.dispatchEvent(new Event('input')); } catch (_e) {} }
+  }
+}
+
+// ─── Dossier prose tables (data-detail.js) ──────────────────────────────────
+// COUNTRY_FACTS, COUNTRY_INTEL, COUNTRY_EXTRA, PHRASES_BY_LANG, VACCINE_DATA and
+// TIPPING_DETAIL_DATA (0.9 MB, 0.23 MB gz) only feed the country dossier, so they are not a
+// <script> tag in index.html: as one, the download shared the connection with data.js and app.js
+// and delayed the first map paint. They load once the page is quiet (see the chain above), or at
+// once when a dossier is built sooner (search, a glyph or a map click). Every reader typeof-guards
+// the tables, so an early dossier simply renders without the prose; _naDetailArrived then rebuilds
+// it in place. The file is pure literals with no data.js helper calls, so injection order is free.
+var _naDetailReq = false;
+var _naDossierWantsDetail = false;   // a dossier was built while the tables were missing
+function _naDetailSettled() {
+  _naChain.detail = true;
+  _naChainNext();
+}
+function _naEnsureDetail() {
+  if (typeof COUNTRY_FACTS !== 'undefined') { if (!_naChain.detail) _naDetailSettled(); return; }
+  if (_naDetailReq) return;
+  _naDetailReq = true;
+  var s = document.createElement('script');
+  s.src = 'data-detail.js';
+  s.onload = _naDetailArrived;
+  // On failure allow a retry the next time a dossier is built; the prefetch must not wait forever.
+  s.onerror = function () { _naDetailReq = false; _naDetailSettled(); };
+  document.head.appendChild(s);
+}
+function _naDetailArrived() {
+  _naDetailSettled();
+  if (!_naDossierWantsDetail) return;
+  _naDossierWantsDetail = false;
+  var key = _activeTooltipKey;
+  if (!tooltipVisible || !key || key.indexOf('country:') !== 0) return;
+  var iso2 = key.slice('country:'.length);
+  try { _rerenderActiveDossier(); } catch (_e) {}
+  // The rebuild leaves the intel container empty: fill it as the opening code paths do.
+  var ic = document.getElementById('intel-' + iso2);
+  if (ic) { try { _renderCountryIntel(iso2, (countryNames && countryNames[iso2]) || iso2, ic); } catch (_e) {} }
+}
 
 // ─── NYC NYPD Precinct Crime Sublayer ────────────────────────────────────────
 // Renders color-coded precinct markers when Safety layer is active, zoom >= 10,
@@ -8592,7 +9328,7 @@ function _renderNYCCrime() {
       radius: 10, color: '#fff', weight: 1, fillColor: col, fillOpacity: 0.75,
       pane: 'markersPane'
     });
-    m.bindTooltip('<b>Precinct ' + pr.p + '</b> — ' + _esc(pr.b) + '<br><span style="color:' + col + '">' +
+    m.bindTooltip('<b>Precinct ' + pr.p + '</b>: ' + _esc(pr.b) + '<br><span style="color:' + col + '">' +
       ['Low Crime','Moderate Crime','High Crime','Very High Crime'][pr.ci] + '</span><br><small>NYPD crime index · static 2023 data</small>',
       {className: 'tt-sm'});
     m.addTo(map);
@@ -8610,7 +9346,7 @@ function _clearNYCCrime() {
 // When the Safety layer is active and the map is zoomed in (z>=12) over a covered
 // city/region, fetch recent incident points from that area's free, key-less open
 // data API and plot them. Complements the curated NYC precinct overlay. Every
-// source is key-less — no API token is committed. Degrades gracefully: a status
+// source is key-less: no API token is committed. Degrades gracefully: a status
 // chip while loading, a toast on error; never a silent blank state (per the
 // static-site runtime-dependency rule).
 //   type 'soda'        = Socrata SODA, flat numeric lat/lng columns
@@ -8787,7 +9523,7 @@ function _crimeFetch(src, minLat, minLng, maxLat, maxLng, cLat, cLng) {
   }
 
   if (src.type === 'carto') {
-    // Philadelphia — key-less CARTO SQL API; bound server-side to the view + 120 days.
+    // Philadelphia: key-less CARTO SQL API; bound server-side to the view + 120 days.
     var q = "SELECT text_general_code, dispatch_date_time, the_geom FROM incidents_part1_part2 " +
       "WHERE dispatch_date_time > current_date - interval '120 days' AND ST_Intersects(the_geom, " +
       "ST_MakeEnvelope(" + minLng + "," + minLat + "," + maxLng + "," + maxLat + ",4326)) " +
@@ -8871,7 +9607,7 @@ function showBootError(msg) {
 (async () => {
   try {
 
-  // Verify Leaflet loaded — most common silent failure point
+  // Verify Leaflet loaded: most common silent failure point
   if (typeof L === 'undefined') throw new Error('Leaflet did not load. Check network / ad-blocker.');
 
   loadState();        // restore month, layers, nationality from localStorage
@@ -8932,7 +9668,7 @@ function showBootError(msg) {
 
 
 // ═══════════════════════════════════════════════════════════════════════════
-// UI MASTER BUILD v2 — NAVIGATION & PANEL MODULE
+// UI MASTER BUILD v2: NAVIGATION & PANEL MODULE
 // Self-contained. Initialised by navInit() called after the map is ready.
 // All functions are prefixed na_ to avoid collisions with existing globals.
 // ═══════════════════════════════════════════════════════════════════════════
@@ -8967,8 +9703,8 @@ function na_toast(message, durationMs) {
 
 // ── Theme system ──────────────────────────────────────────────────────────
 // Day / Night identity. Three modes:
-//   'light' — day chart (forced),  'dark' — night chart (forced),
-//   'auto'  — the almanac's sun-aware identity: follows the visitor's local
+//   'light', day chart (forced),  'dark', night chart (forced),
+//   'auto' : the almanac's sun-aware identity: follows the visitor's local
 //             clock and flips the chart between day and night at dawn/dusk,
 //             even while the app stays open.
 var _naThemeMode = 'auto';   // user's chosen mode: 'light' | 'dark' | 'auto'
@@ -8977,7 +9713,7 @@ var _naAutoTimer = null;
 var _naThemeFocusBound = false;
 
 // Resolve 'auto' to a concrete theme from the local hour. Day = 06:00–17:59.
-// No geolocation needed — the device clock is already local to the traveller.
+// No geolocation needed: the device clock is already local to the traveller.
 function _naResolveAuto() {
   var h = new Date().getHours();
   return (h >= 6 && h < 18) ? 'light' : 'dark';
@@ -8991,7 +9727,7 @@ function _naUpdateThemeBtn() {
   var btn = document.getElementById('na-theme-btn');
   if (!btn) return;
   var label = _naThemeMode === 'auto'
-    ? 'Theme: Auto — follows your local sun (now ' + (_naEffective === 'light' ? 'day' : 'night') + '). Click for Day.'
+    ? 'Theme: Auto: follows your local sun (now ' + (_naEffective === 'light' ? 'day' : 'night') + '). Click for Day.'
     : _naThemeMode === 'light'
       ? 'Theme: Day chart. Click for Night.'
       : 'Theme: Night chart. Click for Auto.';
@@ -9013,7 +9749,7 @@ function _naApplyEffective(effective) {
 }
 
 // Night identity shows the planet from space at night (NASA Black Marble city
-// lights); day shows satellite imagery — with the city markers riding on top in
+// lights); day shows satellite imagery, with the city markers riding on top in
 // both. Only ever swaps those two default views, and never once the traveller
 // has pinned a basemap explicitly (Street / Terrain / Satellite are respected).
 function _naSyncBasemapToTheme() {
@@ -9031,7 +9767,7 @@ function na_applyTheme(mode) {
   if (mode !== 'light' && mode !== 'dark' && mode !== 'auto') mode = 'auto';
   _naThemeMode = mode;
   _naApplyEffective(mode === 'auto' ? _naResolveAuto() : mode);
-  try { localStorage.setItem('na_theme', mode); } catch(e) {}
+  try { NA_LS.setItem('na_theme', mode); } catch(e) {}
   _naUpdateThemeBtn();
   _naStartAutoWatch();
 }
@@ -9053,7 +9789,7 @@ function _naAutoReResolve() {
 
 function na_initTheme() {
   var stored = null;
-  try { stored = localStorage.getItem('na_theme'); } catch(e) {}
+  try { stored = NA_LS.getItem('na_theme'); } catch(e) {}
   // New visitors open in DARK menus (the satellite map still loads first via the
   // _naBootstrapping guard, so only the chrome is dark). Returning users keep
   // whatever they last chose (light / dark / auto).
@@ -9071,7 +9807,7 @@ function na_toggleTheme() {
   var next = _naThemeMode === 'auto' ? 'light' : _naThemeMode === 'light' ? 'dark' : 'auto';
   na_applyTheme(next);
   var msg = next === 'auto'
-    ? 'Auto — chart follows your local sun (now ' + (_naEffective === 'light' ? 'day' : 'night') + ').'
+    ? 'Auto: chart follows your local sun (now ' + (_naEffective === 'light' ? 'day' : 'night') + ').'
     : next === 'light' ? 'Day chart.' : 'Night chart.';
   na_toast(msg);
 }
@@ -9090,13 +9826,13 @@ function na_initAccordion() {
       body.setAttribute('aria-hidden', isOpen ? 'true' : 'false');
       body.classList.toggle('open', !isOpen);
       // Persist in sessionStorage
-      try { sessionStorage.setItem('na_accordion_' + id, isOpen ? '0' : '1'); } catch(e) {}
+      try { NA_SS.setItem('na_accordion_' + id, isOpen ? '0' : '1'); } catch(e) {}
     });
 
-    // Restore state — layers accordion defaults to open; others default to closed
+    // Restore state: layers accordion defaults to open; others default to closed
     var id = trigger.getAttribute('aria-controls');
     var saved = null;
-    try { saved = sessionStorage.getItem('na_accordion_' + id); } catch(e) {}
+    try { saved = NA_SS.getItem('na_accordion_' + id); } catch(e) {}
     var defaultOpen = (id === 'na-layers-list'); // layers always start open unless user closed it
     var shouldOpen = (saved === '1') || (saved === null && defaultOpen);
     if (shouldOpen) {
@@ -9104,7 +9840,7 @@ function na_initAccordion() {
       var body = document.getElementById(id);
       if (body) { body.setAttribute('aria-hidden', 'false'); body.classList.add('open'); }
     } else if (saved === '0' && defaultOpen) {
-      // User explicitly closed the layers accordion — respect that
+      // User explicitly closed the layers accordion: respect that
       trigger.setAttribute('aria-expanded', 'false');
       var body = document.getElementById(id);
       if (body) { body.setAttribute('aria-hidden', 'true'); body.classList.remove('open'); }
@@ -9154,7 +9890,7 @@ function na_populateLayerSurfaces() {
   na_buildPersonaRow();
 }
 
-// "Who's travelling?" persona presets — one tap activates a curated layer basket,
+// "Who's travelling?" persona presets: one tap activates a curated layer basket,
 // giving the clean-open map an on-ramp. Only keys present in LAYERS are applied.
 var NA_PERSONAS = [
   { id: 'solo',   label: 'Solo',   emoji: '🎒', layers: ['safety', 'cost', 'solo', 'nightlife', 'english'] },
@@ -9172,7 +9908,7 @@ function na_applyPersona(id) {
   if (typeof updateURLState === 'function') updateURLState();
   if (typeof saveState === 'function') saveState();
   if (typeof na_closeLayersSheet === 'function') na_closeLayersSheet();
-  if (typeof na_toast === 'function') na_toast(p.emoji + ' ' + p.label + ' view — ' + on.length + ' layers on', 2600);
+  if (typeof na_toast === 'function') na_toast(p.emoji + ' ' + p.label + ' view: ' + on.length + ' layers on', 2600);
 }
 function na_buildPersonaRow() {
   var panel = document.getElementById('na-sheet-panel');
@@ -9227,7 +9963,7 @@ function na_updateLayerActiveStates() {
   items.forEach(function(item) {
     var layerKey = item.getAttribute('data-layer');
     if (!layerKey) return;
-    var on = (typeof activeLayers !== 'undefined') && activeLayers.has(layerKey);
+    var on = (typeof activeLayers !== 'undefined') && _naLayerOn(layerKey);
     item.classList.toggle('active', on);
     item.classList.toggle('layer-active', on);
     item.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -9235,7 +9971,7 @@ function na_updateLayerActiveStates() {
 
   // Keep the topbar layer pills + category buttons in sync too, so every layer
   // surface reflects activeLayers no matter how it changed (pill, sidebar, sheet,
-  // persona preset, or URL restore) — not just clicks routed through a pill.
+  // persona preset, or URL restore), not just clicks routed through a pill.
   document.querySelectorAll('.lb[data-key]').forEach(function(b) {
     var on = (typeof activeLayers !== 'undefined') && activeLayers.has(b.dataset.key);
     b.classList.toggle('on', on);
@@ -9249,6 +9985,7 @@ function na_updateLayerActiveStates() {
     var activeList = [];
     if (typeof activeLayers !== 'undefined') {
       activeLayers.forEach(function(k) { activeList.push(k.toUpperCase().slice(0,4)); });
+      if (_naVisitors.active) activeList.push('VISI');
     }
     if (activeList.length > 0) {
       // One layer: show its abbreviation; multiple: show the count.
@@ -9381,50 +10118,83 @@ function na_initLayersSheet() {
 }
 
 // ── Preferences Sheet ─────────────────────────────────────────────────────
-function na_setBasemap(style) {
-  var configs = window._BASEMAP_CONFIGS;
-  if (!configs || !configs[style] || !map) return;
-  var bc = configs[style];
-  // Recreate the tile layer rather than setUrl(): subdomains, maxZoom and
-  // maxNativeZoom differ per style, and setUrl() leaves those stale — which
-  // breaks {s}-templated styles (street/dark/terrain) when switching away from
-  // satellite (no subdomains). Recreating guarantees correct tiles every time.
-  if (_basemapLayer) map.removeLayer(_basemapLayer);
-  _basemapLayer = L.tileLayer(bc.url, {
+// One place builds a basemap tile layer, so the first paint and every later switch agree on
+// zoom limits and subdomains.
+function na_newBasemapLayer(bc) {
+  return L.tileLayer(bc.url, {
     attribution:   bc.attribution,
     maxZoom:       bc.maxZoom       || 19,
     maxNativeZoom: bc.maxNativeZoom || bc.maxZoom || 19,
     subdomains:    bc.subdomains    || 'abc',
     errorTileUrl:  '',
-  }).addTo(map);
-  // OpenTopoMap (Terrain) is a restricted-use, rate-limited provider. If its tiles
-  // start failing, revert to satellite instead of rendering silent blank tiles
-  // (STATIC SITE RUNTIME DEPENDENCY RULE — external data must never fail silently).
-  if (style === 'terrain') {
-    var _terrErrs = 0;
-    _basemapLayer.on('tileerror', function () {
-      if (_mapStyle !== 'terrain') return;
-      if (++_terrErrs === 5) {
-        if (typeof na_toast === 'function') na_toast('Terrain tiles are unavailable right now — switched to Satellite.', 4000);
-        na_setBasemap('satellite');
-      }
+  });
+}
+
+// (Re)build the place-labels overlay for the active basemap. Styles that print their own
+// names (Streets, Terrain) have no overlay, so _labelLayer is null for them.
+function na_applyLabelLayer() {
+  if (!map) return;
+  if (_labelLayer && map.hasLayer(_labelLayer)) map.removeLayer(_labelLayer);
+  _labelLayer = null;
+  var cfg = (window._BASEMAP_CONFIGS || {})[_mapStyle];
+  var lc  = cfg && cfg.labels;
+  if (lc) {
+    _labelLayer = L.tileLayer(lc.url, {
+      maxZoom: 19, maxNativeZoom: lc.maxNativeZoom || 19,
+      opacity: lc.opacity || 0.85, pane: 'labelPane', errorTileUrl: '',
     });
+    if (_labelsOn) _labelLayer.addTo(map);
   }
+}
+
+// Every tile provider can rate-limit, change its terms or go down (CARTO just did), and a blank map
+// with no explanation breaks the STATIC SITE RUNTIME DEPENDENCY RULE: external data must never fail
+// silently. If a basemap has failed 6 tiles and NEVER delivered one, switch once to a different
+// provider (satellite is Esri, so its fallback is Terrain; every other style falls back to
+// satellite). A flaky connection that still lands some tiles never triggers it, offline is not a
+// provider fault, and only ONE automatic switch is allowed per visit so two dead providers cannot
+// ping-pong. The switch is not saved: people return to their own choice once the provider recovers.
+var _basemapAutoFell = false;
+function na_watchBasemap(layer, style) {
+  var errs = 0, loaded = 0;
+  layer.on('tileload', function () { loaded++; });
+  layer.on('tileerror', function () {
+    if (_mapStyle !== style || navigator.onLine === false || _basemapAutoFell || loaded > 0) return;
+    if (++errs < 6) return;
+    _basemapAutoFell = true;
+    var next = (style === 'satellite') ? 'terrain' : 'satellite';
+    if (typeof na_toast === 'function') na_toast('That map style is unavailable right now, so the map switched to ' + (next === 'terrain' ? 'Terrain' : 'Satellite') + '.', 4500);
+    na_setBasemap(next, { transient: true });
+  });
+}
+
+function na_setBasemap(style, opts) {
+  var configs = window._BASEMAP_CONFIGS;
+  if (!configs || !configs[style] || !map) return;
+  var bc = configs[style];
+  // Recreate the tile layer rather than setUrl(): subdomains, maxZoom and maxNativeZoom
+  // differ per style, and setUrl() leaves those stale. Recreating guarantees correct tiles.
+  if (_basemapLayer) map.removeLayer(_basemapLayer);
+  _basemapLayer = na_newBasemapLayer(bc).addTo(map);
+  na_watchBasemap(_basemapLayer, style);
   _mapStyle = style;
-  localStorage.setItem('na_mapstyle', style);
+  if (!(opts && opts.transient)) NA_LS.setItem('na_mapstyle', style);
+  na_applyLabelLayer();
   na_updateAttribution();
   na_syncPrefsUI();
 }
 
 // Compose the attribution from the active basemap + the labels overlay (when on)
 // + the persistent geoBoundaries admin-2 credit, so switching basemaps never drops
-// a required licence credit (CARTO / OpenTopoMap / geoBoundaries each require it).
+// a required licence credit (Esri / OpenTopoMap / NASA GIBS / geoBoundaries each require it).
 function na_updateAttribution() {
   if (!map || !map.attributionControl) return;
   var configs = window._BASEMAP_CONFIGS || {};
   var parts = [];
   if (configs[_mapStyle] && configs[_mapStyle].attribution) parts.push(configs[_mapStyle].attribution);
-  if (_labelsOn) parts.push('Labels &copy; <a href="https://carto.com/attributions">CARTO</a>');
+  var lbl = configs[_mapStyle] && configs[_mapStyle].labels;
+  var baseCredit = (configs[_mapStyle] && configs[_mapStyle].attribution) || '';
+  if (_labelsOn && _labelLayer && lbl && baseCredit.indexOf(lbl.holder) === -1) parts.push(lbl.credit);
   parts.push('Admin-2: <a href="https://www.geoboundaries.org">geoBoundaries</a> (CC-BY 4.0)');
   map.attributionControl.getContainer().innerHTML = parts.join(' &nbsp;|&nbsp; ');
 }
@@ -9436,16 +10206,16 @@ function na_toggleLabels(on) {
     if (_labelsOn) { if (!map.hasLayer(_labelLayer)) _labelLayer.addTo(map); }
     else if (map.hasLayer(_labelLayer)) map.removeLayer(_labelLayer);
   }
-  localStorage.setItem('na_labels', _labelsOn ? '1' : '0');
+  NA_LS.setItem('na_labels', _labelsOn ? '1' : '0');
   na_updateAttribution();
   na_syncPrefsUI();
 }
 
 // Build the visible on-map basemap switcher (Street/Satellite/Terrain/Dark) plus
-// a Labels toggle — the Google-Maps-style control the product calls for.
-// Standalone preferences launcher — a single gear button at the bottom-right of
+// a Labels toggle: the Google-Maps-style control the product calls for.
+// Standalone preferences launcher: a single gear button at the bottom-right of
 // the map, where the basemap options used to live. Clicking it opens the full
-// Preferences panel (map view, labels, and units) — the same panel reachable from
+// Preferences panel (map view, labels, and units): the same panel reachable from
 // the left sidebar's Preferences item. The old always-expanded basemap/labels
 // switcher was folded into Preferences (Map Style + Place Labels rows).
 function na_initPrefsLauncher() {
@@ -9458,15 +10228,20 @@ function na_initPrefsLauncher() {
   na_updateAttribution();
 }
 
-function na_openPrefsSheet() {
+function na_openPrefsSheet(where) {
   var sheet = document.getElementById('na-prefs-sheet');
   if (!sheet) return;
   sheet.hidden = false;
   na_syncPrefsUI();
   document.body.style.overflow = 'hidden';
   setTimeout(function() {
-    var first = sheet.querySelector('.pref-opt');
+    // where === 'privacy' (the welcome card's Privacy link): land on the notice and its switch.
+    var first = (where === 'privacy' && sheet.querySelector('#pref-optout .pref-opt')) || sheet.querySelector('.pref-opt');
     if (first) first.focus();
+    if (where === 'privacy') {
+      var row = document.getElementById('pref-privacy-row');
+      if (row && row.scrollIntoView) row.scrollIntoView({ block: 'center' });
+    }
   }, 50);
 }
 
@@ -9489,6 +10264,7 @@ function na_syncPrefsUI() {
     'pref-labels':     (_labelsOn ? 'on' : 'off'),
     'pref-palette':    (window._naPalette === 'cvd' ? 'cvd' : 'classic'),
     'pref-theme':      (typeof _naThemeMode !== 'undefined' ? _naThemeMode : 'auto'),
+    'pref-optout':     (_naOptedOut() ? 'on' : 'off'),
   };
   Object.keys(map_pref).forEach(function(id) {
     var grp = document.getElementById(id);
@@ -9500,6 +10276,21 @@ function na_syncPrefsUI() {
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
   });
+  // A browser that already sends Do Not Track or Global Privacy Control is not counted whatever the
+  // switch says; show that, so an "Off" switch is not read as "you are being counted".
+  var sig = document.getElementById('pref-optout-signal');
+  if (sig) sig.hidden = !_naDoNotTrack();
+  // Streets and Terrain print their own place names, so the Place Labels control has nothing
+  // to switch there. Say so instead of leaving a button that silently does nothing.
+  var lblGrp = document.getElementById('pref-labels');
+  if (lblGrp) {
+    var cfg = (window._BASEMAP_CONFIGS || {})[_mapStyle];
+    var baked = !!(cfg && !cfg.labels);
+    lblGrp.querySelectorAll('.pref-opt').forEach(function(btn) {
+      btn.disabled = baked;
+      btn.title = baked ? 'This map style already shows place names' : '';
+    });
+  }
 }
 
 function na_initPrefsSheet() {
@@ -9534,31 +10325,33 @@ function na_initPrefsSheet() {
       } else if (id === 'pref-dist') {
         if (_distUnit !== val) {
           _distUnit = val;
-          localStorage.setItem('na_dist', _distUnit);
+          NA_LS.setItem('na_dist', _distUnit);
           var distBtn = document.getElementById('btn-dist-unit');
           if (distBtn) distBtn.textContent = _distUnit === 'km' ? 'km' : 'mi';
         }
       } else if (id === 'pref-basemap') {
-        _basemapUserPinned = true;   // explicit pick — stop theme-driven basemap swaps
+        _basemapUserPinned = true;   // explicit pick: stop theme-driven basemap swaps
         na_setBasemap(val);
       } else if (id === 'pref-dateformat') {
         _dateFormat = val;
-        localStorage.setItem('na_datefmt', _dateFormat);
+        NA_LS.setItem('na_datefmt', _dateFormat);
       } else if (id === 'pref-clock') {
         _clockFormat = val;
-        localStorage.setItem('na_clockfmt', _clockFormat);
+        NA_LS.setItem('na_clockfmt', _clockFormat);
       } else if (id === 'pref-labels') {
         na_toggleLabels(val === 'on');
       } else if (id === 'pref-palette') {
         na_setRatingPalette(val);
       } else if (id === 'pref-theme') {
         if (typeof na_applyTheme === 'function') na_applyTheme(val);
+      } else if (id === 'pref-optout') {
+        _naSetOptOut(val === 'on');   // takes effect from the next page load; no request is made now
       }
       na_syncPrefsUI();
     });
   });
 
-  // Guided tour launcher (not a toggle-group — handled separately).
+  // Guided tour launcher (not a toggle-group: handled separately).
   var tourBtn = document.getElementById('na-prefs-tour');
   if (tourBtn) tourBtn.addEventListener('click', function () {
     na_closePrefsSheet();
@@ -9589,7 +10382,7 @@ function na_initPrefsSheet() {
 
 // ── Mobile "More" sheet ────────────────────────────────────────────────────
 // The bottom nav can only hold a few items, so passport, Best-This-Month,
-// Compare and the basemap switch — which on desktop live in the sidebar/topbar —
+// Compare and the basemap switch, which on desktop live in the sidebar/topbar,
 // get a discoverable mobile home here.
 function na_openMoreSheet() {
   var sheet = document.getElementById('na-more-sheet');
@@ -9639,7 +10432,7 @@ function na_initMoreSheet() {
   // Escape closes the sheet.
   sheet.addEventListener('keydown', function (e) { if (e.key === 'Escape') na_closeMoreSheet(); });
 
-  // Passport selector — built from the data (not cloneNode) so it works even if
+  // Passport selector: built from the data (not cloneNode) so it works even if
   // the original selector has not populated yet. Drives the canonical
   // #passport-select so all the existing visa logic runs unchanged.
   var holder = document.getElementById('na-more-passport');
@@ -9685,7 +10478,7 @@ function na_initMoreSheet() {
     if (typeof _syncNavActive === 'function') _syncNavActive('compare');
   });
 
-  // Basemap switch — shares na_setBasemap with the Preferences sheet.
+  // Basemap switch: shares na_setBasemap with the Preferences sheet.
   var bmGroup = document.getElementById('more-basemap');
   if (bmGroup) bmGroup.querySelectorAll('.pref-opt').forEach(function (btn) {
     btn.addEventListener('click', function () {
@@ -9700,14 +10493,14 @@ function na_initMoreSheet() {
 // Fly to a country and open its dossier, mirroring a map click but reachable from
 // the keyboard (search results). Moves focus into the dossier for accessibility.
 // noFly: opened from a province/county tooltip while the traveller is already
-// looking at the country — keep their view instead of yanking out to zoom 5.
+// looking at the country: keep their view instead of yanking out to zoom 5.
 function na_openCountryDossier(iso2, noFly) {
   if (!iso2 || typeof buildCountryTooltip !== 'function' || typeof toggleTooltip !== 'function') return;
   var center = (typeof COUNTRY_CENTERS !== 'undefined' && COUNTRY_CENTERS[iso2]) || null;
   if (!noFly && center && map) map.flyTo(center, 5, { duration: 1.0 });
   var html = buildCountryTooltip(iso2);
   if (!html) return;
-  // No click coordinates from search — anchor the dossier over the map.
+  // No click coordinates from search: anchor the dossier over the map.
   toggleTooltip('country:' + iso2, html, Math.round(window.innerWidth * 0.5), Math.round(window.innerHeight * 0.4));
   if (center && typeof _injectWeatherRow === 'function') { try { _injectWeatherRow(iso2, center[0], center[1]); } catch (e) {} }
   var ic = document.getElementById('intel-' + iso2);
@@ -9719,8 +10512,8 @@ function na_openCountryDossier(iso2, noFly) {
 }
 
 // Fly to a rated province/state found via search. Zoom 6 puts the admin-1
-// (and, where available, county) layers on screen — the zoom change triggers
-// their lazy loads — so the traveller lands on the painted province and can
+// (and, where available, county) layers on screen: the zoom change triggers
+// their lazy loads, so the traveller lands on the painted province and can
 // click it for details or jump on to the full country guide.
 function na_openProvince(prov) {
   if (!prov || !map) return;
@@ -9734,7 +10527,7 @@ function na_openCity(city) {
   if (map) map.flyTo([city.lat, city.lng], Math.max(map.getZoom(), 6), { duration: 1.0 });
   var html = buildCityTooltip(city);
   if (!html) return;
-  // No click coordinates from search — anchor the tooltip over the map.
+  // No click coordinates from search: anchor the tooltip over the map.
   toggleTooltip('city:' + city.name + ':' + city.lat, html, Math.round(window.innerWidth * 0.5), Math.round(window.innerHeight * 0.4));
   var tt = document.getElementById('tt');
   if (tt) { tt.setAttribute('tabindex', '-1'); setTimeout(function () { try { tt.focus(); } catch (e) {} }, 80); }
@@ -9841,8 +10634,9 @@ function na_initSearch() {
           }
         }
       }
-      // Search cities (notable places) — fulfils the tour's "jump to any city".
+      // Search cities (notable places): fulfils the tour's "jump to any city".
       // Cap before render to keep the list responsive on the full CITIES array.
+      if (!_naCitiesDone) { _naSearchStale = true; _naEnsureCities(); }   // re-run when the table lands
       if (typeof CITIES !== 'undefined' && Array.isArray(CITIES)) {
         var _cityHits = 0;
         for (var ci = 0; ci < CITIES.length && _cityHits < 12; ci++) {
@@ -9856,7 +10650,7 @@ function na_initSearch() {
         }
       }
 
-      // Render top 8 matches — use DOM creation, never innerHTML, for any
+      // Render top 8 matches: use DOM creation, never innerHTML, for any
       // string that might derive from data sources (defense in depth).
       results.innerHTML = '';
       matches.slice(0, 8).forEach(function(m, i) {
@@ -9953,7 +10747,7 @@ function na_initFocusTraps() {
 
 function na_initKeyboard() {
   document.addEventListener('keydown', function(e) {
-    // Cmd/Ctrl+K — command palette (search), from anywhere including inputs.
+    // Cmd/Ctrl+K: command palette (search), from anywhere including inputs.
     if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
       e.preventDefault();
       na_openSearch();
@@ -10043,7 +10837,7 @@ function na_initHeaderActions() {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(window.location.href)
           .then(function() { na_toast('Copied to chart.'); })
-          .catch(function() { na_toast('Copy failed — try manually.'); });
+          .catch(function() { na_toast('Copy failed: try manually.'); });
       } else {
         na_toast('Share: ' + window.location.href);
       }
@@ -10055,7 +10849,7 @@ function na_initHeaderActions() {
 function na_initSidebarMirrors() {
   // Mirror passport selector into sidebar. Build the options straight from the data
   // (NOT cloneNode of #passport-select) so it never depends on whether
-  // initNationalitySelector() has already populated the original — that timing gap
+  // initNationalitySelector() has already populated the original: that timing gap
   // previously left the sidebar selector with only its placeholder, so choosing a
   // nationality there did nothing.
   var sidebarPassport = document.getElementById('na-sidebar-passport');
@@ -10194,7 +10988,7 @@ function na_initSidebarCollapse() {
     logo.setAttribute('aria-pressed', collapsed ? 'true' : 'false');
     logo.setAttribute('title', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
     logo.setAttribute('aria-label', collapsed ? 'Expand navigation sidebar' : 'Collapse navigation sidebar');
-    if (persist) { try { localStorage.setItem('na_sidebar_collapsed', collapsed ? '1' : '0'); } catch (e) {} }
+    if (persist) { try { NA_LS.setItem('na_sidebar_collapsed', collapsed ? '1' : '0'); } catch (e) {} }
     // Tell Leaflet about the new map width once the width transition settles
     // (na_initMapResize also catches transitionend; this is a belt-and-braces).
     if (map) setTimeout(function () { try { map.invalidateSize({ animate: false }); } catch (e) {} }, 320);
@@ -10222,7 +11016,7 @@ function na_initSidebarCollapse() {
   }
 
   var saved = null;
-  try { saved = localStorage.getItem('na_sidebar_collapsed'); } catch (e) {}
+  try { saved = NA_LS.getItem('na_sidebar_collapsed'); } catch (e) {}
   apply(saved === '1', false);
 }
 
@@ -10248,13 +11042,13 @@ function navInit() {
   na_initMapResize();
   na_initSidebarCollapse();
   na_initPrefsLauncher();
-  // (Language FAB removed — language lives in Preferences and the welcome card.)
+  // (Language FAB removed: language lives in Preferences and the welcome card.)
 
   // Apply the active language to all static chrome (and set <html lang/dir>).
   try { na_setLang(_lang); } catch (_e) {}
 
   // Layer-state UI is synced event-driven from refresh() (which runs on every
-  // layer / month / passport change) — no idle polling timer. Initial sync now.
+  // layer / month / passport change): no idle polling timer. Initial sync now.
   na_updateLayerActiveStates();
 
   // Boot is complete. Re-enable theme→basemap coupling so a later Day/Night
@@ -10270,7 +11064,7 @@ if (document.readyState === 'loading') {
   setTimeout(navInit, 200);
 }
 
-// ─── Curated translations (es,fr,de,pt,ar,zh,hi,ja,ru) — generated, entity-decoded ───
+// ─── Curated translations (es,fr,de,pt,ar,zh,hi,ja,ru): generated, entity-decoded ───
 Object.assign(_I18N, {
  "es": {
   "nav.worldMap": "Mapamundi",
@@ -11114,7 +11908,7 @@ Object.assign(_I18N, {
 // ─── New-key translations (welcome reword, budget tiers, section headers, actions) ───
 (function(p){Object.keys(p).forEach(function(l){_I18N[l]=Object.assign(_I18N[l]||{},p[l]);});})({
  "es": {
-  "welcome.body": "Tu atlas interactivo de adónde ir y cuándo. Toca cualquier país para abrir su guía de viaje completa — costes, seguridad, clima, visados, frases clave y mucho más. Desliza por los meses para ver cambiar las estaciones y activa capas para comparar el mundo a tu manera.",
+  "welcome.body": "Tu atlas interactivo de adónde ir y cuándo. Toca cualquier país para abrir su guía de viaje completa: costes, seguridad, clima, visados, frases clave y mucho más. Desliza por los meses para ver cambiar las estaciones y activa capas para comparar el mundo a tu manera.",
   "welcome.sub": "Consejo: amplía para ver el detalle de regiones y provincias, y elige tu pasaporte para colorear el mapa según adónde puedes viajar sin visado.",
   "cost.budget": "Económico",
   "cost.mid": "Intermedio",
@@ -11131,7 +11925,7 @@ Object.assign(_I18N, {
   "act.addPin": "Añadir al viaje"
  },
  "fr": {
-  "welcome.body": "Votre atlas interactif des destinations et du moment idéal pour partir. Touchez un pays pour ouvrir son guide de voyage complet — coûts, sécurité, météo, visas, expressions clés et plus encore. Faites défiler les mois pour voir les saisons changer, et activez des calques pour comparer le monde à votre façon.",
+  "welcome.body": "Votre atlas interactif des destinations et du moment idéal pour partir. Touchez un pays pour ouvrir son guide de voyage complet: coûts, sécurité, météo, visas, expressions clés et plus encore. Faites défiler les mois pour voir les saisons changer, et activez des calques pour comparer le monde à votre façon.",
   "welcome.sub": "Astuce : zoomez pour afficher les régions et provinces en détail, et choisissez votre passeport pour colorer la carte selon vos destinations sans visa.",
   "cost.budget": "Économique",
   "cost.mid": "Intermédiaire",
@@ -11148,7 +11942,7 @@ Object.assign(_I18N, {
   "act.addPin": "Ajouter au voyage"
  },
  "de": {
-  "welcome.body": "Ihr interaktiver Atlas für das Wohin und Wann. Tippen Sie ein Land an, um den vollständigen Reiseführer zu öffnen — Kosten, Sicherheit, Wetter, Visa, wichtige Redewendungen und mehr. Schieben Sie durch die Monate, um den Wechsel der Jahreszeiten zu verfolgen, und blenden Sie Ebenen ein, um die Welt nach Ihren Wünschen zu vergleichen.",
+  "welcome.body": "Ihr interaktiver Atlas für das Wohin und Wann. Tippen Sie ein Land an, um den vollständigen Reiseführer zu öffnen: Kosten, Sicherheit, Wetter, Visa, wichtige Redewendungen und mehr. Schieben Sie durch die Monate, um den Wechsel der Jahreszeiten zu verfolgen, und blenden Sie Ebenen ein, um die Welt nach Ihren Wünschen zu vergleichen.",
   "welcome.sub": "Tipp: Zoomen Sie hinein für Regionen- und Provinzdetails, und wählen Sie Ihren Reisepass, um die Karte nach visafreien Reisezielen einzufärben.",
   "cost.budget": "Sparsam",
   "cost.mid": "Mittelklasse",
@@ -11165,7 +11959,7 @@ Object.assign(_I18N, {
   "act.addPin": "Zur Reise hinzufügen"
  },
  "pt": {
-  "welcome.body": "Seu atlas interativo de para onde ir e quando. Toque em qualquer país para abrir seu guia de viagem completo — custos, segurança, clima, vistos, frases úteis e muito mais. Deslize pelos meses para ver as estações mudarem e ative camadas para comparar o mundo do seu jeito.",
+  "welcome.body": "Seu atlas interativo de para onde ir e quando. Toque em qualquer país para abrir seu guia de viagem completo: custos, segurança, clima, vistos, frases úteis e muito mais. Deslize pelos meses para ver as estações mudarem e ative camadas para comparar o mundo do seu jeito.",
   "welcome.sub": "Dica: aproxime para ver detalhes de regiões e províncias e escolha seu passaporte para colorir o mapa pelos destinos sem visto.",
   "cost.budget": "Econômico",
   "cost.mid": "Intermediário",
@@ -11182,7 +11976,7 @@ Object.assign(_I18N, {
   "act.addPin": "Adicionar à viagem"
  },
  "ar": {
-  "welcome.body": "أطلسك التفاعلي لاكتشاف أين تذهب ومتى. انقر على أي دولة لفتح دليلها السياحي الكامل — التكاليف والأمان والطقس والتأشيرات والعبارات الأساسية والمزيد. مرّر عبر الأشهر لتشاهد تغيّر الفصول، وفعّل الطبقات لمقارنة العالم على طريقتك.",
+  "welcome.body": "أطلسك التفاعلي لاكتشاف أين تذهب ومتى. انقر على أي دولة لفتح دليلها السياحي الكامل: التكاليف والأمان والطقس والتأشيرات والعبارات الأساسية والمزيد. مرّر عبر الأشهر لتشاهد تغيّر الفصول، وفعّل الطبقات لمقارنة العالم على طريقتك.",
   "welcome.sub": "نصيحة: كبّر الخريطة لعرض تفاصيل المناطق والأقاليم، واختر جواز سفرك لتلوين الخريطة حسب الوجهات التي يمكنك السفر إليها دون تأشيرة.",
   "cost.budget": "اقتصادي",
   "cost.mid": "متوسط",
@@ -11199,7 +11993,7 @@ Object.assign(_I18N, {
   "act.addPin": "إضافة إلى الرحلة"
  },
  "zh": {
-  "welcome.body": "您的互动地图册,帮您决定何时去何地。轻点任意国家即可打开完整旅行指南——花费、安全、天气、签证、常用语等一应俱全。滑动月份查看四季变换,开启图层以您的方式纵览世界。",
+  "welcome.body": "您的互动地图册,帮您决定何时去何地。轻点任意国家即可打开完整旅行指南：花费、安全、天气、签证、常用语等一应俱全。滑动月份查看四季变换,开启图层以您的方式纵览世界。",
   "welcome.sub": "提示:放大可查看地区与省份详情;选择您的护照,按免签可达地点为地图着色。",
   "cost.budget": "经济",
   "cost.mid": "中档",
@@ -11216,7 +12010,7 @@ Object.assign(_I18N, {
   "act.addPin": "加入行程"
  },
  "hi": {
-  "welcome.body": "कहाँ जाएँ और कब जाएँ, इसका आपका इंटरैक्टिव एटलस। किसी भी देश पर टैप करें और उसकी पूरी यात्रा गाइड खोलें — खर्च, सुरक्षा, मौसम, वीज़ा, ज़रूरी वाक्यांश और बहुत कुछ। महीनों को स्लाइड करके मौसमों को बदलते देखें, और लेयर्स चालू करके दुनिया को अपने तरीके से देखें।",
+  "welcome.body": "कहाँ जाएँ और कब जाएँ, इसका आपका इंटरैक्टिव एटलस। किसी भी देश पर टैप करें और उसकी पूरी यात्रा गाइड खोलें: खर्च, सुरक्षा, मौसम, वीज़ा, ज़रूरी वाक्यांश और बहुत कुछ। महीनों को स्लाइड करके मौसमों को बदलते देखें, और लेयर्स चालू करके दुनिया को अपने तरीके से देखें।",
   "welcome.sub": "सुझाव: क्षेत्र और प्रांत के विवरण के लिए ज़ूम इन करें, और अपना पासपोर्ट चुनें ताकि नक्शा वहाँ के अनुसार रंगे जहाँ आप बिना वीज़ा यात्रा कर सकते हैं।",
   "cost.budget": "किफ़ायती",
   "cost.mid": "मध्यम",
@@ -11233,7 +12027,7 @@ Object.assign(_I18N, {
   "act.addPin": "यात्रा में जोड़ें"
  },
  "ja": {
-  "welcome.body": "行き先と旅のタイミングがわかるインタラクティブな世界地図。国をタップすると、費用・治安・天候・ビザ・役立つフレーズなど、その国の旅行ガイドをまるごと表示します — 月をスライドさせて季節の移り変わりを見たり、レイヤーを切り替えて自分なりの視点で世界を比べたりできます。",
+  "welcome.body": "行き先と旅のタイミングがわかるインタラクティブな世界地図。国をタップすると、費用・治安・天候・ビザ・役立つフレーズなど、その国の旅行ガイドをまるごと表示します：月をスライドさせて季節の移り変わりを見たり、レイヤーを切り替えて自分なりの視点で世界を比べたりできます。",
   "welcome.sub": "ヒント：ズームインすると地方や州の詳細が表示されます。パスポートを選ぶと、ビザなしで行ける国ごとに地図を色分けできます。",
   "cost.budget": "格安",
   "cost.mid": "標準",
@@ -11250,7 +12044,7 @@ Object.assign(_I18N, {
   "act.addPin": "旅程に追加"
  },
  "ru": {
-  "welcome.body": "Ваш интерактивный атлас: куда поехать и когда. Нажмите на любую страну, чтобы открыть полный путеводитель — цены, безопасность, погода, визы, ключевые фразы и многое другое. Перемещайте ползунок по месяцам, чтобы следить за сменой сезонов, и включайте слои, чтобы сравнивать мир по-своему.",
+  "welcome.body": "Ваш интерактивный атлас: куда поехать и когда. Нажмите на любую страну, чтобы открыть полный путеводитель: цены, безопасность, погода, визы, ключевые фразы и многое другое. Перемещайте ползунок по месяцам, чтобы следить за сменой сезонов, и включайте слои, чтобы сравнивать мир по-своему.",
   "welcome.sub": "Совет: приближайте карту, чтобы увидеть регионы и провинции, и выберите свой паспорт, чтобы раскрасить карту по странам с безвизовым въездом.",
   "cost.budget": "Эконом",
   "cost.mid": "Средний",
@@ -11275,12 +12069,12 @@ Object.assign(_I18N, {
   if (typeof _I18N === 'undefined') return;
   Object.keys(fixes).forEach(function (l) { _I18N[l] = Object.assign(_I18N[l] || {}, fixes[l]); });
 })({
-  "es": { "doss.visa": "Requisitos de visado", "intel.notKnown": "Lo que saben los lugareños", "doss.cost": "Costo de vida", "welcome.body": "Toca cualquier país para abrir su guía de viaje completa — costos, seguridad, clima, visados, frases clave y mucho más.", "intel.complexity": "Complejidad sin filtros", "doss.driving": "Sentido de circulación", "doss.power": "Tomas de corriente" },
+  "es": { "doss.visa": "Requisitos de visado", "intel.notKnown": "Lo que saben los lugareños", "doss.cost": "Costo de vida", "welcome.body": "Toca cualquier país para abrir su guía de viaje completa: costos, seguridad, clima, visados, frases clave y mucho más.", "intel.complexity": "Complejidad sin filtros", "doss.driving": "Sentido de circulación", "doss.power": "Tomas de corriente" },
   "fr": { "doss.visa": "Conditions de visa", "doss.intel": "Le pays en détail", "intel.title": "Le pays en détail", "group.intelligence": "Le pays en profondeur", "hdr.theme": "Basculer entre thème jour et nuit", "act.wishlist": "Liste d'envies", "doss.driving": "Sens de circulation", "welcome.title": "Bienvenue dans Nomadic Almanac", "prefs.clock": "Format de l'heure", "nav.layers": "Couches", "intel.complexity": "Complexité, sans détour" },
   "de": { "doss.driving": "Fahrseite", "prefs.clock": "Uhrformat", "group.journey": "Ihre Reise", "nav.bestMonth": "Diesen Monat am besten", "cost.budget": "Günstig", "intel.complexity": "Komplexität – ehrlich betrachtet", "welcome.body": "Bewegen Sie den Regler durch die Monate, um den Wechsel der Jahreszeiten zu verfolgen", "doss.power": "Steckdosen", "doss.connectivity": "Internet & Empfang", "doss.visa": "Einreisebestimmungen", "doss.payments": "Geld & Zahlungen", "doss.holidays": "Feiertage & Veranstaltungen", "welcome.faq": "Häufige Fragen", "doss.transport": "Vor Ort unterwegs" },
   "pt": { "doss.visa": "Vistos de Entrada", "doss.driving": "Mão de Direção", "nav.bestMonth": "Destaques do Mês", "intel.character": "Personalidade", "nav.journey": "Viagem", "intel.notKnown": "O Que os Moradores Sabem", "doss.power": "Tomadas e Voltagem", "welcome.title": "Boas-vindas ao Nomadic Almanac", "welcome.tour": "Fazer a visita guiada", "doss.transport": "Como se Locomover" },
   "ar": { "welcome.title": "مرحبًا بك في Nomadic Almanac", "doss.visa": "إمكانية الدخول بالتأشيرة", "prefs.clock": "نظام الساعة", "doss.power": "المقابس الكهربائية", "intel.bestFor": "الأنسب لمن", "doss.tipping": "الإكرامية", "doss.calling": "مفتاح الاتصال الدولي", "doss.driving": "جهة السير", "welcome.explore": "استكشف بنفسك", "intel.complexity": "التعقيد بصراحة", "cost.perDay": "في اليوم" },
-  "zh": { "welcome.body": "您的互动地图册，助您决定何时去往何地。轻点任意国家，即可打开完整旅行指南——花费、安全、天气、签证、常用语等一应俱全。滑动月份，看四季流转；开启图层，以您喜欢的方式纵览世界。", "welcome.sub": "提示：放大可查看地区与省份详情；选择您的护照，即可按免签可达的目的地为地图着色。", "intel.title": "国家概览", "doss.intel": "国家概览", "group.intelligence": "国家洞察", "intel.notKnown": "当地人才知道的", "doss.visa": "签证政策", "welcome.tour": "查看功能导览", "intel.character": "气质风貌", "doss.driving": "行车方向" },
+  "zh": { "welcome.body": "您的互动地图册，助您决定何时去往何地。轻点任意国家，即可打开完整旅行指南：花费、安全、天气、签证、常用语等一应俱全。滑动月份，看四季流转；开启图层，以您喜欢的方式纵览世界。", "welcome.sub": "提示：放大可查看地区与省份详情；选择您的护照，即可按免签可达的目的地为地图着色。", "intel.title": "国家概览", "doss.intel": "国家概览", "group.intelligence": "国家洞察", "intel.notKnown": "当地人才知道的", "doss.visa": "签证政策", "welcome.tour": "查看功能导览", "intel.character": "气质风貌", "doss.driving": "行车方向" },
   "hi": { "doss.layers": "परतों के मान", "welcome.body": "महीनों को स्लाइड करके ऋतुओं को बदलते हुए देखें, और परतें चालू करके दुनिया को अपने तरीके से देखें।", "nav.explore": "अन्वेषण", "doss.visa": "वीज़ा सुविधा", "doss.intel": "देश की जानकारी", "intel.title": "देश की जानकारी", "group.explore": "अन्वेषण", "doss.driving": "गाड़ी चलाना", "nav.bestMonth": "इस माह सर्वोत्तम", "doss.power": "बिजली के सॉकेट", "prefs.clock": "समय प्रारूप", "doss.journal": "यात्रा डायरी", "welcome.tour": "निर्देशित परिचय शुरू करें", "intel.complexity": "असली जटिलताएँ", "intel.character": "मिज़ाज", "doss.calling": "फ़ोन कोड" },
   "ja": { "common.less": "折りたたむ", "doss.languages": "使用言語", "nav.preferences": "環境設定", "doss.visa": "ビザ要否", "intel.complexity": "ありのままの複雑さ", "doss.driving": "通行方向", "bm.streets": "ストリート", "doss.timezone": "タイムゾーン", "intel.bestFor": "こんな人におすすめ", "intel.character": "お国柄" },
   "ru": { "nav.preferences": "Параметры", "nav.explore": "Исследовать", "group.explore": "Исследование", "group.intelligence": "О стране", "doss.driving": "Сторона движения", "prefs.clock": "Формат времени", "nav.settings": "Настройки", "hdr.theme": "Переключить дневную/ночную тему", "intel.bestFor": "Кому подойдёт", "intel.complexity": "Честно о сложностях", "doss.connectivity": "Интернет и связь", "doss.visa": "Визовый режим", "nav.journey": "Мои поездки" },
@@ -11288,26 +12082,26 @@ Object.assign(_I18N, {
 });
 
 // ─── Navigation + onboarding i18n (2026-06-09): layer names, category labels,
-// guided tour, tutorial, FAQ — translated by native translator+reviewer per lang.
+// guided tour, tutorial, FAQ: translated by native translator+reviewer per lang.
 // Applied LAST. Merges 88 keys x 11 languages into _I18N.
 (function (p) {
   if (typeof _I18N === 'undefined') return;
   Object.keys(p).forEach(function (l) { _I18N[l] = Object.assign(_I18N[l] || {}, p[l]); });
 })({
-  "en": { "layer.weather": "Weather", "layer.safety": "Safety", "layer.cost": "Cost", "layer.family": "Family", "layer.solo": "Solo Female", "layer.remote": "Remote Work", "layer.internet": "Internet", "layer.corrupt": "Corruption", "layer.health": "Health Risk", "layer.crowds": "Overtourism", "layer.disaster": "Natural Disaster", "layer.visa": "Visa Access", "layer.strength": "Passport Strength", "layer.lgbtq": "LGBTQ+", "layer.beaches": "Public Beaches", "layer.vaccines": "Vaccines", "layer.road": "Road Safety", "layer.events": "Seasonal Events", "layer.kids": "Kid Friendly", "layer.parks": "National Parks", "layer.cannabis": "Cannabis Laws", "layer.tipping": "Tipping Culture", "layer.nomad": "Nomad Score", "layer.english": "English Proficiency", "layer.healthcare": "Healthcare Quality", "layer.tapwater": "Tap Water Safety", "layer.airquality": "Air Quality", "layer.femalesafety": "Female Solo Safety", "layer.nightlife": "Nightlife & Social", "layer.scam": "Scam Risk", "layer.malaria": "Malaria & Mosquito Risk", "layer.elevation": "Elevation / Terrain", "cat.health-safety": "Health & Safety", "cat.lifestyle": "Lifestyle", "cat.local-info": "Local Info", "cat.environment": "Environment", "tour.0.title": "Welcome to the Almanac", "tour.0.body": "A living atlas of where to go and when. Here is a quick tour of the essentials — it takes about a minute.", "tour.1.title": "The world map", "tour.1.body": "Click any country for a full travel guide. The glowing dots are notable cities — zoom in and the map reveals more cities, then provinces, then counties.", "tour.2.title": "Travel through the year", "tour.2.body": "Scrub the months to watch climate, crowds, and prices shift. Every colour on the map reflects the month you have chosen.", "tour.3.title": "Intelligence layers", "tour.3.body": "Switch on layers — weather, safety, cost, visas, events, and more. One layer paints the map; stack several and each appears as its own coloured chip.", "tour.4.title": "Your passport", "tour.4.body": "Choose your nationality and the map recolours every country by how easy it is for you to enter — from visa-free to visa-required.", "tour.5.title": "Plan a trip", "tour.5.body": "Open the Trip Planner, press Add Pin, then click the map to drop waypoints. A route line links your journey, and you can share or pack for it.", "tour.6.title": "Day or night", "tour.6.body": "Flip between a daylight chart and a night chart. By night the map can glow with the Earth-from-space city lights.", "tour.7.title": "Search anything", "tour.7.body": "Jump to any country, city, or layer instantly. Press Cmd-K (or /) at any time.", "tour.8.title": "You are ready to roam", "tour.8.body": "That is the tour. You can reopen it anytime from Preferences. Safe travels!", "tut.0.title": "The world map", "tut.0.body": "The almanac opens on a satellite view. Drag to pan and scroll or pinch to zoom. Glowing dots mark notable cities; as you zoom in the map reveals more cities, then provinces, then counties.", "tut.1.title": "Open a country guide", "tut.1.body": "Tap any country to open its travel guide — emergency numbers, currency, power sockets, a phrasebook, climate, living costs, safety, visa access, a short history, and a country intelligence brief. Every section can be collapsed or expanded.", "tut.2.title": "Units and currency", "tut.2.body": "Inside a country guide, one toggle switches every measurement at once (Celsius or Fahrenheit, km or mi, m or ft). Choose your currency in Preferences and every cost figure converts automatically using a dated exchange-rate snapshot.", "tut.3.title": "Intelligence layers", "tut.3.body": "Open Layers from the bottom menu and switch on weather, safety, cost, visas, events and more. A single layer paints the map by score; stack several and each country shows one coloured chip per layer so you can compare them in place.", "tut.4.title": "Travel through the year", "tut.4.body": "Scrub the months to watch climate, crowds and prices shift. Every colour on the map reflects the month you have selected.", "tut.5.title": "Your passport", "tut.5.body": "Choose your nationality and the map recolours every country by how easy it is for you to enter — from visa-free to visa-required.", "tut.6.title": "Plan and compare", "tut.6.body": "Open the Trip Planner, press Add Pin and click the map to drop waypoints; a route line connects your journey. Compare countries side by side, and search anything with the search icon or the Cmd-K / Ctrl-K shortcut.", "tut.7.title": "Make it yours", "tut.7.body": "Preferences holds your language, currency, units, map view, place labels and the guided tour. Pick your language with the flag on the welcome screen or in Preferences at any time.", "faq.0.q": "Is the Nomadic Almanac free to use?", "faq.0.a": "Yes. It runs entirely in your browser and no account is required.", "faq.1.q": "Does it work offline?", "faq.1.a": "Largely, yes. Core data is bundled and cached, so the map and country guides keep working without a connection after the first visit. Live overlays such as real-time transit or incident data require a connection.", "faq.2.q": "How current is the information?", "faq.2.a": "Chart data is dated in the sidebar (currently June 2026), and exchange rates are a dated snapshot. Safety-critical facts such as emergency numbers, plug types and voltages are verified against authoritative sources.", "faq.3.q": "How accurate is the travel guidance?", "faq.3.a": "It is carefully compiled and reviewed, but it remains general guidance. Always confirm visas, vaccinations, tap-water safety and emergency numbers with official sources before you travel.", "faq.4.q": "Can I change the language?", "faq.4.a": "Yes. Use the flag picker on the welcome screen or in Preferences. The interface defaults to your browser language and falls back to English where a translation is unavailable.", "faq.5.q": "Can I change the currency?", "faq.5.a": "Yes. Set it in Preferences and all cost figures convert to your chosen currency using a dated exchange-rate snapshot.", "faq.6.q": "How do I read several layers at once?", "faq.6.a": "Switch on multiple layers; each country then displays one small coloured chip per active layer, so you can compare them without losing the map underneath.", "faq.7.q": "Is my data private?", "faq.7.a": "Yes. Your preferences, trip pins and journal entries are stored only in your browser. Nothing is sent to a server, and your default language is read from your browser, not your IP address.", "faq.8.q": "How do I reopen this help?", "faq.8.a": "Open Preferences and choose Written tutorial, FAQ, or Replay guided tour whenever you like." },
-  "es": { "layer.weather": "Clima", "layer.safety": "Seguridad", "layer.cost": "Costo", "layer.family": "Familia", "layer.solo": "Viajera sola", "layer.remote": "Trabajo remoto", "layer.internet": "Internet", "layer.corrupt": "Corrupción", "layer.health": "Riesgo sanitario", "layer.crowds": "Saturación turística", "layer.disaster": "Desastres naturales", "layer.visa": "Requisitos de visado", "layer.strength": "Poder del pasaporte", "layer.lgbtq": "LGBTQ+", "layer.beaches": "Playas públicas", "layer.vaccines": "Vacunas", "layer.road": "Seguridad vial", "layer.events": "Eventos de temporada", "layer.kids": "Apto para niños", "layer.parks": "Parques nacionales", "layer.cannabis": "Leyes sobre cannabis", "layer.tipping": "Propinas", "layer.nomad": "Puntuación nómada", "layer.english": "Nivel de inglés", "layer.healthcare": "Calidad sanitaria", "layer.tapwater": "Agua potable", "layer.airquality": "Calidad del aire", "layer.femalesafety": "Seguridad: viajera sola", "layer.nightlife": "Vida nocturna y social", "layer.scam": "Riesgo de estafas", "layer.malaria": "Malaria y mosquitos", "layer.elevation": "Altitud / Terreno", "cat.health-safety": "Salud y seguridad", "cat.lifestyle": "Estilo de vida", "cat.local-info": "Información local", "cat.environment": "Entorno", "tour.0.title": "Te damos la bienvenida al Almanaque", "tour.0.body": "Un atlas vivo de adónde ir y cuándo. Este es un recorrido rápido por lo esencial: dura aproximadamente un minuto.", "tour.1.title": "El mapa del mundo", "tour.1.body": "Haz clic en cualquier país para ver una guía de viaje completa. Los puntos luminosos son ciudades destacadas; al acercar el zoom, el mapa revela más ciudades, luego provincias y después municipios.", "tour.2.title": "Viaja a lo largo del año", "tour.2.body": "Desliza por los meses para ver cómo cambian el clima, la afluencia de gente y los precios. Cada color del mapa refleja el mes que elijas.", "tour.3.title": "Capas de información", "tour.3.body": "Activa capas: clima, seguridad, costo, visados, eventos y mucho más. Una sola capa colorea el mapa; combina varias y cada una aparece como su propia etiqueta de color.", "tour.4.title": "Tu pasaporte", "tour.4.body": "Elige tu nacionalidad y el mapa volverá a colorear cada país según lo fácil que te resulte entrar, desde la entrada sin visado hasta el visado obligatorio.", "tour.5.title": "Planifica un viaje", "tour.5.body": "Abre el Planificador de viajes, pulsa Añadir punto y haz clic en el mapa para colocar paradas. Una línea de ruta enlaza tu recorrido, y puedes compartirlo o preparar el equipaje.", "tour.6.title": "De día o de noche", "tour.6.body": "Alterna entre una vista diurna y una nocturna. De noche, el mapa puede iluminarse con las luces de las ciudades vistas desde el espacio.", "tour.7.title": "Busca lo que quieras", "tour.7.body": "Ve al instante a cualquier país, ciudad o capa. Pulsa Cmd-K (o /) en cualquier momento.", "tour.8.title": "Listo para recorrer el mundo", "tour.8.body": "Aquí termina el recorrido. Puedes volver a abrirlo cuando quieras desde Preferencias. ¡Buen viaje!", "tut.0.title": "El mapa del mundo", "tut.0.body": "El almanaque se abre con una vista de satélite. Arrastra para desplazarte y usa la rueda o el gesto de pellizco para acercar o alejar. Los puntos luminosos señalan ciudades destacadas; a medida que acercas el zoom, el mapa revela más ciudades, luego provincias y después municipios.", "tut.1.title": "Abrir la guía de un país", "tut.1.body": "Toca cualquier país para abrir su guía de viaje: números de emergencia, moneda, enchufes, una guía de conversación, clima, costo de vida, seguridad, requisitos de visado, una breve reseña histórica y un informe del país. Cada sección se puede contraer o expandir.", "tut.2.title": "Unidades y moneda", "tut.2.body": "Dentro de la guía de un país, un único interruptor cambia todas las medidas a la vez (Celsius o Fahrenheit, km o mi, m o ft). Elige tu moneda en Preferencias y cada cifra de costo se convierte automáticamente usando una instantánea fechada del tipo de cambio.", "tut.3.title": "Capas de información", "tut.3.body": "Abre Capas desde el menú inferior y activa clima, seguridad, costo, visados, eventos y más. Una sola capa colorea el mapa según la puntuación; combina varias y cada país muestra una etiqueta de color por capa para que puedas compararlas sin salir del mapa.", "tut.4.title": "Viaja a lo largo del año", "tut.4.body": "Desliza por los meses para ver cómo cambian el clima, la afluencia de gente y los precios. Cada color del mapa refleja el mes que hayas seleccionado.", "tut.5.title": "Tu pasaporte", "tut.5.body": "Elige tu nacionalidad y el mapa volverá a colorear cada país según lo fácil que te resulte entrar, desde la entrada sin visado hasta el visado obligatorio.", "tut.6.title": "Planifica y compara", "tut.6.body": "Abre el Planificador de viajes, pulsa Añadir punto y haz clic en el mapa para colocar paradas; una línea de ruta conecta tu recorrido. Compara países en paralelo y busca lo que quieras con el icono de búsqueda o el atajo Cmd-K / Ctrl-K.", "tut.7.title": "Hazlo a tu medida", "tut.7.body": "Preferencias reúne tu idioma, moneda, unidades, vista del mapa, etiquetas de lugares y el recorrido guiado. Elige tu idioma con la bandera de la pantalla de bienvenida o en Preferencias en cualquier momento.", "faq.0.q": "¿El uso de Nomadic Almanac es gratuito?", "faq.0.a": "Sí. Funciona por completo en tu navegador y no se necesita ninguna cuenta.", "faq.1.q": "¿Funciona sin conexión?", "faq.1.a": "En gran medida, sí. Los datos esenciales vienen incluidos y se almacenan en caché, por lo que el mapa y las guías de países siguen funcionando sin conexión después de la primera visita. Las capas en tiempo real, como los datos de transporte o de incidencias al momento, requieren conexión.", "faq.2.q": "¿Qué tan actualizada está la información?", "faq.2.a": "Los datos de los gráficos llevan fecha en la barra lateral (actualmente junio de 2026), y los tipos de cambio son una instantánea fechada. Los datos críticos para la seguridad, como los números de emergencia, los tipos de enchufe y los voltajes, se verifican con fuentes oficiales.", "faq.3.q": "¿Qué tan fiable es la orientación de viaje?", "faq.3.a": "Se recopila y se revisa con cuidado, pero sigue siendo orientación general. Confirma siempre los visados, las vacunas, la potabilidad del agua y los números de emergencia con fuentes oficiales antes de viajar.", "faq.4.q": "¿Puedo cambiar el idioma?", "faq.4.a": "Sí. Usa el selector de banderas de la pantalla de bienvenida o de Preferencias. La interfaz adopta de forma predeterminada el idioma de tu navegador y recurre al inglés cuando no hay traducción disponible.", "faq.5.q": "¿Puedo cambiar la moneda?", "faq.5.a": "Sí. Configúrala en Preferencias y todas las cifras de costo se convertirán a la moneda que elijas usando una instantánea fechada del tipo de cambio.", "faq.6.q": "¿Cómo leo varias capas a la vez?", "faq.6.a": "Activa varias capas; cada país mostrará entonces una pequeña etiqueta de color por cada capa activa, de modo que puedas compararlas sin perder de vista el mapa de fondo.", "faq.7.q": "¿Mis datos son privados?", "faq.7.a": "Sí. Tus preferencias, los puntos de tus viajes y las entradas de tu diario se guardan únicamente en tu navegador. No se envía nada a ningún servidor, y tu idioma predeterminado se toma de tu navegador, no de tu dirección IP.", "faq.8.q": "¿Cómo vuelvo a abrir esta ayuda?", "faq.8.a": "Abre Preferencias y elige Tutorial escrito, Preguntas frecuentes o Repetir recorrido guiado cuando quieras." },
-  "fr": { "layer.weather": "Météo", "layer.safety": "Sécurité", "layer.cost": "Coût", "layer.family": "Famille", "layer.solo": "Femme en solo", "layer.remote": "Travail à distance", "layer.internet": "Internet", "layer.corrupt": "Corruption", "layer.health": "Risque sanitaire", "layer.crowds": "Surtourisme", "layer.disaster": "Catastrophes naturelles", "layer.visa": "Conditions de visa", "layer.strength": "Puissance du passeport", "layer.lgbtq": "LGBTQ+", "layer.beaches": "Plages publiques", "layer.vaccines": "Vaccins", "layer.road": "Sécurité routière", "layer.events": "Événements saisonniers", "layer.kids": "Adapté aux enfants", "layer.parks": "Parcs nationaux", "layer.cannabis": "Lois sur le cannabis", "layer.tipping": "Pourboires", "layer.nomad": "Score nomade", "layer.english": "Niveau d'anglais", "layer.healthcare": "Qualité des soins", "layer.tapwater": "Eau du robinet", "layer.airquality": "Qualité de l'air", "layer.femalesafety": "Sécurité femme solo", "layer.nightlife": "Vie nocturne et sorties", "layer.scam": "Risque d'arnaque", "layer.malaria": "Paludisme et moustiques", "layer.elevation": "Altitude / relief", "cat.health-safety": "Santé et sécurité", "cat.lifestyle": "Art de vivre", "cat.local-info": "Infos locales", "cat.environment": "Environnement", "tour.0.title": "Bienvenue dans l'Almanach", "tour.0.body": "Un atlas vivant pour savoir où aller et quand. Voici un tour d'horizon de l'essentiel : il ne prend qu'une minute environ.", "tour.1.title": "La carte du monde", "tour.1.body": "Cliquez sur un pays pour ouvrir son guide de voyage complet. Les points lumineux signalent les villes remarquables : zoomez et la carte révèle davantage de villes, puis les provinces, puis les départements.", "tour.2.title": "Voyagez au fil de l'année", "tour.2.body": "Faites défiler les mois pour voir évoluer le climat, l'affluence et les prix. Chaque couleur de la carte reflète le mois que vous avez choisi.", "tour.3.title": "Couches d'information", "tour.3.body": "Activez des couches : météo, sécurité, coût, visas, événements et bien d'autres. Une seule couche colore la carte ; superposez-en plusieurs et chacune apparaît sous forme de pastille colorée.", "tour.4.title": "Votre passeport", "tour.4.body": "Choisissez votre nationalité et la carte recolore chaque pays selon la facilité d'entrée, du sans-visa au visa obligatoire.", "tour.5.title": "Planifiez un voyage", "tour.5.body": "Ouvrez le Planificateur de voyage, appuyez sur Ajouter un point, puis cliquez sur la carte pour placer des étapes. Un tracé relie votre itinéraire, que vous pouvez ensuite partager ou préparer.", "tour.6.title": "Jour ou nuit", "tour.6.body": "Basculez entre une carte de jour et une carte de nuit. La nuit, la carte peut s'illuminer des lumières des villes vues depuis l'espace.", "tour.7.title": "Recherchez tout", "tour.7.body": "Accédez instantanément à n'importe quel pays, ville ou couche. Appuyez sur Cmd-K (ou /) à tout moment.", "tour.8.title": "Prêt à partir à l'aventure", "tour.8.body": "Le tour est terminé. Vous pouvez le rouvrir à tout moment depuis les Préférences. Bon voyage !", "tut.0.title": "La carte du monde", "tut.0.body": "L'almanach s'ouvre sur une vue satellite. Faites glisser pour vous déplacer, et utilisez la molette ou le pincement pour zoomer. Les points lumineux marquent les villes remarquables ; à mesure que vous zoomez, la carte révèle davantage de villes, puis les provinces, puis les départements.", "tut.1.title": "Ouvrir un guide pays", "tut.1.body": "Touchez un pays pour ouvrir son guide de voyage : numéros d'urgence, monnaie, prises électriques, guide de conversation, climat, coût de la vie, sécurité, conditions de visa, un bref historique et une synthèse d'informations sur le pays. Chaque section peut être repliée ou dépliée.", "tut.2.title": "Unités et monnaie", "tut.2.body": "Dans un guide pays, un seul bouton convertit toutes les mesures à la fois (Celsius ou Fahrenheit, km ou mi, m ou ft). Choisissez votre monnaie dans les Préférences et chaque montant se convertit automatiquement à partir d'un instantané daté des taux de change.", "tut.3.title": "Couches d'information", "tut.3.body": "Ouvrez les Couches depuis le menu du bas et activez la météo, la sécurité, le coût, les visas, les événements et bien d'autres. Une seule couche colore la carte selon le score ; superposez-en plusieurs et chaque pays affiche une pastille colorée par couche afin de les comparer d'un coup d'œil.", "tut.4.title": "Voyagez au fil de l'année", "tut.4.body": "Faites défiler les mois pour voir évoluer le climat, l'affluence et les prix. Chaque couleur de la carte reflète le mois que vous avez sélectionné.", "tut.5.title": "Votre passeport", "tut.5.body": "Choisissez votre nationalité et la carte recolore chaque pays selon la facilité d'entrée, du sans-visa au visa obligatoire.", "tut.6.title": "Planifier et comparer", "tut.6.body": "Ouvrez le Planificateur de voyage, appuyez sur Ajouter un point et cliquez sur la carte pour placer des étapes ; un tracé relie votre itinéraire. Comparez les pays côte à côte et recherchez tout grâce à l'icône de recherche ou au raccourci Cmd-K / Ctrl-K.", "tut.7.title": "Personnalisez à votre goût", "tut.7.body": "Les Préférences regroupent votre langue, votre monnaie, vos unités, la vue de la carte, les étiquettes des lieux et la visite guidée. Choisissez votre langue à l'aide du drapeau sur l'écran d'accueil ou dans les Préférences à tout moment.", "faq.0.q": "L'utilisation de Nomadic Almanac est-elle gratuite ?", "faq.0.a": "Oui. L'application fonctionne entièrement dans votre navigateur et aucun compte n'est requis.", "faq.1.q": "Fonctionne-t-elle hors ligne ?", "faq.1.a": "En grande partie, oui. Les données essentielles sont intégrées et mises en cache, si bien que la carte et les guides pays restent utilisables sans connexion après la première visite. Les couches en direct, comme les transports en temps réel ou les incidents, nécessitent une connexion.", "faq.2.q": "Les informations sont-elles à jour ?", "faq.2.a": "Les données des graphiques sont datées dans le panneau latéral (actuellement juin 2026) et les taux de change correspondent à un instantané daté. Les informations critiques pour la sécurité, telles que les numéros d'urgence, les types de prises et les tensions, sont vérifiées auprès de sources fiables.", "faq.3.q": "Quelle est la fiabilité des conseils de voyage ?", "faq.3.a": "Ils sont soigneusement compilés et relus, mais restent des conseils d'ordre général. Vérifiez toujours les visas, les vaccins, la potabilité de l'eau et les numéros d'urgence auprès de sources officielles avant de partir.", "faq.4.q": "Puis-je changer de langue ?", "faq.4.a": "Oui. Utilisez le sélecteur de drapeau sur l'écran d'accueil ou dans les Préférences. L'interface adopte par défaut la langue de votre navigateur et bascule vers l'anglais lorsqu'une traduction n'est pas disponible.", "faq.5.q": "Puis-je changer de monnaie ?", "faq.5.a": "Oui. Définissez-la dans les Préférences et tous les montants se convertissent dans la monnaie choisie à partir d'un instantané daté des taux de change.", "faq.6.q": "Comment consulter plusieurs couches à la fois ?", "faq.6.a": "Activez plusieurs couches ; chaque pays affiche alors une petite pastille colorée par couche active, ce qui vous permet de les comparer sans masquer la carte en dessous.", "faq.7.q": "Mes données sont-elles confidentielles ?", "faq.7.a": "Oui. Vos préférences, vos points de voyage et vos notes de journal sont stockés uniquement dans votre navigateur. Rien n'est envoyé à un serveur, et votre langue par défaut est lue depuis votre navigateur, et non d'après votre adresse IP.", "faq.8.q": "Comment rouvrir cette aide ?", "faq.8.a": "Ouvrez les Préférences et choisissez Tutoriel écrit, FAQ ou Revoir la visite guidée quand vous le souhaitez." },
-  "de": { "layer.weather": "Wetter", "layer.safety": "Sicherheit", "layer.cost": "Kosten", "layer.family": "Familie", "layer.solo": "Frauen allein", "layer.remote": "Remote-Arbeit", "layer.internet": "Internet", "layer.corrupt": "Korruption", "layer.health": "Gesundheitsrisiko", "layer.crowds": "Übertourismus", "layer.disaster": "Naturkatastrophen", "layer.visa": "Visumzugang", "layer.strength": "Passstärke", "layer.lgbtq": "LGBTQ+", "layer.beaches": "Öffentliche Strände", "layer.vaccines": "Impfungen", "layer.road": "Verkehrssicherheit", "layer.events": "Saisonale Events", "layer.kids": "Kinderfreundlich", "layer.parks": "Nationalparks", "layer.cannabis": "Cannabis-Gesetze", "layer.tipping": "Trinkgeldkultur", "layer.nomad": "Nomaden-Score", "layer.english": "Englischkenntnisse", "layer.healthcare": "Gesundheitsversorgung", "layer.tapwater": "Leitungswasser", "layer.airquality": "Luftqualität", "layer.femalesafety": "Sicherheit für Frauen", "layer.nightlife": "Nachtleben & Kontakte", "layer.scam": "Betrugsrisiko", "layer.malaria": "Malaria & Mücken", "layer.elevation": "Höhe / Gelände", "cat.health-safety": "Gesundheit & Sicherheit", "cat.lifestyle": "Lebensstil", "cat.local-info": "Vor Ort", "cat.environment": "Umwelt", "tour.0.title": "Willkommen im Almanac", "tour.0.body": "Ein lebendiger Atlas dafür, wohin Sie reisen sollten und wann. Hier ist ein kurzer Rundgang durch die wichtigsten Funktionen – er dauert etwa eine Minute.", "tour.1.title": "Die Weltkarte", "tour.1.body": "Klicken Sie auf ein beliebiges Land, um einen vollständigen Reiseführer zu öffnen. Die leuchtenden Punkte sind sehenswerte Städte – zoomen Sie hinein, und die Karte zeigt weitere Städte, dann Provinzen und schließlich Bezirke.", "tour.2.title": "Reisen durch das Jahr", "tour.2.body": "Schieben Sie durch die Monate und beobachten Sie, wie sich Klima, Andrang und Preise verändern. Jede Farbe auf der Karte spiegelt den von Ihnen gewählten Monat wider.", "tour.3.title": "Informationsebenen", "tour.3.body": "Schalten Sie Ebenen ein – Wetter, Sicherheit, Kosten, Visa, Events und mehr. Eine einzelne Ebene färbt die ganze Karte; kombinieren Sie mehrere, und jede erscheint als eigener farbiger Chip.", "tour.4.title": "Ihr Reisepass", "tour.4.body": "Wählen Sie Ihre Staatsangehörigkeit, und die Karte färbt jedes Land neu danach ein, wie einfach die Einreise für Sie ist – von visumfrei bis visumpflichtig.", "tour.5.title": "Eine Reise planen", "tour.5.body": "Öffnen Sie den Reiseplaner, tippen Sie auf „Pin hinzufügen“ und klicken Sie dann auf die Karte, um Wegpunkte zu setzen. Eine Routenlinie verbindet Ihre Reise, und Sie können sie teilen oder dafür packen.", "tour.6.title": "Tag oder Nacht", "tour.6.body": "Wechseln Sie zwischen einer Tag- und einer Nachtansicht. Bei Nacht kann die Karte mit den Lichtern der Städte wie aus dem Weltall erstrahlen.", "tour.7.title": "Alles durchsuchen", "tour.7.body": "Springen Sie sofort zu jedem Land, jeder Stadt oder jeder Ebene. Drücken Sie jederzeit Cmd-K (oder /).", "tour.8.title": "Sie sind startklar", "tour.8.body": "Das war der Rundgang. Sie können ihn jederzeit in den Einstellungen erneut öffnen. Gute Reise!", "tut.0.title": "Die Weltkarte", "tut.0.body": "Der Almanac öffnet sich mit einer Satellitenansicht. Ziehen Sie, um die Karte zu verschieben, und zoomen Sie per Scrollen oder mit zwei Fingern. Leuchtende Punkte markieren sehenswerte Städte; je weiter Sie hineinzoomen, desto mehr Städte zeigt die Karte, dann Provinzen und schließlich Bezirke.", "tut.1.title": "Einen Länderführer öffnen", "tut.1.body": "Tippen Sie auf ein beliebiges Land, um seinen Reiseführer zu öffnen – Notrufnummern, Währung, Steckdosen, ein Sprachführer, Klima, Lebenshaltungskosten, Sicherheit, Visumzugang, eine kurze Geschichte und ein kompakter Länderüberblick. Jeder Abschnitt lässt sich ein- oder ausklappen.", "tut.2.title": "Einheiten und Währung", "tut.2.body": "Im Länderführer schaltet ein einziger Regler alle Maßeinheiten auf einmal um (Celsius oder Fahrenheit, km oder mi, m oder ft). Wählen Sie Ihre Währung in den Einstellungen, und jeder Kostenbetrag wird automatisch anhand eines datierten Wechselkurs-Snapshots umgerechnet.", "tut.3.title": "Informationsebenen", "tut.3.body": "Öffnen Sie „Ebenen“ über das untere Menü und schalten Sie Wetter, Sicherheit, Kosten, Visa, Events und mehr ein. Eine einzelne Ebene färbt die Karte nach Punktzahl; kombinieren Sie mehrere, und jedes Land zeigt einen farbigen Chip pro Ebene, sodass Sie sie direkt vergleichen können.", "tut.4.title": "Reisen durch das Jahr", "tut.4.body": "Schieben Sie durch die Monate und beobachten Sie, wie sich Klima, Andrang und Preise verändern. Jede Farbe auf der Karte spiegelt den von Ihnen gewählten Monat wider.", "tut.5.title": "Ihr Reisepass", "tut.5.body": "Wählen Sie Ihre Staatsangehörigkeit, und die Karte färbt jedes Land neu danach ein, wie einfach die Einreise für Sie ist – von visumfrei bis visumpflichtig.", "tut.6.title": "Planen und vergleichen", "tut.6.body": "Öffnen Sie den Reiseplaner, tippen Sie auf „Pin hinzufügen“ und klicken Sie auf die Karte, um Wegpunkte zu setzen; eine Routenlinie verbindet Ihre Reise. Vergleichen Sie Länder nebeneinander und durchsuchen Sie alles über das Suchsymbol oder den Tastenbefehl Cmd-K / Strg-K.", "tut.7.title": "Ganz nach Ihrem Geschmack", "tut.7.body": "In den Einstellungen finden Sie Ihre Sprache, Währung, Einheiten, Kartenansicht, Ortsbeschriftungen und den geführten Rundgang. Wählen Sie Ihre Sprache über die Flagge auf dem Begrüßungsbildschirm oder jederzeit in den Einstellungen.", "faq.0.q": "Ist der Nomadic Almanac kostenlos nutzbar?", "faq.0.a": "Ja. Er läuft vollständig in Ihrem Browser, und es ist kein Konto erforderlich.", "faq.1.q": "Funktioniert er offline?", "faq.1.a": "Größtenteils ja. Die Kerndaten sind eingebettet und zwischengespeichert, sodass die Karte und die Länderführer nach dem ersten Besuch auch ohne Verbindung weiter funktionieren. Live-Overlays wie Echtzeit-Verkehrs- oder Vorfalldaten erfordern eine Verbindung.", "faq.2.q": "Wie aktuell sind die Informationen?", "faq.2.a": "Die Diagrammdaten sind in der Seitenleiste datiert (derzeit Juni 2026), und die Wechselkurse sind ein datierter Snapshot. Sicherheitsrelevante Angaben wie Notrufnummern, Steckertypen und Spannungen werden anhand verlässlicher Quellen überprüft.", "faq.3.q": "Wie zuverlässig sind die Reisehinweise?", "faq.3.a": "Sie sind sorgfältig zusammengestellt und geprüft, bleiben aber allgemeine Hinweise. Bestätigen Sie Visa, Impfungen, die Trinkwassersicherheit und Notrufnummern vor Ihrer Reise stets bei offiziellen Stellen.", "faq.4.q": "Kann ich die Sprache ändern?", "faq.4.a": "Ja. Verwenden Sie die Flaggenauswahl auf dem Begrüßungsbildschirm oder in den Einstellungen. Die Oberfläche verwendet standardmäßig Ihre Browsersprache und greift auf Englisch zurück, wenn keine Übersetzung verfügbar ist.", "faq.5.q": "Kann ich die Währung ändern?", "faq.5.a": "Ja. Stellen Sie sie in den Einstellungen ein, und alle Kostenbeträge werden anhand eines datierten Wechselkurs-Snapshots in Ihre gewählte Währung umgerechnet.", "faq.6.q": "Wie lese ich mehrere Ebenen gleichzeitig?", "faq.6.a": "Schalten Sie mehrere Ebenen ein; jedes Land zeigt dann einen kleinen farbigen Chip pro aktiver Ebene an, sodass Sie sie vergleichen können, ohne die darunterliegende Karte aus dem Blick zu verlieren.", "faq.7.q": "Sind meine Daten privat?", "faq.7.a": "Ja. Ihre Einstellungen, Reise-Pins und Journaleinträge werden ausschließlich in Ihrem Browser gespeichert. Es wird nichts an einen Server gesendet, und Ihre Standardsprache wird aus Ihrem Browser ausgelesen, nicht aus Ihrer IP-Adresse.", "faq.8.q": "Wie öffne ich diese Hilfe erneut?", "faq.8.a": "Öffnen Sie die Einstellungen und wählen Sie jederzeit „Schriftliche Anleitung“, „FAQ“ oder „Geführten Rundgang wiederholen“." },
-  "pt": { "layer.weather": "Clima", "layer.safety": "Segurança", "layer.cost": "Custo", "layer.family": "Família", "layer.solo": "Mulher Viajando Só", "layer.remote": "Trabalho Remoto", "layer.internet": "Internet", "layer.corrupt": "Corrupção", "layer.health": "Risco à Saúde", "layer.crowds": "Turismo Excessivo", "layer.disaster": "Desastres Naturais", "layer.visa": "Acesso por Visto", "layer.strength": "Força do Passaporte", "layer.lgbtq": "LGBTQ+", "layer.beaches": "Praias Públicas", "layer.vaccines": "Vacinas", "layer.road": "Segurança nas Estradas", "layer.events": "Eventos Sazonais", "layer.kids": "Bom para Crianças", "layer.parks": "Parques Nacionais", "layer.cannabis": "Leis sobre Cannabis", "layer.tipping": "Cultura de Gorjeta", "layer.nomad": "Índice Nômade", "layer.english": "Domínio do Inglês", "layer.healthcare": "Qualidade da Saúde", "layer.tapwater": "Água da Torneira", "layer.airquality": "Qualidade do Ar", "layer.femalesafety": "Segurança Feminina", "layer.nightlife": "Vida Noturna e Social", "layer.scam": "Risco de Golpes", "layer.malaria": "Risco de Malária e Mosquitos", "layer.elevation": "Altitude / Terreno", "cat.health-safety": "Saúde e Segurança", "cat.lifestyle": "Estilo de Vida", "cat.local-info": "Informações Locais", "cat.environment": "Meio Ambiente", "tour.0.title": "Bem-vindo ao Almanaque", "tour.0.body": "Um atlas vivo de onde ir e quando. Veja um tour rápido pelo essencial — leva cerca de um minuto.", "tour.1.title": "O mapa-múndi", "tour.1.body": "Clique em qualquer país para abrir um guia de viagem completo. Os pontos brilhantes são cidades importantes — ao dar zoom, o mapa revela mais cidades, depois estados e, em seguida, municípios.", "tour.2.title": "Viaje pelo ano inteiro", "tour.2.body": "Arraste pelos meses para ver como clima, multidões e preços mudam. Cada cor no mapa reflete o mês que você escolheu.", "tour.3.title": "Camadas de informação", "tour.3.body": "Ative camadas — clima, segurança, custo, vistos, eventos e muito mais. Uma camada colore o mapa; combine várias e cada uma aparece como seu próprio marcador colorido.", "tour.4.title": "Seu passaporte", "tour.4.body": "Escolha sua nacionalidade e o mapa recolore cada país conforme a facilidade de entrada para você — do livre de visto ao que exige visto.", "tour.5.title": "Planeje uma viagem", "tour.5.body": "Abra o Planejador de Viagem, toque em Adicionar Pino e clique no mapa para marcar paradas. Uma linha de rota conecta seu trajeto, e você pode compartilhá-lo ou montar a mala para ele.", "tour.6.title": "Dia ou noite", "tour.6.body": "Alterne entre uma visualização diurna e uma noturna. À noite, o mapa pode brilhar com as luzes das cidades vistas do espaço.", "tour.7.title": "Busque qualquer coisa", "tour.7.body": "Vá direto a qualquer país, cidade ou camada num instante. Pressione Cmd-K (ou /) a qualquer momento.", "tour.8.title": "Pronto para explorar", "tour.8.body": "Esse foi o tour. Você pode reabri-lo quando quiser nas Preferências. Boa viagem!", "tut.0.title": "O mapa-múndi", "tut.0.body": "O almanaque abre em uma visão de satélite. Arraste para mover e use a rolagem ou o gesto de pinça para dar zoom. Os pontos brilhantes marcam cidades importantes; conforme você dá zoom, o mapa revela mais cidades, depois estados e, em seguida, municípios.", "tut.1.title": "Abra o guia de um país", "tut.1.body": "Toque em qualquer país para abrir seu guia de viagem — números de emergência, moeda, tomadas, um guia de frases, clima, custo de vida, segurança, acesso por visto, um breve histórico e um resumo de informações sobre o país. Cada seção pode ser recolhida ou expandida.", "tut.2.title": "Unidades e moeda", "tut.2.body": "Dentro do guia de um país, um único botão alterna todas as medidas de uma só vez (Celsius ou Fahrenheit, km ou mi, m ou ft). Escolha sua moeda nas Preferências e todo valor de custo é convertido automaticamente usando uma cotação datada da taxa de câmbio.", "tut.3.title": "Camadas de informação", "tut.3.body": "Abra Camadas no menu inferior e ative clima, segurança, custo, vistos, eventos e muito mais. Uma única camada colore o mapa conforme a pontuação; combine várias e cada país exibe um marcador colorido por camada, para que você possa compará-las no próprio mapa.", "tut.4.title": "Viaje pelo ano inteiro", "tut.4.body": "Arraste pelos meses para ver como clima, multidões e preços mudam. Cada cor no mapa reflete o mês que você selecionou.", "tut.5.title": "Seu passaporte", "tut.5.body": "Escolha sua nacionalidade e o mapa recolore cada país conforme a facilidade de entrada para você — do livre de visto ao que exige visto.", "tut.6.title": "Planeje e compare", "tut.6.body": "Abra o Planejador de Viagem, toque em Adicionar Pino e clique no mapa para marcar paradas; uma linha de rota conecta seu trajeto. Compare países lado a lado e busque qualquer coisa pelo ícone de busca ou pelo atalho Cmd-K / Ctrl-K.", "tut.7.title": "Deixe do seu jeito", "tut.7.body": "As Preferências guardam seu idioma, moeda, unidades, visão do mapa, rótulos de lugares e o tour guiado. Escolha seu idioma na bandeira da tela de boas-vindas ou nas Preferências a qualquer momento.", "faq.0.q": "O Nomadic Almanac é gratuito?", "faq.0.a": "Sim. Ele funciona inteiramente no seu navegador e não exige conta.", "faq.1.q": "Funciona offline?", "faq.1.a": "Em grande parte, sim. Os dados principais são incorporados e armazenados em cache, então o mapa e os guias de países continuam funcionando sem conexão após a primeira visita. Sobreposições ao vivo, como dados de transporte em tempo real ou de ocorrências, exigem conexão.", "faq.2.q": "As informações estão atualizadas?", "faq.2.a": "Os dados dos gráficos têm a data indicada na barra lateral (atualmente junho de 2026), e as taxas de câmbio são uma cotação datada. Informações críticas para a segurança, como números de emergência, tipos de tomada e voltagens, são verificadas em fontes oficiais.", "faq.3.q": "As orientações de viagem são confiáveis?", "faq.3.a": "Elas são cuidadosamente compiladas e revisadas, mas continuam sendo orientações gerais. Sempre confirme vistos, vacinas, a segurança da água da torneira e os números de emergência em fontes oficiais antes de viajar.", "faq.4.q": "Posso mudar o idioma?", "faq.4.a": "Sim. Use o seletor de bandeiras na tela de boas-vindas ou nas Preferências. A interface adota o idioma do seu navegador por padrão e recorre ao inglês quando não houver tradução disponível.", "faq.5.q": "Posso mudar a moeda?", "faq.5.a": "Sim. Defina-a nas Preferências e todos os valores de custo serão convertidos para a moeda escolhida usando uma cotação datada da taxa de câmbio.", "faq.6.q": "Como leio várias camadas ao mesmo tempo?", "faq.6.a": "Ative várias camadas; cada país passa a exibir um pequeno marcador colorido por camada ativa, para que você possa compará-las sem perder o mapa por baixo.", "faq.7.q": "Meus dados são privados?", "faq.7.a": "Sim. Suas preferências, pinos de viagem e anotações do diário ficam armazenados apenas no seu navegador. Nada é enviado a um servidor, e seu idioma padrão é lido a partir do navegador, não do seu endereço IP.", "faq.8.q": "Como reabro esta ajuda?", "faq.8.a": "Abra as Preferências e escolha Tutorial escrito, FAQ ou Repetir tour guiado quando quiser." },
-  "ar": { "layer.weather": "الطقس", "layer.safety": "الأمان", "layer.cost": "التكلفة", "layer.family": "العائلة", "layer.solo": "المرأة المنفردة", "layer.remote": "العمل عن بُعد", "layer.internet": "الإنترنت", "layer.corrupt": "الفساد", "layer.health": "المخاطر الصحية", "layer.crowds": "الازدحام السياحي", "layer.disaster": "الكوارث الطبيعية", "layer.visa": "سهولة التأشيرة", "layer.strength": "قوة جواز السفر", "layer.lgbtq": "مجتمع الميم", "layer.beaches": "الشواطئ العامة", "layer.vaccines": "اللقاحات", "layer.road": "سلامة الطرق", "layer.events": "الفعاليات الموسمية", "layer.kids": "مناسب للأطفال", "layer.parks": "الحدائق الوطنية", "layer.cannabis": "قوانين القنب", "layer.tipping": "ثقافة البقشيش", "layer.nomad": "مؤشر الترحال", "layer.english": "إتقان الإنجليزية", "layer.healthcare": "جودة الرعاية الصحية", "layer.tapwater": "سلامة مياه الصنبور", "layer.airquality": "جودة الهواء", "layer.femalesafety": "أمان المرأة المنفردة", "layer.nightlife": "الحياة الليلية والاجتماعية", "layer.scam": "خطر الاحتيال", "layer.malaria": "خطر الملاريا والبعوض", "layer.elevation": "الارتفاع والتضاريس", "cat.health-safety": "الصحة والأمان", "cat.lifestyle": "نمط الحياة", "cat.local-info": "معلومات محلية", "cat.environment": "البيئة", "tour.0.title": "مرحبًا بك في Nomadic Almanac", "tour.0.body": "أطلس حيّ يدلّك على وجهتك وموعدها المثالي. إليك جولة سريعة على الأساسيات، تستغرق نحو دقيقة واحدة.", "tour.1.title": "خريطة العالم", "tour.1.body": "انقر على أي دولة للحصول على دليل سفر متكامل. النقاط المتوهّجة هي مدن بارزة، وكلما قرّبت العرض كشفت الخريطة المزيد من المدن، ثم المحافظات، ثم المناطق.", "tour.2.title": "تنقّل عبر شهور السنة", "tour.2.body": "حرّك مؤشر الأشهر لتراقب تغيّر المناخ والازدحام والأسعار. يعكس كل لون على الخريطة الشهر الذي اخترته.", "tour.3.title": "طبقات المعلومات", "tour.3.body": "فعّل الطبقات: الطقس والأمان والتكلفة والتأشيرات والفعاليات وغيرها. طبقة واحدة تلوّن الخريطة، وعند تفعيل عدة طبقات تظهر كلٌّ منها كرقاقة ملوّنة مستقلة.", "tour.4.title": "جواز سفرك", "tour.4.body": "اختر جنسيتك لتعيد الخريطة تلوين كل دولة حسب سهولة دخولك إليها، من الدول المعفاة من التأشيرة إلى الدول التي تتطلّبها.", "tour.5.title": "خطّط لرحلة", "tour.5.body": "افتح مخطّط الرحلات، واضغط على إضافة دبوس، ثم انقر على الخريطة لوضع نقاط التوقّف. يربط خطّ المسار محطّات رحلتك، ويمكنك مشاركتها أو تجهيز حقائبك لها.", "tour.6.title": "نهارًا أو ليلًا", "tour.6.body": "بدّل بين عرض نهاري وعرض ليلي. ليلًا قد تتوهّج الخريطة بأضواء المدن كما تُرى الأرض من الفضاء.", "tour.7.title": "ابحث عن أي شيء", "tour.7.body": "انتقل إلى أي دولة أو مدينة أو طبقة على الفور. اضغط Cmd-K (أو /) في أي وقت.", "tour.8.title": "أنت جاهز للترحال", "tour.8.body": "بهذا تنتهي الجولة. يمكنك إعادة فتحها متى شئت من التفضيلات. رحلة سعيدة!", "tut.0.title": "خريطة العالم", "tut.0.body": "يفتح التطبيق على عرض من الأقمار الصناعية. اسحب للتحريك، ومرّر أو اقرص للتكبير والتصغير. تشير النقاط المتوهّجة إلى مدن بارزة، وكلما قرّبت العرض كشفت الخريطة المزيد من المدن، ثم المحافظات، ثم المناطق.", "tut.1.title": "افتح دليل دولة", "tut.1.body": "انقر على أي دولة لفتح دليل سفرها، الذي يشمل أرقام الطوارئ والعملة ومقابس الكهرباء وكتيّب عبارات والمناخ وتكاليف المعيشة والأمان وسهولة التأشيرة ولمحة تاريخية موجزة وموجزًا معلوماتيًا عن الدولة. ويمكن طيّ كل قسم أو توسيعه.", "tut.2.title": "الوحدات والعملة", "tut.2.body": "داخل دليل الدولة، يبدّل زرّ واحد جميع وحدات القياس دفعةً واحدة (مئوية أو فهرنهايت، كم أو ميل، م أو قدم). اختر عملتك في التفضيلات ليتحوّل كل رقم تكلفة تلقائيًا اعتمادًا على لقطة مؤرّخة لأسعار الصرف.", "tut.3.title": "طبقات المعلومات", "tut.3.body": "افتح الطبقات من القائمة السفلية وفعّل الطقس والأمان والتكلفة والتأشيرات والفعاليات وغيرها. تلوّن الطبقة الواحدة الخريطة حسب الدرجة، وعند تفعيل عدة طبقات تعرض كل دولة رقاقة ملوّنة واحدة لكل طبقة لتتمكّن من مقارنتها في مكانها.", "tut.4.title": "تنقّل عبر شهور السنة", "tut.4.body": "حرّك مؤشر الأشهر لتراقب تغيّر المناخ والازدحام والأسعار. يعكس كل لون على الخريطة الشهر الذي اخترته.", "tut.5.title": "جواز سفرك", "tut.5.body": "اختر جنسيتك لتعيد الخريطة تلوين كل دولة حسب سهولة دخولك إليها، من الدول المعفاة من التأشيرة إلى الدول التي تتطلّبها.", "tut.6.title": "خطّط وقارن", "tut.6.body": "افتح مخطّط الرحلات، واضغط على إضافة دبوس، ثم انقر على الخريطة لوضع نقاط التوقّف، فيربط خطّ المسار محطّات رحلتك. قارن الدول جنبًا إلى جنب، وابحث عن أي شيء باستخدام أيقونة البحث أو اختصار Cmd-K / Ctrl-K.", "tut.7.title": "اجعله على ذوقك", "tut.7.body": "تضمّ التفضيلات لغتك وعملتك ووحداتك وعرض الخريطة وتسميات الأماكن والجولة الإرشادية. اختر لغتك من العَلَم في شاشة الترحيب أو من التفضيلات في أي وقت.", "faq.0.q": "هل استخدام Nomadic Almanac مجاني؟", "faq.0.a": "نعم. يعمل التطبيق بالكامل داخل متصفّحك ولا يتطلّب إنشاء حساب.", "faq.1.q": "هل يعمل دون اتصال بالإنترنت؟", "faq.1.a": "نعم إلى حدٍّ كبير. تُحزَّم البيانات الأساسية وتُخزَّن مؤقتًا، لذا تظل الخريطة وأدلة الدول تعمل دون اتصال بعد الزيارة الأولى. أما الطبقات الحيّة، مثل بيانات النقل أو الحوادث الآنية، فتتطلّب اتصالًا.", "faq.2.q": "ما مدى حداثة المعلومات؟", "faq.2.a": "تُؤرَّخ بيانات الرسوم البيانية في الشريط الجانبي (يونيو 2026 حاليًا)، وأسعار الصرف عبارة عن لقطة مؤرّخة. أما الحقائق الحسّاسة للسلامة، مثل أرقام الطوارئ وأنواع المقابس والفولتية، فتُتحقَّق من مصادر موثوقة.", "faq.3.q": "ما مدى دقّة إرشادات السفر؟", "faq.3.a": "تُجمَع وتُراجَع بعناية، لكنها تبقى إرشادات عامة. تحقّق دائمًا من التأشيرات واللقاحات وسلامة مياه الصنبور وأرقام الطوارئ من المصادر الرسمية قبل السفر.", "faq.4.q": "هل يمكنني تغيير اللغة؟", "faq.4.a": "نعم. استخدم منتقي الأعلام في شاشة الترحيب أو في التفضيلات. تتبع الواجهة لغة متصفّحك افتراضيًا، وتعود إلى الإنجليزية حيثما لا تتوفّر ترجمة.", "faq.5.q": "هل يمكنني تغيير العملة؟", "faq.5.a": "نعم. حدّدها في التفضيلات لتتحوّل جميع أرقام التكلفة إلى العملة التي اخترتها اعتمادًا على لقطة مؤرّخة لأسعار الصرف.", "faq.6.q": "كيف أقرأ عدة طبقات في آنٍ واحد؟", "faq.6.a": "فعّل عدة طبقات، فتعرض كل دولة عندئذٍ رقاقة ملوّنة صغيرة واحدة لكل طبقة نشطة، لتتمكّن من مقارنتها دون أن تفقد رؤية الخريطة من تحتها.", "faq.7.q": "هل بياناتي خاصة؟", "faq.7.a": "نعم. تُخزَّن تفضيلاتك ودبابيس رحلاتك ومدوّناتك داخل متصفّحك فقط. لا يُرسَل أي شيء إلى أي خادم، وتُقرأ لغتك الافتراضية من متصفّحك لا من عنوان الـ IP الخاص بك.", "faq.8.q": "كيف أعيد فتح هذه المساعدة؟", "faq.8.a": "افتح التفضيلات واختر الدليل المكتوب أو الأسئلة الشائعة أو إعادة تشغيل الجولة الإرشادية متى شئت." },
-  "zh": { "layer.weather": "天气", "layer.safety": "安全", "layer.cost": "消费水平", "layer.family": "家庭出行", "layer.solo": "女性独行", "layer.remote": "远程办公", "layer.internet": "网络", "layer.corrupt": "腐败程度", "layer.health": "健康风险", "layer.crowds": "过度旅游", "layer.disaster": "自然灾害", "layer.visa": "签证便利度", "layer.strength": "护照含金量", "layer.lgbtq": "LGBTQ+", "layer.beaches": "公共海滩", "layer.vaccines": "疫苗接种", "layer.road": "道路安全", "layer.events": "季节活动", "layer.kids": "亲子友好", "layer.parks": "国家公园", "layer.cannabis": "大麻法规", "layer.tipping": "小费文化", "layer.nomad": "数字游民指数", "layer.english": "英语普及度", "layer.healthcare": "医疗水平", "layer.tapwater": "自来水安全", "layer.airquality": "空气质量", "layer.femalesafety": "独行女性安全", "layer.nightlife": "夜生活与社交", "layer.scam": "诈骗风险", "layer.malaria": "疟疾与蚊虫", "layer.elevation": "海拔与地形", "cat.health-safety": "健康与安全", "cat.lifestyle": "生活方式", "cat.local-info": "当地信息", "cat.environment": "环境", "tour.0.title": "欢迎使用 Nomadic Almanac", "tour.0.body": "一部随时更新的旅行图鉴，告诉你该去哪里、何时出发。下面用约一分钟带你快速了解核心功能。", "tour.1.title": "世界地图", "tour.1.body": "点击任意国家即可查看完整旅行指南。发光的圆点代表知名城市——放大地图，便会依次显示更多城市，以及省份和县区。", "tour.2.title": "穿越全年时光", "tour.2.body": "拖动月份滑块，观察气候、人流和价格的变化。地图上的每一种颜色都对应你所选的月份。", "tour.3.title": "洞察图层", "tour.3.body": "开启图层——天气、安全、消费、签证、活动等等。单个图层会为地图上色；同时叠加多个图层时，每个图层都会显示为独立的彩色标记。", "tour.4.title": "你的护照", "tour.4.body": "选择你的国籍，地图便会按你入境各国的便利程度重新着色——从免签到需办签证一目了然。", "tour.5.title": "规划行程", "tour.5.body": "打开行程规划器，点击“添加图钉”，再点击地图放置途经点。路线会把各站串联成一段旅程，你还可以分享行程或据此打包行李。", "tour.6.title": "白昼与夜晚", "tour.6.body": "在白昼视图和夜间视图之间切换。夜间，地图可呈现从太空俯瞰地球时的城市灯火。", "tour.7.title": "搜索一切", "tour.7.body": "即时跳转到任意国家、城市或图层。随时按 Cmd-K（或 /）即可。", "tour.8.title": "你已整装待发", "tour.8.body": "导览到此结束。你可以随时在“偏好设置”中重新打开它。一路平安！", "tut.0.title": "世界地图", "tut.0.body": "图鉴默认以卫星视图打开。拖动可平移地图，滚动或双指捏合可缩放。发光的圆点标示知名城市；随着你逐级放大，地图会依次显示更多城市，以及省份和县区。", "tut.1.title": "打开国家指南", "tut.1.body": "点击任意国家即可打开其旅行指南——包括紧急电话、货币、电源插座、常用语手册、气候、生活成本、安全状况、签证便利度、简要历史以及国家概览简报。每个板块都可以折叠或展开。", "tut.2.title": "单位与货币", "tut.2.body": "在国家指南中，一个开关即可同时切换所有计量单位（摄氏度或华氏度、公里或英里、米或英尺）。在“偏好设置”中选择你的货币，所有费用数字都会根据带日期的汇率快照自动换算。", "tut.3.title": "洞察图层", "tut.3.body": "从底部菜单打开“图层”，开启天气、安全、消费、签证、活动等图层。单个图层会按评分为地图上色；同时叠加多个图层时，每个国家会为每个图层显示一个彩色标记，便于你就地对比。", "tut.4.title": "穿越全年时光", "tut.4.body": "拖动月份滑块，观察气候、人流和价格的变化。地图上的每一种颜色都对应你所选的月份。", "tut.5.title": "你的护照", "tut.5.body": "选择你的国籍，地图便会按你入境各国的便利程度重新着色——从免签到需办签证一目了然。", "tut.6.title": "规划与对比", "tut.6.body": "打开行程规划器，点击“添加图钉”，再点击地图放置途经点，路线会把各站串联成一段旅程。你可以并排对比多个国家，也可以通过搜索图标或 Cmd-K / Ctrl-K 快捷键搜索任意内容。", "tut.7.title": "打造专属体验", "tut.7.body": "在“偏好设置”中可调整语言、货币、单位、地图视图、地名标签以及向导式导览。你可以在欢迎界面点击国旗选择语言，也可以随时在“偏好设置”中更改。", "faq.0.q": "Nomadic Almanac 是免费的吗？", "faq.0.a": "是的。它完全在你的浏览器中运行，无需注册账号。", "faq.1.q": "可以离线使用吗？", "faq.1.a": "基本可以。核心数据已内置并缓存，因此首次访问后，地图和国家指南即使没有网络也能继续使用。实时公共交通、突发事件等实时叠加数据则需要联网。", "faq.2.q": "信息的时效性如何？", "faq.2.a": "图表数据的日期标注在侧边栏中（当前为 2026 年 6 月），汇率为带日期的快照。紧急电话、插头类型、电压等关乎安全的关键信息均已对照权威来源核实。", "faq.3.q": "旅行建议的准确度如何？", "faq.3.a": "所有内容均经过精心整理与审核，但仍属于一般性参考。出行前，请务必通过官方渠道确认签证、疫苗接种、自来水安全和紧急电话等信息。", "faq.4.q": "可以更改语言吗？", "faq.4.a": "可以。在欢迎界面或“偏好设置”中使用国旗选择器即可。界面默认采用你的浏览器语言；当某种语言暂无翻译时，会回退为英文。", "faq.5.q": "可以更改货币吗？", "faq.5.a": "可以。在“偏好设置”中进行设置，所有费用数字都会根据带日期的汇率快照换算为你选择的货币。", "faq.6.q": "如何同时查看多个图层？", "faq.6.a": "开启多个图层后，每个国家会为每个已启用的图层显示一个小的彩色标记，让你在不遮挡底图的情况下进行对比。", "faq.7.q": "我的数据是否私密？", "faq.7.a": "是的。你的偏好设置、行程图钉和日志记录仅存储在你的浏览器中。任何数据都不会发送至服务器，默认语言也读取自你的浏览器，而非你的 IP 地址。", "faq.8.q": "如何重新打开本帮助？", "faq.8.a": "打开“偏好设置”，随时选择“图文教程”“常见问题”或“重播向导式导览”即可。" },
-  "hi": { "layer.weather": "मौसम", "layer.safety": "सुरक्षा", "layer.cost": "खर्च", "layer.family": "परिवार", "layer.solo": "अकेली महिला", "layer.remote": "रिमोट वर्क", "layer.internet": "इंटरनेट", "layer.corrupt": "भ्रष्टाचार", "layer.health": "स्वास्थ्य जोखिम", "layer.crowds": "अत्यधिक पर्यटन", "layer.disaster": "प्राकृतिक आपदा", "layer.visa": "वीज़ा पहुँच", "layer.strength": "पासपोर्ट ताकत", "layer.lgbtq": "LGBTQ+", "layer.beaches": "सार्वजनिक समुद्र तट", "layer.vaccines": "टीके", "layer.road": "सड़क सुरक्षा", "layer.events": "मौसमी आयोजन", "layer.kids": "बच्चों के अनुकूल", "layer.parks": "राष्ट्रीय उद्यान", "layer.cannabis": "गाँजा कानून", "layer.tipping": "टिप संस्कृति", "layer.nomad": "नोमैड स्कोर", "layer.english": "अंग्रेज़ी दक्षता", "layer.healthcare": "स्वास्थ्य सेवा गुणवत्ता", "layer.tapwater": "नल के पानी की सुरक्षा", "layer.airquality": "वायु गुणवत्ता", "layer.femalesafety": "अकेली महिला सुरक्षा", "layer.nightlife": "नाइटलाइफ़ और सोशल", "layer.scam": "ठगी का जोखिम", "layer.malaria": "मलेरिया व मच्छर जोखिम", "layer.elevation": "ऊँचाई / भूभाग", "cat.health-safety": "स्वास्थ्य और सुरक्षा", "cat.lifestyle": "जीवनशैली", "cat.local-info": "स्थानीय जानकारी", "cat.environment": "पर्यावरण", "tour.0.title": "Almanac में आपका स्वागत है", "tour.0.body": "एक जीवंत एटलस जो बताता है कि कहाँ जाएँ और कब। यहाँ ज़रूरी बातों का एक त्वरित परिचय है — इसमें करीब एक मिनट लगता है।", "tour.1.title": "विश्व का नक्शा", "tour.1.body": "किसी भी देश पर क्लिक करके उसकी पूरी यात्रा मार्गदर्शिका देखें। चमकते बिंदु प्रमुख शहर हैं — ज़ूम करने पर नक्शा और शहर, फिर प्रांत, फिर ज़िले दिखाता है।", "tour.2.title": "साल भर की यात्रा", "tour.2.body": "महीनों को आगे-पीछे करके देखें कि जलवायु, भीड़ और कीमतें कैसे बदलती हैं। नक्शे का हर रंग आपके चुने हुए महीने को दर्शाता है।", "tour.3.title": "इंटेलिजेंस परतें", "tour.3.body": "परतें चालू करें — मौसम, सुरक्षा, खर्च, वीज़ा, आयोजन और बहुत कुछ। एक परत नक्शे को रंगती है; कई परतें एक साथ लगाएँ तो हर एक अपने अलग रंग की चिप के रूप में दिखती है।", "tour.4.title": "आपका पासपोर्ट", "tour.4.body": "अपनी राष्ट्रीयता चुनें और नक्शा हर देश को इस आधार पर फिर से रंग देता है कि आपके लिए वहाँ प्रवेश करना कितना आसान है — वीज़ा-मुक्त से लेकर वीज़ा-आवश्यक तक।", "tour.5.title": "यात्रा की योजना बनाएँ", "tour.5.body": "ट्रिप प्लानर खोलें, Add Pin दबाएँ, फिर नक्शे पर क्लिक करके पड़ाव जोड़ें। एक मार्ग-रेखा आपकी यात्रा को जोड़ती है, और आप इसे साझा कर सकते हैं या इसके लिए सामान बाँध सकते हैं।", "tour.6.title": "दिन या रात", "tour.6.body": "दिन के चार्ट और रात के चार्ट के बीच स्विच करें। रात में नक्शा अंतरिक्ष से दिखने वाली शहरों की रोशनी से जगमगा सकता है।", "tour.7.title": "कुछ भी खोजें", "tour.7.body": "किसी भी देश, शहर या परत पर तुरंत पहुँचें। कभी भी Cmd-K (या /) दबाएँ।", "tour.8.title": "अब आप घूमने के लिए तैयार हैं", "tour.8.body": "बस, यही था परिचय। आप इसे प्राथमिकताएँ से कभी भी फिर से खोल सकते हैं। सुखद यात्रा!", "tut.0.title": "विश्व का नक्शा", "tut.0.body": "Almanac एक सैटेलाइट दृश्य के साथ खुलता है। पैन करने के लिए खींचें और ज़ूम करने के लिए स्क्रॉल या पिंच करें। चमकते बिंदु प्रमुख शहरों को दर्शाते हैं; ज़ूम करने पर नक्शा और शहर, फिर प्रांत, फिर ज़िले दिखाता है।", "tut.1.title": "देश की मार्गदर्शिका खोलें", "tut.1.body": "किसी भी देश पर टैप करके उसकी यात्रा मार्गदर्शिका खोलें — आपातकालीन नंबर, मुद्रा, पावर सॉकेट, एक वाक्यांश-पुस्तिका, जलवायु, रहन-सहन का खर्च, सुरक्षा, वीज़ा पहुँच, एक संक्षिप्त इतिहास और एक देश इंटेलिजेंस ब्रीफ। हर अनुभाग को समेटा या विस्तृत किया जा सकता है।", "tut.2.title": "इकाइयाँ और मुद्रा", "tut.2.body": "देश की मार्गदर्शिका के भीतर, एक टॉगल हर माप को एक साथ बदल देता है (सेल्सियस या फ़ारेनहाइट, किमी या मील, मी या फ़ुट)। प्राथमिकताएँ में अपनी मुद्रा चुनें और हर खर्च का आँकड़ा एक तिथि-अंकित विनिमय-दर स्नैपशॉट का उपयोग करके अपने आप बदल जाता है।", "tut.3.title": "इंटेलिजेंस परतें", "tut.3.body": "नीचे के मेन्यू से परतें खोलें और मौसम, सुरक्षा, खर्च, वीज़ा, आयोजन और बहुत कुछ चालू करें। एक अकेली परत नक्शे को स्कोर के अनुसार रंगती है; कई परतें एक साथ लगाएँ तो हर देश प्रति परत एक रंगीन चिप दिखाता है ताकि आप उनकी वहीं तुलना कर सकें।", "tut.4.title": "साल भर की यात्रा", "tut.4.body": "महीनों को आगे-पीछे करके देखें कि जलवायु, भीड़ और कीमतें कैसे बदलती हैं। नक्शे का हर रंग आपके चुने हुए महीने को दर्शाता है।", "tut.5.title": "आपका पासपोर्ट", "tut.5.body": "अपनी राष्ट्रीयता चुनें और नक्शा हर देश को इस आधार पर फिर से रंग देता है कि आपके लिए वहाँ प्रवेश करना कितना आसान है — वीज़ा-मुक्त से लेकर वीज़ा-आवश्यक तक।", "tut.6.title": "योजना बनाएँ और तुलना करें", "tut.6.body": "ट्रिप प्लानर खोलें, Add Pin दबाएँ और नक्शे पर क्लिक करके पड़ाव जोड़ें; एक मार्ग-रेखा आपकी यात्रा को जोड़ती है। देशों की आमने-सामने तुलना करें, और सर्च आइकन या Cmd-K / Ctrl-K शॉर्टकट से कुछ भी खोजें।", "tut.7.title": "इसे अपने अनुसार बनाएँ", "tut.7.body": "प्राथमिकताएँ में आपकी भाषा, मुद्रा, इकाइयाँ, नक्शा दृश्य, स्थान लेबल और निर्देशित परिचय शामिल हैं। स्वागत स्क्रीन पर मौजूद झंडे से या कभी भी प्राथमिकताएँ में अपनी भाषा चुनें।", "faq.0.q": "क्या Nomadic Almanac का उपयोग निःशुल्क है?", "faq.0.a": "हाँ। यह पूरी तरह आपके ब्राउज़र में चलता है और इसके लिए किसी खाते की आवश्यकता नहीं है।", "faq.1.q": "क्या यह ऑफ़लाइन काम करता है?", "faq.1.a": "काफ़ी हद तक, हाँ। मुख्य डेटा बंडल और कैश किया हुआ है, इसलिए पहली बार देखने के बाद नक्शा और देश की मार्गदर्शिकाएँ बिना कनेक्शन के भी काम करती रहती हैं। रियल-टाइम परिवहन या घटना डेटा जैसे लाइव ओवरले के लिए कनेक्शन आवश्यक है।", "faq.2.q": "जानकारी कितनी ताज़ा है?", "faq.2.a": "चार्ट डेटा साइडबार में तिथि-अंकित है (वर्तमान में जून 2026), और विनिमय दरें एक तिथि-अंकित स्नैपशॉट हैं। आपातकालीन नंबर, प्लग प्रकार और वोल्टेज जैसे सुरक्षा-महत्वपूर्ण तथ्य आधिकारिक स्रोतों से सत्यापित किए गए हैं।", "faq.3.q": "यात्रा संबंधी मार्गदर्शन कितना सटीक है?", "faq.3.a": "इसे सावधानी से संकलित और समीक्षित किया गया है, फिर भी यह सामान्य मार्गदर्शन ही है। यात्रा से पहले वीज़ा, टीकाकरण, नल के पानी की सुरक्षा और आपातकालीन नंबरों की पुष्टि हमेशा आधिकारिक स्रोतों से करें।", "faq.4.q": "क्या मैं भाषा बदल सकता हूँ?", "faq.4.a": "हाँ। स्वागत स्क्रीन पर या प्राथमिकताएँ में झंडा चयनकर्ता का उपयोग करें। इंटरफ़ेस डिफ़ॉल्ट रूप से आपकी ब्राउज़र भाषा पर आधारित होता है और जहाँ अनुवाद उपलब्ध नहीं होता वहाँ अंग्रेज़ी पर लौट आता है।", "faq.5.q": "क्या मैं मुद्रा बदल सकता हूँ?", "faq.5.a": "हाँ। इसे प्राथमिकताएँ में सेट करें और सभी खर्च के आँकड़े एक तिथि-अंकित विनिमय-दर स्नैपशॉट का उपयोग करके आपकी चुनी हुई मुद्रा में बदल जाते हैं।", "faq.6.q": "मैं एक साथ कई परतें कैसे पढ़ूँ?", "faq.6.a": "कई परतें चालू करें; तब हर देश प्रत्येक सक्रिय परत के लिए एक छोटी रंगीन चिप दिखाता है, ताकि आप नीचे का नक्शा खोए बिना उनकी तुलना कर सकें।", "faq.7.q": "क्या मेरा डेटा निजी है?", "faq.7.a": "हाँ। आपकी प्राथमिकताएँ, यात्रा पिन और जर्नल प्रविष्टियाँ केवल आपके ब्राउज़र में संग्रहीत होती हैं। कुछ भी सर्वर पर नहीं भेजा जाता, और आपकी डिफ़ॉल्ट भाषा आपके IP पते से नहीं, बल्कि आपके ब्राउज़र से पढ़ी जाती है।", "faq.8.q": "मैं इस सहायता को फिर से कैसे खोलूँ?", "faq.8.a": "प्राथमिकताएँ खोलें और जब चाहें लिखित ट्यूटोरियल, FAQ, या निर्देशित परिचय फिर से चलाएँ चुनें।" },
-  "ja": { "layer.weather": "天気", "layer.safety": "治安", "layer.cost": "物価", "layer.family": "家族向け", "layer.solo": "女性ひとり旅", "layer.remote": "リモートワーク", "layer.internet": "インターネット", "layer.corrupt": "汚職", "layer.health": "健康リスク", "layer.crowds": "観光過密", "layer.disaster": "自然災害", "layer.visa": "ビザの取りやすさ", "layer.strength": "パスポートの強さ", "layer.lgbtq": "LGBTQ+", "layer.beaches": "公共ビーチ", "layer.vaccines": "ワクチン", "layer.road": "交通安全", "layer.events": "季節のイベント", "layer.kids": "子連れ向け", "layer.parks": "国立公園", "layer.cannabis": "大麻の法律", "layer.tipping": "チップ文化", "layer.nomad": "ノマドスコア", "layer.english": "英語の通じやすさ", "layer.healthcare": "医療の質", "layer.tapwater": "水道水の安全性", "layer.airquality": "大気の質", "layer.femalesafety": "女性ひとり旅の安全度", "layer.nightlife": "ナイトライフ・社交", "layer.scam": "詐欺リスク", "layer.malaria": "マラリア・蚊のリスク", "layer.elevation": "標高・地形", "cat.health-safety": "健康・安全", "cat.lifestyle": "ライフスタイル", "cat.local-info": "現地情報", "cat.environment": "環境", "tour.0.title": "Almanac へようこそ", "tour.0.body": "「どこへ、いつ行くか」がわかる、生きた世界地図です。まずは基本機能をさっとご案内します。1分ほどで終わります。", "tour.1.title": "世界地図", "tour.1.body": "気になる国をクリックすると、詳しい旅行ガイドが開きます。光る点は注目の都市です。ズームインすると、さらに多くの都市、続いて州や県、市区町村が表示されます。", "tour.2.title": "一年を通して旅する", "tour.2.body": "月を切り替えると、気候・混雑・物価の移り変わりが見えてきます。地図の色は、選んだ月の状況に合わせて変化します。", "tour.3.title": "国情報レイヤー", "tour.3.body": "天気、治安、物価、ビザ、イベントなど、さまざまなレイヤーを切り替えられます。1つだけなら地図全体を塗り分け、複数を重ねると、それぞれが色付きのチップとして表示されます。", "tour.4.title": "あなたのパスポート", "tour.4.body": "国籍を選ぶと、入国のしやすさ（ビザ不要からビザ必須まで）に応じて、各国が塗り分けられます。", "tour.5.title": "旅行プランを立てる", "tour.5.body": "旅行プランナーを開いて「ピンを追加」を押し、地図をクリックして経由地を置きましょう。ルート線が旅程をつなぎ、共有や持ち物の準備もできます。", "tour.6.title": "昼と夜", "tour.6.body": "昼の地図と夜の地図を切り替えられます。夜にすると、宇宙から見た都市の灯りで地図を輝かせることもできます。", "tour.7.title": "何でも検索", "tour.7.body": "どの国・都市・レイヤーにも瞬時に移動できます。いつでも Cmd-K（または / ）を押してください。", "tour.8.title": "さあ、旅に出かけましょう", "tour.8.body": "ツアーは以上です。設定からいつでも見直せます。よい旅を！", "tut.0.title": "世界地図", "tut.0.body": "Almanac は衛星ビューで開きます。ドラッグで移動、スクロールやピンチでズームできます。光る点は注目の都市を示し、ズームインするにつれて、さらに多くの都市、続いて州や県、市区町村が表示されます。", "tut.1.title": "国別ガイドを開く", "tut.1.body": "気になる国をタップすると旅行ガイドが開きます。緊急連絡先、通貨、電源プラグ、フレーズ集、気候、生活費、治安、ビザの取りやすさ、簡単な歴史、そして国情報の概要を確認できます。各セクションは折りたたみ・展開できます。", "tut.2.title": "単位と通貨", "tut.2.body": "国別ガイド内では、1つの切り替えですべての単位を一括変更できます（摂氏／華氏、km／マイル、m／フィート）。設定で通貨を選ぶと、日付入りの為替レートをもとに、すべての金額が自動で換算されます。", "tut.3.title": "国情報レイヤー", "tut.3.body": "下部メニューから「レイヤー」を開き、天気、治安、物価、ビザ、イベントなどを切り替えましょう。1つだけならスコアに応じて地図を塗り分けます。複数を重ねると、各国にレイヤーごとの色付きチップが1つずつ表示され、その場で比べられます。", "tut.4.title": "一年を通して旅する", "tut.4.body": "月を切り替えると、気候・混雑・物価の移り変わりが見えてきます。地図の色は、選んだ月の状況に合わせて変化します。", "tut.5.title": "あなたのパスポート", "tut.5.body": "国籍を選ぶと、入国のしやすさ（ビザ不要からビザ必須まで）に応じて、各国が塗り分けられます。", "tut.6.title": "計画と比較", "tut.6.body": "旅行プランナーを開いて「ピンを追加」を押し、地図をクリックして経由地を置きましょう。ルート線が旅程をつなぎます。国どうしを並べて比べたり、検索アイコンや Cmd-K／Ctrl-K のショートカットで何でも検索できます。", "tut.7.title": "自分好みにカスタマイズ", "tut.7.body": "設定では、言語、通貨、単位、マップ表示、地名ラベル、ガイドツアーを管理できます。言語は、ようこそ画面の国旗から、または設定からいつでも選べます。", "faq.0.q": "Nomadic Almanac は無料で使えますか？", "faq.0.a": "はい。すべてブラウザ内で動作し、アカウント登録も不要です。", "faq.1.q": "オフラインでも使えますか？", "faq.1.a": "おおむね使えます。主要なデータは内蔵・キャッシュされているため、初回アクセス後は接続がなくても地図や国別ガイドを利用できます。リアルタイムの交通情報や事故情報などのライブ表示には接続が必要です。", "faq.2.q": "情報はどのくらい新しいですか？", "faq.2.a": "チャートデータの日付はサイドバーに表示されており（現在は2026年6月）、為替レートも日付入りのスナップショットです。緊急連絡先、プラグの形状、電圧といった安全に関わる情報は、信頼できる情報源と照合して確認しています。", "faq.3.q": "旅行に関する案内はどのくらい正確ですか？", "faq.3.a": "丁寧に編集・確認していますが、あくまで一般的な案内です。出発前には、ビザ、予防接種、水道水の安全性、緊急連絡先を必ず公式の情報源でご確認ください。", "faq.4.q": "言語を変更できますか？", "faq.4.a": "はい。ようこそ画面または設定の国旗ピッカーをご利用ください。インターフェースはお使いのブラウザの言語が初期設定となり、翻訳がない場合は英語が表示されます。", "faq.5.q": "通貨を変更できますか？", "faq.5.a": "はい。設定で指定すると、日付入りの為替レートをもとに、すべての金額がお好みの通貨に換算されます。", "faq.6.q": "複数のレイヤーを同時に見るにはどうすればよいですか？", "faq.6.a": "複数のレイヤーをオンにすると、各国に有効なレイヤーごとの小さな色付きチップが1つずつ表示されます。下の地図を隠すことなく比べられます。", "faq.7.q": "自分のデータは保護されますか？", "faq.7.a": "はい。設定、旅行のピン、日記の記録は、すべてお使いのブラウザ内にのみ保存されます。サーバーへ送信されることはなく、初期表示の言語も IP アドレスではなくブラウザから読み取っています。", "faq.8.q": "このヘルプをもう一度開くにはどうすればよいですか？", "faq.8.a": "設定を開き、「文章チュートリアル」「FAQ」「ガイドツアーを再生」からいつでもお選びいただけます。" },
-  "ru": { "layer.weather": "Погода", "layer.safety": "Безопасность", "layer.cost": "Стоимость", "layer.family": "Для семьи", "layer.solo": "Соло (женщины)", "layer.remote": "Удалённая работа", "layer.internet": "Интернет", "layer.corrupt": "Коррупция", "layer.health": "Риск здоровью", "layer.crowds": "Наплыв туристов", "layer.disaster": "Стихийные бедствия", "layer.visa": "Визовый режим", "layer.strength": "Сила паспорта", "layer.lgbtq": "ЛГБТК+", "layer.beaches": "Общественные пляжи", "layer.vaccines": "Вакцины", "layer.road": "Безопасность дорог", "layer.events": "Сезонные события", "layer.kids": "Для детей", "layer.parks": "Национальные парки", "layer.cannabis": "Законы о каннабисе", "layer.tipping": "Чаевые", "layer.nomad": "Рейтинг для номадов", "layer.english": "Знание английского", "layer.healthcare": "Качество медицины", "layer.tapwater": "Вода из-под крана", "layer.airquality": "Качество воздуха", "layer.femalesafety": "Безопасность женщин-соло", "layer.nightlife": "Ночная жизнь", "layer.scam": "Риск мошенничества", "layer.malaria": "Малярия и комары", "layer.elevation": "Высота / рельеф", "cat.health-safety": "Здоровье и безопасность", "cat.lifestyle": "Образ жизни", "cat.local-info": "Местная информация", "cat.environment": "Окружающая среда", "tour.0.title": "Добро пожаловать в Almanac", "tour.0.body": "Живой атлас, который подскажет, куда и когда отправиться. Вот краткий обзор главного — он займёт около минуты.", "tour.1.title": "Карта мира", "tour.1.body": "Нажмите на любую страну, чтобы открыть полный путеводитель. Светящиеся точки — это значимые города; приближайте карту, и она покажет больше городов, затем регионы, а затем округа.", "tour.2.title": "Путешествие сквозь год", "tour.2.body": "Перемещайте ползунок по месяцам и наблюдайте, как меняются климат, наплыв туристов и цены. Каждый цвет на карте отражает выбранный вами месяц.", "tour.3.title": "Слои данных", "tour.3.body": "Включайте слои — погоду, безопасность, стоимость, визы, события и многое другое. Один слой раскрашивает карту целиком; включите несколько, и каждый отобразится своей цветной меткой.", "tour.4.title": "Ваш паспорт", "tour.4.body": "Выберите своё гражданство, и карта перекрасит каждую страну по тому, насколько легко вам туда въехать — от безвизового въезда до обязательной визы.", "tour.5.title": "Спланируйте поездку", "tour.5.body": "Откройте планировщик поездок, нажмите «Добавить точку», затем кликайте по карте, чтобы расставить точки маршрута. Линия маршрута соединит ваше путешествие, а им можно поделиться или собрать вещи в дорогу.", "tour.6.title": "День или ночь", "tour.6.body": "Переключайтесь между дневной и ночной картой. Ночью карта может светиться огнями городов, какими их видно из космоса.", "tour.7.title": "Ищите что угодно", "tour.7.body": "Мгновенно переходите к любой стране, городу или слою. Нажмите Cmd-K (или /) в любой момент.", "tour.8.title": "Вы готовы к путешествиям", "tour.8.body": "На этом обзор завершён. Вы можете открыть его снова в любой момент в настройках. Счастливого пути!", "tut.0.title": "Карта мира", "tut.0.body": "Almanac открывается в режиме спутникового вида. Перетаскивайте, чтобы перемещаться по карте, прокручивайте или сводите пальцы для масштабирования. Светящиеся точки отмечают значимые города; по мере приближения карта показывает больше городов, затем регионы, а затем округа.", "tut.1.title": "Откройте путеводитель по стране", "tut.1.body": "Нажмите на любую страну, чтобы открыть её путеводитель — экстренные номера, валюту, типы розеток, разговорник, климат, стоимость жизни, безопасность, визовый режим, краткую историю и аналитическую справку о стране. Каждый раздел можно свернуть или развернуть.", "tut.2.title": "Единицы измерения и валюта", "tut.2.body": "В путеводителе по стране один переключатель меняет сразу все единицы измерения (Цельсий или Фаренгейт, км или мили, м или футы). Выберите валюту в настройках, и все цены автоматически пересчитываются по датированному снимку обменных курсов.", "tut.3.title": "Слои данных", "tut.3.body": "Откройте «Слои» в нижнем меню и включите погоду, безопасность, стоимость, визы, события и многое другое. Один слой раскрашивает карту по оценке; включите несколько, и каждая страна покажет по одной цветной метке на слой, чтобы их можно было сравнивать прямо на карте.", "tut.4.title": "Путешествие сквозь год", "tut.4.body": "Перемещайте ползунок по месяцам и наблюдайте, как меняются климат, наплыв туристов и цены. Каждый цвет на карте отражает выбранный вами месяц.", "tut.5.title": "Ваш паспорт", "tut.5.body": "Выберите своё гражданство, и карта перекрасит каждую страну по тому, насколько легко вам туда въехать — от безвизового въезда до обязательной визы.", "tut.6.title": "Планируйте и сравнивайте", "tut.6.body": "Откройте планировщик поездок, нажмите «Добавить точку» и кликайте по карте, чтобы расставить точки маршрута; линия маршрута соединит ваше путешествие. Сравнивайте страны рядом друг с другом и ищите что угодно с помощью значка поиска или сочетания клавиш Cmd-K / Ctrl-K.", "tut.7.title": "Настройте под себя", "tut.7.body": "В настройках хранятся ваш язык, валюта, единицы измерения, вид карты, подписи мест и обзорный тур. Выбрать язык можно по флагу на приветственном экране или в настройках в любое время.", "faq.0.q": "Бесплатно ли пользоваться Nomadic Almanac?", "faq.0.a": "Да. Приложение работает полностью в вашем браузере, и учётная запись не требуется.", "faq.1.q": "Работает ли оно офлайн?", "faq.1.a": "В основном да. Основные данные встроены и кэшируются, поэтому карта и путеводители по странам продолжают работать без подключения после первого визита. Динамические слои, такие как данные о транспорте или происшествиях в реальном времени, требуют подключения.", "faq.2.q": "Насколько актуальна информация?", "faq.2.a": "Данные графиков датированы на боковой панели (на данный момент июнь 2026 года), а обменные курсы представляют собой датированный снимок. Критически важные для безопасности сведения, такие как экстренные номера, типы розеток и напряжение, сверяются с авторитетными источниками.", "faq.3.q": "Насколько точны рекомендации для путешествий?", "faq.3.a": "Информация тщательно собрана и проверена, но остаётся общими рекомендациями. Всегда уточняйте визы, прививки, безопасность водопроводной воды и экстренные номера в официальных источниках перед поездкой.", "faq.4.q": "Можно ли изменить язык?", "faq.4.a": "Да. Используйте выбор по флагу на приветственном экране или в настройках. Интерфейс по умолчанию использует язык вашего браузера и переключается на английский там, где перевод недоступен.", "faq.5.q": "Можно ли изменить валюту?", "faq.5.a": "Да. Задайте её в настройках, и все цены пересчитаются в выбранную вами валюту по датированному снимку обменных курсов.", "faq.6.q": "Как читать несколько слоёв одновременно?", "faq.6.a": "Включите несколько слоёв; тогда каждая страна отобразит по одной небольшой цветной метке на каждый активный слой, чтобы их можно было сравнивать, не теряя из виду саму карту.", "faq.7.q": "Защищены ли мои данные?", "faq.7.a": "Да. Ваши настройки, точки маршрутов и записи в дневнике хранятся только в вашем браузере. Ничего не отправляется на сервер, а язык по умолчанию определяется по вашему браузеру, а не по IP-адресу.", "faq.8.q": "Как снова открыть эту справку?", "faq.8.a": "Откройте настройки и выберите письменное руководство, FAQ или повтор обзорного тура в любой удобный момент." },
-  "he": { "layer.weather": "מזג אוויר", "layer.safety": "ביטחון", "layer.cost": "עלות", "layer.family": "משפחות", "layer.solo": "מטיילות לבד", "layer.remote": "עבודה מרחוק", "layer.internet": "אינטרנט", "layer.corrupt": "שחיתות", "layer.health": "סיכון בריאותי", "layer.crowds": "תיירות יתר", "layer.disaster": "אסונות טבע", "layer.visa": "דרישות ויזה", "layer.strength": "עוצמת דרכון", "layer.lgbtq": "להט\"ב", "layer.beaches": "חופים ציבוריים", "layer.vaccines": "חיסונים", "layer.road": "בטיחות בכבישים", "layer.events": "אירועים עונתיים", "layer.kids": "ידידותי לילדים", "layer.parks": "פארקים לאומיים", "layer.cannabis": "חוקי קנאביס", "layer.tipping": "תרבות טיפים", "layer.nomad": "ציון נוודים", "layer.english": "שליטה באנגלית", "layer.healthcare": "איכות שירותי בריאות", "layer.tapwater": "בטיחות מי ברז", "layer.airquality": "איכות אוויר", "layer.femalesafety": "ביטחון מטיילות לבד", "layer.nightlife": "חיי לילה וחברתיות", "layer.scam": "סיכון הונאה", "layer.malaria": "מלריה ויתושים", "layer.elevation": "גובה / טופוגרפיה", "cat.health-safety": "בריאות וביטחון", "cat.lifestyle": "סגנון חיים", "cat.local-info": "מידע מקומי", "cat.environment": "סביבה", "tour.0.title": "ברוכים הבאים לאלמנך", "tour.0.body": "אטלס חי של לאן כדאי לנסוע ומתי. הנה סיור קצר במה שחשוב לדעת — הוא נמשך כדקה.", "tour.1.title": "מפת העולם", "tour.1.body": "לחצו על כל מדינה לקבלת מדריך טיולים מלא. הנקודות הזוהרות הן ערים בולטות — התקרבו והמפה תחשוף עוד ערים, אחר כך מחוזות ולבסוף נפות.", "tour.2.title": "מסע לאורך השנה", "tour.2.body": "גררו לאורך החודשים כדי לראות איך משתנים מזג האוויר, הצפיפות והמחירים. כל צבע על המפה משקף את החודש שבחרתם.", "tour.3.title": "שכבות מידע", "tour.3.body": "הפעילו שכבות — מזג אוויר, ביטחון, עלות, ויזות, אירועים ועוד. שכבה אחת צובעת את המפה; הוסיפו עוד וכל אחת תופיע כתווית בצבע משלה.", "tour.4.title": "הדרכון שלכם", "tour.4.body": "בחרו את אזרחותכם והמפה תצבע מחדש כל מדינה לפי הקלות שבה תוכלו להיכנס אליה — מכניסה ללא ויזה ועד כניסה המחייבת ויזה.", "tour.5.title": "תכנון טיול", "tour.5.body": "פתחו את מתכנן הטיולים, לחצו על \"הוספת סיכה\" ואז לחצו על המפה כדי לסמן נקודות עצירה. קו מסלול יחבר את המסע שלכם, ותוכלו לשתף אותו או להתארגן לקראתו.", "tour.6.title": "יום או לילה", "tour.6.body": "עברו בין תצוגת יום לתצוגת לילה. בלילה המפה יכולה להאיר באורות הערים של כדור הארץ כפי שנראים מהחלל.", "tour.7.title": "חיפוש כל דבר", "tour.7.body": "דלגו לכל מדינה, עיר או שכבה באופן מיידי. לחצו על Cmd-K (או /) בכל רגע.", "tour.8.title": "אתם מוכנים לצאת לדרך", "tour.8.body": "בכך מסתיים הסיור. תוכלו לפתוח אותו שוב בכל עת מתוך ההעדפות. נסיעה טובה!", "tut.0.title": "מפת העולם", "tut.0.body": "האלמנך נפתח בתצוגת לוויין. גררו כדי להזיז את המפה, וגללו או צבטו כדי להתקרב ולהתרחק. נקודות זוהרות מסמנות ערים בולטות; ככל שתתקרבו תחשוף המפה עוד ערים, אחר כך מחוזות ולבסוף נפות.", "tut.1.title": "פתיחת מדריך מדינה", "tut.1.body": "הקישו על כל מדינה כדי לפתוח את מדריך הטיולים שלה — מספרי חירום, מטבע, שקעי חשמל, שיחון, אקלים, יוקר המחיה, ביטחון, דרישות ויזה, היסטוריה קצרה ותקציר מידע על המדינה. ניתן לכווץ או להרחיב כל מקטע.", "tut.2.title": "יחידות מידה ומטבע", "tut.2.body": "בתוך מדריך מדינה, מתג אחד מחליף את כל יחידות המידה בבת אחת (צלזיוס או פרנהייט, ק\"מ או מייל, מטרים או רגל). בחרו את המטבע שלכם בהעדפות, וכל נתון עלות יומר אוטומטית לפי תמונת מצב מתוארכת של שערי החליפין.", "tut.3.title": "שכבות מידע", "tut.3.body": "פתחו את השכבות מהתפריט התחתון והפעילו מזג אוויר, ביטחון, עלות, ויזות, אירועים ועוד. שכבה בודדת צובעת את המפה לפי הציון; הוסיפו כמה וכל מדינה תציג תווית צבעונית אחת לכל שכבה, כך שתוכלו להשוות ביניהן במקום.", "tut.4.title": "מסע לאורך השנה", "tut.4.body": "גררו לאורך החודשים כדי לראות איך משתנים מזג האוויר, הצפיפות והמחירים. כל צבע על המפה משקף את החודש שבחרתם.", "tut.5.title": "הדרכון שלכם", "tut.5.body": "בחרו את אזרחותכם והמפה תצבע מחדש כל מדינה לפי הקלות שבה תוכלו להיכנס אליה — מכניסה ללא ויזה ועד כניסה המחייבת ויזה.", "tut.6.title": "תכנון והשוואה", "tut.6.body": "פתחו את מתכנן הטיולים, לחצו על \"הוספת סיכה\" ולחצו על המפה כדי לסמן נקודות עצירה; קו מסלול מחבר את המסע שלכם. השוו בין מדינות זו לצד זו, וחפשו כל דבר באמצעות סמל החיפוש או קיצור המקשים Cmd-K / Ctrl-K.", "tut.7.title": "התאמה אישית", "tut.7.body": "בהעדפות מרוכזים השפה, המטבע, יחידות המידה, תצוגת המפה, תוויות המקומות והסיור המודרך שלכם. בחרו את שפתכם באמצעות הדגל במסך הפתיחה, או בהעדפות בכל עת.", "faq.0.q": "האם השימוש ב-Nomadic Almanac חינמי?", "faq.0.a": "כן. האפליקציה פועלת כולה בדפדפן שלכם ואינה דורשת חשבון.", "faq.1.q": "האם האפליקציה פועלת במצב לא מקוון?", "faq.1.a": "ברובה, כן. הנתונים המרכזיים מצורפים ונשמרים במטמון, כך שהמפה ומדריכי המדינות ממשיכים לפעול ללא חיבור לאחר הביקור הראשון. שכבות חיות, כגון נתוני תחבורה בזמן אמת או דיווחים שוטפים, דורשות חיבור לרשת.", "faq.2.q": "עד כמה המידע מעודכן?", "faq.2.a": "נתוני הגרפים נושאים תאריך בסרגל הצד (כעת יוני 2026), ושערי החליפין הם תמונת מצב מתוארכת. עובדות קריטיות לביטחון, כגון מספרי חירום, סוגי שקעים ומתחי חשמל, מאומתות מול מקורות מוסמכים.", "faq.3.q": "עד כמה הדרכת הטיולים מדויקת?", "faq.3.a": "היא נערכת ונבדקת בקפידה, אך נותרת בגדר הנחיה כללית. תמיד אמתו ויזות, חיסונים, בטיחות מי ברז ומספרי חירום מול מקורות רשמיים לפני הנסיעה.", "faq.4.q": "האם אפשר לשנות את השפה?", "faq.4.a": "כן. השתמשו בבורר הדגלים במסך הפתיחה או בהעדפות. הממשק מוגדר כברירת מחדל לשפת הדפדפן שלכם, ונסוג לאנגלית במקומות שבהם אין תרגום זמין.", "faq.5.q": "האם אפשר לשנות את המטבע?", "faq.5.a": "כן. הגדירו אותו בהעדפות וכל נתוני העלות יומרו למטבע שבחרתם לפי תמונת מצב מתוארכת של שערי החליפין.", "faq.6.q": "כיצד אפשר לקרוא כמה שכבות בו-זמנית?", "faq.6.a": "הפעילו כמה שכבות; כל מדינה תציג אז תווית צבעונית קטנה אחת לכל שכבה פעילה, כך שתוכלו להשוות ביניהן מבלי לאבד את המפה שמתחת.", "faq.7.q": "האם הנתונים שלי פרטיים?", "faq.7.a": "כן. ההעדפות, סיכות הטיול ורשומות היומן שלכם נשמרות בדפדפן שלכם בלבד. שום דבר אינו נשלח לשרת, ושפת ברירת המחדל שלכם נקבעת לפי הדפדפן ולא לפי כתובת ה-IP שלכם.", "faq.8.q": "כיצד פותחים שוב את העזרה הזו?", "faq.8.a": "פתחו את ההעדפות ובחרו במדריך הכתוב, בשאלות הנפוצות או בהפעלה מחדש של הסיור המודרך, בכל עת שתרצו." },
+  "en": { "layer.weather": "Weather", "layer.safety": "Safety", "layer.cost": "Cost", "layer.family": "Family", "layer.solo": "Solo Female", "layer.remote": "Remote Work", "layer.internet": "Internet", "layer.corrupt": "Corruption", "layer.health": "Health Risk", "layer.crowds": "Overtourism", "layer.disaster": "Natural Disaster", "layer.visa": "Visa Access", "layer.strength": "Passport Strength", "layer.lgbtq": "LGBTQ+", "layer.beaches": "Public Beaches", "layer.vaccines": "Vaccines", "layer.road": "Road Safety", "layer.events": "Seasonal Events", "layer.kids": "Kid Friendly", "layer.parks": "National Parks", "layer.cannabis": "Cannabis Laws", "layer.tipping": "Tipping Culture", "layer.nomad": "Nomad Score", "layer.english": "English Proficiency", "layer.healthcare": "Healthcare Quality", "layer.tapwater": "Tap Water Safety", "layer.airquality": "Air Quality", "layer.femalesafety": "Female Solo Safety", "layer.nightlife": "Nightlife & Social", "layer.scam": "Scam Risk", "layer.malaria": "Malaria & Mosquito Risk", "layer.elevation": "Elevation / Terrain", "cat.health-safety": "Health & Safety", "cat.lifestyle": "Lifestyle", "cat.local-info": "Local Info", "cat.environment": "Environment", "tour.0.title": "Welcome to the Almanac", "tour.0.body": "A living atlas of where to go and when. Here is a quick tour of the essentials: it takes about a minute.", "tour.1.title": "The world map", "tour.1.body": "Click any country for a full travel guide. The glowing dots are notable cities: zoom in and the map reveals more cities, then provinces, then counties.", "tour.2.title": "Travel through the year", "tour.2.body": "Scrub the months to watch climate, crowds, and prices shift. Every colour on the map reflects the month you have chosen.", "tour.3.title": "Intelligence layers", "tour.3.body": "Switch on layers: weather, safety, cost, visas, events, and more. One layer paints the map; stack several and each appears as its own coloured chip.", "tour.4.title": "Your passport", "tour.4.body": "Choose your nationality and the map recolours every country by how easy it is for you to enter, from visa-free to visa-required.", "tour.5.title": "Plan a trip", "tour.5.body": "Open the Trip Planner, press Add Pin, then click the map to drop waypoints. A route line links your journey, and you can share or pack for it.", "tour.6.title": "Day or night", "tour.6.body": "Flip between a daylight chart and a night chart. By night the map can glow with the Earth-from-space city lights.", "tour.7.title": "Search anything", "tour.7.body": "Jump to any country, city, or layer instantly. Press Cmd-K (or /) at any time.", "tour.8.title": "You are ready to roam", "tour.8.body": "That is the tour. You can reopen it anytime from Preferences. Safe travels!", "tut.0.title": "The world map", "tut.0.body": "The almanac opens on a satellite view. Drag to pan and scroll or pinch to zoom. Glowing dots mark notable cities; as you zoom in the map reveals more cities, then provinces, then counties.", "tut.1.title": "Open a country guide", "tut.1.body": "Tap any country to open its travel guide: emergency numbers, currency, power sockets, a phrasebook, climate, living costs, safety, visa access, a short history, and a country intelligence brief. Every section can be collapsed or expanded.", "tut.2.title": "Units and currency", "tut.2.body": "Inside a country guide, one toggle switches every measurement at once (Celsius or Fahrenheit, km or mi, m or ft). Choose your currency in Preferences and every cost figure converts automatically using a dated exchange-rate snapshot.", "tut.3.title": "Intelligence layers", "tut.3.body": "Open Layers from the bottom menu and switch on weather, safety, cost, visas, events and more. A single layer paints the map by score; stack several and each country shows one coloured chip per layer so you can compare them in place.", "tut.4.title": "Travel through the year", "tut.4.body": "Scrub the months to watch climate, crowds and prices shift. Every colour on the map reflects the month you have selected.", "tut.5.title": "Your passport", "tut.5.body": "Choose your nationality and the map recolours every country by how easy it is for you to enter, from visa-free to visa-required.", "tut.6.title": "Plan and compare", "tut.6.body": "Open the Trip Planner, press Add Pin and click the map to drop waypoints; a route line connects your journey. Compare countries side by side, and search anything with the search icon or the Cmd-K / Ctrl-K shortcut.", "tut.7.title": "Make it yours", "tut.7.body": "Preferences holds your language, currency, units, map view, place labels and the guided tour. Pick your language with the flag on the welcome screen or in Preferences at any time.", "faq.0.q": "Is the Nomadic Almanac free to use?", "faq.0.a": "Yes. It runs entirely in your browser and no account is required.", "faq.1.q": "Does it work offline?", "faq.1.a": "Largely, yes. Core data is bundled and cached, so the map and country guides keep working without a connection after the first visit. Live overlays such as real-time transit or incident data require a connection.", "faq.2.q": "How current is the information?", "faq.2.a": "Chart data is dated in the sidebar (currently June 2026), and exchange rates are a dated snapshot. Safety-critical facts such as emergency numbers, plug types and voltages are verified against authoritative sources.", "faq.3.q": "How accurate is the travel guidance?", "faq.3.a": "It is carefully compiled and reviewed, but it remains general guidance. Always confirm visas, vaccinations, tap-water safety and emergency numbers with official sources before you travel.", "faq.4.q": "Can I change the language?", "faq.4.a": "Yes. Use the flag picker on the welcome screen or in Preferences. The interface defaults to your browser language and falls back to English where a translation is unavailable.", "faq.5.q": "Can I change the currency?", "faq.5.a": "Yes. Set it in Preferences and all cost figures convert to your chosen currency using a dated exchange-rate snapshot.", "faq.6.q": "How do I read several layers at once?", "faq.6.a": "Switch on multiple layers; each country then displays one small coloured chip per active layer, so you can compare them without losing the map underneath.", "faq.7.q": "Is my data private?", "faq.7.a": "Yes. Your preferences, trip pins and journal entries are stored only in your browser, and your default language is read from your browser, not your IP address. The one thing sent from your browser is an anonymous visit count by country and by state or province (no IP address is stored); you can switch it off in Preferences, under Privacy.", "faq.8.q": "How do I reopen this help?", "faq.8.a": "Open Preferences and choose Written tutorial, FAQ, or Replay guided tour whenever you like." },
+  "es": { "layer.weather": "Clima", "layer.safety": "Seguridad", "layer.cost": "Costo", "layer.family": "Familia", "layer.solo": "Viajera sola", "layer.remote": "Trabajo remoto", "layer.internet": "Internet", "layer.corrupt": "Corrupción", "layer.health": "Riesgo sanitario", "layer.crowds": "Saturación turística", "layer.disaster": "Desastres naturales", "layer.visa": "Requisitos de visado", "layer.strength": "Poder del pasaporte", "layer.lgbtq": "LGBTQ+", "layer.beaches": "Playas públicas", "layer.vaccines": "Vacunas", "layer.road": "Seguridad vial", "layer.events": "Eventos de temporada", "layer.kids": "Apto para niños", "layer.parks": "Parques nacionales", "layer.cannabis": "Leyes sobre cannabis", "layer.tipping": "Propinas", "layer.nomad": "Puntuación nómada", "layer.english": "Nivel de inglés", "layer.healthcare": "Calidad sanitaria", "layer.tapwater": "Agua potable", "layer.airquality": "Calidad del aire", "layer.femalesafety": "Seguridad: viajera sola", "layer.nightlife": "Vida nocturna y social", "layer.scam": "Riesgo de estafas", "layer.malaria": "Malaria y mosquitos", "layer.elevation": "Altitud / Terreno", "cat.health-safety": "Salud y seguridad", "cat.lifestyle": "Estilo de vida", "cat.local-info": "Información local", "cat.environment": "Entorno", "tour.0.title": "Te damos la bienvenida al Almanaque", "tour.0.body": "Un atlas vivo de adónde ir y cuándo. Este es un recorrido rápido por lo esencial: dura aproximadamente un minuto.", "tour.1.title": "El mapa del mundo", "tour.1.body": "Haz clic en cualquier país para ver una guía de viaje completa. Los puntos luminosos son ciudades destacadas; al acercar el zoom, el mapa revela más ciudades, luego provincias y después municipios.", "tour.2.title": "Viaja a lo largo del año", "tour.2.body": "Desliza por los meses para ver cómo cambian el clima, la afluencia de gente y los precios. Cada color del mapa refleja el mes que elijas.", "tour.3.title": "Capas de información", "tour.3.body": "Activa capas: clima, seguridad, costo, visados, eventos y mucho más. Una sola capa colorea el mapa; combina varias y cada una aparece como su propia etiqueta de color.", "tour.4.title": "Tu pasaporte", "tour.4.body": "Elige tu nacionalidad y el mapa volverá a colorear cada país según lo fácil que te resulte entrar, desde la entrada sin visado hasta el visado obligatorio.", "tour.5.title": "Planifica un viaje", "tour.5.body": "Abre el Planificador de viajes, pulsa Añadir punto y haz clic en el mapa para colocar paradas. Una línea de ruta enlaza tu recorrido, y puedes compartirlo o preparar el equipaje.", "tour.6.title": "De día o de noche", "tour.6.body": "Alterna entre una vista diurna y una nocturna. De noche, el mapa puede iluminarse con las luces de las ciudades vistas desde el espacio.", "tour.7.title": "Busca lo que quieras", "tour.7.body": "Ve al instante a cualquier país, ciudad o capa. Pulsa Cmd-K (o /) en cualquier momento.", "tour.8.title": "Listo para recorrer el mundo", "tour.8.body": "Aquí termina el recorrido. Puedes volver a abrirlo cuando quieras desde Preferencias. ¡Buen viaje!", "tut.0.title": "El mapa del mundo", "tut.0.body": "El almanaque se abre con una vista de satélite. Arrastra para desplazarte y usa la rueda o el gesto de pellizco para acercar o alejar. Los puntos luminosos señalan ciudades destacadas; a medida que acercas el zoom, el mapa revela más ciudades, luego provincias y después municipios.", "tut.1.title": "Abrir la guía de un país", "tut.1.body": "Toca cualquier país para abrir su guía de viaje: números de emergencia, moneda, enchufes, una guía de conversación, clima, costo de vida, seguridad, requisitos de visado, una breve reseña histórica y un informe del país. Cada sección se puede contraer o expandir.", "tut.2.title": "Unidades y moneda", "tut.2.body": "Dentro de la guía de un país, un único interruptor cambia todas las medidas a la vez (Celsius o Fahrenheit, km o mi, m o ft). Elige tu moneda en Preferencias y cada cifra de costo se convierte automáticamente usando una instantánea fechada del tipo de cambio.", "tut.3.title": "Capas de información", "tut.3.body": "Abre Capas desde el menú inferior y activa clima, seguridad, costo, visados, eventos y más. Una sola capa colorea el mapa según la puntuación; combina varias y cada país muestra una etiqueta de color por capa para que puedas compararlas sin salir del mapa.", "tut.4.title": "Viaja a lo largo del año", "tut.4.body": "Desliza por los meses para ver cómo cambian el clima, la afluencia de gente y los precios. Cada color del mapa refleja el mes que hayas seleccionado.", "tut.5.title": "Tu pasaporte", "tut.5.body": "Elige tu nacionalidad y el mapa volverá a colorear cada país según lo fácil que te resulte entrar, desde la entrada sin visado hasta el visado obligatorio.", "tut.6.title": "Planifica y compara", "tut.6.body": "Abre el Planificador de viajes, pulsa Añadir punto y haz clic en el mapa para colocar paradas; una línea de ruta conecta tu recorrido. Compara países en paralelo y busca lo que quieras con el icono de búsqueda o el atajo Cmd-K / Ctrl-K.", "tut.7.title": "Hazlo a tu medida", "tut.7.body": "Preferencias reúne tu idioma, moneda, unidades, vista del mapa, etiquetas de lugares y el recorrido guiado. Elige tu idioma con la bandera de la pantalla de bienvenida o en Preferencias en cualquier momento.", "faq.0.q": "¿El uso de Nomadic Almanac es gratuito?", "faq.0.a": "Sí. Funciona por completo en tu navegador y no se necesita ninguna cuenta.", "faq.1.q": "¿Funciona sin conexión?", "faq.1.a": "En gran medida, sí. Los datos esenciales vienen incluidos y se almacenan en caché, por lo que el mapa y las guías de países siguen funcionando sin conexión después de la primera visita. Las capas en tiempo real, como los datos de transporte o de incidencias al momento, requieren conexión.", "faq.2.q": "¿Qué tan actualizada está la información?", "faq.2.a": "Los datos de los gráficos llevan fecha en la barra lateral (actualmente junio de 2026), y los tipos de cambio son una instantánea fechada. Los datos críticos para la seguridad, como los números de emergencia, los tipos de enchufe y los voltajes, se verifican con fuentes oficiales.", "faq.3.q": "¿Qué tan fiable es la orientación de viaje?", "faq.3.a": "Se recopila y se revisa con cuidado, pero sigue siendo orientación general. Confirma siempre los visados, las vacunas, la potabilidad del agua y los números de emergencia con fuentes oficiales antes de viajar.", "faq.4.q": "¿Puedo cambiar el idioma?", "faq.4.a": "Sí. Usa el selector de banderas de la pantalla de bienvenida o de Preferencias. La interfaz adopta de forma predeterminada el idioma de tu navegador y recurre al inglés cuando no hay traducción disponible.", "faq.5.q": "¿Puedo cambiar la moneda?", "faq.5.a": "Sí. Configúrala en Preferencias y todas las cifras de costo se convertirán a la moneda que elijas usando una instantánea fechada del tipo de cambio.", "faq.6.q": "¿Cómo leo varias capas a la vez?", "faq.6.a": "Activa varias capas; cada país mostrará entonces una pequeña etiqueta de color por cada capa activa, de modo que puedas compararlas sin perder de vista el mapa de fondo.", "faq.7.q": "¿Mis datos son privados?", "faq.7.a": "Sí. Tus preferencias, los puntos de tus viajes y las entradas de tu diario se guardan únicamente en tu navegador, y tu idioma predeterminado se toma de tu navegador, no de tu dirección IP. Lo único que envía tu navegador es un recuento anónimo de visitas por país y por estado o provincia (no se guarda ninguna dirección IP); puedes desactivarlo en Preferencias, en Privacidad.", "faq.8.q": "¿Cómo vuelvo a abrir esta ayuda?", "faq.8.a": "Abre Preferencias y elige Tutorial escrito, Preguntas frecuentes o Repetir recorrido guiado cuando quieras." },
+  "fr": { "layer.weather": "Météo", "layer.safety": "Sécurité", "layer.cost": "Coût", "layer.family": "Famille", "layer.solo": "Femme en solo", "layer.remote": "Travail à distance", "layer.internet": "Internet", "layer.corrupt": "Corruption", "layer.health": "Risque sanitaire", "layer.crowds": "Surtourisme", "layer.disaster": "Catastrophes naturelles", "layer.visa": "Conditions de visa", "layer.strength": "Puissance du passeport", "layer.lgbtq": "LGBTQ+", "layer.beaches": "Plages publiques", "layer.vaccines": "Vaccins", "layer.road": "Sécurité routière", "layer.events": "Événements saisonniers", "layer.kids": "Adapté aux enfants", "layer.parks": "Parcs nationaux", "layer.cannabis": "Lois sur le cannabis", "layer.tipping": "Pourboires", "layer.nomad": "Score nomade", "layer.english": "Niveau d'anglais", "layer.healthcare": "Qualité des soins", "layer.tapwater": "Eau du robinet", "layer.airquality": "Qualité de l'air", "layer.femalesafety": "Sécurité femme solo", "layer.nightlife": "Vie nocturne et sorties", "layer.scam": "Risque d'arnaque", "layer.malaria": "Paludisme et moustiques", "layer.elevation": "Altitude / relief", "cat.health-safety": "Santé et sécurité", "cat.lifestyle": "Art de vivre", "cat.local-info": "Infos locales", "cat.environment": "Environnement", "tour.0.title": "Bienvenue dans l'Almanach", "tour.0.body": "Un atlas vivant pour savoir où aller et quand. Voici un tour d'horizon de l'essentiel : il ne prend qu'une minute environ.", "tour.1.title": "La carte du monde", "tour.1.body": "Cliquez sur un pays pour ouvrir son guide de voyage complet. Les points lumineux signalent les villes remarquables : zoomez et la carte révèle davantage de villes, puis les provinces, puis les départements.", "tour.2.title": "Voyagez au fil de l'année", "tour.2.body": "Faites défiler les mois pour voir évoluer le climat, l'affluence et les prix. Chaque couleur de la carte reflète le mois que vous avez choisi.", "tour.3.title": "Couches d'information", "tour.3.body": "Activez des couches : météo, sécurité, coût, visas, événements et bien d'autres. Une seule couche colore la carte ; superposez-en plusieurs et chacune apparaît sous forme de pastille colorée.", "tour.4.title": "Votre passeport", "tour.4.body": "Choisissez votre nationalité et la carte recolore chaque pays selon la facilité d'entrée, du sans-visa au visa obligatoire.", "tour.5.title": "Planifiez un voyage", "tour.5.body": "Ouvrez le Planificateur de voyage, appuyez sur Ajouter un point, puis cliquez sur la carte pour placer des étapes. Un tracé relie votre itinéraire, que vous pouvez ensuite partager ou préparer.", "tour.6.title": "Jour ou nuit", "tour.6.body": "Basculez entre une carte de jour et une carte de nuit. La nuit, la carte peut s'illuminer des lumières des villes vues depuis l'espace.", "tour.7.title": "Recherchez tout", "tour.7.body": "Accédez instantanément à n'importe quel pays, ville ou couche. Appuyez sur Cmd-K (ou /) à tout moment.", "tour.8.title": "Prêt à partir à l'aventure", "tour.8.body": "Le tour est terminé. Vous pouvez le rouvrir à tout moment depuis les Préférences. Bon voyage !", "tut.0.title": "La carte du monde", "tut.0.body": "L'almanach s'ouvre sur une vue satellite. Faites glisser pour vous déplacer, et utilisez la molette ou le pincement pour zoomer. Les points lumineux marquent les villes remarquables ; à mesure que vous zoomez, la carte révèle davantage de villes, puis les provinces, puis les départements.", "tut.1.title": "Ouvrir un guide pays", "tut.1.body": "Touchez un pays pour ouvrir son guide de voyage : numéros d'urgence, monnaie, prises électriques, guide de conversation, climat, coût de la vie, sécurité, conditions de visa, un bref historique et une synthèse d'informations sur le pays. Chaque section peut être repliée ou dépliée.", "tut.2.title": "Unités et monnaie", "tut.2.body": "Dans un guide pays, un seul bouton convertit toutes les mesures à la fois (Celsius ou Fahrenheit, km ou mi, m ou ft). Choisissez votre monnaie dans les Préférences et chaque montant se convertit automatiquement à partir d'un instantané daté des taux de change.", "tut.3.title": "Couches d'information", "tut.3.body": "Ouvrez les Couches depuis le menu du bas et activez la météo, la sécurité, le coût, les visas, les événements et bien d'autres. Une seule couche colore la carte selon le score ; superposez-en plusieurs et chaque pays affiche une pastille colorée par couche afin de les comparer d'un coup d'œil.", "tut.4.title": "Voyagez au fil de l'année", "tut.4.body": "Faites défiler les mois pour voir évoluer le climat, l'affluence et les prix. Chaque couleur de la carte reflète le mois que vous avez sélectionné.", "tut.5.title": "Votre passeport", "tut.5.body": "Choisissez votre nationalité et la carte recolore chaque pays selon la facilité d'entrée, du sans-visa au visa obligatoire.", "tut.6.title": "Planifier et comparer", "tut.6.body": "Ouvrez le Planificateur de voyage, appuyez sur Ajouter un point et cliquez sur la carte pour placer des étapes ; un tracé relie votre itinéraire. Comparez les pays côte à côte et recherchez tout grâce à l'icône de recherche ou au raccourci Cmd-K / Ctrl-K.", "tut.7.title": "Personnalisez à votre goût", "tut.7.body": "Les Préférences regroupent votre langue, votre monnaie, vos unités, la vue de la carte, les étiquettes des lieux et la visite guidée. Choisissez votre langue à l'aide du drapeau sur l'écran d'accueil ou dans les Préférences à tout moment.", "faq.0.q": "L'utilisation de Nomadic Almanac est-elle gratuite ?", "faq.0.a": "Oui. L'application fonctionne entièrement dans votre navigateur et aucun compte n'est requis.", "faq.1.q": "Fonctionne-t-elle hors ligne ?", "faq.1.a": "En grande partie, oui. Les données essentielles sont intégrées et mises en cache, si bien que la carte et les guides pays restent utilisables sans connexion après la première visite. Les couches en direct, comme les transports en temps réel ou les incidents, nécessitent une connexion.", "faq.2.q": "Les informations sont-elles à jour ?", "faq.2.a": "Les données des graphiques sont datées dans le panneau latéral (actuellement juin 2026) et les taux de change correspondent à un instantané daté. Les informations critiques pour la sécurité, telles que les numéros d'urgence, les types de prises et les tensions, sont vérifiées auprès de sources fiables.", "faq.3.q": "Quelle est la fiabilité des conseils de voyage ?", "faq.3.a": "Ils sont soigneusement compilés et relus, mais restent des conseils d'ordre général. Vérifiez toujours les visas, les vaccins, la potabilité de l'eau et les numéros d'urgence auprès de sources officielles avant de partir.", "faq.4.q": "Puis-je changer de langue ?", "faq.4.a": "Oui. Utilisez le sélecteur de drapeau sur l'écran d'accueil ou dans les Préférences. L'interface adopte par défaut la langue de votre navigateur et bascule vers l'anglais lorsqu'une traduction n'est pas disponible.", "faq.5.q": "Puis-je changer de monnaie ?", "faq.5.a": "Oui. Définissez-la dans les Préférences et tous les montants se convertissent dans la monnaie choisie à partir d'un instantané daté des taux de change.", "faq.6.q": "Comment consulter plusieurs couches à la fois ?", "faq.6.a": "Activez plusieurs couches ; chaque pays affiche alors une petite pastille colorée par couche active, ce qui vous permet de les comparer sans masquer la carte en dessous.", "faq.7.q": "Mes données sont-elles confidentielles ?", "faq.7.a": "Oui. Vos préférences, vos points de voyage et vos notes de journal sont stockés uniquement dans votre navigateur, et votre langue par défaut est lue depuis votre navigateur, et non d'après votre adresse IP. La seule chose que votre navigateur envoie est un comptage anonyme des visites par pays et par État ou province (aucune adresse IP n'est conservée) ; vous pouvez le désactiver dans Préférences, sous Confidentialité.", "faq.8.q": "Comment rouvrir cette aide ?", "faq.8.a": "Ouvrez les Préférences et choisissez Tutoriel écrit, FAQ ou Revoir la visite guidée quand vous le souhaitez." },
+  "de": { "layer.weather": "Wetter", "layer.safety": "Sicherheit", "layer.cost": "Kosten", "layer.family": "Familie", "layer.solo": "Frauen allein", "layer.remote": "Remote-Arbeit", "layer.internet": "Internet", "layer.corrupt": "Korruption", "layer.health": "Gesundheitsrisiko", "layer.crowds": "Übertourismus", "layer.disaster": "Naturkatastrophen", "layer.visa": "Visumzugang", "layer.strength": "Passstärke", "layer.lgbtq": "LGBTQ+", "layer.beaches": "Öffentliche Strände", "layer.vaccines": "Impfungen", "layer.road": "Verkehrssicherheit", "layer.events": "Saisonale Events", "layer.kids": "Kinderfreundlich", "layer.parks": "Nationalparks", "layer.cannabis": "Cannabis-Gesetze", "layer.tipping": "Trinkgeldkultur", "layer.nomad": "Nomaden-Score", "layer.english": "Englischkenntnisse", "layer.healthcare": "Gesundheitsversorgung", "layer.tapwater": "Leitungswasser", "layer.airquality": "Luftqualität", "layer.femalesafety": "Sicherheit für Frauen", "layer.nightlife": "Nachtleben & Kontakte", "layer.scam": "Betrugsrisiko", "layer.malaria": "Malaria & Mücken", "layer.elevation": "Höhe / Gelände", "cat.health-safety": "Gesundheit & Sicherheit", "cat.lifestyle": "Lebensstil", "cat.local-info": "Vor Ort", "cat.environment": "Umwelt", "tour.0.title": "Willkommen im Almanac", "tour.0.body": "Ein lebendiger Atlas dafür, wohin Sie reisen sollten und wann. Hier ist ein kurzer Rundgang durch die wichtigsten Funktionen – er dauert etwa eine Minute.", "tour.1.title": "Die Weltkarte", "tour.1.body": "Klicken Sie auf ein beliebiges Land, um einen vollständigen Reiseführer zu öffnen. Die leuchtenden Punkte sind sehenswerte Städte – zoomen Sie hinein, und die Karte zeigt weitere Städte, dann Provinzen und schließlich Bezirke.", "tour.2.title": "Reisen durch das Jahr", "tour.2.body": "Schieben Sie durch die Monate und beobachten Sie, wie sich Klima, Andrang und Preise verändern. Jede Farbe auf der Karte spiegelt den von Ihnen gewählten Monat wider.", "tour.3.title": "Informationsebenen", "tour.3.body": "Schalten Sie Ebenen ein – Wetter, Sicherheit, Kosten, Visa, Events und mehr. Eine einzelne Ebene färbt die ganze Karte; kombinieren Sie mehrere, und jede erscheint als eigener farbiger Chip.", "tour.4.title": "Ihr Reisepass", "tour.4.body": "Wählen Sie Ihre Staatsangehörigkeit, und die Karte färbt jedes Land neu danach ein, wie einfach die Einreise für Sie ist – von visumfrei bis visumpflichtig.", "tour.5.title": "Eine Reise planen", "tour.5.body": "Öffnen Sie den Reiseplaner, tippen Sie auf „Pin hinzufügen“ und klicken Sie dann auf die Karte, um Wegpunkte zu setzen. Eine Routenlinie verbindet Ihre Reise, und Sie können sie teilen oder dafür packen.", "tour.6.title": "Tag oder Nacht", "tour.6.body": "Wechseln Sie zwischen einer Tag- und einer Nachtansicht. Bei Nacht kann die Karte mit den Lichtern der Städte wie aus dem Weltall erstrahlen.", "tour.7.title": "Alles durchsuchen", "tour.7.body": "Springen Sie sofort zu jedem Land, jeder Stadt oder jeder Ebene. Drücken Sie jederzeit Cmd-K (oder /).", "tour.8.title": "Sie sind startklar", "tour.8.body": "Das war der Rundgang. Sie können ihn jederzeit in den Einstellungen erneut öffnen. Gute Reise!", "tut.0.title": "Die Weltkarte", "tut.0.body": "Der Almanac öffnet sich mit einer Satellitenansicht. Ziehen Sie, um die Karte zu verschieben, und zoomen Sie per Scrollen oder mit zwei Fingern. Leuchtende Punkte markieren sehenswerte Städte; je weiter Sie hineinzoomen, desto mehr Städte zeigt die Karte, dann Provinzen und schließlich Bezirke.", "tut.1.title": "Einen Länderführer öffnen", "tut.1.body": "Tippen Sie auf ein beliebiges Land, um seinen Reiseführer zu öffnen – Notrufnummern, Währung, Steckdosen, ein Sprachführer, Klima, Lebenshaltungskosten, Sicherheit, Visumzugang, eine kurze Geschichte und ein kompakter Länderüberblick. Jeder Abschnitt lässt sich ein- oder ausklappen.", "tut.2.title": "Einheiten und Währung", "tut.2.body": "Im Länderführer schaltet ein einziger Regler alle Maßeinheiten auf einmal um (Celsius oder Fahrenheit, km oder mi, m oder ft). Wählen Sie Ihre Währung in den Einstellungen, und jeder Kostenbetrag wird automatisch anhand eines datierten Wechselkurs-Snapshots umgerechnet.", "tut.3.title": "Informationsebenen", "tut.3.body": "Öffnen Sie „Ebenen“ über das untere Menü und schalten Sie Wetter, Sicherheit, Kosten, Visa, Events und mehr ein. Eine einzelne Ebene färbt die Karte nach Punktzahl; kombinieren Sie mehrere, und jedes Land zeigt einen farbigen Chip pro Ebene, sodass Sie sie direkt vergleichen können.", "tut.4.title": "Reisen durch das Jahr", "tut.4.body": "Schieben Sie durch die Monate und beobachten Sie, wie sich Klima, Andrang und Preise verändern. Jede Farbe auf der Karte spiegelt den von Ihnen gewählten Monat wider.", "tut.5.title": "Ihr Reisepass", "tut.5.body": "Wählen Sie Ihre Staatsangehörigkeit, und die Karte färbt jedes Land neu danach ein, wie einfach die Einreise für Sie ist – von visumfrei bis visumpflichtig.", "tut.6.title": "Planen und vergleichen", "tut.6.body": "Öffnen Sie den Reiseplaner, tippen Sie auf „Pin hinzufügen“ und klicken Sie auf die Karte, um Wegpunkte zu setzen; eine Routenlinie verbindet Ihre Reise. Vergleichen Sie Länder nebeneinander und durchsuchen Sie alles über das Suchsymbol oder den Tastenbefehl Cmd-K / Strg-K.", "tut.7.title": "Ganz nach Ihrem Geschmack", "tut.7.body": "In den Einstellungen finden Sie Ihre Sprache, Währung, Einheiten, Kartenansicht, Ortsbeschriftungen und den geführten Rundgang. Wählen Sie Ihre Sprache über die Flagge auf dem Begrüßungsbildschirm oder jederzeit in den Einstellungen.", "faq.0.q": "Ist der Nomadic Almanac kostenlos nutzbar?", "faq.0.a": "Ja. Er läuft vollständig in Ihrem Browser, und es ist kein Konto erforderlich.", "faq.1.q": "Funktioniert er offline?", "faq.1.a": "Größtenteils ja. Die Kerndaten sind eingebettet und zwischengespeichert, sodass die Karte und die Länderführer nach dem ersten Besuch auch ohne Verbindung weiter funktionieren. Live-Overlays wie Echtzeit-Verkehrs- oder Vorfalldaten erfordern eine Verbindung.", "faq.2.q": "Wie aktuell sind die Informationen?", "faq.2.a": "Die Diagrammdaten sind in der Seitenleiste datiert (derzeit Juni 2026), und die Wechselkurse sind ein datierter Snapshot. Sicherheitsrelevante Angaben wie Notrufnummern, Steckertypen und Spannungen werden anhand verlässlicher Quellen überprüft.", "faq.3.q": "Wie zuverlässig sind die Reisehinweise?", "faq.3.a": "Sie sind sorgfältig zusammengestellt und geprüft, bleiben aber allgemeine Hinweise. Bestätigen Sie Visa, Impfungen, die Trinkwassersicherheit und Notrufnummern vor Ihrer Reise stets bei offiziellen Stellen.", "faq.4.q": "Kann ich die Sprache ändern?", "faq.4.a": "Ja. Verwenden Sie die Flaggenauswahl auf dem Begrüßungsbildschirm oder in den Einstellungen. Die Oberfläche verwendet standardmäßig Ihre Browsersprache und greift auf Englisch zurück, wenn keine Übersetzung verfügbar ist.", "faq.5.q": "Kann ich die Währung ändern?", "faq.5.a": "Ja. Stellen Sie sie in den Einstellungen ein, und alle Kostenbeträge werden anhand eines datierten Wechselkurs-Snapshots in Ihre gewählte Währung umgerechnet.", "faq.6.q": "Wie lese ich mehrere Ebenen gleichzeitig?", "faq.6.a": "Schalten Sie mehrere Ebenen ein; jedes Land zeigt dann einen kleinen farbigen Chip pro aktiver Ebene an, sodass Sie sie vergleichen können, ohne die darunterliegende Karte aus dem Blick zu verlieren.", "faq.7.q": "Sind meine Daten privat?", "faq.7.a": "Ja. Ihre Einstellungen, Reise-Pins und Journaleinträge werden ausschließlich in Ihrem Browser gespeichert, und Ihre Standardsprache wird aus Ihrem Browser ausgelesen, nicht aus Ihrer IP-Adresse. Das Einzige, was Ihr Browser sendet, ist eine anonyme Besuchszählung nach Ländern und nach Bundesländern oder Provinzen (es wird keine IP-Adresse gespeichert); Sie können sie unter Einstellungen im Bereich Datenschutz ausschalten.", "faq.8.q": "Wie öffne ich diese Hilfe erneut?", "faq.8.a": "Öffnen Sie die Einstellungen und wählen Sie jederzeit „Schriftliche Anleitung“, „FAQ“ oder „Geführten Rundgang wiederholen“." },
+  "pt": { "layer.weather": "Clima", "layer.safety": "Segurança", "layer.cost": "Custo", "layer.family": "Família", "layer.solo": "Mulher Viajando Só", "layer.remote": "Trabalho Remoto", "layer.internet": "Internet", "layer.corrupt": "Corrupção", "layer.health": "Risco à Saúde", "layer.crowds": "Turismo Excessivo", "layer.disaster": "Desastres Naturais", "layer.visa": "Acesso por Visto", "layer.strength": "Força do Passaporte", "layer.lgbtq": "LGBTQ+", "layer.beaches": "Praias Públicas", "layer.vaccines": "Vacinas", "layer.road": "Segurança nas Estradas", "layer.events": "Eventos Sazonais", "layer.kids": "Bom para Crianças", "layer.parks": "Parques Nacionais", "layer.cannabis": "Leis sobre Cannabis", "layer.tipping": "Cultura de Gorjeta", "layer.nomad": "Índice Nômade", "layer.english": "Domínio do Inglês", "layer.healthcare": "Qualidade da Saúde", "layer.tapwater": "Água da Torneira", "layer.airquality": "Qualidade do Ar", "layer.femalesafety": "Segurança Feminina", "layer.nightlife": "Vida Noturna e Social", "layer.scam": "Risco de Golpes", "layer.malaria": "Risco de Malária e Mosquitos", "layer.elevation": "Altitude / Terreno", "cat.health-safety": "Saúde e Segurança", "cat.lifestyle": "Estilo de Vida", "cat.local-info": "Informações Locais", "cat.environment": "Meio Ambiente", "tour.0.title": "Bem-vindo ao Almanaque", "tour.0.body": "Um atlas vivo de onde ir e quando. Veja um tour rápido pelo essencial: leva cerca de um minuto.", "tour.1.title": "O mapa-múndi", "tour.1.body": "Clique em qualquer país para abrir um guia de viagem completo. Os pontos brilhantes são cidades importantes: ao dar zoom, o mapa revela mais cidades, depois estados e, em seguida, municípios.", "tour.2.title": "Viaje pelo ano inteiro", "tour.2.body": "Arraste pelos meses para ver como clima, multidões e preços mudam. Cada cor no mapa reflete o mês que você escolheu.", "tour.3.title": "Camadas de informação", "tour.3.body": "Ative camadas: clima, segurança, custo, vistos, eventos e muito mais. Uma camada colore o mapa; combine várias e cada uma aparece como seu próprio marcador colorido.", "tour.4.title": "Seu passaporte", "tour.4.body": "Escolha sua nacionalidade e o mapa recolore cada país conforme a facilidade de entrada para você: do livre de visto ao que exige visto.", "tour.5.title": "Planeje uma viagem", "tour.5.body": "Abra o Planejador de Viagem, toque em Adicionar Pino e clique no mapa para marcar paradas. Uma linha de rota conecta seu trajeto, e você pode compartilhá-lo ou montar a mala para ele.", "tour.6.title": "Dia ou noite", "tour.6.body": "Alterne entre uma visualização diurna e uma noturna. À noite, o mapa pode brilhar com as luzes das cidades vistas do espaço.", "tour.7.title": "Busque qualquer coisa", "tour.7.body": "Vá direto a qualquer país, cidade ou camada num instante. Pressione Cmd-K (ou /) a qualquer momento.", "tour.8.title": "Pronto para explorar", "tour.8.body": "Esse foi o tour. Você pode reabri-lo quando quiser nas Preferências. Boa viagem!", "tut.0.title": "O mapa-múndi", "tut.0.body": "O almanaque abre em uma visão de satélite. Arraste para mover e use a rolagem ou o gesto de pinça para dar zoom. Os pontos brilhantes marcam cidades importantes; conforme você dá zoom, o mapa revela mais cidades, depois estados e, em seguida, municípios.", "tut.1.title": "Abra o guia de um país", "tut.1.body": "Toque em qualquer país para abrir seu guia de viagem: números de emergência, moeda, tomadas, um guia de frases, clima, custo de vida, segurança, acesso por visto, um breve histórico e um resumo de informações sobre o país. Cada seção pode ser recolhida ou expandida.", "tut.2.title": "Unidades e moeda", "tut.2.body": "Dentro do guia de um país, um único botão alterna todas as medidas de uma só vez (Celsius ou Fahrenheit, km ou mi, m ou ft). Escolha sua moeda nas Preferências e todo valor de custo é convertido automaticamente usando uma cotação datada da taxa de câmbio.", "tut.3.title": "Camadas de informação", "tut.3.body": "Abra Camadas no menu inferior e ative clima, segurança, custo, vistos, eventos e muito mais. Uma única camada colore o mapa conforme a pontuação; combine várias e cada país exibe um marcador colorido por camada, para que você possa compará-las no próprio mapa.", "tut.4.title": "Viaje pelo ano inteiro", "tut.4.body": "Arraste pelos meses para ver como clima, multidões e preços mudam. Cada cor no mapa reflete o mês que você selecionou.", "tut.5.title": "Seu passaporte", "tut.5.body": "Escolha sua nacionalidade e o mapa recolore cada país conforme a facilidade de entrada para você: do livre de visto ao que exige visto.", "tut.6.title": "Planeje e compare", "tut.6.body": "Abra o Planejador de Viagem, toque em Adicionar Pino e clique no mapa para marcar paradas; uma linha de rota conecta seu trajeto. Compare países lado a lado e busque qualquer coisa pelo ícone de busca ou pelo atalho Cmd-K / Ctrl-K.", "tut.7.title": "Deixe do seu jeito", "tut.7.body": "As Preferências guardam seu idioma, moeda, unidades, visão do mapa, rótulos de lugares e o tour guiado. Escolha seu idioma na bandeira da tela de boas-vindas ou nas Preferências a qualquer momento.", "faq.0.q": "O Nomadic Almanac é gratuito?", "faq.0.a": "Sim. Ele funciona inteiramente no seu navegador e não exige conta.", "faq.1.q": "Funciona offline?", "faq.1.a": "Em grande parte, sim. Os dados principais são incorporados e armazenados em cache, então o mapa e os guias de países continuam funcionando sem conexão após a primeira visita. Sobreposições ao vivo, como dados de transporte em tempo real ou de ocorrências, exigem conexão.", "faq.2.q": "As informações estão atualizadas?", "faq.2.a": "Os dados dos gráficos têm a data indicada na barra lateral (atualmente junho de 2026), e as taxas de câmbio são uma cotação datada. Informações críticas para a segurança, como números de emergência, tipos de tomada e voltagens, são verificadas em fontes oficiais.", "faq.3.q": "As orientações de viagem são confiáveis?", "faq.3.a": "Elas são cuidadosamente compiladas e revisadas, mas continuam sendo orientações gerais. Sempre confirme vistos, vacinas, a segurança da água da torneira e os números de emergência em fontes oficiais antes de viajar.", "faq.4.q": "Posso mudar o idioma?", "faq.4.a": "Sim. Use o seletor de bandeiras na tela de boas-vindas ou nas Preferências. A interface adota o idioma do seu navegador por padrão e recorre ao inglês quando não houver tradução disponível.", "faq.5.q": "Posso mudar a moeda?", "faq.5.a": "Sim. Defina-a nas Preferências e todos os valores de custo serão convertidos para a moeda escolhida usando uma cotação datada da taxa de câmbio.", "faq.6.q": "Como leio várias camadas ao mesmo tempo?", "faq.6.a": "Ative várias camadas; cada país passa a exibir um pequeno marcador colorido por camada ativa, para que você possa compará-las sem perder o mapa por baixo.", "faq.7.q": "Meus dados são privados?", "faq.7.a": "Sim. Suas preferências, pinos de viagem e anotações do diário ficam armazenados apenas no seu navegador, e seu idioma padrão é lido a partir do navegador, não do seu endereço IP. A única coisa que o navegador envia é uma contagem anônima de visitas por país e por estado ou província (nenhum endereço IP é armazenado); você pode desativá-la em Preferências, em Privacidade.", "faq.8.q": "Como reabro esta ajuda?", "faq.8.a": "Abra as Preferências e escolha Tutorial escrito, FAQ ou Repetir tour guiado quando quiser." },
+  "ar": { "layer.weather": "الطقس", "layer.safety": "الأمان", "layer.cost": "التكلفة", "layer.family": "العائلة", "layer.solo": "المرأة المنفردة", "layer.remote": "العمل عن بُعد", "layer.internet": "الإنترنت", "layer.corrupt": "الفساد", "layer.health": "المخاطر الصحية", "layer.crowds": "الازدحام السياحي", "layer.disaster": "الكوارث الطبيعية", "layer.visa": "سهولة التأشيرة", "layer.strength": "قوة جواز السفر", "layer.lgbtq": "مجتمع الميم", "layer.beaches": "الشواطئ العامة", "layer.vaccines": "اللقاحات", "layer.road": "سلامة الطرق", "layer.events": "الفعاليات الموسمية", "layer.kids": "مناسب للأطفال", "layer.parks": "الحدائق الوطنية", "layer.cannabis": "قوانين القنب", "layer.tipping": "ثقافة البقشيش", "layer.nomad": "مؤشر الترحال", "layer.english": "إتقان الإنجليزية", "layer.healthcare": "جودة الرعاية الصحية", "layer.tapwater": "سلامة مياه الصنبور", "layer.airquality": "جودة الهواء", "layer.femalesafety": "أمان المرأة المنفردة", "layer.nightlife": "الحياة الليلية والاجتماعية", "layer.scam": "خطر الاحتيال", "layer.malaria": "خطر الملاريا والبعوض", "layer.elevation": "الارتفاع والتضاريس", "cat.health-safety": "الصحة والأمان", "cat.lifestyle": "نمط الحياة", "cat.local-info": "معلومات محلية", "cat.environment": "البيئة", "tour.0.title": "مرحبًا بك في Nomadic Almanac", "tour.0.body": "أطلس حيّ يدلّك على وجهتك وموعدها المثالي. إليك جولة سريعة على الأساسيات، تستغرق نحو دقيقة واحدة.", "tour.1.title": "خريطة العالم", "tour.1.body": "انقر على أي دولة للحصول على دليل سفر متكامل. النقاط المتوهّجة هي مدن بارزة، وكلما قرّبت العرض كشفت الخريطة المزيد من المدن، ثم المحافظات، ثم المناطق.", "tour.2.title": "تنقّل عبر شهور السنة", "tour.2.body": "حرّك مؤشر الأشهر لتراقب تغيّر المناخ والازدحام والأسعار. يعكس كل لون على الخريطة الشهر الذي اخترته.", "tour.3.title": "طبقات المعلومات", "tour.3.body": "فعّل الطبقات: الطقس والأمان والتكلفة والتأشيرات والفعاليات وغيرها. طبقة واحدة تلوّن الخريطة، وعند تفعيل عدة طبقات تظهر كلٌّ منها كرقاقة ملوّنة مستقلة.", "tour.4.title": "جواز سفرك", "tour.4.body": "اختر جنسيتك لتعيد الخريطة تلوين كل دولة حسب سهولة دخولك إليها، من الدول المعفاة من التأشيرة إلى الدول التي تتطلّبها.", "tour.5.title": "خطّط لرحلة", "tour.5.body": "افتح مخطّط الرحلات، واضغط على إضافة دبوس، ثم انقر على الخريطة لوضع نقاط التوقّف. يربط خطّ المسار محطّات رحلتك، ويمكنك مشاركتها أو تجهيز حقائبك لها.", "tour.6.title": "نهارًا أو ليلًا", "tour.6.body": "بدّل بين عرض نهاري وعرض ليلي. ليلًا قد تتوهّج الخريطة بأضواء المدن كما تُرى الأرض من الفضاء.", "tour.7.title": "ابحث عن أي شيء", "tour.7.body": "انتقل إلى أي دولة أو مدينة أو طبقة على الفور. اضغط Cmd-K (أو /) في أي وقت.", "tour.8.title": "أنت جاهز للترحال", "tour.8.body": "بهذا تنتهي الجولة. يمكنك إعادة فتحها متى شئت من التفضيلات. رحلة سعيدة!", "tut.0.title": "خريطة العالم", "tut.0.body": "يفتح التطبيق على عرض من الأقمار الصناعية. اسحب للتحريك، ومرّر أو اقرص للتكبير والتصغير. تشير النقاط المتوهّجة إلى مدن بارزة، وكلما قرّبت العرض كشفت الخريطة المزيد من المدن، ثم المحافظات، ثم المناطق.", "tut.1.title": "افتح دليل دولة", "tut.1.body": "انقر على أي دولة لفتح دليل سفرها، الذي يشمل أرقام الطوارئ والعملة ومقابس الكهرباء وكتيّب عبارات والمناخ وتكاليف المعيشة والأمان وسهولة التأشيرة ولمحة تاريخية موجزة وموجزًا معلوماتيًا عن الدولة. ويمكن طيّ كل قسم أو توسيعه.", "tut.2.title": "الوحدات والعملة", "tut.2.body": "داخل دليل الدولة، يبدّل زرّ واحد جميع وحدات القياس دفعةً واحدة (مئوية أو فهرنهايت، كم أو ميل، م أو قدم). اختر عملتك في التفضيلات ليتحوّل كل رقم تكلفة تلقائيًا اعتمادًا على لقطة مؤرّخة لأسعار الصرف.", "tut.3.title": "طبقات المعلومات", "tut.3.body": "افتح الطبقات من القائمة السفلية وفعّل الطقس والأمان والتكلفة والتأشيرات والفعاليات وغيرها. تلوّن الطبقة الواحدة الخريطة حسب الدرجة، وعند تفعيل عدة طبقات تعرض كل دولة رقاقة ملوّنة واحدة لكل طبقة لتتمكّن من مقارنتها في مكانها.", "tut.4.title": "تنقّل عبر شهور السنة", "tut.4.body": "حرّك مؤشر الأشهر لتراقب تغيّر المناخ والازدحام والأسعار. يعكس كل لون على الخريطة الشهر الذي اخترته.", "tut.5.title": "جواز سفرك", "tut.5.body": "اختر جنسيتك لتعيد الخريطة تلوين كل دولة حسب سهولة دخولك إليها، من الدول المعفاة من التأشيرة إلى الدول التي تتطلّبها.", "tut.6.title": "خطّط وقارن", "tut.6.body": "افتح مخطّط الرحلات، واضغط على إضافة دبوس، ثم انقر على الخريطة لوضع نقاط التوقّف، فيربط خطّ المسار محطّات رحلتك. قارن الدول جنبًا إلى جنب، وابحث عن أي شيء باستخدام أيقونة البحث أو اختصار Cmd-K / Ctrl-K.", "tut.7.title": "اجعله على ذوقك", "tut.7.body": "تضمّ التفضيلات لغتك وعملتك ووحداتك وعرض الخريطة وتسميات الأماكن والجولة الإرشادية. اختر لغتك من العَلَم في شاشة الترحيب أو من التفضيلات في أي وقت.", "faq.0.q": "هل استخدام Nomadic Almanac مجاني؟", "faq.0.a": "نعم. يعمل التطبيق بالكامل داخل متصفّحك ولا يتطلّب إنشاء حساب.", "faq.1.q": "هل يعمل دون اتصال بالإنترنت؟", "faq.1.a": "نعم إلى حدٍّ كبير. تُحزَّم البيانات الأساسية وتُخزَّن مؤقتًا، لذا تظل الخريطة وأدلة الدول تعمل دون اتصال بعد الزيارة الأولى. أما الطبقات الحيّة، مثل بيانات النقل أو الحوادث الآنية، فتتطلّب اتصالًا.", "faq.2.q": "ما مدى حداثة المعلومات؟", "faq.2.a": "تُؤرَّخ بيانات الرسوم البيانية في الشريط الجانبي (يونيو 2026 حاليًا)، وأسعار الصرف عبارة عن لقطة مؤرّخة. أما الحقائق الحسّاسة للسلامة، مثل أرقام الطوارئ وأنواع المقابس والفولتية، فتُتحقَّق من مصادر موثوقة.", "faq.3.q": "ما مدى دقّة إرشادات السفر؟", "faq.3.a": "تُجمَع وتُراجَع بعناية، لكنها تبقى إرشادات عامة. تحقّق دائمًا من التأشيرات واللقاحات وسلامة مياه الصنبور وأرقام الطوارئ من المصادر الرسمية قبل السفر.", "faq.4.q": "هل يمكنني تغيير اللغة؟", "faq.4.a": "نعم. استخدم منتقي الأعلام في شاشة الترحيب أو في التفضيلات. تتبع الواجهة لغة متصفّحك افتراضيًا، وتعود إلى الإنجليزية حيثما لا تتوفّر ترجمة.", "faq.5.q": "هل يمكنني تغيير العملة؟", "faq.5.a": "نعم. حدّدها في التفضيلات لتتحوّل جميع أرقام التكلفة إلى العملة التي اخترتها اعتمادًا على لقطة مؤرّخة لأسعار الصرف.", "faq.6.q": "كيف أقرأ عدة طبقات في آنٍ واحد؟", "faq.6.a": "فعّل عدة طبقات، فتعرض كل دولة عندئذٍ رقاقة ملوّنة صغيرة واحدة لكل طبقة نشطة، لتتمكّن من مقارنتها دون أن تفقد رؤية الخريطة من تحتها.", "faq.7.q": "هل بياناتي خاصة؟", "faq.7.a": "نعم. تُخزَّن تفضيلاتك ودبابيس رحلاتك ومدوّناتك داخل متصفّحك فقط، وتُقرأ لغتك الافتراضية من متصفّحك لا من عنوان الـ IP الخاص بك. والشيء الوحيد الذي يرسله متصفّحك هو عدّ مجهول للزيارات حسب الدولة وحسب الولاية أو المقاطعة (لا يُخزَّن أي عنوان IP)؛ ويمكنك إيقافه من التفضيلات ضمن الخصوصية.", "faq.8.q": "كيف أعيد فتح هذه المساعدة؟", "faq.8.a": "افتح التفضيلات واختر الدليل المكتوب أو الأسئلة الشائعة أو إعادة تشغيل الجولة الإرشادية متى شئت." },
+  "zh": { "layer.weather": "天气", "layer.safety": "安全", "layer.cost": "消费水平", "layer.family": "家庭出行", "layer.solo": "女性独行", "layer.remote": "远程办公", "layer.internet": "网络", "layer.corrupt": "腐败程度", "layer.health": "健康风险", "layer.crowds": "过度旅游", "layer.disaster": "自然灾害", "layer.visa": "签证便利度", "layer.strength": "护照含金量", "layer.lgbtq": "LGBTQ+", "layer.beaches": "公共海滩", "layer.vaccines": "疫苗接种", "layer.road": "道路安全", "layer.events": "季节活动", "layer.kids": "亲子友好", "layer.parks": "国家公园", "layer.cannabis": "大麻法规", "layer.tipping": "小费文化", "layer.nomad": "数字游民指数", "layer.english": "英语普及度", "layer.healthcare": "医疗水平", "layer.tapwater": "自来水安全", "layer.airquality": "空气质量", "layer.femalesafety": "独行女性安全", "layer.nightlife": "夜生活与社交", "layer.scam": "诈骗风险", "layer.malaria": "疟疾与蚊虫", "layer.elevation": "海拔与地形", "cat.health-safety": "健康与安全", "cat.lifestyle": "生活方式", "cat.local-info": "当地信息", "cat.environment": "环境", "tour.0.title": "欢迎使用 Nomadic Almanac", "tour.0.body": "一部随时更新的旅行图鉴，告诉你该去哪里、何时出发。下面用约一分钟带你快速了解核心功能。", "tour.1.title": "世界地图", "tour.1.body": "点击任意国家即可查看完整旅行指南。发光的圆点代表知名城市，放大地图，便会依次显示更多城市，以及省份和县区。", "tour.2.title": "穿越全年时光", "tour.2.body": "拖动月份滑块，观察气候、人流和价格的变化。地图上的每一种颜色都对应你所选的月份。", "tour.3.title": "洞察图层", "tour.3.body": "开启图层，天气、安全、消费、签证、活动等等。单个图层会为地图上色；同时叠加多个图层时，每个图层都会显示为独立的彩色标记。", "tour.4.title": "你的护照", "tour.4.body": "选择你的国籍，地图便会按你入境各国的便利程度重新着色，从免签到需办签证一目了然。", "tour.5.title": "规划行程", "tour.5.body": "打开行程规划器，点击“添加图钉”，再点击地图放置途经点。路线会把各站串联成一段旅程，你还可以分享行程或据此打包行李。", "tour.6.title": "白昼与夜晚", "tour.6.body": "在白昼视图和夜间视图之间切换。夜间，地图可呈现从太空俯瞰地球时的城市灯火。", "tour.7.title": "搜索一切", "tour.7.body": "即时跳转到任意国家、城市或图层。随时按 Cmd-K（或 /）即可。", "tour.8.title": "你已整装待发", "tour.8.body": "导览到此结束。你可以随时在“偏好设置”中重新打开它。一路平安！", "tut.0.title": "世界地图", "tut.0.body": "图鉴默认以卫星视图打开。拖动可平移地图，滚动或双指捏合可缩放。发光的圆点标示知名城市；随着你逐级放大，地图会依次显示更多城市，以及省份和县区。", "tut.1.title": "打开国家指南", "tut.1.body": "点击任意国家即可打开其旅行指南，包括紧急电话、货币、电源插座、常用语手册、气候、生活成本、安全状况、签证便利度、简要历史以及国家概览简报。每个板块都可以折叠或展开。", "tut.2.title": "单位与货币", "tut.2.body": "在国家指南中，一个开关即可同时切换所有计量单位（摄氏度或华氏度、公里或英里、米或英尺）。在“偏好设置”中选择你的货币，所有费用数字都会根据带日期的汇率快照自动换算。", "tut.3.title": "洞察图层", "tut.3.body": "从底部菜单打开“图层”，开启天气、安全、消费、签证、活动等图层。单个图层会按评分为地图上色；同时叠加多个图层时，每个国家会为每个图层显示一个彩色标记，便于你就地对比。", "tut.4.title": "穿越全年时光", "tut.4.body": "拖动月份滑块，观察气候、人流和价格的变化。地图上的每一种颜色都对应你所选的月份。", "tut.5.title": "你的护照", "tut.5.body": "选择你的国籍，地图便会按你入境各国的便利程度重新着色，从免签到需办签证一目了然。", "tut.6.title": "规划与对比", "tut.6.body": "打开行程规划器，点击“添加图钉”，再点击地图放置途经点，路线会把各站串联成一段旅程。你可以并排对比多个国家，也可以通过搜索图标或 Cmd-K / Ctrl-K 快捷键搜索任意内容。", "tut.7.title": "打造专属体验", "tut.7.body": "在“偏好设置”中可调整语言、货币、单位、地图视图、地名标签以及向导式导览。你可以在欢迎界面点击国旗选择语言，也可以随时在“偏好设置”中更改。", "faq.0.q": "Nomadic Almanac 是免费的吗？", "faq.0.a": "是的。它完全在你的浏览器中运行，无需注册账号。", "faq.1.q": "可以离线使用吗？", "faq.1.a": "基本可以。核心数据已内置并缓存，因此首次访问后，地图和国家指南即使没有网络也能继续使用。实时公共交通、突发事件等实时叠加数据则需要联网。", "faq.2.q": "信息的时效性如何？", "faq.2.a": "图表数据的日期标注在侧边栏中（当前为 2026 年 6 月），汇率为带日期的快照。紧急电话、插头类型、电压等关乎安全的关键信息均已对照权威来源核实。", "faq.3.q": "旅行建议的准确度如何？", "faq.3.a": "所有内容均经过精心整理与审核，但仍属于一般性参考。出行前，请务必通过官方渠道确认签证、疫苗接种、自来水安全和紧急电话等信息。", "faq.4.q": "可以更改语言吗？", "faq.4.a": "可以。在欢迎界面或“偏好设置”中使用国旗选择器即可。界面默认采用你的浏览器语言；当某种语言暂无翻译时，会回退为英文。", "faq.5.q": "可以更改货币吗？", "faq.5.a": "可以。在“偏好设置”中进行设置，所有费用数字都会根据带日期的汇率快照换算为你选择的货币。", "faq.6.q": "如何同时查看多个图层？", "faq.6.a": "开启多个图层后，每个国家会为每个已启用的图层显示一个小的彩色标记，让你在不遮挡底图的情况下进行对比。", "faq.7.q": "我的数据是否私密？", "faq.7.a": "是的。你的偏好设置、行程图钉和日志记录仅存储在你的浏览器中，默认语言也读取自你的浏览器，而非你的 IP 地址。浏览器唯一发送的是按国家和州或省统计的匿名访问计数（不存储 IP 地址）；你可以在“偏好设置”的“隐私”中将其关闭。", "faq.8.q": "如何重新打开本帮助？", "faq.8.a": "打开“偏好设置”，随时选择“图文教程”“常见问题”或“重播向导式导览”即可。" },
+  "hi": { "layer.weather": "मौसम", "layer.safety": "सुरक्षा", "layer.cost": "खर्च", "layer.family": "परिवार", "layer.solo": "अकेली महिला", "layer.remote": "रिमोट वर्क", "layer.internet": "इंटरनेट", "layer.corrupt": "भ्रष्टाचार", "layer.health": "स्वास्थ्य जोखिम", "layer.crowds": "अत्यधिक पर्यटन", "layer.disaster": "प्राकृतिक आपदा", "layer.visa": "वीज़ा पहुँच", "layer.strength": "पासपोर्ट ताकत", "layer.lgbtq": "LGBTQ+", "layer.beaches": "सार्वजनिक समुद्र तट", "layer.vaccines": "टीके", "layer.road": "सड़क सुरक्षा", "layer.events": "मौसमी आयोजन", "layer.kids": "बच्चों के अनुकूल", "layer.parks": "राष्ट्रीय उद्यान", "layer.cannabis": "गाँजा कानून", "layer.tipping": "टिप संस्कृति", "layer.nomad": "नोमैड स्कोर", "layer.english": "अंग्रेज़ी दक्षता", "layer.healthcare": "स्वास्थ्य सेवा गुणवत्ता", "layer.tapwater": "नल के पानी की सुरक्षा", "layer.airquality": "वायु गुणवत्ता", "layer.femalesafety": "अकेली महिला सुरक्षा", "layer.nightlife": "नाइटलाइफ़ और सोशल", "layer.scam": "ठगी का जोखिम", "layer.malaria": "मलेरिया व मच्छर जोखिम", "layer.elevation": "ऊँचाई / भूभाग", "cat.health-safety": "स्वास्थ्य और सुरक्षा", "cat.lifestyle": "जीवनशैली", "cat.local-info": "स्थानीय जानकारी", "cat.environment": "पर्यावरण", "tour.0.title": "Almanac में आपका स्वागत है", "tour.0.body": "एक जीवंत एटलस जो बताता है कि कहाँ जाएँ और कब। यहाँ ज़रूरी बातों का एक त्वरित परिचय है: इसमें करीब एक मिनट लगता है।", "tour.1.title": "विश्व का नक्शा", "tour.1.body": "किसी भी देश पर क्लिक करके उसकी पूरी यात्रा मार्गदर्शिका देखें। चमकते बिंदु प्रमुख शहर हैं: ज़ूम करने पर नक्शा और शहर, फिर प्रांत, फिर ज़िले दिखाता है।", "tour.2.title": "साल भर की यात्रा", "tour.2.body": "महीनों को आगे-पीछे करके देखें कि जलवायु, भीड़ और कीमतें कैसे बदलती हैं। नक्शे का हर रंग आपके चुने हुए महीने को दर्शाता है।", "tour.3.title": "इंटेलिजेंस परतें", "tour.3.body": "परतें चालू करें: मौसम, सुरक्षा, खर्च, वीज़ा, आयोजन और बहुत कुछ। एक परत नक्शे को रंगती है; कई परतें एक साथ लगाएँ तो हर एक अपने अलग रंग की चिप के रूप में दिखती है।", "tour.4.title": "आपका पासपोर्ट", "tour.4.body": "अपनी राष्ट्रीयता चुनें और नक्शा हर देश को इस आधार पर फिर से रंग देता है कि आपके लिए वहाँ प्रवेश करना कितना आसान है: वीज़ा-मुक्त से लेकर वीज़ा-आवश्यक तक।", "tour.5.title": "यात्रा की योजना बनाएँ", "tour.5.body": "ट्रिप प्लानर खोलें, Add Pin दबाएँ, फिर नक्शे पर क्लिक करके पड़ाव जोड़ें। एक मार्ग-रेखा आपकी यात्रा को जोड़ती है, और आप इसे साझा कर सकते हैं या इसके लिए सामान बाँध सकते हैं।", "tour.6.title": "दिन या रात", "tour.6.body": "दिन के चार्ट और रात के चार्ट के बीच स्विच करें। रात में नक्शा अंतरिक्ष से दिखने वाली शहरों की रोशनी से जगमगा सकता है।", "tour.7.title": "कुछ भी खोजें", "tour.7.body": "किसी भी देश, शहर या परत पर तुरंत पहुँचें। कभी भी Cmd-K (या /) दबाएँ।", "tour.8.title": "अब आप घूमने के लिए तैयार हैं", "tour.8.body": "बस, यही था परिचय। आप इसे प्राथमिकताएँ से कभी भी फिर से खोल सकते हैं। सुखद यात्रा!", "tut.0.title": "विश्व का नक्शा", "tut.0.body": "Almanac एक सैटेलाइट दृश्य के साथ खुलता है। पैन करने के लिए खींचें और ज़ूम करने के लिए स्क्रॉल या पिंच करें। चमकते बिंदु प्रमुख शहरों को दर्शाते हैं; ज़ूम करने पर नक्शा और शहर, फिर प्रांत, फिर ज़िले दिखाता है।", "tut.1.title": "देश की मार्गदर्शिका खोलें", "tut.1.body": "किसी भी देश पर टैप करके उसकी यात्रा मार्गदर्शिका खोलें: आपातकालीन नंबर, मुद्रा, पावर सॉकेट, एक वाक्यांश-पुस्तिका, जलवायु, रहन-सहन का खर्च, सुरक्षा, वीज़ा पहुँच, एक संक्षिप्त इतिहास और एक देश इंटेलिजेंस ब्रीफ। हर अनुभाग को समेटा या विस्तृत किया जा सकता है।", "tut.2.title": "इकाइयाँ और मुद्रा", "tut.2.body": "देश की मार्गदर्शिका के भीतर, एक टॉगल हर माप को एक साथ बदल देता है (सेल्सियस या फ़ारेनहाइट, किमी या मील, मी या फ़ुट)। प्राथमिकताएँ में अपनी मुद्रा चुनें और हर खर्च का आँकड़ा एक तिथि-अंकित विनिमय-दर स्नैपशॉट का उपयोग करके अपने आप बदल जाता है।", "tut.3.title": "इंटेलिजेंस परतें", "tut.3.body": "नीचे के मेन्यू से परतें खोलें और मौसम, सुरक्षा, खर्च, वीज़ा, आयोजन और बहुत कुछ चालू करें। एक अकेली परत नक्शे को स्कोर के अनुसार रंगती है; कई परतें एक साथ लगाएँ तो हर देश प्रति परत एक रंगीन चिप दिखाता है ताकि आप उनकी वहीं तुलना कर सकें।", "tut.4.title": "साल भर की यात्रा", "tut.4.body": "महीनों को आगे-पीछे करके देखें कि जलवायु, भीड़ और कीमतें कैसे बदलती हैं। नक्शे का हर रंग आपके चुने हुए महीने को दर्शाता है।", "tut.5.title": "आपका पासपोर्ट", "tut.5.body": "अपनी राष्ट्रीयता चुनें और नक्शा हर देश को इस आधार पर फिर से रंग देता है कि आपके लिए वहाँ प्रवेश करना कितना आसान है: वीज़ा-मुक्त से लेकर वीज़ा-आवश्यक तक।", "tut.6.title": "योजना बनाएँ और तुलना करें", "tut.6.body": "ट्रिप प्लानर खोलें, Add Pin दबाएँ और नक्शे पर क्लिक करके पड़ाव जोड़ें; एक मार्ग-रेखा आपकी यात्रा को जोड़ती है। देशों की आमने-सामने तुलना करें, और सर्च आइकन या Cmd-K / Ctrl-K शॉर्टकट से कुछ भी खोजें।", "tut.7.title": "इसे अपने अनुसार बनाएँ", "tut.7.body": "प्राथमिकताएँ में आपकी भाषा, मुद्रा, इकाइयाँ, नक्शा दृश्य, स्थान लेबल और निर्देशित परिचय शामिल हैं। स्वागत स्क्रीन पर मौजूद झंडे से या कभी भी प्राथमिकताएँ में अपनी भाषा चुनें।", "faq.0.q": "क्या Nomadic Almanac का उपयोग निःशुल्क है?", "faq.0.a": "हाँ। यह पूरी तरह आपके ब्राउज़र में चलता है और इसके लिए किसी खाते की आवश्यकता नहीं है।", "faq.1.q": "क्या यह ऑफ़लाइन काम करता है?", "faq.1.a": "काफ़ी हद तक, हाँ। मुख्य डेटा बंडल और कैश किया हुआ है, इसलिए पहली बार देखने के बाद नक्शा और देश की मार्गदर्शिकाएँ बिना कनेक्शन के भी काम करती रहती हैं। रियल-टाइम परिवहन या घटना डेटा जैसे लाइव ओवरले के लिए कनेक्शन आवश्यक है।", "faq.2.q": "जानकारी कितनी ताज़ा है?", "faq.2.a": "चार्ट डेटा साइडबार में तिथि-अंकित है (वर्तमान में जून 2026), और विनिमय दरें एक तिथि-अंकित स्नैपशॉट हैं। आपातकालीन नंबर, प्लग प्रकार और वोल्टेज जैसे सुरक्षा-महत्वपूर्ण तथ्य आधिकारिक स्रोतों से सत्यापित किए गए हैं।", "faq.3.q": "यात्रा संबंधी मार्गदर्शन कितना सटीक है?", "faq.3.a": "इसे सावधानी से संकलित और समीक्षित किया गया है, फिर भी यह सामान्य मार्गदर्शन ही है। यात्रा से पहले वीज़ा, टीकाकरण, नल के पानी की सुरक्षा और आपातकालीन नंबरों की पुष्टि हमेशा आधिकारिक स्रोतों से करें।", "faq.4.q": "क्या मैं भाषा बदल सकता हूँ?", "faq.4.a": "हाँ। स्वागत स्क्रीन पर या प्राथमिकताएँ में झंडा चयनकर्ता का उपयोग करें। इंटरफ़ेस डिफ़ॉल्ट रूप से आपकी ब्राउज़र भाषा पर आधारित होता है और जहाँ अनुवाद उपलब्ध नहीं होता वहाँ अंग्रेज़ी पर लौट आता है।", "faq.5.q": "क्या मैं मुद्रा बदल सकता हूँ?", "faq.5.a": "हाँ। इसे प्राथमिकताएँ में सेट करें और सभी खर्च के आँकड़े एक तिथि-अंकित विनिमय-दर स्नैपशॉट का उपयोग करके आपकी चुनी हुई मुद्रा में बदल जाते हैं।", "faq.6.q": "मैं एक साथ कई परतें कैसे पढ़ूँ?", "faq.6.a": "कई परतें चालू करें; तब हर देश प्रत्येक सक्रिय परत के लिए एक छोटी रंगीन चिप दिखाता है, ताकि आप नीचे का नक्शा खोए बिना उनकी तुलना कर सकें।", "faq.7.q": "क्या मेरा डेटा निजी है?", "faq.7.a": "हाँ। आपकी प्राथमिकताएँ, यात्रा पिन और जर्नल प्रविष्टियाँ केवल आपके ब्राउज़र में संग्रहीत होती हैं, और आपकी डिफ़ॉल्ट भाषा आपके IP पते से नहीं, बल्कि आपके ब्राउज़र से पढ़ी जाती है। आपका ब्राउज़र केवल देश और राज्य या प्रांत के अनुसार विज़िट की एक अनाम गिनती भेजता है (कोई IP पता संग्रहीत नहीं होता); आप इसे प्राथमिकताएँ में गोपनीयता के अंतर्गत बंद कर सकते हैं।", "faq.8.q": "मैं इस सहायता को फिर से कैसे खोलूँ?", "faq.8.a": "प्राथमिकताएँ खोलें और जब चाहें लिखित ट्यूटोरियल, FAQ, या निर्देशित परिचय फिर से चलाएँ चुनें।" },
+  "ja": { "layer.weather": "天気", "layer.safety": "治安", "layer.cost": "物価", "layer.family": "家族向け", "layer.solo": "女性ひとり旅", "layer.remote": "リモートワーク", "layer.internet": "インターネット", "layer.corrupt": "汚職", "layer.health": "健康リスク", "layer.crowds": "観光過密", "layer.disaster": "自然災害", "layer.visa": "ビザの取りやすさ", "layer.strength": "パスポートの強さ", "layer.lgbtq": "LGBTQ+", "layer.beaches": "公共ビーチ", "layer.vaccines": "ワクチン", "layer.road": "交通安全", "layer.events": "季節のイベント", "layer.kids": "子連れ向け", "layer.parks": "国立公園", "layer.cannabis": "大麻の法律", "layer.tipping": "チップ文化", "layer.nomad": "ノマドスコア", "layer.english": "英語の通じやすさ", "layer.healthcare": "医療の質", "layer.tapwater": "水道水の安全性", "layer.airquality": "大気の質", "layer.femalesafety": "女性ひとり旅の安全度", "layer.nightlife": "ナイトライフ・社交", "layer.scam": "詐欺リスク", "layer.malaria": "マラリア・蚊のリスク", "layer.elevation": "標高・地形", "cat.health-safety": "健康・安全", "cat.lifestyle": "ライフスタイル", "cat.local-info": "現地情報", "cat.environment": "環境", "tour.0.title": "Almanac へようこそ", "tour.0.body": "「どこへ、いつ行くか」がわかる、生きた世界地図です。まずは基本機能をさっとご案内します。1分ほどで終わります。", "tour.1.title": "世界地図", "tour.1.body": "気になる国をクリックすると、詳しい旅行ガイドが開きます。光る点は注目の都市です。ズームインすると、さらに多くの都市、続いて州や県、市区町村が表示されます。", "tour.2.title": "一年を通して旅する", "tour.2.body": "月を切り替えると、気候・混雑・物価の移り変わりが見えてきます。地図の色は、選んだ月の状況に合わせて変化します。", "tour.3.title": "国情報レイヤー", "tour.3.body": "天気、治安、物価、ビザ、イベントなど、さまざまなレイヤーを切り替えられます。1つだけなら地図全体を塗り分け、複数を重ねると、それぞれが色付きのチップとして表示されます。", "tour.4.title": "あなたのパスポート", "tour.4.body": "国籍を選ぶと、入国のしやすさ（ビザ不要からビザ必須まで）に応じて、各国が塗り分けられます。", "tour.5.title": "旅行プランを立てる", "tour.5.body": "旅行プランナーを開いて「ピンを追加」を押し、地図をクリックして経由地を置きましょう。ルート線が旅程をつなぎ、共有や持ち物の準備もできます。", "tour.6.title": "昼と夜", "tour.6.body": "昼の地図と夜の地図を切り替えられます。夜にすると、宇宙から見た都市の灯りで地図を輝かせることもできます。", "tour.7.title": "何でも検索", "tour.7.body": "どの国・都市・レイヤーにも瞬時に移動できます。いつでも Cmd-K（または / ）を押してください。", "tour.8.title": "さあ、旅に出かけましょう", "tour.8.body": "ツアーは以上です。設定からいつでも見直せます。よい旅を！", "tut.0.title": "世界地図", "tut.0.body": "Almanac は衛星ビューで開きます。ドラッグで移動、スクロールやピンチでズームできます。光る点は注目の都市を示し、ズームインするにつれて、さらに多くの都市、続いて州や県、市区町村が表示されます。", "tut.1.title": "国別ガイドを開く", "tut.1.body": "気になる国をタップすると旅行ガイドが開きます。緊急連絡先、通貨、電源プラグ、フレーズ集、気候、生活費、治安、ビザの取りやすさ、簡単な歴史、そして国情報の概要を確認できます。各セクションは折りたたみ・展開できます。", "tut.2.title": "単位と通貨", "tut.2.body": "国別ガイド内では、1つの切り替えですべての単位を一括変更できます（摂氏／華氏、km／マイル、m／フィート）。設定で通貨を選ぶと、日付入りの為替レートをもとに、すべての金額が自動で換算されます。", "tut.3.title": "国情報レイヤー", "tut.3.body": "下部メニューから「レイヤー」を開き、天気、治安、物価、ビザ、イベントなどを切り替えましょう。1つだけならスコアに応じて地図を塗り分けます。複数を重ねると、各国にレイヤーごとの色付きチップが1つずつ表示され、その場で比べられます。", "tut.4.title": "一年を通して旅する", "tut.4.body": "月を切り替えると、気候・混雑・物価の移り変わりが見えてきます。地図の色は、選んだ月の状況に合わせて変化します。", "tut.5.title": "あなたのパスポート", "tut.5.body": "国籍を選ぶと、入国のしやすさ（ビザ不要からビザ必須まで）に応じて、各国が塗り分けられます。", "tut.6.title": "計画と比較", "tut.6.body": "旅行プランナーを開いて「ピンを追加」を押し、地図をクリックして経由地を置きましょう。ルート線が旅程をつなぎます。国どうしを並べて比べたり、検索アイコンや Cmd-K／Ctrl-K のショートカットで何でも検索できます。", "tut.7.title": "自分好みにカスタマイズ", "tut.7.body": "設定では、言語、通貨、単位、マップ表示、地名ラベル、ガイドツアーを管理できます。言語は、ようこそ画面の国旗から、または設定からいつでも選べます。", "faq.0.q": "Nomadic Almanac は無料で使えますか？", "faq.0.a": "はい。すべてブラウザ内で動作し、アカウント登録も不要です。", "faq.1.q": "オフラインでも使えますか？", "faq.1.a": "おおむね使えます。主要なデータは内蔵・キャッシュされているため、初回アクセス後は接続がなくても地図や国別ガイドを利用できます。リアルタイムの交通情報や事故情報などのライブ表示には接続が必要です。", "faq.2.q": "情報はどのくらい新しいですか？", "faq.2.a": "チャートデータの日付はサイドバーに表示されており（現在は2026年6月）、為替レートも日付入りのスナップショットです。緊急連絡先、プラグの形状、電圧といった安全に関わる情報は、信頼できる情報源と照合して確認しています。", "faq.3.q": "旅行に関する案内はどのくらい正確ですか？", "faq.3.a": "丁寧に編集・確認していますが、あくまで一般的な案内です。出発前には、ビザ、予防接種、水道水の安全性、緊急連絡先を必ず公式の情報源でご確認ください。", "faq.4.q": "言語を変更できますか？", "faq.4.a": "はい。ようこそ画面または設定の国旗ピッカーをご利用ください。インターフェースはお使いのブラウザの言語が初期設定となり、翻訳がない場合は英語が表示されます。", "faq.5.q": "通貨を変更できますか？", "faq.5.a": "はい。設定で指定すると、日付入りの為替レートをもとに、すべての金額がお好みの通貨に換算されます。", "faq.6.q": "複数のレイヤーを同時に見るにはどうすればよいですか？", "faq.6.a": "複数のレイヤーをオンにすると、各国に有効なレイヤーごとの小さな色付きチップが1つずつ表示されます。下の地図を隠すことなく比べられます。", "faq.7.q": "自分のデータは保護されますか？", "faq.7.a": "はい。設定、旅行のピン、日記の記録は、すべてお使いのブラウザ内にのみ保存され、初期表示の言語も IP アドレスではなくブラウザから読み取っています。ブラウザから送信されるのは、国別および州・省別の匿名の訪問カウントだけです（IP アドレスは保存されません）。「設定」の「プライバシー」で止められます。", "faq.8.q": "このヘルプをもう一度開くにはどうすればよいですか？", "faq.8.a": "設定を開き、「文章チュートリアル」「FAQ」「ガイドツアーを再生」からいつでもお選びいただけます。" },
+  "ru": { "layer.weather": "Погода", "layer.safety": "Безопасность", "layer.cost": "Стоимость", "layer.family": "Для семьи", "layer.solo": "Соло (женщины)", "layer.remote": "Удалённая работа", "layer.internet": "Интернет", "layer.corrupt": "Коррупция", "layer.health": "Риск здоровью", "layer.crowds": "Наплыв туристов", "layer.disaster": "Стихийные бедствия", "layer.visa": "Визовый режим", "layer.strength": "Сила паспорта", "layer.lgbtq": "ЛГБТК+", "layer.beaches": "Общественные пляжи", "layer.vaccines": "Вакцины", "layer.road": "Безопасность дорог", "layer.events": "Сезонные события", "layer.kids": "Для детей", "layer.parks": "Национальные парки", "layer.cannabis": "Законы о каннабисе", "layer.tipping": "Чаевые", "layer.nomad": "Рейтинг для номадов", "layer.english": "Знание английского", "layer.healthcare": "Качество медицины", "layer.tapwater": "Вода из-под крана", "layer.airquality": "Качество воздуха", "layer.femalesafety": "Безопасность женщин-соло", "layer.nightlife": "Ночная жизнь", "layer.scam": "Риск мошенничества", "layer.malaria": "Малярия и комары", "layer.elevation": "Высота / рельеф", "cat.health-safety": "Здоровье и безопасность", "cat.lifestyle": "Образ жизни", "cat.local-info": "Местная информация", "cat.environment": "Окружающая среда", "tour.0.title": "Добро пожаловать в Almanac", "tour.0.body": "Живой атлас, который подскажет, куда и когда отправиться. Вот краткий обзор главного: он займёт около минуты.", "tour.1.title": "Карта мира", "tour.1.body": "Нажмите на любую страну, чтобы открыть полный путеводитель. Светящиеся точки: это значимые города; приближайте карту, и она покажет больше городов, затем регионы, а затем округа.", "tour.2.title": "Путешествие сквозь год", "tour.2.body": "Перемещайте ползунок по месяцам и наблюдайте, как меняются климат, наплыв туристов и цены. Каждый цвет на карте отражает выбранный вами месяц.", "tour.3.title": "Слои данных", "tour.3.body": "Включайте слои: погоду, безопасность, стоимость, визы, события и многое другое. Один слой раскрашивает карту целиком; включите несколько, и каждый отобразится своей цветной меткой.", "tour.4.title": "Ваш паспорт", "tour.4.body": "Выберите своё гражданство, и карта перекрасит каждую страну по тому, насколько легко вам туда въехать: от безвизового въезда до обязательной визы.", "tour.5.title": "Спланируйте поездку", "tour.5.body": "Откройте планировщик поездок, нажмите «Добавить точку», затем кликайте по карте, чтобы расставить точки маршрута. Линия маршрута соединит ваше путешествие, а им можно поделиться или собрать вещи в дорогу.", "tour.6.title": "День или ночь", "tour.6.body": "Переключайтесь между дневной и ночной картой. Ночью карта может светиться огнями городов, какими их видно из космоса.", "tour.7.title": "Ищите что угодно", "tour.7.body": "Мгновенно переходите к любой стране, городу или слою. Нажмите Cmd-K (или /) в любой момент.", "tour.8.title": "Вы готовы к путешествиям", "tour.8.body": "На этом обзор завершён. Вы можете открыть его снова в любой момент в настройках. Счастливого пути!", "tut.0.title": "Карта мира", "tut.0.body": "Almanac открывается в режиме спутникового вида. Перетаскивайте, чтобы перемещаться по карте, прокручивайте или сводите пальцы для масштабирования. Светящиеся точки отмечают значимые города; по мере приближения карта показывает больше городов, затем регионы, а затем округа.", "tut.1.title": "Откройте путеводитель по стране", "tut.1.body": "Нажмите на любую страну, чтобы открыть её путеводитель: экстренные номера, валюту, типы розеток, разговорник, климат, стоимость жизни, безопасность, визовый режим, краткую историю и аналитическую справку о стране. Каждый раздел можно свернуть или развернуть.", "tut.2.title": "Единицы измерения и валюта", "tut.2.body": "В путеводителе по стране один переключатель меняет сразу все единицы измерения (Цельсий или Фаренгейт, км или мили, м или футы). Выберите валюту в настройках, и все цены автоматически пересчитываются по датированному снимку обменных курсов.", "tut.3.title": "Слои данных", "tut.3.body": "Откройте «Слои» в нижнем меню и включите погоду, безопасность, стоимость, визы, события и многое другое. Один слой раскрашивает карту по оценке; включите несколько, и каждая страна покажет по одной цветной метке на слой, чтобы их можно было сравнивать прямо на карте.", "tut.4.title": "Путешествие сквозь год", "tut.4.body": "Перемещайте ползунок по месяцам и наблюдайте, как меняются климат, наплыв туристов и цены. Каждый цвет на карте отражает выбранный вами месяц.", "tut.5.title": "Ваш паспорт", "tut.5.body": "Выберите своё гражданство, и карта перекрасит каждую страну по тому, насколько легко вам туда въехать: от безвизового въезда до обязательной визы.", "tut.6.title": "Планируйте и сравнивайте", "tut.6.body": "Откройте планировщик поездок, нажмите «Добавить точку» и кликайте по карте, чтобы расставить точки маршрута; линия маршрута соединит ваше путешествие. Сравнивайте страны рядом друг с другом и ищите что угодно с помощью значка поиска или сочетания клавиш Cmd-K / Ctrl-K.", "tut.7.title": "Настройте под себя", "tut.7.body": "В настройках хранятся ваш язык, валюта, единицы измерения, вид карты, подписи мест и обзорный тур. Выбрать язык можно по флагу на приветственном экране или в настройках в любое время.", "faq.0.q": "Бесплатно ли пользоваться Nomadic Almanac?", "faq.0.a": "Да. Приложение работает полностью в вашем браузере, и учётная запись не требуется.", "faq.1.q": "Работает ли оно офлайн?", "faq.1.a": "В основном да. Основные данные встроены и кэшируются, поэтому карта и путеводители по странам продолжают работать без подключения после первого визита. Динамические слои, такие как данные о транспорте или происшествиях в реальном времени, требуют подключения.", "faq.2.q": "Насколько актуальна информация?", "faq.2.a": "Данные графиков датированы на боковой панели (на данный момент июнь 2026 года), а обменные курсы представляют собой датированный снимок. Критически важные для безопасности сведения, такие как экстренные номера, типы розеток и напряжение, сверяются с авторитетными источниками.", "faq.3.q": "Насколько точны рекомендации для путешествий?", "faq.3.a": "Информация тщательно собрана и проверена, но остаётся общими рекомендациями. Всегда уточняйте визы, прививки, безопасность водопроводной воды и экстренные номера в официальных источниках перед поездкой.", "faq.4.q": "Можно ли изменить язык?", "faq.4.a": "Да. Используйте выбор по флагу на приветственном экране или в настройках. Интерфейс по умолчанию использует язык вашего браузера и переключается на английский там, где перевод недоступен.", "faq.5.q": "Можно ли изменить валюту?", "faq.5.a": "Да. Задайте её в настройках, и все цены пересчитаются в выбранную вами валюту по датированному снимку обменных курсов.", "faq.6.q": "Как читать несколько слоёв одновременно?", "faq.6.a": "Включите несколько слоёв; тогда каждая страна отобразит по одной небольшой цветной метке на каждый активный слой, чтобы их можно было сравнивать, не теряя из виду саму карту.", "faq.7.q": "Защищены ли мои данные?", "faq.7.a": "Да. Ваши настройки, точки маршрутов и записи в дневнике хранятся только в вашем браузере, а язык по умолчанию определяется по вашему браузеру, а не по IP-адресу. Единственное, что отправляет браузер, — анонимный подсчёт визитов по странам и по штатам или провинциям (IP-адреса не хранятся); его можно отключить в разделе «Настройки», пункт «Конфиденциальность».", "faq.8.q": "Как снова открыть эту справку?", "faq.8.a": "Откройте настройки и выберите письменное руководство, FAQ или повтор обзорного тура в любой удобный момент." },
+  "he": { "layer.weather": "מזג אוויר", "layer.safety": "ביטחון", "layer.cost": "עלות", "layer.family": "משפחות", "layer.solo": "מטיילות לבד", "layer.remote": "עבודה מרחוק", "layer.internet": "אינטרנט", "layer.corrupt": "שחיתות", "layer.health": "סיכון בריאותי", "layer.crowds": "תיירות יתר", "layer.disaster": "אסונות טבע", "layer.visa": "דרישות ויזה", "layer.strength": "עוצמת דרכון", "layer.lgbtq": "להט\"ב", "layer.beaches": "חופים ציבוריים", "layer.vaccines": "חיסונים", "layer.road": "בטיחות בכבישים", "layer.events": "אירועים עונתיים", "layer.kids": "ידידותי לילדים", "layer.parks": "פארקים לאומיים", "layer.cannabis": "חוקי קנאביס", "layer.tipping": "תרבות טיפים", "layer.nomad": "ציון נוודים", "layer.english": "שליטה באנגלית", "layer.healthcare": "איכות שירותי בריאות", "layer.tapwater": "בטיחות מי ברז", "layer.airquality": "איכות אוויר", "layer.femalesafety": "ביטחון מטיילות לבד", "layer.nightlife": "חיי לילה וחברתיות", "layer.scam": "סיכון הונאה", "layer.malaria": "מלריה ויתושים", "layer.elevation": "גובה / טופוגרפיה", "cat.health-safety": "בריאות וביטחון", "cat.lifestyle": "סגנון חיים", "cat.local-info": "מידע מקומי", "cat.environment": "סביבה", "tour.0.title": "ברוכים הבאים לאלמנך", "tour.0.body": "אטלס חי של לאן כדאי לנסוע ומתי. הנה סיור קצר במה שחשוב לדעת: הוא נמשך כדקה.", "tour.1.title": "מפת העולם", "tour.1.body": "לחצו על כל מדינה לקבלת מדריך טיולים מלא. הנקודות הזוהרות הן ערים בולטות: התקרבו והמפה תחשוף עוד ערים, אחר כך מחוזות ולבסוף נפות.", "tour.2.title": "מסע לאורך השנה", "tour.2.body": "גררו לאורך החודשים כדי לראות איך משתנים מזג האוויר, הצפיפות והמחירים. כל צבע על המפה משקף את החודש שבחרתם.", "tour.3.title": "שכבות מידע", "tour.3.body": "הפעילו שכבות: מזג אוויר, ביטחון, עלות, ויזות, אירועים ועוד. שכבה אחת צובעת את המפה; הוסיפו עוד וכל אחת תופיע כתווית בצבע משלה.", "tour.4.title": "הדרכון שלכם", "tour.4.body": "בחרו את אזרחותכם והמפה תצבע מחדש כל מדינה לפי הקלות שבה תוכלו להיכנס אליה: מכניסה ללא ויזה ועד כניסה המחייבת ויזה.", "tour.5.title": "תכנון טיול", "tour.5.body": "פתחו את מתכנן הטיולים, לחצו על \"הוספת סיכה\" ואז לחצו על המפה כדי לסמן נקודות עצירה. קו מסלול יחבר את המסע שלכם, ותוכלו לשתף אותו או להתארגן לקראתו.", "tour.6.title": "יום או לילה", "tour.6.body": "עברו בין תצוגת יום לתצוגת לילה. בלילה המפה יכולה להאיר באורות הערים של כדור הארץ כפי שנראים מהחלל.", "tour.7.title": "חיפוש כל דבר", "tour.7.body": "דלגו לכל מדינה, עיר או שכבה באופן מיידי. לחצו על Cmd-K (או /) בכל רגע.", "tour.8.title": "אתם מוכנים לצאת לדרך", "tour.8.body": "בכך מסתיים הסיור. תוכלו לפתוח אותו שוב בכל עת מתוך ההעדפות. נסיעה טובה!", "tut.0.title": "מפת העולם", "tut.0.body": "האלמנך נפתח בתצוגת לוויין. גררו כדי להזיז את המפה, וגללו או צבטו כדי להתקרב ולהתרחק. נקודות זוהרות מסמנות ערים בולטות; ככל שתתקרבו תחשוף המפה עוד ערים, אחר כך מחוזות ולבסוף נפות.", "tut.1.title": "פתיחת מדריך מדינה", "tut.1.body": "הקישו על כל מדינה כדי לפתוח את מדריך הטיולים שלה: מספרי חירום, מטבע, שקעי חשמל, שיחון, אקלים, יוקר המחיה, ביטחון, דרישות ויזה, היסטוריה קצרה ותקציר מידע על המדינה. ניתן לכווץ או להרחיב כל מקטע.", "tut.2.title": "יחידות מידה ומטבע", "tut.2.body": "בתוך מדריך מדינה, מתג אחד מחליף את כל יחידות המידה בבת אחת (צלזיוס או פרנהייט, ק\"מ או מייל, מטרים או רגל). בחרו את המטבע שלכם בהעדפות, וכל נתון עלות יומר אוטומטית לפי תמונת מצב מתוארכת של שערי החליפין.", "tut.3.title": "שכבות מידע", "tut.3.body": "פתחו את השכבות מהתפריט התחתון והפעילו מזג אוויר, ביטחון, עלות, ויזות, אירועים ועוד. שכבה בודדת צובעת את המפה לפי הציון; הוסיפו כמה וכל מדינה תציג תווית צבעונית אחת לכל שכבה, כך שתוכלו להשוות ביניהן במקום.", "tut.4.title": "מסע לאורך השנה", "tut.4.body": "גררו לאורך החודשים כדי לראות איך משתנים מזג האוויר, הצפיפות והמחירים. כל צבע על המפה משקף את החודש שבחרתם.", "tut.5.title": "הדרכון שלכם", "tut.5.body": "בחרו את אזרחותכם והמפה תצבע מחדש כל מדינה לפי הקלות שבה תוכלו להיכנס אליה: מכניסה ללא ויזה ועד כניסה המחייבת ויזה.", "tut.6.title": "תכנון והשוואה", "tut.6.body": "פתחו את מתכנן הטיולים, לחצו על \"הוספת סיכה\" ולחצו על המפה כדי לסמן נקודות עצירה; קו מסלול מחבר את המסע שלכם. השוו בין מדינות זו לצד זו, וחפשו כל דבר באמצעות סמל החיפוש או קיצור המקשים Cmd-K / Ctrl-K.", "tut.7.title": "התאמה אישית", "tut.7.body": "בהעדפות מרוכזים השפה, המטבע, יחידות המידה, תצוגת המפה, תוויות המקומות והסיור המודרך שלכם. בחרו את שפתכם באמצעות הדגל במסך הפתיחה, או בהעדפות בכל עת.", "faq.0.q": "האם השימוש ב-Nomadic Almanac חינמי?", "faq.0.a": "כן. האפליקציה פועלת כולה בדפדפן שלכם ואינה דורשת חשבון.", "faq.1.q": "האם האפליקציה פועלת במצב לא מקוון?", "faq.1.a": "ברובה, כן. הנתונים המרכזיים מצורפים ונשמרים במטמון, כך שהמפה ומדריכי המדינות ממשיכים לפעול ללא חיבור לאחר הביקור הראשון. שכבות חיות, כגון נתוני תחבורה בזמן אמת או דיווחים שוטפים, דורשות חיבור לרשת.", "faq.2.q": "עד כמה המידע מעודכן?", "faq.2.a": "נתוני הגרפים נושאים תאריך בסרגל הצד (כעת יוני 2026), ושערי החליפין הם תמונת מצב מתוארכת. עובדות קריטיות לביטחון, כגון מספרי חירום, סוגי שקעים ומתחי חשמל, מאומתות מול מקורות מוסמכים.", "faq.3.q": "עד כמה הדרכת הטיולים מדויקת?", "faq.3.a": "היא נערכת ונבדקת בקפידה, אך נותרת בגדר הנחיה כללית. תמיד אמתו ויזות, חיסונים, בטיחות מי ברז ומספרי חירום מול מקורות רשמיים לפני הנסיעה.", "faq.4.q": "האם אפשר לשנות את השפה?", "faq.4.a": "כן. השתמשו בבורר הדגלים במסך הפתיחה או בהעדפות. הממשק מוגדר כברירת מחדל לשפת הדפדפן שלכם, ונסוג לאנגלית במקומות שבהם אין תרגום זמין.", "faq.5.q": "האם אפשר לשנות את המטבע?", "faq.5.a": "כן. הגדירו אותו בהעדפות וכל נתוני העלות יומרו למטבע שבחרתם לפי תמונת מצב מתוארכת של שערי החליפין.", "faq.6.q": "כיצד אפשר לקרוא כמה שכבות בו-זמנית?", "faq.6.a": "הפעילו כמה שכבות; כל מדינה תציג אז תווית צבעונית קטנה אחת לכל שכבה פעילה, כך שתוכלו להשוות ביניהן מבלי לאבד את המפה שמתחת.", "faq.7.q": "האם הנתונים שלי פרטיים?", "faq.7.a": "כן. ההעדפות, סיכות הטיול ורשומות היומן שלכם נשמרות בדפדפן שלכם בלבד, ושפת ברירת המחדל שלכם נקבעת לפי הדפדפן ולא לפי כתובת ה-IP שלכם. הדבר היחיד שהדפדפן שולח הוא ספירה אנונימית של ביקורים לפי מדינה ולפי אזור (כתובת IP אינה נשמרת); אפשר לכבות אותה בהעדפות, תחת פרטיות.", "faq.8.q": "כיצד פותחים שוב את העזרה הזו?", "faq.8.a": "פתחו את ההעדפות ובחרו במדריך הכתוב, בשאלות הנפוצות או בהפעלה מחדש של הסיור המודרך, בכל עת שתרצו." },
 });
 
-// ── Country-guide entry point from province/county tooltips — i18n (11 langs) ──
+// ── Country-guide entry point from province/county tooltips: i18n (11 langs) ──
 // Same deep-merge pattern as the nav-i18n block above; runs last, additive only.
 (function (p) { Object.keys(p).forEach(function (l) { _I18N[l] = Object.assign(_I18N[l] || {}, p[l]); }); })({
   en: { 'tt.countryGuide': 'Open country guide' },
@@ -11321,4 +12115,126 @@ Object.assign(_I18N, {
   ja: { 'tt.countryGuide': '国別ガイドを開く' },
   ru: { 'tt.countryGuide': 'Открыть гид по стране' },
   he: { 'tt.countryGuide': 'פתח את מדריך המדינה' },
+});
+
+// ── Visitors layer (where visitors come from): interface strings in 11 languages ──
+// Same additive deep-merge pattern. English is the reference text; the other ten are first drafts
+// that a native reader should confirm. The privacy line is a plain-language description of how this
+// site handles the data, not legal text.
+(function (p) { Object.keys(p).forEach(function (l) { _I18N[l] = Object.assign(_I18N[l] || {}, p[l]); }); })({
+  en: { "layer.visitors": "Visitors", "visitors.visits": "Visits", "visitors.updated": "Updated", "visitors.shown": "Countries shown",
+    "visitors.size": "Pin size shows the number of visits.", "visitors.empty": "No visit data yet",
+    "visitors.loading": "Loading visit data…", "visitors.error": "Visit data could not be loaded",
+    "visitors.privacy": "Visits are counted by country and by state or province with a privacy-friendly analytics service. This site stores and shows no IP addresses, only totals by country and by state or province. Countries with fewer than 10 visits and states or provinces with fewer than 25 visits are hidden. Counts are rounded down to a multiple of 5. Browsers that send Do Not Track are not counted." },
+  es: { "layer.visitors": "Visitantes", "visitors.visits": "Visitas", "visitors.updated": "Actualizado", "visitors.shown": "Países mostrados",
+    "visitors.size": "El tamaño del marcador indica el número de visitas.", "visitors.empty": "Aún no hay datos de visitas",
+    "visitors.loading": "Cargando datos de visitas…", "visitors.error": "No se pudieron cargar los datos de visitas",
+    "visitors.privacy": "Las visitas se cuentan por país y por estado o provincia con un servicio de analítica respetuoso con la privacidad. Este sitio no guarda ni muestra direcciones IP, solo totales por país y por estado o provincia, y se ocultan los países con menos de 10 visitas y los estados o provincias con menos de 25 visitas. Las cifras se redondean hacia abajo a un múltiplo de 5. No se cuentan los navegadores que envían Do Not Track." },
+  fr: { "layer.visitors": "Visiteurs", "visitors.visits": "Visites", "visitors.updated": "Mis à jour", "visitors.shown": "Pays affichés",
+    "visitors.size": "La taille du repère indique le nombre de visites.", "visitors.empty": "Pas encore de données de visites",
+    "visitors.loading": "Chargement des données de visites…", "visitors.error": "Impossible de charger les données de visites",
+    "visitors.privacy": "Les visites sont comptées par pays et par État ou province avec un service d'analyse respectueux de la vie privée. Ce site ne conserve ni n'affiche aucune adresse IP, uniquement des totaux par pays et par État ou province, et les pays comptant moins de 10 visites ainsi que les États ou provinces comptant moins de 25 visites sont masqués. Les chiffres sont arrondis à la baisse au multiple de 5 inférieur. Les navigateurs qui envoient Do Not Track ne sont pas comptés." },
+  de: { "layer.visitors": "Besucher", "visitors.visits": "Besuche", "visitors.updated": "Aktualisiert", "visitors.shown": "Angezeigte Länder",
+    "visitors.size": "Die Größe der Markierung zeigt die Zahl der Besuche.", "visitors.empty": "Noch keine Besuchsdaten",
+    "visitors.loading": "Besuchsdaten werden geladen…", "visitors.error": "Besuchsdaten konnten nicht geladen werden",
+    "visitors.privacy": "Besuche werden pro Land und pro Bundesland oder Provinz mit einem datenschutzfreundlichen Analysedienst gezählt. Diese Website speichert und zeigt keine IP-Adressen, nur Summen pro Land und pro Bundesland oder Provinz. Länder mit weniger als 10 Besuchen und Bundesländer oder Provinzen mit weniger als 25 Besuchen werden ausgeblendet. Die Zahlen werden auf ein Vielfaches von 5 abgerundet. Browser, die Do Not Track senden, werden nicht gezählt." },
+  pt: { "layer.visitors": "Visitantes", "visitors.visits": "Visitas", "visitors.updated": "Atualizado", "visitors.shown": "Países exibidos",
+    "visitors.size": "O tamanho do marcador mostra o número de visitas.", "visitors.empty": "Ainda não há dados de visitas",
+    "visitors.loading": "Carregando dados de visitas…", "visitors.error": "Não foi possível carregar os dados de visitas",
+    "visitors.privacy": "As visitas são contadas por país e por estado ou província com um serviço de análise que respeita a privacidade. Este site não guarda nem mostra endereços IP, apenas totais por país e por estado ou província, e países com menos de 10 visitas e estados ou províncias com menos de 25 visitas ficam ocultos. Os números são arredondados para baixo, para um múltiplo de 5. Navegadores que enviam Do Not Track não são contados." },
+  ar: { "layer.visitors": "الزوار", "visitors.visits": "الزيارات", "visitors.updated": "آخر تحديث", "visitors.shown": "الدول المعروضة",
+    "visitors.size": "يدل حجم الدبوس على عدد الزيارات.", "visitors.empty": "لا توجد بيانات زيارات بعد",
+    "visitors.loading": "جارٍ تحميل بيانات الزيارات…", "visitors.error": "تعذّر تحميل بيانات الزيارات",
+    "visitors.privacy": "تُحتسب الزيارات حسب الدولة وحسب الولاية أو المقاطعة عبر خدمة تحليلات تراعي الخصوصية. لا يخزّن هذا الموقع عناوين IP ولا يعرضها، بل المجاميع حسب الدولة وحسب الولاية أو المقاطعة فقط، وتُخفى الدول التي لديها أقل من 10 زيارات والولايات أو المقاطعات التي لديها أقل من 25 زيارة. تُقرَّب الأعداد إلى الأسفل إلى أقرب مضاعف للعدد 5. لا تُحتسب المتصفحات التي ترسل إشارة Do Not Track." },
+  zh: { "layer.visitors": "访客", "visitors.visits": "访问次数", "visitors.updated": "更新于", "visitors.shown": "显示的国家数",
+    "visitors.size": "标记大小表示访问次数。", "visitors.empty": "暂无访问数据",
+    "visitors.loading": "正在加载访问数据…", "visitors.error": "无法加载访问数据",
+    "visitors.privacy": "访问按国家和按州或省统计，使用注重隐私的分析服务。本网站不存储也不显示 IP 地址，只显示各国和各州或省的总数，访问少于 10 次的国家和访问少于 25 次的州或省会被隐藏。数字会向下取整为 5 的倍数。发送 Do Not Track 的浏览器不会被统计。" },
+  hi: { "layer.visitors": "आगंतुक", "visitors.visits": "विज़िट", "visitors.updated": "अपडेट किया गया", "visitors.shown": "दिखाए गए देश",
+    "visitors.size": "पिन का आकार विज़िट की संख्या दर्शाता है।", "visitors.empty": "अभी तक कोई विज़िट डेटा नहीं",
+    "visitors.loading": "विज़िट डेटा लोड हो रहा है…", "visitors.error": "विज़िट डेटा लोड नहीं हो सका",
+    "visitors.privacy": "विज़िट देश और राज्य या प्रांत के अनुसार एक गोपनीयता-अनुकूल एनालिटिक्स सेवा से गिनी जाती हैं। यह साइट IP पते न संग्रहीत करती है न दिखाती है, केवल देशवार और राज्य या प्रांतवार कुल संख्या दिखाती है, और 10 से कम विज़िट वाले देश तथा 25 से कम विज़िट वाले राज्य या प्रांत छिपे रहते हैं। संख्याएँ 5 के निकटतम छोटे गुणज तक घटाई जाती हैं। Do Not Track भेजने वाले ब्राउज़र गिने नहीं जाते।" },
+  ja: { "layer.visitors": "訪問者", "visitors.visits": "訪問数", "visitors.updated": "更新", "visitors.shown": "表示国数",
+    "visitors.size": "ピンの大きさは訪問数を表します。", "visitors.empty": "訪問データはまだありません",
+    "visitors.loading": "訪問データを読み込み中…", "visitors.error": "訪問データを読み込めませんでした",
+    "visitors.privacy": "訪問はプライバシーに配慮した解析サービスで国別および州・省別に集計しています。このサイトは IP アドレスを保存も表示もせず、国ごと・州や省ごとの合計のみを示し、訪問が 10 件未満の国と 25 件未満の州・省は非表示です。件数は 5 の倍数に切り捨てて表示します。Do Not Track を送信するブラウザは集計されません。" },
+  ru: { "layer.visitors": "Посетители", "visitors.visits": "Визиты", "visitors.updated": "Обновлено", "visitors.shown": "Показано стран",
+    "visitors.size": "Размер метки показывает число визитов.", "visitors.empty": "Данных о визитах пока нет",
+    "visitors.loading": "Загрузка данных о визитах…", "visitors.error": "Не удалось загрузить данные о визитах",
+    "visitors.privacy": "Визиты считаются по странам и по штатам или провинциям с помощью сервиса аналитики, бережного к приватности. Сайт не хранит и не показывает IP-адреса, только итоги по странам и по штатам или провинциям, а страны менее чем с 10 визитами и штаты или провинции менее чем с 25 визитами скрыты. Числа округляются вниз до кратного 5. Браузеры с заголовком Do Not Track не учитываются." },
+  he: { "layer.visitors": "מבקרים", "visitors.visits": "ביקורים", "visitors.updated": "עודכן", "visitors.shown": "מדינות מוצגות",
+    "visitors.size": "גודל הסימון מציין את מספר הביקורים.", "visitors.empty": "עדיין אין נתוני ביקורים",
+    "visitors.loading": "טוען נתוני ביקורים…", "visitors.error": "לא ניתן היה לטעון את נתוני הביקורים",
+    "visitors.privacy": "ביקורים נספרים לפי מדינה ולפי אזור (מחוז או מדינה פדרלית) באמצעות שירות אנליטיקה ידידותי לפרטיות. אתר זה אינו שומר או מציג כתובות IP, אלא רק סכומים לפי מדינה ולפי אזור, ומדינות עם פחות מ-10 ביקורים ואזורים עם פחות מ-25 ביקורים מוסתרים. המספרים מעוגלים כלפי מטה למכפלה של 5. דפדפנים ששולחים Do Not Track אינם נספרים." },
+});
+
+// ── Visitors layer, region level (see NA_VISITORS_REGIONS): interface strings ──
+// Used only while the switch is true. Same additive deep-merge pattern; English is the reference
+// text and the other ten are first drafts that a native reader should confirm. {n} is replaced by
+// NA_VISITORS_REGION_FLOOR. The privacy texts that name region (visitors.privacy, prefs.privacyNote,
+// faq.7.a, and the fallback in index.html) are kept in step with what is collected; see
+// docs/visitors-layer.md, "Region level".
+(function (p) { Object.keys(p).forEach(function (l) { _I18N[l] = Object.assign(_I18N[l] || {}, p[l]); }); })({
+  en: { "visitors.region": "State or province", "visitors.regionKey": "Squares show states or provinces; circles show countries.",
+    "visitors.regionsShown": "Regions shown", "visitors.regionFloor": "Regions with fewer than {n} visits are hidden." },
+  es: { "visitors.region": "Estado o provincia", "visitors.regionKey": "Los cuadrados muestran estados o provincias; los círculos, países.",
+    "visitors.regionsShown": "Regiones mostradas", "visitors.regionFloor": "Se ocultan las regiones con menos de {n} visitas." },
+  fr: { "visitors.region": "État ou province", "visitors.regionKey": "Les carrés indiquent des États ou provinces ; les cercles indiquent des pays.",
+    "visitors.regionsShown": "Régions affichées", "visitors.regionFloor": "Les régions comptant moins de {n} visites sont masquées." },
+  de: { "visitors.region": "Bundesland oder Provinz", "visitors.regionKey": "Quadrate zeigen Bundesländer oder Provinzen, Kreise zeigen Länder.",
+    "visitors.regionsShown": "Angezeigte Regionen", "visitors.regionFloor": "Regionen mit weniger als {n} Besuchen werden ausgeblendet." },
+  pt: { "visitors.region": "Estado ou província", "visitors.regionKey": "Os quadrados mostram estados ou províncias; os círculos mostram países.",
+    "visitors.regionsShown": "Regiões exibidas", "visitors.regionFloor": "Regiões com menos de {n} visitas ficam ocultas." },
+  ar: { "visitors.region": "الولاية أو المقاطعة", "visitors.regionKey": "تدل المربعات على الولايات أو المقاطعات، وتدل الدوائر على الدول.",
+    "visitors.regionsShown": "المناطق المعروضة", "visitors.regionFloor": "تُخفى المناطق التي لديها أقل من {n} زيارة." },
+  zh: { "visitors.region": "州或省", "visitors.regionKey": "方形表示州或省，圆形表示国家。",
+    "visitors.regionsShown": "显示的地区数", "visitors.regionFloor": "访问少于 {n} 次的地区会被隐藏。" },
+  hi: { "visitors.region": "राज्य या प्रांत", "visitors.regionKey": "वर्ग राज्यों या प्रांतों को दर्शाते हैं; वृत्त देशों को दर्शाते हैं।",
+    "visitors.regionsShown": "दिखाए गए क्षेत्र", "visitors.regionFloor": "{n} से कम विज़िट वाले क्षेत्र छिपाए जाते हैं।" },
+  ja: { "visitors.region": "州または省", "visitors.regionKey": "四角は州・省、丸は国を表します。",
+    "visitors.regionsShown": "表示地域数", "visitors.regionFloor": "訪問が {n} 件未満の地域は非表示です。" },
+  ru: { "visitors.region": "Штат или провинция", "visitors.regionKey": "Квадраты показывают штаты или провинции, круги показывают страны.",
+    "visitors.regionsShown": "Показано регионов", "visitors.regionFloor": "Регионы менее чем с {n} визитами скрыты." },
+  he: { "visitors.region": "אזור (מחוז או מדינה פדרלית)", "visitors.regionKey": "ריבועים מציגים אזורים (מחוזות או מדינות פדרליות); עיגולים מציגים מדינות.",
+    "visitors.regionsShown": "אזורים מוצגים", "visitors.regionFloor": "אזורים עם פחות מ-{n} ביקורים מוסתרים." },
+});
+
+// ── Privacy notice and opt-out (Preferences, row "Privacy"): interface strings in 11 languages ──
+// Same additive deep-merge pattern. English is the reference text; the other ten are first drafts
+// that a native reader should confirm. The notice is a plain-language description of how this site
+// handles the visit count, not legal text. GoatCounter is a product name and stays as written.
+(function (p) { Object.keys(p).forEach(function (l) { _I18N[l] = Object.assign(_I18N[l] || {}, p[l]); }); })({
+  en: { "prefs.privacy": "Privacy", "prefs.optout": "Do not count my visits",
+    "prefs.optoutSignal": "Your browser already sends Do Not Track or Global Privacy Control, so your visits are not counted.",
+    "prefs.privacyNote": "This site counts visits by country and by state or province with GoatCounter, a privacy-friendly analytics service. No IP address is stored or shown. The counting script is hosted on this site. Browsers that send Do Not Track or Global Privacy Control are not counted. Countries with fewer than 10 visits and states or provinces with fewer than 25 visits are never shown, and counts are rounded down to a multiple of 5. You can switch counting off for your browser below; this covers the count by state or province as well." },
+  es: { "prefs.privacy": "Privacidad", "prefs.optout": "No contar mis visitas",
+    "prefs.optoutSignal": "Tu navegador ya envía Do Not Track o Global Privacy Control, así que tus visitas no se cuentan.",
+    "prefs.privacyNote": "Este sitio cuenta las visitas por país y por estado o provincia con GoatCounter, un servicio de analítica respetuoso con la privacidad. No se guarda ni se muestra ninguna dirección IP. El script de recuento se aloja en este mismo sitio. No se cuentan los navegadores que envían Do Not Track o Global Privacy Control. Nunca se muestran los países con menos de 10 visitas ni los estados o provincias con menos de 25 visitas, y las cifras se redondean hacia abajo a un múltiplo de 5. Abajo puedes desactivar el recuento en tu navegador; esto incluye el recuento por estado o provincia." },
+  fr: { "prefs.privacy": "Confidentialité", "prefs.optout": "Ne pas compter mes visites",
+    "prefs.optoutSignal": "Votre navigateur envoie déjà Do Not Track ou Global Privacy Control : vos visites ne sont donc pas comptées.",
+    "prefs.privacyNote": "Ce site compte les visites par pays et par État ou province avec GoatCounter, un service d'analyse respectueux de la vie privée. Aucune adresse IP n'est conservée ni affichée. Le script de comptage est hébergé sur ce site. Les navigateurs qui envoient Do Not Track ou Global Privacy Control ne sont pas comptés. Les pays comptant moins de 10 visites et les États ou provinces comptant moins de 25 visites ne sont jamais affichés, et les chiffres sont arrondis à la baisse au multiple de 5 inférieur. Vous pouvez désactiver le comptage pour votre navigateur ci-dessous ; cela inclut le comptage par État ou province." },
+  de: { "prefs.privacy": "Datenschutz", "prefs.optout": "Meine Besuche nicht zählen",
+    "prefs.optoutSignal": "Ihr Browser sendet bereits Do Not Track oder Global Privacy Control, daher werden Ihre Besuche nicht gezählt.",
+    "prefs.privacyNote": "Diese Website zählt Besuche pro Land und pro Bundesland oder Provinz mit GoatCounter, einem datenschutzfreundlichen Analysedienst. Es wird keine IP-Adresse gespeichert oder angezeigt. Das Zählskript wird auf dieser Website selbst gehostet. Browser, die Do Not Track oder Global Privacy Control senden, werden nicht gezählt. Länder mit weniger als 10 Besuchen und Bundesländer oder Provinzen mit weniger als 25 Besuchen werden nie angezeigt, und die Zahlen werden auf ein Vielfaches von 5 abgerundet. Unten können Sie die Zählung für Ihren Browser ausschalten; das schließt die Zählung pro Bundesland oder Provinz ein." },
+  pt: { "prefs.privacy": "Privacidade", "prefs.optout": "Não contar minhas visitas",
+    "prefs.optoutSignal": "Seu navegador já envia Do Not Track ou Global Privacy Control, portanto suas visitas não são contadas.",
+    "prefs.privacyNote": "Este site conta as visitas por país e por estado ou província com o GoatCounter, um serviço de análise que respeita a privacidade. Nenhum endereço IP é armazenado nem mostrado. O script de contagem é hospedado neste próprio site. Navegadores que enviam Do Not Track ou Global Privacy Control não são contados. Países com menos de 10 visitas e estados ou províncias com menos de 25 visitas nunca são mostrados, e os números são arredondados para baixo, para um múltiplo de 5. Abaixo você pode desativar a contagem no seu navegador; isso inclui a contagem por estado ou província." },
+  ar: { "prefs.privacy": "الخصوصية", "prefs.optout": "لا تحتسب زياراتي",
+    "prefs.optoutSignal": "يرسل متصفحك بالفعل إشارة Do Not Track أو Global Privacy Control، لذا لا تُحتسب زياراتك.",
+    "prefs.privacyNote": "يحسب هذا الموقع الزيارات حسب الدولة وحسب الولاية أو المقاطعة عبر GoatCounter، وهي خدمة تحليلات تراعي الخصوصية. لا يُخزَّن أي عنوان IP ولا يُعرض. يُستضاف سكربت العدّ على هذا الموقع نفسه. لا تُحتسب المتصفحات التي ترسل إشارة Do Not Track أو Global Privacy Control. لا تُعرض أبدًا الدول التي لديها أقل من 10 زيارات ولا الولايات أو المقاطعات التي لديها أقل من 25 زيارة، وتُقرَّب الأعداد إلى الأسفل إلى أقرب مضاعف للعدد 5. يمكنك إيقاف العدّ لمتصفحك أدناه، ويشمل ذلك العدّ حسب الولاية أو المقاطعة." },
+  zh: { "prefs.privacy": "隐私", "prefs.optout": "不统计我的访问",
+    "prefs.optoutSignal": "你的浏览器已发送 Do Not Track 或 Global Privacy Control，因此你的访问不会被统计。",
+    "prefs.privacyNote": "本网站使用 GoatCounter（一项注重隐私的分析服务）按国家和州或省统计访问。不会存储或显示任何 IP 地址。统计脚本托管在本网站上。发送 Do Not Track 或 Global Privacy Control 的浏览器不会被统计。访问少于 10 次的国家和访问少于 25 次的州或省永远不会显示，数字会向下取整为 5 的倍数。你可以在下方为你的浏览器关闭统计，其中也包括按州或省的统计。" },
+  hi: { "prefs.privacy": "गोपनीयता", "prefs.optout": "मेरी विज़िट न गिनें",
+    "prefs.optoutSignal": "आपका ब्राउज़र पहले से Do Not Track या Global Privacy Control भेज रहा है, इसलिए आपकी विज़िट नहीं गिनी जातीं।",
+    "prefs.privacyNote": "यह साइट GoatCounter, एक गोपनीयता-अनुकूल एनालिटिक्स सेवा, से देश और राज्य या प्रांत के अनुसार विज़िट गिनती है। कोई IP पता न संग्रहीत किया जाता है न दिखाया जाता है। गिनती वाली स्क्रिप्ट इसी साइट पर होस्ट की गई है। Do Not Track या Global Privacy Control भेजने वाले ब्राउज़र गिने नहीं जाते। 10 से कम विज़िट वाले देश और 25 से कम विज़िट वाले राज्य या प्रांत कभी नहीं दिखाए जाते, और संख्याएँ 5 के निकटतम छोटे गुणज तक घटाई जाती हैं। आप नीचे अपने ब्राउज़र के लिए गिनती बंद कर सकते हैं; इसमें राज्य या प्रांत की गिनती भी शामिल है।" },
+  ja: { "prefs.privacy": "プライバシー", "prefs.optout": "自分の訪問を集計しない",
+    "prefs.optoutSignal": "お使いのブラウザはすでに Do Not Track または Global Privacy Control を送信しているため、訪問は集計されません。",
+    "prefs.privacyNote": "このサイトは、プライバシーに配慮した解析サービス GoatCounter で、訪問を国別および州・省別に集計しています。IP アドレスは保存も表示もされません。集計用のスクリプトはこのサイト自身で配信しています。Do Not Track または Global Privacy Control を送信するブラウザは集計されません。訪問が 10 件未満の国と 25 件未満の州・省は表示されず、件数は 5 の倍数に切り捨てて表示します。下のスイッチで、お使いのブラウザでの集計（州・省別の集計を含む）を止められます。" },
+  ru: { "prefs.privacy": "Конфиденциальность", "prefs.optout": "Не учитывать мои визиты",
+    "prefs.optoutSignal": "Ваш браузер уже отправляет Do Not Track или Global Privacy Control, поэтому ваши визиты не учитываются.",
+    "prefs.privacyNote": "Этот сайт считает визиты по странам и по штатам или провинциям с помощью GoatCounter — сервиса аналитики, бережного к приватности. IP-адреса не хранятся и не показываются. Скрипт подсчёта размещён на самом сайте. Браузеры с сигналом Do Not Track или Global Privacy Control не учитываются. Страны менее чем с 10 визитами и штаты или провинции менее чем с 25 визитами никогда не показываются, а числа округляются вниз до кратного 5. Ниже можно отключить подсчёт для вашего браузера; это относится и к подсчёту по штатам или провинциям." },
+  he: { "prefs.privacy": "פרטיות", "prefs.optout": "אל תספרו את הביקורים שלי",
+    "prefs.optoutSignal": "הדפדפן שלכם כבר שולח Do Not Track או Global Privacy Control, ולכן הביקורים שלכם אינם נספרים.",
+    "prefs.privacyNote": "אתר זה סופר ביקורים לפי מדינה ולפי אזור (מחוז או מדינה פדרלית) באמצעות GoatCounter, שירות אנליטיקה ידידותי לפרטיות. כתובות IP אינן נשמרות או מוצגות. סקריפט הספירה מתארח באתר זה עצמו. דפדפנים ששולחים Do Not Track או Global Privacy Control אינם נספרים. מדינות עם פחות מ-10 ביקורים ואזורים עם פחות מ-25 ביקורים לעולם אינם מוצגים, והמספרים מעוגלים כלפי מטה למכפלה של 5. למטה אפשר לכבות את הספירה עבור הדפדפן שלכם, כולל הספירה לפי אזור." }
 });
