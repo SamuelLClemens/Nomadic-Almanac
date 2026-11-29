@@ -28,7 +28,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # What a visitor's browser does not load as the app. data/visitors.json is read on demand with a
 # revalidating request and refreshed weekly by a bot, so it reaches visitors without a new release.
-EXEMPT_PREFIXES = ("docs/", "scripts/", ".github/", ".claude/")
+EXEMPT_PREFIXES = ("docs/", "scripts/", ".github/", ".claude/", "reports/")
 EXEMPT_FILES = frozenset([
     "CNAME", "README.md", "VERIFICATION_PROGRESS.md", "serve.py", ".gitignore", "data/visitors.json",
 ])
