@@ -1,0 +1,99 @@
+# Nomadic Almanac: remaining-work plan
+
+Written 2026-11-30 from: `docs/HANDOFF.md`, `nomadic-almanac-master-build-prompt.md` (the 13-gate spec, June 2026), the archived project notes, and a grep inventory of `origin/main` at `05ab0d2`. The inventory counts keyword hits only; slice 1 replaces it with a verified gate matrix.
+
+## Where the project stands (facts)
+
+- Live at nomadicalmanac.com, static PWA on GitHub Pages, release 67 (`version.json`). Leaflet map with keyless Esri tiles (the spec assumes Mapbox GL; see decision D1).
+- `app.js` is 12,240 lines, `style.css` 3,137, `index.html` 1,200. The global rule is 1,500 lines per source file with a guard; this project predates it.
+- Built and shipped: layers `cost`, `elevation` (altitude data only), `english`, `health`, `nomad`, `safety`, `tipping`, `weather`; visa data and nationality selector; visitors layer (country level; region on, list blank); update delivery (version line, return-to-app update check, `/Nomadic-Almanac/` redirect); CSP without inline scripts; three CI workflows (`refresh-visitors`, `tile-check`, `update-delivery`).
+- Keyword hits suggest partial work on: trip planner/dossier (67 hits), compare (81), phrasebook (23), vaccines (28), malaria (29), advisories (7). Not verified that any of these meets its gate.
+- No hits at all for: hillshade, contours, hypsometric tint, ocean trenches, `ESTIMATED` labelling, data-age banner, a history/timeline layer (2 hits), barometer or animated compass loader.
+- No project `CLAUDE.md`, no `docs/PLAN.md` until this file. No open PRs. 46 worktrees and 37 remote branches exist.
+
+## Slices (in order)
+
+Each slice is one branch and one PR; the owner merges. Done criterion is what must be shown on the real screen (375 px and 1440 px) or in CI, not claimed.
+
+### S0 Foundation (in progress)
+- Project `CLAUDE.md` (at most 150 lines) and this plan. Browser check of the map on `main` at 375 and 1440.
+- Done when: both files merged; smoke result for `main` recorded in the PR. Measured 2026-11-30 on `origin/main` `05ab0d2`: `interact.py` 16 of 16 at 1440 and at 375, no uncaught JS errors, no sideways scroll.
+
+### S1 Gate matrix (read only)
+- For each spec gate 1 to 12, list the exact spec items, where each lives in code, and verdict: done, partial, missing. Include the data source actually used and whether it is dated.
+- Done when: `docs/GATES.md` lists every spec item with a verdict and a file:line, and the plan below is re-ordered by it.
+
+### S2 Guards and file shape
+- Add a file-size guard and a CI job that runs every guard even after one fails. Split `app.js` by feature into modules loaded lazily, starting with the layer it blocks next. No behaviour change.
+- Done when: guard green in CI; smoke suite 16 of 16 at 1440 and 375 before and after; no file over 1,500 lines or an explicit, dated allowlist entry with a split date.
+
+### S3 Release 67 phone follow-up (owner action first, see below)
+- Based on the owner's phone answers decide release 68: full-height layout as default or leave the 0 px strip.
+- Done when: owner confirms on a real iPhone that the bottom menu sits at the bottom edge and the version line reads the new release after a return from background.
+
+### S4 Gate 1 gaps
+- Extend the URL hash to `layer`, `country`, `panel`, `zoom`, `center`, `compare` if not complete. Loader polish (compass, progress, unroll) only if S1 says missing, and never at the cost of the 4.6 s slow-link LCP; reduced-motion respected.
+- Done when: a shared link restores layer, country and panel at 375 px; tokens block present in `style.css`.
+
+### S5 Gate 2 visa layer completion
+- Four tiers plus not-admitted, max stay, cost, processing time, "verified month year" badge, stale banner, passport rank widget, two-passport comparison.
+- Done when: choropleth recolours for 3 test nationalities; every shown row carries a source date; stale rule tested.
+
+### S6 Gate 4 tipping completion
+- Industry depth, service-charge status, quick reference card, currency tip calculator.
+- Done when: calculator correct for 5 hand-checked amounts; quick card readable at 375 px.
+
+### S7 Gate 3 cost completion
+- Budget-tier calculator, price reference table, home-city comparison (localStorage, guarded), local purchasing power, sample size and date.
+- Done when: switching tier changes the breakdown; empty and no-data states render.
+
+### S8 Gate 7 climate wheel and best month
+- 12-month wheel, month drives recolouring, best and worst month, alerts.
+- Done when: month 1 to 12 recolours the map; `#month=` round-trips.
+
+### S9 Gate 8 language and connectivity, Gate 9 health
+- Complete phrasebook (20 phrases, pronunciation), connectivity figures, plug types; vaccination required versus recommended, disease zones, altitude warning.
+- Done when: 20 sampled countries show each panel or an explicit "Data not available".
+
+### S10 Gate 6 safety with ethics mandate
+- Four tabs, mandatory Context tab, blue-to-amber scale, reliability flag, three advisories with dates. The spec gives the ethics veto to a role; the owner signs it.
+- Done when: no red-dominant palette; Context tab cannot be hidden; sign-off recorded in the PR.
+
+### S11 Gate 5 history layer
+- Largest content slice. Origin, 8 to 12 timeline entries, fast facts, cultural identity, honest complexity, per country. Staged: 20 countries first, then batches of 40.
+- Done when: first batch merged with three named sources per claim or labelled `ESTIMATED`.
+
+### S12 Gate 10 terrain
+- Hypsometric tint, 315 degree hillshade, combined, contours, point elevation, profile tool, peaks, trenches. 3D terrain needs a renderer change (D1).
+- Done when: modes toggle at 375 px with no frame drop on a mid phone (measured), and a keyless tile or DEM source is named with its licence.
+
+### S13 Gates 11 and 12 verification
+- Trip planner dossier and print view; comparison up to four countries with verdict row and shareable URL. Both appear partly built; S1 decides the work.
+- Done when: `#compare=TH,JP,VN&month=10&nat=US` restores the same view.
+
+### S14 Gate 13 sweep
+- The nine QA passes, contrast, colour-blind check, reduced motion, console clean, secrets scan, edge cases (disputed territories, Antarctica, ocean).
+- Done when: every checklist line has proof or a written reason.
+
+### Standing items (any time, small)
+- `scripts/test_visitors_changed.py` fails on `main` (1 of 38): the committed `data/visitors.json` carries region keys and the test does not pass `--allow-regions`. Measured 2026-11-30; no workflow runs this test, so CI is blind to it. Fix in S2 together with the run-every-guard job.
+- Dossier "Similar" row never renders (`_findSimilarCountries` reads `ISO_A2`, data has `ISO3166-1-Alpha-2`): found 2026-11-11, not fixed.
+- Region level shows no names until a US, RU or CN visit or a blank list proves otherwise; confirm the blank list and the first region row.
+- Old-address installs (`samuellclemens.github.io`) may not update; unconfirmed on a device.
+- `wip/lcp-tbt-experiment` stays parked (speed work stopped 2026-11-10).
+- Worktree and branch cleanup lists (46 worktrees, 37 remote branches) for the owner to approve before any deletion.
+- The AI assistant design (`docs/ai-chat-design.md`) has no code in `app.js` (no hits); decision D4.
+
+## Owner actions (not Claude's to do)
+1. Phone check, release 67: open the app, Settings, tap the last line, "Try the full-height screen", report what the bottom menu did.
+2. Confirm in GoatCounter that the Region country list is blank, and confirm with Omri Siri in writing before region names are shown.
+3. Review and sign the safety layer framing before S10 merges.
+4. Merge each PR on GitHub (the classifier blocks `gh pr merge`).
+5. Approve the worktree and branch deletion lists when presented.
+
+## Decisions (owner, 2026-11-30)
+- D1 Map library: keep Leaflet with keyless sources; 3D terrain deferred. DECIDED.
+- D2 Data sources: free and open sources only; unverifiable items labelled `ESTIMATED`. DECIDED.
+- D3 Order: the order above. DECIDED.
+- D4 AI assistant: stays design only. DECIDED.
+- D5 Safety ethics sign-off: the owner signs it personally before S10 merges. DECIDED.
