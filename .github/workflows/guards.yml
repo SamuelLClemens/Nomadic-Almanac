@@ -1,0 +1,38 @@
+# Guards: runs every test and check under scripts/ that needs no secrets and no network.
+#
+# Why: a guard that nobody runs is not a guard. On 2026-11-30 scripts/test_visitors_changed.py was red on
+# main and nothing noticed. This job runs all of them in one pass and fails at the end, so a single run
+# lists every problem. update-delivery.yml stays separate because it needs full history and the base ref.
+# Read-only token, no secrets, no request beyond fetching this repository.
+name: Guards
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  guards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run every guard and test
+        run: |
+          failed=0
+          for f in scripts/test_*.py scripts/check_file_sizes.py; do
+            echo "::group::$f"
+            if ! python3 -I "$f"; then
+              echo "::error::$f failed"
+              failed=1
+            fi
+            echo "::endgroup::"
+          done
+          exit "$failed"

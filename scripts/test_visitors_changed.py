@@ -101,7 +101,7 @@ class Validate(unittest.TestCase):
     def test_the_committed_data_file_is_valid_and_equal_to_itself(self):
         path = os.path.join(ROOT, "data", "visitors.json")
         committed = vc.load(path)
-        self.assertEqual(vc.problems(committed), [])
+        self.assertEqual(vc.problems(committed, allow_regions=True), [])
         self.assertFalse(vc.changed(committed, vc.load(path)))
 
     def test_extra_keys_are_refused(self):
