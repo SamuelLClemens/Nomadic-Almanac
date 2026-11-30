@@ -1,0 +1,77 @@
+# The Nomadic Almanac (project CLAUDE.md)
+
+Single source of truth for this repo. Global rules in `~/.claude/CLAUDE.md` also apply.
+Plan: `docs/PLAN.md`. Last session: `docs/HANDOFF.md`. Master spec (13 gates, June 2026):
+`nomadic-almanac-master-build-prompt.md` at the parent folder (untracked, not part of the repo).
+
+## What it is
+Static PWA, vanilla JS, no build step, served by GitHub Pages at https://nomadicalmanac.com
+(apex; `/Nomadic-Almanac/` is a redirect page kept on purpose). Leaflet map with keyless Esri
+tiles. Dark retro cartographic look is the brand: new features must match it.
+
+## Layout
+- `index.html`, `style.css`, `app.js` (12,240 lines, over the 1,500 limit, see Debt), `sw.js`
+- `data.js`, `data-detail.js`, `data-cities.js`, `data-admin2.js`: eager or post-boot tables
+- `na-boot.js`, `na-update.js`, `na-viewport.js`: boot, update check on return, iOS viewport
+- `data/*.json`: countries, admin1, admin2, `visitors.json` (generated, never edit by hand)
+- `lib/`: self-hosted Leaflet and GoatCounter `count.js` (SHA-256 pinned, see `docs/visitors-layer.md`)
+- `scripts/`: guards, tests, updaters. `.github/workflows/`: refresh-visitors, tile-check, update-delivery
+- `docs/`: `csp.md`, `update-delivery.md`, `visitors-layer.md`, `ai-chat-design.md` (design only)
+
+## Hard rules
+- Never commit to `main`. Branch, PR, the owner merges (the classifier blocks `gh pr merge`).
+- Every shipped file change needs a new release: `python3 scripts/bump_version.py`
+  (raises `version.json`, the `sw.js` cache and `na-update.js` together). CI guard: `check_update_delivery.py`.
+- CSP has no inline scripts. New external hosts need an entry in the CSP line in `index.html`
+  and in `docs/csp.md`; `scripts/test_csp_policy.py` checks both ways.
+- All storage goes through `NA_LS` / `NA_SS` (storage can throw). Never raw `localStorage`.
+- Relative `start_url` and `scope` in `manifest.json`.
+- No secrets, tokens or PII. Visitor data is country level, floor 10 (region floor 25).
+  No raw IPs. The GoatCounter key lives in the owner's Keychain, passed by pipe, never argv.
+- Updates never lose typed input; no automatic reload while a field has unsaved text.
+- No em dashes in text the owner reads.
+- Tiles: CARTO free tiles are dead (a fixed placeholder as HTTP 200). `scripts/check_tiles.py`
+  detects identical bytes at different places. Keep keyless sources only (owner decision D1/D2).
+- Data: free and open sources. A claim without three sources is labelled ESTIMATED with reasoning.
+- Safety layer: the owner signs the framing before it merges (decision D5). Never red-dominant.
+- Legal or consent questions go to Omer Hanegbi or Omri Siri, never answered here.
+
+## Verify (proof, not claims)
+- Real Chrome, not the Browser pane (it is always `document.hidden`). Headless Chrome over CDP
+  with the stdlib drivers in `~/Library/Caches/nomadic-audit/` (outside the repo, survives wipes).
+  They need the tool sandbox off and `--no-sandbox`.
+- Smoke suite: serve the folder (`python3 -m http.server PORT --bind 127.0.0.1`), then
+  `python3 ~/Library/Caches/nomadic-audit/interact.py http://127.0.0.1:PORT/ 1440|375 TAG`.
+  Expected 16 of 16 at both widths (measured on `05ab0d2`, 2026-11-30).
+- Live: `live_check.py nomadicalmanac.com RELEASE`. Layout with iPhone insets: `safe_area_check.py`.
+- Parse-check edited JS: `jsc -m FILE` (no Node here). A runtime `document` error is expected.
+- Guards and tests: `python3 -I scripts/test_*.py`, `python3 -I scripts/check_update_delivery.py`.
+  `test_visitors_changed.py` currently fails on main (see `docs/PLAN.md`, standing items).
+- The drivers do NOT block the GoatCounter hosts on a live URL: a run against production would
+  count a visit. Local runs are safe. Wrap live runs with `--host-resolver-rules`.
+- Timing: single TBT readings are noise (A/A sd about 0.55 s). Use 4+ interleaved runs, medians,
+  and a calibration loop. Do not quote a delta without the noise figure.
+- DevTools throttling is blind to the service worker; use server-side shaping for link tests.
+
+## Known facts worth keeping
+- Live figures (lab): 375 px LCP about 2.0 s, TBT 666 ms, slow link LCP 4.6 s. Speed work is
+  stopped (2026-11-10); reopen only on real user reports. `wip/lcp-tbt-experiment` is parked.
+- iOS Home Screen: `viewport-fit=cover` with `black-translucent`, so every fixed bar needs
+  `env(safe-area-inset-*)`. Desktop Chrome has no insets; test with
+  `Emulation.setSafeAreaInsetsOverride` (47/34).
+- GoatCounter Region has a "countries only" list; blank means all. Names need a visit from the
+  right country to appear; the updater ignores a row with an empty name.
+- GitHub Pages deploys can stall; only a new commit redeploys, a re-run of the same SHA fails.
+- The Write tool turns typed backslash-u escapes into raw characters.
+- `_findSimilarCountries` reads `ISO_A2` but data uses `ISO3166-1-Alpha-2` (dossier "Similar"
+  never renders; not fixed).
+
+## Debt (tracked in `docs/PLAN.md`)
+- `app.js` 12,240 lines and `style.css` 3,137: split by feature, lazy loaded (slice S2).
+- No CI job runs all guards; `test_visitors_changed.py` is red and unnoticed.
+- 46 worktrees and 37 remote branches: owner approves deletion lists before anything is removed.
+
+## Git
+- Stage named files only. Check `git branch --show-current` and `git status` before committing.
+- `git fetch` before any claim about merge or PR state. Delete branches after merge.
+- Branches touching `sw.js` cache, the CSP line or the same constants are stacked, not parallel.
