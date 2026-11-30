@@ -1,0 +1,1217 @@
+'use strict';
+
+// ─── Nationality Selector ─────────────────────────────────────────────────────
+function initNationalitySelector() {
+  const sel = document.getElementById('passport-select');
+  if (!sel) return;
+  if (typeof PASSPORT_NATIONALITIES === 'undefined') return;
+
+  Object.entries(PASSPORT_NATIONALITIES).forEach(([code, label]) => {
+    const opt = document.createElement('option');
+    opt.value = code;
+    opt.textContent = label;
+    sel.appendChild(opt);
+  });
+
+  sel.addEventListener('change', () => {
+    selectedNationality = sel.value || null;
+
+    // Auto-enable visa layer when a nationality is chosen
+    if (selectedNationality && !activeLayers.has('visa')) {
+      activeLayers.add('visa');
+      document.querySelectorAll('.lb[data-key="visa"]').forEach(b => b.classList.add('on'));
+    }
+
+    // Remove pulse ring once a selection is made
+    sel.classList.remove('needs-passport');
+
+    refresh();
+    updateURLState();
+    saveState();
+  });
+
+  // Restore persisted nationality selection
+  if (selectedNationality) {
+    sel.value = selectedNationality;
+  }
+
+  // Helper: add pulse ring if visa or strength layer is on but no nationality selected
+  function syncPassportState() {
+    if ((activeLayers.has('visa') || activeLayers.has('strength')) && !selectedNationality) {
+      sel.classList.add('needs-passport');
+    } else {
+      sel.classList.remove('needs-passport');
+    }
+  }
+
+  // Re-check whenever the visa or strength layer button is toggled.
+  // Listen on document because the visa button lives in #visa-btn-wrap (outside #layers)
+  // after initVisaPassportGroup() moves it at boot.
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('.lb');
+    if (btn && (btn.dataset.key === 'visa' || btn.dataset.key === 'strength')) setTimeout(syncPassportState, 10);
+  });
+}
+
+// ─── Holidays Tooltip Section ────────────────────────────────────────────────
+function buildHolidaysSection(iso2) {
+  if (typeof COUNTRY_HOLIDAYS === 'undefined') return '';
+  const countryHols = COUNTRY_HOLIDAYS[iso2];
+  if (!countryHols) return '';
+  // Show holidays for the active month(s)
+  const months = yearMode ? Object.keys(countryHols).map(Number) : [...selectedMonths];
+  const hols = [];
+  months.forEach(m => {
+    const list = countryHols[m];
+    if (list && list.length) {
+      if (months.length > 1) {
+        const mName = MONTHS_F[m];
+        list.forEach(h => hols.push(`<span style="color:rgba(201,168,76,0.6);font-size:7px">${mName}</span> ${h}`));
+      } else {
+        list.forEach(h => hols.push(h));
+      }
+    }
+  });
+  if (!hols.length) return '';
+  return `<div style="margin-top:6px;padding-top:7px;border-top:1px solid rgba(201,168,76,0.10)">
+    <div style="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:5px">🗓 PUBLIC HOLIDAYS: ${yearMode ? 'THIS YEAR' : MONTHS_F[activeMonth].toUpperCase()}</div>
+    ${hols.map(h => `<div style="font-size:8.5px;color:var(--sand);padding:2px 0;border-bottom:1px solid rgba(201,168,76,0.05)">${h}</div>`).join('')}
+  </div>`;
+}
+
+// ─── Timezone Tooltip Section ────────────────────────────────────────────────
+function buildTimezoneSection(iso2) {
+  if (typeof COUNTRY_TIMEZONES === 'undefined' || !COUNTRY_TIMEZONES[iso2]) return '';
+  const zones   = COUNTRY_TIMEZONES[iso2];
+  const primary = zones[0];
+  const others  = zones.slice(1);
+  return `<div style="margin-top:6px;padding-top:7px;border-top:1px solid rgba(201,168,76,0.10)">
+    <div style="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:4px">🕐 TIMEZONE</div>
+    <div style="font-size:9px;color:var(--sand);font-weight:600">${primary}</div>
+    ${others.length ? `<div style="font-size:7.5px;color:var(--dim);margin-top:3px;line-height:1.6">${others.join('<br>')}</div>` : ''}
+  </div>`;
+}
+
+// ─── Cost Details Tooltip Section ────────────────────────────────────────────
+// Appended to the country tooltip when the Cost layer is active.
+function buildCostDetailsSection(iso2) {
+  if (typeof COST_DETAILS === 'undefined' || !COST_DETAILS[iso2]) return '';
+  const d    = COST_DETAILS[iso2];
+  const curr = (typeof CURRENCY !== 'undefined' && CURRENCY[iso2]) ? CURRENCY[iso2] : '';
+
+  // Three daily-budget tiers derived from the per-item costs.
+  //  • Budget  : hostel + 3 street meals + local transport (backpacker)
+  //  • Mid-range: 3-star stay, restaurant meals, some taxis, a coffee and a drink
+  //  • Luxury   : 4–5-star stay, fine dining, private transport, drinks
+  const budgetDay = (d.hostel || 0) + (d.meal || 0) * 3 + (d.transport || 0);
+  const midDay    = Math.round((d.hostel || 0) * 2.6 + (d.meal || 0) * 2 * 3 + (d.transport || 0) * 1.6 + (d.coffee || 0) + (d.beer || 0));
+  const luxDay    = Math.round((d.hostel || 0) * 6 + (d.meal || 0) * 4 * 3 + (d.transport || 0) * 3 + (d.coffee || 0) * 2 + (d.beer || 0) * 3);
+
+  const tierCol = (label, val, rgb) =>
+    `<div style="flex:1;text-align:center;padding:4px 0;background:rgba(${rgb},0.07);border-radius:5px;border:1px solid rgba(${rgb},0.16)">
+        <div style="font-size:6.5px;color:rgba(${rgb},0.7);letter-spacing:0.6px;text-transform:uppercase">${_esc(label)}</div>
+        <div style="font-size:clamp(10px,3vw,12.5px);font-weight:700;color:rgb(${rgb});white-space:nowrap" title="~${_money(val)}/day">~${_moneyCompact(val)}</div>
+        <div style="font-size:6px;color:rgba(${rgb},0.5)">${_esc(_t('cost.perDay'))}</div>
+      </div>`;
+
+  // Compact always-visible summary card
+  const compactCard = `<div style="margin-top:8px;padding:8px 10px;background:rgba(201,168,76,0.05);border:1px solid rgba(201,168,76,0.14);border-radius:7px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+      <div style="font-size:6.5px;color:rgba(201,168,76,0.5);letter-spacing:1.6px;text-transform:uppercase">💰 ${_esc(_t('cost.dailyBudget'))}</div>
+      ${curr ? `<div style="font-size:7px;font-weight:700;color:var(--gold);background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.25);border-radius:3px;padding:1px 6px;letter-spacing:0.8px">${_esc(curr)}</div>` : ''}
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:6px">
+      ${tierCol(_t('cost.budget'), budgetDay, '74,222,128')}
+      ${tierCol(_t('cost.mid'), midDay, '251,191,36')}
+      ${tierCol(_t('cost.lux'), luxDay, '167,139,250')}
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:8px;color:var(--dim)">
+      <span title="Hostel/guesthouse per night">🛏 ${_money(d.hostel)}</span>
+      <span title="Street meal">🍜 ${_money(d.meal)}</span>
+      <span title="Local transport per day">🚇 ${_money(d.transport)}</span>
+      <span title="Coffee">☕ ${_money(d.coffee)}</span>
+      <span title="Local beer">${d.beer > 0 ? '🍺' : '🥤'} ${_money(d.beer)}</span>
+    </div>
+    ${d.note ? `<div style="margin-top:6px;font-size:7.5px;color:rgba(201,168,76,0.5);line-height:1.4;padding-top:5px;border-top:1px solid rgba(201,168,76,0.08)">${_esc(d.note)}</div>` : ''}
+  </div>`;
+
+  // Detailed breakdown only when cost layer is active
+  if (!activeLayers.has('cost')) return `<div style="padding-top:6px;border-top:1px solid rgba(201,168,76,0.10);margin-top:8px">${compactCard}</div>`;
+
+  const detailed = `
+    <div class="ttr"><div class="ttstrip" style="background:#6a8a5a"></div>
+      <div class="tti"><div class="ttln">ACCOMMODATION</div>
+        <div class="ttrat" style="color:#90c070">Hostel / budget guesthouse</div>
+        <div class="ttdesc">${_money(d.hostel)} per night</div></div></div>
+    <div class="ttr"><div class="ttstrip" style="background:#8a7a3a"></div>
+      <div class="tti"><div class="ttln">MEALS</div>
+        <div class="ttrat" style="color:#c8a860">Street food / local restaurant</div>
+        <div class="ttdesc">${_money(d.meal)} per meal</div></div></div>
+    <div class="ttr"><div class="ttstrip" style="background:#4a6a8a"></div>
+      <div class="tti"><div class="ttln">LOCAL TRANSPORT</div>
+        <div class="ttrat" style="color:#80a8c8">Bus / metro / tuk-tuk</div>
+        <div class="ttdesc">${_money(d.transport)} per day</div></div></div>
+    <div class="ttr"><div class="ttstrip" style="background:#6a5a8a"></div>
+      <div class="tti"><div class="ttln">DRINKS</div>
+        <div class="ttrat" style="color:#a090c8">Coffee ${_money(d.coffee)} &middot; ${d.beer > 0 ? 'Beer ' + _money(d.beer) : 'Alcohol limited'}</div>
+      </div></div>`;
+
+  return `<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(201,168,76,0.10)">
+    <div style="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:6px">COST OF LIVING${curr ? ' &middot; ' + _esc(curr) : ''}</div>
+    ${compactCard}${detailed}</div>`;
+}
+
+// ─── Health & Safety Section ─────────────────────────────────────────────────
+function buildHealthSection(iso2) {
+  if (!activeLayers.has('health') && !activeLayers.has('healthcare') &&
+      !activeLayers.has('tapwater') && !activeLayers.has('airquality') &&
+      !activeLayers.has('malaria')) return '';
+
+  const HC_COLORS = ['#43A047', '#7CB342', '#EF6C00', '#C62828'];
+  const MAL_COLORS = ['#43A047', '#FDD835', '#EF6C00', '#C62828'];
+
+  const hcRaw  = (typeof CD_HEALTHCARE !== 'undefined' && CD_HEALTHCARE[iso2] != null) ? CD_HEALTHCARE[iso2] : null;
+  const twRaw  = (typeof CD_TAPWATER   !== 'undefined' && CD_TAPWATER[iso2]   != null) ? CD_TAPWATER[iso2]   : null;
+  const aqRaw  = (typeof CD_AIRQUALITY !== 'undefined' && CD_AIRQUALITY[iso2]  != null) ? CD_AIRQUALITY[iso2]  : null;
+  const malRaw = (typeof CD_MALARIA    !== 'undefined' && CD_MALARIA[iso2]     != null) ? CD_MALARIA[iso2]     : null;
+
+  const hcLabels  = ['World-class', 'Good quality', 'Basic/variable', 'Limited'];
+  const twLabels  = ['Drinkable', 'Generally safe', 'Treat or buy bottled', 'Unsafe: bottled only'];
+  const aqLabels  = ['Good', 'Moderate', 'Unhealthy for sensitive', 'Very unhealthy'];
+  const malLabels = ['None', 'Low risk zone', 'Moderate risk', 'High risk'];
+
+  function metricRow(label, val, labels, colors) {
+    if (val === null) return '';
+    const idx = Math.min(3, Math.max(0, val));
+    const color = colors[idx];
+    const text = labels[idx];
+    return `<div style="display:flex;align-items:center;gap:6px;margin-bottom:5px">
+      <div style="width:8px;height:8px;border-radius:50%;background:${color};flex-shrink:0"></div>
+      <div style="font-size:7.5px;color:rgba(232,213,163,0.7);flex:1">${label}</div>
+      <div style="font-size:7.5px;font-weight:600;color:${color}">${_esc(text)}</div>
+    </div>`;
+  }
+
+  const rows = metricRow('Healthcare', hcRaw, hcLabels, HC_COLORS) +
+               metricRow('Tap Water',  twRaw, twLabels,  HC_COLORS) +
+               metricRow('Air Quality', aqRaw, aqLabels, HC_COLORS) +
+               metricRow('Malaria Risk', malRaw, malLabels, MAL_COLORS);
+
+  const malariaWarn = (malRaw != null && malRaw >= 2)
+    ? `<div style="margin-top:5px;padding:4px 6px;background:rgba(239,108,0,0.10);border:1px solid rgba(239,108,0,0.25);border-radius:4px;font-size:7px;color:#EF6C00;line-height:1.5">⚠ Antimalarial prophylaxis recommended: consult a doctor.</div>`
+    : '';
+
+  const waterWarn = (twRaw != null && twRaw >= 2)
+    ? `<div style="margin-top:5px;padding:4px 6px;background:rgba(56,189,248,0.07);border:1px solid rgba(56,189,248,0.20);border-radius:4px;font-size:7px;color:rgba(56,189,248,0.85);line-height:1.5">💧 Drink bottled or purified water only.</div>`
+    : '';
+
+  // ── Vaccine block ────────────────────────────────────────────────────────────
+  let vaccineBlock = '';
+  if (typeof VACCINE_DATA !== 'undefined' && VACCINE_DATA.BY_COUNTRY && VACCINE_DATA.BY_COUNTRY[iso2]) {
+    const vEntry = VACCINE_DATA.BY_COUNTRY[iso2];
+
+    const requiredList = (Array.isArray(vEntry.required) && vEntry.required.length > 0)
+      ? vEntry.required.map(v => `<span class="tt-vaccine-required" style="display:inline-block;padding:1px 5px;margin:1px 2px 1px 0;border-radius:3px;background:rgba(198,40,40,0.18);border:1px solid rgba(198,40,40,0.40);font-size:7px;color:#ef9a9a;font-weight:600">${_esc(v)}</span>`).join(' ')
+      : `<span class="tt-vaccine-required" style="display:inline-block;padding:1px 5px;border-radius:3px;background:rgba(67,160,71,0.12);border:1px solid rgba(67,160,71,0.30);font-size:7px;color:#a5d6a7">None required for entry</span>`;
+
+    const recommendedList = (Array.isArray(vEntry.recommended) && vEntry.recommended.length > 0)
+      ? `<div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:5px;flex-wrap:wrap">
+          <div style="font-size:7.5px;color:rgba(232,213,163,0.7);flex-shrink:0;padding-top:2px">Recommended</div>
+          <div style="flex:1">${vEntry.recommended.map(v => `<span class="tt-vaccine-recommended" style="display:inline-block;padding:1px 5px;margin:1px 2px 1px 0;border-radius:3px;background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.30);font-size:7px;color:#e8d5a3">${_esc(v)}</span>`).join(' ')}</div>
+        </div>`
+      : '';
+
+    vaccineBlock = `<div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(201,168,76,0.08)">
+      <div style="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;font-variant:small-caps;text-transform:uppercase;margin-bottom:6px">Vaccinations</div>
+      <div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:5px;flex-wrap:wrap">
+        <div style="font-size:7.5px;color:rgba(232,213,163,0.7);flex-shrink:0;padding-top:2px">Required</div>
+        <div style="flex:1">${requiredList}</div>
+      </div>
+      ${recommendedList}
+      <div style="margin-top:4px;font-size:7px;color:rgba(201,168,76,0.50);line-height:1.5">Consult a travel health clinic 4-6 weeks before departure.</div>
+    </div>`;
+  }
+
+  // ── Altitude warning block ───────────────────────────────────────────────────
+  let altitudeBlock = '';
+  if (typeof ALTITUDE_DATA !== 'undefined' && ALTITUDE_DATA[iso2] != null && ALTITUDE_DATA[iso2] >= 2500) {
+    const altM = ALTITUDE_DATA[iso2];
+    const diamoxLine = (altM >= 3500)
+      ? `<div style="margin-top:3px;font-size:7px;color:#ef9a9a;line-height:1.5">Consult a doctor about acetazolamide (Diamox) before travel.</div>`
+      : '';
+
+    altitudeBlock = `<div class="tt-altitude-warning" style="margin-top:7px;padding:5px 7px;background:rgba(198,40,40,0.09);border-left:3px solid #C62828;border-radius:0 4px 4px 0">
+      <div style="font-size:7.5px;font-weight:700;color:#ef9a9a;letter-spacing:0.8px;text-transform:uppercase">HIGH ALTITUDE: ${_esc(String(altM))}m above sea level</div>
+      <div style="margin-top:3px;font-size:7px;color:rgba(239,154,154,0.85);line-height:1.5">Risk of altitude sickness. Ascend gradually. Acclimatise before exertion.</div>
+      ${diamoxLine}
+    </div>`;
+  }
+
+  const advisory = `<div style="margin-top:6px;padding:4px 6px;background:rgba(201,168,76,0.06);border:1px solid rgba(201,168,76,0.15);border-radius:4px;font-size:7px;color:rgba(201,168,76,0.6);line-height:1.5">Always consult a travel health clinic 4–6 weeks before departure for current vaccination requirements.</div>`;
+
+  return `<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(201,168,76,0.10)">
+    <div style="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:6px">🏥 HEALTH &amp; SAFETY ESSENTIALS</div>
+    ${rows}${malariaWarn}${waterWarn}${advisory}${vaccineBlock}${altitudeBlock}
+  </div>`;
+}
+
+
+// ─── Language & Connectivity Section ─────────────────────────────────────────
+function buildLanguageSection(iso2) {
+  if (!activeLayers.has('english') && !activeLayers.has('nomad') && !activeLayers.has('internet')) return '';
+
+  const RC4 = ['#43A047', '#7CB342', '#EF6C00', '#C62828'];
+
+  // Retrieve raw rating values, clamped to 0-3
+  const engRaw   = (typeof CD_ENGLISH !== 'undefined' && CD_ENGLISH[iso2] != null)  ? Math.min(3, Math.max(0, CD_ENGLISH[iso2]))  : null;
+  const netRaw   = (typeof CD_INTERNET !== 'undefined' && CD_INTERNET[iso2] != null) ? Math.min(3, Math.max(0, CD_INTERNET[iso2])) : null;
+  const nomadRaw = (typeof CD_NOMAD !== 'undefined' && CD_NOMAD[iso2] != null)       ? Math.min(3, Math.max(0, CD_NOMAD[iso2]))    : null;
+
+  const engLabels   = ['Very High', 'High', 'Moderate', 'Low'];
+  const netLabels   = ['Excellent', 'Good', 'Fair', 'Poor'];
+  const nomadLabels = ['Excellent', 'Good', 'Fair', 'Challenging'];
+
+  function metricRow(label, val, labels) {
+    if (val === null) return '';
+    const color = RC4[val];
+    const text  = labels[val];
+    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(201,168,76,0.06)">
+      <span style="font-size:6.5px;color:rgba(232,213,163,0.5);letter-spacing:0.8px;text-transform:uppercase">${_esc(label)}</span>
+      <span style="display:flex;align-items:center;gap:4px">
+        <span style="width:6px;height:6px;border-radius:50%;background:${color};flex-shrink:0"></span>
+        <span style="font-size:8px;color:${color};font-weight:600">${_esc(text)}</span>
+      </span>
+    </div>`;
+  }
+
+  const rows = metricRow('English Proficiency', engRaw, engLabels)
+             + metricRow('Internet Quality', netRaw, netLabels)
+             + metricRow('Nomad Score', nomadRaw, nomadLabels);
+
+  // Practical notes
+  const notes = [];
+  if (engRaw === 0 || engRaw === 1) {
+    notes.push('English widely spoken');
+  } else if (engRaw === 3) {
+    notes.push('Limited English: carry a phrasebook or translation app');
+  }
+  if (nomadRaw === 0) {
+    notes.push('Top-rated digital nomad destination');
+  }
+  const currCode = (typeof CURRENCY !== 'undefined' && CURRENCY[iso2]) ? CURRENCY[iso2] : null;
+  if (currCode) {
+    notes.push('Local currency: ' + currCode);
+  }
+
+  const notesHtml = notes.length
+    ? `<div style="margin-top:5px;padding-top:5px;border-top:1px solid rgba(201,168,76,0.08)">${
+        notes.map(function(n) {
+          return `<div style="font-size:7.5px;color:rgba(232,213,163,0.55);line-height:1.5;padding:1px 0">• ${_esc(n)}</div>`;
+        }).join('')
+      }</div>`
+    : '';
+
+  // (The phrasebook now lives in its own always-on dossier section,
+  // buildPhrasebookSection(), powered by PHRASES_BY_LANG: see buildCountryTooltip.)
+
+  return `<div style="margin-top:8px;padding:8px 10px;background:rgba(201,168,76,0.04);border:1px solid rgba(201,168,76,0.10);border-radius:7px">
+    <div style="font-size:6.5px;color:rgba(201,168,76,0.6);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:6px;font-weight:700">&#x1F5E3; LANGUAGE &amp; CONNECTIVITY</div>
+    <div>${rows}</div>
+    ${notesHtml}
+  </div>`;
+}
+
+
+// ─── Climate Wheel Section ────────────────────────────────────────────────────
+function buildClimateWheelSection(iso2) {
+  if (typeof CD_CLIMATE === 'undefined' || !CD_CLIMATE[iso2]) return '';
+  const d = CD_CLIMATE[iso2];
+  if (!Array.isArray(d.temp) || !Array.isArray(d.rain) || d.temp.length < 12 || d.rain.length < 12) return '';
+
+  const temps = d.temp;
+  const rains = d.rain;
+  const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const MONTH_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  // activeMonth is 1-indexed (Jan=1); fall back to current real month
+  const activeMonth = (typeof window !== 'undefined' && window.activeMonth != null)
+    ? window.activeMonth
+    : (new Date().getMonth() + 1);
+  const curMon = activeMonth - 1; // convert to 0-indexed
+
+  // Temperature unit
+  const useFahrenheit = (typeof window !== 'undefined' && window._tempUnit === 'F');
+  function displayTemp(c) {
+    if (useFahrenheit) return Math.round(c * 9 / 5 + 32) + '&deg;F';
+    return c + '&deg;C';
+  }
+  function displayTempShort(c) {
+    if (useFahrenheit) return Math.round(c * 9 / 5 + 32) + '&deg;';
+    return c + '&deg;';
+  }
+
+  // Scale rain bars: max bar = 32px
+  const maxRain = Math.max(...rains, 1);
+  const BAR_MAX = 32;
+
+  // --- ENHANCE 1: Best / Shoulder / Avoid computation ---
+  // Percentile helpers
+  const sortedRain = rains.slice().sort((a, b) => a - b);
+  function percentileVal(arr, p) {
+    const idx = (p / 100) * (arr.length - 1);
+    const lo = Math.floor(idx);
+    const hi = Math.ceil(idx);
+    if (lo === hi) return arr[lo];
+    return arr[lo] + (arr[hi] - arr[lo]) * (idx - lo);
+  }
+  const rain35 = percentileVal(sortedRain, 35);
+  const rain50 = percentileVal(sortedRain, 50);
+
+  // Classify each month (use Celsius for classification regardless of display unit)
+  const classification = rains.map((r, i) => {
+    const t = temps[i];
+    if (r <= rain35 && t >= 18 && t <= 30) return 'best';
+    if (r <= rain50 && t >= 14 && t <= 33) return 'shoulder';
+    return 'avoid';
+  });
+
+  // --- ENHANCE 3: Dry season summary ---
+  const dryMonths = MONTH_SHORT.filter((_, i) => rains[i] < 30);
+  const seasonLine = dryMonths.length > 0
+    ? `DRY: ${dryMonths.join(' ')}`
+    : 'YEAR-ROUND RAIN';
+
+  // --- Build 12-column bar chart ---
+  let bars = '';
+  for (let i = 0; i < 12; i++) {
+    const h = Math.max(2, Math.round((rains[i] / maxRain) * BAR_MAX));
+    const isActive = (i === curMon);
+    const border = isActive
+      ? 'border:1px solid rgba(201,168,76,0.9);'
+      : 'border:1px solid transparent;';
+
+    // Temperature label colour
+    const tempColor = isActive
+      ? 'rgba(251,191,36,0.9)'
+      : 'rgba(232,213,163,0.35)';
+
+    // ENHANCE 2: NOW indicator: gold "v" above the active column
+    const nowIndicator = isActive
+      ? `<div style="font-size:7px;color:#c9a84c;text-align:center;line-height:1;margin-bottom:1px;font-weight:700">v</div>`
+      : `<div style="font-size:7px;line-height:1;margin-bottom:1px">&nbsp;</div>`;
+
+    const tempLabel = `<div style="font-size:6px;color:${tempColor};text-align:center;margin-bottom:1px">${displayTempShort(temps[i])}</div>`;
+
+    bars += `<div style="display:flex;flex-direction:column;align-items:center;width:14px">
+      ${nowIndicator}
+      ${tempLabel}
+      <div style="width:10px;height:${BAR_MAX}px;display:flex;align-items:flex-end;${border}border-radius:2px;box-sizing:border-box">
+        <div style="width:100%;height:${h}px;background:rgba(56,189,248,0.6);border-radius:1px"></div>
+      </div>
+      <div style="font-size:5.5px;color:rgba(232,213,163,${isActive ? '0.9' : '0.4'});text-align:center;margin-top:2px;letter-spacing:0.3px">${MONTHS[i]}</div>
+    </div>`;
+  }
+
+  // --- ENHANCE 1: Coloured month chips ---
+  const chipColors = { best: '#c9a84c', shoulder: '#7a8a5a', avoid: 'rgba(232,213,163,0.15)' };
+  const chipTextColors = { best: '#1a1710', shoulder: '#d4dcb8', avoid: 'rgba(232,213,163,0.35)' };
+
+  let bestChips = '', shoulderChips = '', avoidChips = '';
+  classification.forEach((cls, i) => {
+    const chip = `<span style="display:inline-block;background:${chipColors[cls]};color:${chipTextColors[cls]};border-radius:2px;padding:1px 3px;font-size:5.5px;letter-spacing:0.4px;margin:1px 1px">${MONTHS[i]}</span>`;
+    if (cls === 'best') bestChips += chip;
+    else if (cls === 'shoulder') shoulderChips += chip;
+    else avoidChips += chip;
+  });
+
+  const hasBest = bestChips.length > 0;
+  const hasShoulder = shoulderChips.length > 0;
+  const hasAvoid = avoidChips.length > 0;
+
+  const labelStyle = 'font-size:5.5px;color:rgba(201,168,76,0.5);letter-spacing:0.8px;text-transform:uppercase;margin-right:3px;min-width:46px;display:inline-block';
+
+  let chipsSection = `<div style="margin-top:6px;font-size:0;line-height:1.6">`;
+  if (hasBest) {
+    chipsSection += `<div style="display:flex;align-items:center;margin-bottom:2px"><span style="${labelStyle}">BEST</span>${bestChips}</div>`;
+  }
+  if (hasShoulder) {
+    chipsSection += `<div style="display:flex;align-items:center;margin-bottom:2px"><span style="${labelStyle}">SHOULDER</span>${shoulderChips}</div>`;
+  }
+  if (hasAvoid) {
+    chipsSection += `<div style="display:flex;align-items:center;margin-bottom:2px"><span style="${labelStyle}">AVOID</span>${avoidChips}</div>`;
+  }
+  chipsSection += `</div>`;
+
+  // --- ENHANCE 3: Season summary line ---
+  const seasonSummary = `<div style="margin-top:4px;font-size:6px;color:rgba(232,213,163,0.45);letter-spacing:0.8px">${seasonLine}</div>`;
+
+  return `<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(201,168,76,0.10)">
+    <div style="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:6px">CLIMATE &middot; RAINFALL ${_rainUnit} / TEMP ${useFahrenheit ? '&deg;F' : '&deg;C'}</div>
+    <div style="display:flex;gap:1px;align-items:flex-end">${bars}</div>
+    ${chipsSection}
+    ${seasonSummary}
+  </div>`;
+}
+
+
+// ─── Safety Section ──────────────────────────────────────────────────────────
+// ETHICS-SIGN-OFF: Mandatory context tab: framing reviewed. No red-dominant palette.
+function buildSafetySection(iso2) {
+  if (!activeLayers.has('safety')) return '';
+  const safetyVal   = (typeof CD_SAFETY !== 'undefined' && CD_SAFETY[iso2] != null)   ? CD_SAFETY[iso2]   : null;
+  const femaleVal   = (typeof CD_FEMALE_SAFETY !== 'undefined' && CD_FEMALE_SAFETY[iso2] != null) ? CD_FEMALE_SAFETY[iso2] : null;
+  const scamVal     = (typeof CD_SCAM !== 'undefined' && CD_SCAM[iso2] != null)        ? CD_SCAM[iso2]     : null;
+  if (safetyVal === null && femaleVal === null && scamVal === null) return '';
+
+  const safetyColors  = ['#43A047','#7CB342','#EF6C00','#C62828'];
+  const safetyLabels  = ['Very Safe','Generally Safe','Exercise Caution','High Risk'];
+  const femaleLabels  = ['Very Safe for Solo Women','Safe for Solo Women','Exercise Caution','High Caution Advised'];
+  const scamLabels    = ['Minimal Scam Risk','Low Scam Risk','Moderate Scam Risk','High Scam Risk'];
+
+  function _safeColor(v) { return safetyColors[Math.min(3, Math.max(0, v))]; }
+  function _safeLabel(arr, v) { return arr[Math.min(3, Math.max(0, v))] || ''; }
+
+  function _metricRow(label, v, labelArr) {
+    if (v === null) return '';
+    const c = _safeColor(v);
+    const lbl = _safeLabel(labelArr, v);
+    const pct = Math.round(((v + 1) / 4) * 100);
+    return `<div style="margin-bottom:5px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
+        <span style="font-size:7px;color:rgba(232,213,163,0.55);letter-spacing:0.8px;text-transform:uppercase">${_esc(label)}</span>
+        <span style="font-size:7.5px;color:${c};font-weight:700">${_esc(lbl)}</span>
+      </div>
+      <div style="height:3px;background:rgba(201,168,76,0.1);border-radius:2px">
+        <div style="height:3px;width:${pct}%;background:${c};border-radius:2px"></div>
+      </div>
+    </div>`;
+  }
+
+  const sv = safetyVal !== null ? Math.min(3, Math.max(0, safetyVal)) : null;
+  const chipColor = sv !== null ? _safeColor(sv) : '#7CB342';
+  const chipLabel = sv !== null ? _safeLabel(safetyLabels, sv) : 'Data Limited';
+
+  const noteHtml = (typeof SAFETY_NOTES !== 'undefined' && SAFETY_NOTES[iso2])
+    ? `<div style="margin-top:6px;padding-top:5px;border-top:1px solid rgba(201,168,76,0.08);font-size:7.5px;color:rgba(232,213,163,0.6);line-height:1.45;font-style:italic"><span style="color:rgba(201,168,76,0.5);font-style:normal">Local context: </span>${_esc(SAFETY_NOTES[iso2])}</div>`
+    : '';
+
+  // Data reliability badge: derived from CD_SAFETY index value
+  let reliabilityBadge = '';
+  if (typeof CD_SAFETY !== 'undefined' && CD_SAFETY[iso2] != null) {
+    const rv = CD_SAFETY[iso2];
+    if (rv <= 1) {
+      reliabilityBadge = `<span class="tt-safety-reliability high" style="font-size:7px;color:#43A047;background:rgba(67,160,71,0.10);border:1px solid rgba(67,160,71,0.25);border-radius:3px;padding:1px 5px;white-space:nowrap">Data: HIGH reliability</span>`;
+    } else if (rv === 2) {
+      reliabilityBadge = `<span class="tt-safety-reliability moderate" style="font-size:7px;color:#EF6C00;background:rgba(239,108,0,0.10);border:1px solid rgba(239,108,0,0.25);border-radius:3px;padding:1px 5px;white-space:nowrap">Data: MODERATE reliability</span>`;
+    } else {
+      reliabilityBadge = `<span class="tt-safety-reliability low" style="font-size:7px;color:rgba(232,213,163,0.65);background:rgba(201,168,76,0.07);border:1px solid rgba(201,168,76,0.18);border-radius:3px;padding:1px 5px;white-space:nowrap">Data: LOW: conflict/authoritarian context</span>`;
+    }
+  }
+
+  // Mandatory traveller advisory ethics context block
+  const ethicsHtml = `<div class="tt-safety-ethics" style="margin-top:8px;padding:8px 10px;background:rgba(14,11,6,0.6);border-left:3px solid #c9a84c;border-radius:0 3px 3px 0">
+    <div style="font-size:9px;color:rgba(201,168,76,0.75);letter-spacing:0.12em;text-transform:small-caps;font-variant:small-caps;margin-bottom:4px;font-weight:700">TRAVELLER ADVISORY</div>
+    <div style="font-size:7.5px;color:rgba(232,213,163,0.65);line-height:1.5;margin-bottom:5px">Index-based estimates only. Always check your government travel advisory before travel.</div>
+    <div style="font-size:7px;color:rgba(201,168,76,0.45);line-height:1.6">
+      travel.state.gov &nbsp;/&nbsp; gov.uk/foreign-travel-advice &nbsp;/&nbsp; smartraveller.gov.au
+    </div>
+    ${reliabilityBadge ? `<div style="margin-top:5px">${reliabilityBadge}</div>` : ''}
+  </div>`;
+
+  return `<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(201,168,76,0.10)">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+      <div style="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase">SAFETY INDEX</div>
+      <div style="font-size:7.5px;font-weight:700;color:${chipColor};background:rgba(0,0,0,0.25);border:1px solid ${chipColor}44;border-radius:3px;padding:2px 6px">${_esc(chipLabel)}</div>
+    </div>
+    <div style="font-size:7px;color:rgba(232,213,163,0.38);line-height:1.4;margin-bottom:7px;font-style:italic">Index-based estimate only. Conditions change rapidly: check your government's current travel advisory before departure.</div>
+    ${_metricRow('Overall Safety', safetyVal, safetyLabels)}
+    ${_metricRow('Female Solo Safety', femaleVal, femaleLabels)}
+    ${_metricRow('Scam Risk', scamVal, scamLabels)}
+    ${noteHtml}
+    ${ethicsHtml}
+  </div>`;
+}
+
+
+// ─── Travel Journal Section ───────────────────────────────────────────────────
+function buildJournalSection(iso2) {
+  const note = _getNote(iso2);
+  const noteHtml = note
+    ? '<div style="font-size:8.5px;color:var(--sand);line-height:1.5;white-space:pre-wrap;padding:5px 7px;background:rgba(201,168,76,0.04);border-radius:4px;border:1px solid rgba(201,168,76,0.10)">' + _esc(note) + '</div>'
+    : '<div style="font-size:7.5px;color:rgba(201,168,76,0.3);font-style:italic">No notes yet.</div>';
+  const btnLabel = note ? 'Edit' : '+ Add Note';
+  return '<div>' +
+    '<div style="display:flex;align-items:center;justify-content:flex-end;margin-bottom:5px">' +
+    '<button id="jbtn-' + iso2 + '" data-na-act="journalOpen" data-na-arg="' + _esc(iso2) + '" style="font-size:7px;color:var(--gold);background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.2);border-radius:3px;padding:2px 7px;cursor:pointer;font-family:var(--fm)">' + btnLabel + '</button>' +
+    '</div>' +
+    '<div id="jnote-' + iso2 + '">' + noteHtml + '</div>' +
+    '<div id="jed-' + iso2 + '" style="display:none;margin-top:5px">' +
+    '<textarea id="jta-' + iso2 + '" maxlength="2000" placeholder="Your thoughts, tips, memories..." style="width:100%;min-height:70px;background:rgba(14,11,6,0.85);border:1px solid rgba(201,168,76,0.25);border-radius:5px;color:var(--sand);font-family:var(--fm);font-size:8.5px;padding:6px 8px;resize:vertical;outline:none;box-sizing:border-box">' + _esc(note) + '</textarea>' +
+    '<div style="display:flex;gap:5px;margin-top:4px">' +
+    '<button data-na-act="journalSave" data-na-arg="' + _esc(iso2) + '" style="flex:1;padding:4px;font-family:var(--fm);font-size:8px;background:rgba(201,168,76,0.12);border:1px solid var(--b2);border-radius:4px;color:var(--gold);cursor:pointer">Save</button>' +
+    '<button data-na-act="journalCancel" data-na-arg="' + _esc(iso2) + '" style="padding:4px 8px;font-family:var(--fm);font-size:8px;background:none;border:1px solid rgba(201,168,76,0.15);border-radius:4px;color:var(--dim);cursor:pointer">Cancel</button>' +
+    '</div></div></div>';
+}
+function _openJournalEditor(iso2) {
+  const ed = document.getElementById('jed-' + iso2);
+  const btn = document.getElementById('jbtn-' + iso2);
+  if (ed) { ed.style.display = 'block'; var ta = document.getElementById('jta-' + iso2); if (ta) { ta.focus(); ta.selectionStart = ta.value.length; } }
+  if (btn) btn.style.display = 'none';
+}
+function _closeJournalEditor(iso2) {
+  var ed = document.getElementById('jed-' + iso2);
+  var btn = document.getElementById('jbtn-' + iso2);
+  if (ed) ed.style.display = 'none';
+  if (btn) btn.style.display = '';
+}
+function _saveJournalEntry(iso2) {
+  var ta = document.getElementById('jta-' + iso2);
+  if (!ta) return;
+  _saveNote(iso2, ta.value);
+  _closeJournalEditor(iso2);
+  var note = _getNote(iso2);
+  var noteEl = document.getElementById('jnote-' + iso2);
+  if (noteEl) noteEl.innerHTML = note
+    ? '<div style="font-size:8.5px;color:var(--sand);line-height:1.5;white-space:pre-wrap;padding:5px 7px;background:rgba(201,168,76,0.04);border-radius:4px;border:1px solid rgba(201,168,76,0.10)">' + _esc(note) + '</div>'
+    : '<div style="font-size:7.5px;color:rgba(201,168,76,0.3);font-style:italic">No notes yet.</div>';
+  var btn = document.getElementById('jbtn-' + iso2);
+  if (btn) btn.textContent = note ? 'Edit' : '+ Add Note';
+}
+
+
+// ─── URL Deep Linking ─────────────────────────────────────────────────────────
+let _applyingHash = false;   // re-entrancy guard: suppresses updateURLState while restoring
+let _pendingView  = null;    // {zoom, center:[lat,lng]} stashed when map is not yet ready
+
+function initURLState() {
+  // Read initial state from URL hash e.g. #month=6&layer=weather,cost&nat=US&zoom=4&center=48.8,2.3
+  // Suppress updateURLState() side-effects (setMonth calls it) while restoring, so the
+  // incoming hash is not clobbered before every param is read. Save/restore the prior
+  // guard value so the hashchange path (which sets it true) is not cleared early.
+  const _prevGuard = _applyingHash;
+  _applyingHash = true;
+  try {
+    const params = new URLSearchParams(window.location.hash.slice(1));
+    const m = parseInt(params.get('month'));
+    if (!isNaN(m) && m >= 0 && m <= 11) setMonth(m);
+    // Multi-layer: comma-separated; a single bare slug stays backward compatible.
+    const lyr = params.get('layer');
+    if (lyr && typeof LAYERS !== 'undefined') {
+      // 'visitors' is a pin overlay with its own flag, never a member of activeLayers.
+      const wanted = lyr.split(',').filter(k => k in LAYERS && k !== 'visitors');
+      if (wanted.length) { activeLayers.clear(); wanted.forEach(k => activeLayers.add(k)); }
+    }
+    // Like the layers above: the hash only decides when it mentions them, so an unrelated hash edit
+    // (a month link, say) leaves the pin overlay as it is.
+    if (params.has('visitors') || lyr) {
+      _naVisitors.active = params.get('visitors') === '1' || (!!lyr && lyr.split(',').indexOf('visitors') >= 0);
+    }
+    // Map view: apply now if the map exists (hashchange path), else stash for boot.
+    const z = parseFloat(params.get('zoom'));
+    const c = (params.get('center') || '').split(',').map(Number);
+    if (!isNaN(z) && c.length === 2 && c.every(n => !isNaN(n))) {
+      if (map) map.setView([c[0], c[1]], z); else _pendingView = { zoom: z, center: [c[0], c[1]] };
+    }
+    const nat = params.get('nat');
+    if (nat) {
+      selectedNationality = nat;
+      // The select element is populated later by initNationalitySelector();
+      // it reads selectedNationality on init and sets sel.value accordingly.
+    }
+    const pinsParam = params.get('pins');
+    if (pinsParam) {
+      try {
+        const pinsRaw = JSON.parse(decodeURIComponent(pinsParam));
+        if (Array.isArray(pinsRaw)) {
+          pinsRaw.forEach(function(p, i) {
+            if (Array.isArray(p) && typeof p[0] === 'number' && typeof p[1] === 'number') {
+              _tripPins.push({ id: 'tp_url' + i, lat: p[0], lng: p[1], name: (typeof p[2] === 'string' ? p[2] : 'Pin ' + (i+1)).slice(0,120) });
+            }
+          });
+        }
+      } catch(_e) {}
+    }
+    const compareParam = params.get('compare');
+    if (compareParam) {
+      const codes = compareParam.split(',').map(s => s.trim().toUpperCase()).filter(s => s.length === 2);
+      if (codes.length >= 2) {
+        pinnedCountries = codes.slice(0, 4);
+        // renderComparePanel() will be called after refresh()
+      }
+    }
+  } finally {
+    _applyingHash = _prevGuard;
+  }
+}
+
+function updateURLState() {
+  if (_applyingHash) return;   // do not rewrite the hash while restoring from it
+  const layers = [...activeLayers];
+  let hash = 'month=' + activeMonth;
+  if (layers.length) hash += '&layer=' + layers.join(',');   // all active layers, not just the first
+  if (_naVisitors.active) hash += '&visitors=1';
+  if (selectedNationality) hash += '&nat=' + selectedNationality;
+  if (map) {
+    const ctr = map.getCenter();
+    hash += '&zoom=' + map.getZoom();
+    hash += '&center=' + ctr.lat.toFixed(3) + ',' + ctr.lng.toFixed(3);
+  }
+  if (typeof _tripPins !== 'undefined' && _tripPins.length > 0) {
+    const encoded = _tripPins.map(function(p) { return [Math.round(p.lat*1000)/1000, Math.round(p.lng*1000)/1000, p.name.slice(0,40)]; });
+    hash += '&pins=' + encodeURIComponent(JSON.stringify(encoded));
+  }
+  if (typeof pinnedCountries !== 'undefined' && pinnedCountries.length >= 2) {
+    hash += '&compare=' + pinnedCountries.join(',');
+  }
+  history.replaceState(null, '', '#' + hash);
+}
+
+// Restore state on browser back/forward or manual hash edits. replaceState does
+// not fire this event, so updateURLState() cannot trigger a loop; the guard is belt-and-braces.
+window.addEventListener('hashchange', function() {
+  _applyingHash = true;
+  try { initURLState(); if (typeof refresh === 'function') refresh(); }
+  finally { _applyingHash = false; }
+});
+
+// ─── Country Search ───────────────────────────────────────────────────────────
+// Country name → ISO-2 lookup for search
+const COUNTRY_NAMES = {
+  AE:'UAE / Dubai', AR:'Argentina', AU:'Australia', BR:'Brazil',
+  CA:'Canada', CN:'China', CO:'Colombia',
+  DE:'Germany', EG:'Egypt', ES:'Spain', FR:'France', GB:'United Kingdom',
+  GR:'Greece', ID:'Indonesia', IN:'India', IT:'Italy', JP:'Japan', KR:'South Korea',
+  MA:'Morocco', MX:'Mexico', NG:'Nigeria', NZ:'New Zealand', PE:'Peru', PH:'Philippines',
+  PK:'Pakistan', PT:'Portugal', RU:'Russia', SG:'Singapore', TH:'Thailand', TR:'Turkey',
+  US:'United States', VN:'Vietnam', ZA:'South Africa',
+  MY:'Malaysia', KH:'Cambodia', LA:'Laos', MM:'Myanmar', LK:'Sri Lanka',
+  NP:'Nepal', KE:'Kenya', TZ:'Tanzania', GH:'Ghana', CL:'Chile',
+  EC:'Ecuador', CU:'Cuba', CZ:'Czech Republic', PL:'Poland', HU:'Hungary',
+};
+// Approximate centres for fly-to
+const COUNTRY_CENTERS = {
+  AE:[24,54], AR:[-38,-65], AU:[-25,134], BR:[-10,-53], CA:[60,-96], CN:[35,105], CO:[4,-74],
+  DE:[51,10], EG:[27,30], ES:[40,-4], FR:[46,2], GB:[54,-2],
+  GR:[39,22], ID:[-5,120], IN:[21,79], IT:[43,12], JP:[37,138], KR:[37,128],
+  MA:[32,-5], MX:[24,-102], NG:[9,8], NZ:[-41,174], PE:[-10,-76], PH:[13,122],
+  PK:[30,70], PT:[39,-8], RU:[62,99], SG:[1.3,104], TH:[15,101], TR:[39,35],
+  US:[38,-97], VN:[16,108], ZA:[-29,25],
+  MY:[4,108], KH:[13,105], LA:[18,103], MM:[17,96], LK:[8,81], NP:[28,84],
+  KE:[-1,38], TZ:[-6,35], GH:[8,-2], CL:[-35,-71], EC:[-2,-78], CU:[22,-80],
+  CZ:[50,16], PL:[52,20], HU:[47,19],
+  // Mediterranean
+  CY:[35,33], MT:[35.9,14.5],
+  // Middle East
+  IL:[31.5,35], JO:[31,36], LB:[33.9,35.5], SA:[24,45], KW:[29,48],
+  QA:[25.3,51], BH:[26,50.5], OM:[22,57], IR:[32,53], IQ:[33,44], SY:[35,38],
+  YE:[15,48],
+  // North Africa
+  DZ:[28,2], LY:[27,17],
+  // More Europe
+  NL:[52.4,5.3], BE:[50.5,4.5], AT:[47.5,14], CH:[47,8.3], SE:[60,15],
+  NO:[64,14], DK:[56,10], FI:[64,26], IE:[53,-8], IS:[65,-18],
+  RO:[46,25], BG:[43,25], HR:[45,16], SI:[46,15], SK:[48.7,19], RS:[44,21],
+  AL:[41,20], ME:[42.9,19.5], BA:[44,17.4], MK:[41.6,21.7],
+  // East Europe/Caucasus
+  EE:[58.6,25], LV:[57,25], LT:[56,24], UA:[49,32], GE:[42,43.5],
+  AM:[40,45], AZ:[40.5,47.5],
+  // SE Asia
+  BN:[4.5,114.7], TW:[23.7,121], HK:[22.4,114], MO:[22.2,113],
+};
+
+// ─── Discovery Features ───────────────────────────────────────────────────────
+
+function showToast(msg) {
+  var t = document.getElementById('_toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = '_toast';
+    // role=status + aria-live so the toast is announced to screen readers; this
+    // is the spoken half of the layer-toggle feedback.
+    t.setAttribute('role', 'status');
+    t.setAttribute('aria-live', 'polite');
+    t.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:rgba(14,11,6,0.95);color:var(--sand);border:1px solid rgba(201,168,76,0.4);padding:8px 16px;border-radius:20px;font-size:11px;z-index:9999;pointer-events:none;transition:opacity 0.4s';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = '1';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(function(){t.style.opacity='0';}, 3200);
+}
+
+// Visible + spoken feedback when a layer is switched on or off, so the change is
+// never silent (a UX-audit gap). Safe to call before showToast is defined at
+// boot: it guards on the function's existence.
+function _announceLayerToggle(key) {
+  if (!key || typeof LAYERS === 'undefined' || !LAYERS[key]) return;
+  var on = (typeof activeLayers !== 'undefined') && _naLayerOn(key);
+  var emoji = LAYERS[key].emoji || '';
+  var name = (typeof _layerName === 'function') ? _layerName(key) : key;
+  if (typeof showToast === 'function') {
+    showToast((emoji ? emoji + ' ' : '') + name + ': ' + (on ? 'layer on' : 'layer off'));
+  }
+}
+
+function _surpriseMe() {
+  if (!_geoData || !_geoData.features) { alert('Map data not loaded yet.'); return; }
+  var geoLayers = Array.from(activeLayers).filter(function(k){ return GEOGRAPHIC_LAYERS.has(k); });
+  if (geoLayers.length === 0) geoLayers = ['safety','cost','weather'];
+  var prev = new Set(activeLayers);
+  var candidates = [];
+  _geoData.features.forEach(function(f) {
+    var iso2 = f.properties && (f.properties.ISO_A2 || f.properties.iso_a2 || f.properties.ISO2);
+    if (!iso2 || iso2 === '-99') return;
+    var totalScore = 0;
+    geoLayers.forEach(function(lk) {
+      activeLayers.clear(); activeLayers.add(lk);
+      var r = getCountryRating(iso2);
+      if (r != null) totalScore += r;
+    });
+    activeLayers.clear(); prev.forEach(function(k){activeLayers.add(k);});
+    if (totalScore <= geoLayers.length) candidates.push({iso2:iso2, score:totalScore});
+  });
+  if (candidates.length === 0) { alert('No great matches found: try fewer layers active.'); return; }
+  candidates.sort(function(a,b){return a.score-b.score;});
+  var top = candidates.slice(0, Math.max(5, Math.floor(candidates.length * 0.2)));
+  var pick = top[Math.floor(Math.random() * top.length)];
+  var center = (typeof COUNTRY_CENTERS !== 'undefined' && COUNTRY_CENTERS[pick.iso2]);
+  if (center) {
+    map.flyTo(center, 5, {duration:1.5});
+  }
+  var name = (typeof countryNames !== 'undefined' && countryNames[pick.iso2]) || pick.iso2;
+  var flag = typeof _countryFlag === 'function' ? _countryFlag(pick.iso2) : '';
+  setTimeout(function() {
+    showToast(flag + ' Surprise: ' + name + '! Score: ' + pick.score + '/' + geoLayers.length);
+  }, 800);
+}
+
+function _findSimilarCountries(iso2) {
+  var keys = ['safety','cost','weather','internet','english','healthcare','tapwater','airquality','scam'];
+  var prev = new Set(activeLayers);
+  function getProfile(code) {
+    return keys.map(function(lk) {
+      activeLayers.clear(); activeLayers.add(lk);
+      var r = getCountryRating(code);
+      activeLayers.clear(); prev.forEach(function(k){activeLayers.add(k);});
+      return r != null ? r : 1.5;
+    });
+  }
+  var target = getProfile(iso2);
+  var results = [];
+  if (!_geoData) return [];
+  _geoData.features.forEach(function(f) {
+    var code = f.properties && (f.properties.ISO_A2 || f.properties.iso_a2 || f.properties.ISO2);
+    if (!code || code === '-99' || code === iso2) return;
+    var prof = getProfile(code);
+    var dist = Math.sqrt(target.reduce(function(sum,v,i){return sum+Math.pow(v-prof[i],2);},0));
+    results.push({iso2:code, dist:dist});
+  });
+  results.sort(function(a,b){return a.dist-b.dist;});
+  return results.slice(0,5);
+}
+
+function initSearch() {
+  const input  = document.getElementById('country-search');
+  const list   = document.getElementById('search-results');
+  if (!input || !list) return;
+
+  input.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    list.innerHTML = '';
+    if (q.length < 1) { list.style.display = 'none'; return; }
+    const matches = Object.entries(COUNTRY_NAMES)
+      .filter(([iso, name]) => name.toLowerCase().startsWith(q) || iso.toLowerCase() === q)
+      .slice(0, 8);
+    if (!matches.length) { _searchNominatim(q, list); return; }
+    matches.forEach(([iso, name]) => {
+      const item = document.createElement('div');
+      item.className = 'sr-item';
+      item.textContent = name;
+      item.addEventListener('mouseenter', () => highlightCountry(iso));
+      item.addEventListener('mouseleave', () => unhighlightCountry(iso));
+      item.addEventListener('click', () => {
+        unhighlightCountry(iso);
+        input.value = '';
+        list.style.display = 'none';
+        const c = COUNTRY_CENTERS[iso];
+        if (c && map) map.flyTo(c, 5, { duration: 1.2 });
+      });
+      list.appendChild(item);
+    });
+    list.style.display = 'block';
+  });
+
+  document.addEventListener('click', e => {
+    if (!input.contains(e.target) && !list.contains(e.target)) {
+      list.style.display = 'none';
+    }
+  });
+
+  // ── Surprise Me button ──────────────────────────────────────────────────────
+  var wrap = input.closest('#search-wrap') || input.parentNode;
+  if (wrap && !document.getElementById('btn-surprise')) {
+    var surpriseBtn = document.createElement('button');
+    surpriseBtn.id = 'btn-surprise';
+    surpriseBtn.title = 'Surprise Me: find a great match!';
+    surpriseBtn.textContent = '🎲';
+    surpriseBtn.style.cssText = 'background:rgba(14,11,6,0.85);border:1px solid var(--gold);color:var(--gold);border-radius:6px;padding:3px 7px;font-size:13px;cursor:pointer;margin-left:4px;vertical-align:middle;line-height:1;flex-shrink:0';
+    surpriseBtn.addEventListener('click', _surpriseMe);
+    wrap.appendChild(surpriseBtn);
+  }
+
+  // ── Best For X button ───────────────────────────────────────────────────────
+  if (wrap && !document.getElementById('btn-best-for-x')) {
+    var bfxBtn = document.createElement('button');
+    bfxBtn.id = 'btn-best-for-x';
+    bfxBtn.title = 'Best Countries For…';
+    bfxBtn.textContent = '🎯';
+    bfxBtn.style.cssText = 'background:rgba(14,11,6,0.85);border:1px solid var(--gold);color:var(--gold);border-radius:6px;padding:3px 7px;font-size:13px;cursor:pointer;margin-left:4px;vertical-align:middle;line-height:1;flex-shrink:0';
+    bfxBtn.addEventListener('click', _toggleBestForXPanel);
+    wrap.appendChild(bfxBtn);
+  }
+}
+
+function _initBestForXPanel() {
+  var panel = document.getElementById('best-for-x-panel');
+  if (panel) return;
+  panel = document.createElement('div');
+  panel.id = 'best-for-x-panel';
+  panel.style.cssText = 'position:fixed;right:12px;top:96px;width:240px;max-height:70vh;overflow-y:auto;background:rgba(14,11,6,0.97);border:1px solid rgba(201,168,76,0.3);border-radius:10px;padding:12px;z-index:1100;display:none;font-family:var(--fm)';
+  var layerKeys = ['weather','safety','cost','internet','english','healthcare','tapwater','airquality','femalesafety','nightlife','scam','malaria','lgbtq','nomad','cannabis','kids','beaches'];
+  var html = '<div style="font-size:9px;letter-spacing:1.5px;color:rgba(201,168,76,0.7);text-transform:uppercase;margin-bottom:10px">🎯 Best Countries For...</div>';
+  html += '<div style="font-size:8px;color:var(--dim);margin-bottom:8px">Pick up to 3 criteria (best = 0, worst = 3):</div>';
+  for (var i = 0; i < 3; i++) {
+    html += '<div style="margin-bottom:6px;display:flex;gap:6px;align-items:center">';
+    html += '<select id="bfx-layer-' + i + '" style="flex:1;background:rgba(255,255,255,0.06);color:var(--sand);border:1px solid rgba(201,168,76,0.2);border-radius:4px;padding:3px;font-size:8px">';
+    html += '<option value="">Choose layer ' + (i+1) + '</option>';
+    layerKeys.forEach(function(k){html += '<option value="' + k + '">' + (typeof LAYERS!=='undefined'&&LAYERS[k]?LAYERS[k].emoji+' '+_layerName(k):k) + '</option>';});
+    html += '</select>';
+    html += '<select id="bfx-max-' + i + '" style="width:50px;background:rgba(255,255,255,0.06);color:var(--sand);border:1px solid rgba(201,168,76,0.2);border-radius:4px;padding:3px;font-size:8px">';
+    html += '<option value="1">Best</option><option value="2">Good</option><option value="3">Any</option>';
+    html += '</select></div>';
+  }
+  html += '<button id="bfx-run" style="width:100%;padding:6px;background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.4);border-radius:6px;color:var(--gold);font-size:9px;cursor:pointer;margin-top:4px">🔍 Find Matching Countries</button>';
+  html += '<div id="bfx-results" style="margin-top:8px;max-height:200px;overflow-y:auto"></div>';
+  html += '<button data-na-act="closeBestForX" style="position:absolute;top:8px;right:10px;background:none;border:none;color:var(--dim);cursor:pointer;font-size:12px">✕</button>';
+  panel.innerHTML = html;
+  document.body.appendChild(panel);
+  var runBtn = document.getElementById('bfx-run');
+  if (runBtn) runBtn.addEventListener('click', _runBestForX);
+}
+
+function _runBestForX() {
+  var criteria = [];
+  for (var i = 0; i < 3; i++) {
+    var lEl = document.getElementById('bfx-layer-' + i);
+    var mEl = document.getElementById('bfx-max-' + i);
+    if (lEl && lEl.value && mEl) criteria.push({layer: lEl.value, max: parseInt(mEl.value)});
+  }
+  if (criteria.length === 0) return;
+  var prev = new Set(activeLayers);
+  var matches = [];
+  if (!_geoData || !_geoData.features) return;
+  _geoData.features.forEach(function(f) {
+    var iso2 = f.properties && (f.properties.ISO_A2 || f.properties.iso_a2 || f.properties.ISO2);
+    if (!iso2 || iso2 === '-99') return;
+    var ok = criteria.every(function(c) {
+      activeLayers.clear(); activeLayers.add(c.layer);
+      var r = getCountryRating(iso2);
+      activeLayers.clear(); prev.forEach(function(k){activeLayers.add(k);});
+      return r != null && r <= c.max;
+    });
+    if (ok) {
+      activeLayers.clear(); activeLayers.add(criteria[0].layer);
+      var score = getCountryRating(iso2) || 0;
+      activeLayers.clear(); prev.forEach(function(k){activeLayers.add(k);});
+      matches.push({iso2: iso2, score: score});
+    }
+  });
+  matches.sort(function(a,b){return a.score-b.score;});
+  var results = document.getElementById('bfx-results');
+  if (!results) return;
+  if (matches.length === 0) { results.innerHTML = '<div style="font-size:8px;color:var(--dim)">No countries match all criteria.</div>'; return; }
+  results.innerHTML = '<div style="font-size:8px;color:var(--dim);margin-bottom:4px">' + matches.length + ' matches:</div>' +
+    matches.slice(0, 30).map(function(m) {
+      var flag = typeof _countryFlag==='function' ? _countryFlag(m.iso2) : '';
+      var name = (typeof countryNames!=='undefined'&&countryNames[m.iso2]) || m.iso2;
+      return '<div style="font-size:8.5px;color:var(--sand);padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.04);cursor:pointer" data-iso="' + m.iso2 + '">' + flag + ' ' + _esc(name) + '</div>';
+    }).join('');
+  results.querySelectorAll('[data-iso]').forEach(function(el) {
+    el.addEventListener('click', function() {
+      var iso = this.getAttribute('data-iso');
+      var ctr = typeof COUNTRY_CENTERS!=='undefined' && COUNTRY_CENTERS[iso];
+      if (ctr) map.flyTo(ctr, 5, {duration:1.2});
+    });
+  });
+}
+
+function _toggleBestForXPanel() {
+  _initBestForXPanel();
+  var p = document.getElementById('best-for-x-panel');
+  if (p) p.style.display = p.style.display === 'none' || p.style.display === '' ? 'block' : 'none';
+}
+
+var _nominatimDebounce = null;
+function _searchNominatim(query, listEl) {
+  if (!listEl) return;
+  clearTimeout(_nominatimDebounce);
+  _nominatimDebounce = setTimeout(function() {
+    var url = 'https://nominatim.openstreetmap.org/search?format=json&limit=6&addressdetails=1&q=' + encodeURIComponent(query);
+    fetch(url, { headers: { 'Accept-Language': 'en', 'User-Agent': 'NomadicAlmanac/1.0' } })
+      .then(function(res) { return res.ok ? res.json() : []; })
+      .then(function(results) {
+        if (!results.length) { listEl.style.display = 'none'; return; }
+        listEl.innerHTML = '';
+        results.forEach(function(r) {
+          var item = document.createElement('div');
+          item.className = 'sr-item';
+          var parts = r.display_name.split(',');
+          var name = parts.slice(0, 2).join(',').trim();
+          item.textContent = '📍 ' + name;
+          item.style.cssText = 'color:rgba(232,213,163,0.75);';
+          item.addEventListener('click', function() {
+            listEl.style.display = 'none';
+            var inp = document.getElementById('country-search');
+            if (inp) inp.value = '';
+            if (map) map.flyTo([parseFloat(r.lat), parseFloat(r.lon)], 10, { duration: 1.2 });
+          });
+          listEl.appendChild(item);
+        });
+        listEl.style.display = 'block';
+      })
+      .catch(function() { listEl.style.display = 'none'; });
+  }, 450);
+}
+
+// ─── Best Destinations Panel ──────────────────────────────────────────────────
+// The widget lives inside #legend.  #best-toggle is always visible when the
+// legend is open; clicking it expands/collapses #best-panel-list.
+// ─── Legend collapsible + layer picker ───────────────────────────────────────
+function initLegendCollapsible() {
+  const h4     = document.getElementById('legend-title');
+  const body   = document.getElementById('legend-body');
+  const btWrap = document.getElementById('best-toggle');
+  const btList = document.getElementById('best-panel-list');
+  if (!h4 || !body) return;
+
+  // Wrap the color rows and Best This Month in a collapsible div
+  const wrap = document.createElement('div');
+  wrap.id = 'legend-body-wrap';
+  body.parentNode.insertBefore(wrap, body);
+  wrap.appendChild(body);
+  if (btWrap) wrap.appendChild(btWrap);
+  if (btList) wrap.appendChild(btList);
+
+  // Remove the static "FIELD GUIDE" text node from index.html. If left in place it
+  // renders alongside the layer name injected by updateLegend(): the "name twice" bug.
+  h4.textContent = '';
+  h4.style.cssText += ';display:flex;align-items:center;gap:4px;';
+
+  // Layer name: sits directly above the colour key and labels it. Left-aligned
+  // so it reads as the key's heading. Clicking it collapses / expands just the
+  // key (Best This Month stays visible).
+  const nameBtn = document.createElement('span');
+  nameBtn.id = 'legend-layer-btn';
+  nameBtn.title = 'Click to minimize the colour key';
+  nameBtn.style.cssText = 'cursor:pointer;flex:1;min-width:0;text-align:left;border-radius:4px;padding:3px 5px;transition:background .12s';
+  nameBtn.textContent = 'FIELD GUIDE';
+  nameBtn.onmouseenter = () => { nameBtn.style.background = 'rgba(201,168,76,0.10)'; };
+  nameBtn.onmouseleave = () => { nameBtn.style.background = ''; };
+  // Keyboard + screen-reader contract for the collapse control (WCAG 2.1.1 / 4.1.2):
+  // focusable, Enter/Space activate, aria-expanded reflects whether the key is shown.
+  nameBtn.setAttribute('role', 'button');
+  nameBtn.tabIndex = 0;
+  nameBtn.setAttribute('aria-expanded', 'true');
+  nameBtn.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); nameBtn.click(); }
+  });
+  h4.appendChild(nameBtn);
+
+  // Arrow to the right of the name. Clicking it opens the layer toggle dropdown.
+  const arrow = document.createElement('span');
+  arrow.id    = 'legend-collapse-arrow';
+  arrow.title = 'Toggle layers';
+  arrow.setAttribute('role', 'button');
+  arrow.setAttribute('aria-label', 'Toggle layers');
+  arrow.tabIndex = 0;   // keyboard-focusable since it advertises role=button
+  arrow.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); arrow.click(); }
+  });
+  arrow.style.cssText = 'font-size:11px;color:var(--gold);opacity:0.9;cursor:pointer;padding:2px 6px;border-radius:3px;background:rgba(201,168,76,0.08);flex-shrink:0;width:24px;text-align:center';
+  arrow.textContent = '▾';
+  h4.appendChild(arrow);
+
+  // Clicking the layer NAME collapses / expands ONLY the colour key (#legend-body),
+  // so Best This Month (a sibling in the wrap) stays visible.
+  nameBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    const isCollapsed = body.classList.toggle('collapsed');
+    nameBtn.classList.toggle('key-collapsed', isCollapsed);   // drives the ::after caret
+    nameBtn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+    nameBtn.title = isCollapsed ? 'Click to show the colour key' : 'Click to minimize the colour key';
+  });
+
+  // Dropdown picker: shows all geographic layers
+  const picker = document.createElement('div');
+  picker.id = 'legend-layer-picker';
+  document.body.appendChild(picker);
+
+  const allEntries = Object.entries(LAYERS);
+  allEntries.forEach(([key, layer]) => {
+    const item = document.createElement('div');
+    item.className = 'llp-item';
+    item.dataset.key = key;
+    item.setAttribute('role', 'menuitemcheckbox');
+    item.innerHTML = `<span style="font-size:13px">${layer.emoji}</span><span>${_layerName(key)}</span>`;
+    item.addEventListener('click', e => {
+      e.stopPropagation();
+      // The pin overlay keeps its own flag: toggleLayer() does the whole job (refresh, URL, save).
+      if (key === 'visitors') {
+        toggleLayer(key);
+        item.setAttribute('aria-checked', _naLayerOn(key) ? 'true' : 'false');
+        item.classList.toggle('active', _naLayerOn(key));
+        return;
+      }
+      // Toggle this layer rather than replacing the whole active set, so opening
+      // the picker on a multi-layer Combined View no longer silently wipes it.
+      if (activeLayers.has(key)) {
+        activeLayers.delete(key);
+      } else {
+        activeLayers.add(key);
+      }
+      item.setAttribute('aria-checked', activeLayers.has(key) ? 'true' : 'false');
+      item.classList.toggle('active', activeLayers.has(key));
+      document.querySelectorAll('.lb[data-key]').forEach(b => b.classList.toggle('on', activeLayers.has(b.dataset.key)));
+      _announceLayerToggle(key);
+      // Keep the picker open so several layers can be toggled in one pass.
+      refresh(); updateURLState(); saveState();
+    });
+    picker.appendChild(item);
+  });
+
+  // Clicking the ARROW opens / closes the layer-change dropdown.
+  arrow.addEventListener('click', e => {
+    e.stopPropagation();
+    const isOpen = picker.classList.contains('open');
+    picker.classList.toggle('open', !isOpen);
+    if (!isOpen) {
+      picker.querySelectorAll('.llp-item').forEach(item => {
+        const on = _naLayerOn(item.dataset.key);
+        item.classList.toggle('active', on);
+        item.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+      const r = arrow.getBoundingClientRect();
+      picker.style.top  = (r.bottom + 6) + 'px';
+      // Right-align the dropdown beneath the arrow, clamped to the viewport edge.
+      picker.style.left = Math.max(8, r.right - 175) + 'px';
+    }
+  });
+
+  document.addEventListener('click', e => {
+    if (!picker.contains(e.target) && !arrow.contains(e.target)) {
+      picker.classList.remove('open');
+    }
+  });
+
+  // Sync the title to any layer restored from localStorage/URL at boot, since the
+  // earlier updateLegend() ran before this header existed.
+  updateLegend();
+}
+
+// ─── Share URL button ─────────────────────────────────────────────────────────
+// (Removed dead initShareButton(): it targeted #share-url-btn, which never exists.
+//  The live share control is #na-share-btn, wired in na_initHeaderButtons.)
+
+// ─── Best This Month toggle ───────────────────────────────────────────────────
+// When expanded, the panel auto-minimises after 5 seconds IF it opened
+// automatically; an explicit open stays open. Toggleable any time from the
+// legend or the nav item.
+var _bestAutoTimer = null;
+function _clearBestAutoMinimize() { if (_bestAutoTimer) { clearTimeout(_bestAutoTimer); _bestAutoTimer = null; } }
+function _armBestAutoMinimize() {
+  _clearBestAutoMinimize();
+  _bestAutoTimer = setTimeout(function () {
+    var t = document.getElementById('best-toggle'), l = document.getElementById('best-panel-list');
+    if (l) l.classList.remove('open');
+    if (t) t.classList.remove('open');
+    if (typeof _syncNavActive === 'function') _syncNavActive('bestmonth');
+  }, 5000);
+}
+function initBestPanelToggle() {
+  const toggle = document.getElementById('best-toggle');
+  const list   = document.getElementById('best-panel-list');
+  if (!toggle || !list) return;
+  toggle.addEventListener('click', () => {
+    const isOpen = list.classList.contains('open');
+    list.classList.toggle('open', !isOpen);
+    toggle.classList.toggle('open', !isOpen);
+    // Explicit user action: never auto-minimize. Only the automatic first-load
+    // expand (autoExpandBestPanel) arms the 5s timer; a deliberate open stays open.
+    _clearBestAutoMinimize();
+    if (typeof _syncNavActive === 'function') _syncNavActive('bestmonth');
+  });
+}
+// Expand Best This Month by default on first data load (then auto-minimise).
+let _bestPanelDefaultExpanded = false;
+function autoExpandBestPanel() {
+  if (_bestPanelDefaultExpanded) return;
+  const toggle = document.getElementById('best-toggle');
+  const list   = document.getElementById('best-panel-list');
+  if (!toggle || !list || toggle.style.display === 'none') return;
+  list.classList.add('open');
+  toggle.classList.add('open');
+  _bestPanelDefaultExpanded = true;
+  _armBestAutoMinimize();
+}
+
+function updateBestPanel() {
+  const toggle = document.getElementById('best-toggle');
+  const ol     = document.getElementById('best-panel-list');
+  if (!toggle || !ol) return;
+
+  // Show the toggle only when a geographic layer is active
+  const hasGeo = [...activeLayers].some(lk => GEOGRAPHIC_LAYERS.has(lk));
+  toggle.style.display = (hasGeo && activeLayers.size > 0) ? 'flex' : 'none';
+
+  if (!hasGeo || activeLayers.size === 0) {
+    ol.innerHTML = '';
+    ol.classList.remove('open');
+    toggle.classList.remove('open');
+    return;
+  }
+
+  // Rank the 28 countries we have complete data for
+  const ranked = Object.keys(COUNTRY_NAMES)
+    .map(iso2 => ({ iso2, r: getCountryRating(iso2) }))
+    .filter(x => x.r !== null)
+    .sort((a, b) => a.r - b.r)
+    .slice(0, 7);
+
+  // Update count badge in the toggle label
+  const lbl = document.getElementById('best-toggle-label');
+  if (lbl) lbl.textContent = `Best This Month (${ranked.length})`;
+
+  ol.innerHTML = '';
+  ranked.forEach(({ iso2, r }) => {
+    const li = document.createElement('li');
+    const swatch = document.createElement('span');
+    swatch.className = 'best-swatch';
+    swatch.style.background = RC[Math.min(3, Math.max(0, r))];
+    const name = document.createTextNode(
+      (typeof COUNTRY_NAMES !== 'undefined' && COUNTRY_NAMES[iso2]) || iso2
+    );
+    li.appendChild(swatch);
+    li.appendChild(name);
+    li.addEventListener('mouseenter', () => highlightCountry(iso2));
+    li.addEventListener('mouseleave', () => unhighlightCountry(iso2));
+    li.addEventListener('click', () => {
+      const c = typeof COUNTRY_CENTERS !== 'undefined' ? COUNTRY_CENTERS[iso2] : null;
+      if (c && map) map.flyTo(c, 5, { duration: 1.2 });
+    });
+    ol.appendChild(li);
+  });
+
+  // Expand automatically on first load so users discover the feature
+  autoExpandBestPanel();
+}
+

@@ -44,8 +44,10 @@ JSC_FALLBACK = "/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/H
 REGION_FUNCTIONS = ["_naRegionsParse", "_naRegionCentroids", "_naRegionsEnsureData", "_naRegionsAdmin1Settled",
                     "_naRegionsRender", "_naRegionTooltip", "_naRegionsLegendHtml"]
 
-with open(APP_JS, encoding="utf-8") as _fh:
-    SRC = _fh.read()
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from app_source import read_app  # noqa: E402
+
+SRC = read_app(REPO)
 
 
 def find_jsc():

@@ -17,15 +17,18 @@ import base64
 import hashlib
 import os
 import re
+import sys
 import unittest
 from html.parser import HTMLParser
 from urllib.parse import urlparse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from app_source import app_files, read_app  # noqa: E402
 INDEX_HTML = os.path.join(ROOT, "index.html")
 APP_JS = os.path.join(ROOT, "app.js")
 SW_JS = os.path.join(ROOT, "sw.js")
-CODE_FILES = [APP_JS, os.path.join(ROOT, "data.js"), os.path.join(ROOT, "na-boot.js"),
+CODE_FILES = app_files(ROOT) + [os.path.join(ROOT, "data.js"), os.path.join(ROOT, "na-boot.js"),
               os.path.join(ROOT, "na-update.js"), os.path.join(ROOT, "na-viewport.js")]
 
 
@@ -192,7 +195,7 @@ def code_urls():
 
 
 def analytics_site():
-    m = re.search(r"^const NA_ANALYTICS_SITE\s*=\s*'([^']*)'", read(APP_JS), re.M)
+    m = re.search(r"^const NA_ANALYTICS_SITE\s*=\s*'([^']*)'", read_app(ROOT), re.M)
     return m.group(1) if m else ""
 
 
@@ -405,7 +408,7 @@ class HostInventory(unittest.TestCase):
 
 class DispatchTable(unittest.TestCase):
     def test_action_names_in_markup_match_the_table(self):
-        app = read(APP_JS)
+        app = read_app(ROOT)
         table = re.search(r"const NA_ACTIONS = \{(.*?)\n\};", app, re.S)
         inputs = re.search(r"const NA_INPUTS = \{(.*?)\n\};", app, re.S)
         self.assertIsNotNone(table, "NA_ACTIONS table not found in app.js")
@@ -422,7 +425,7 @@ class DispatchTable(unittest.TestCase):
         self.assertEqual(defined_inp - used_inp, set(), "NA_INPUTS entries no markup uses (delete them)")
 
     def test_dispatcher_listens_in_capture_phase_on_document(self):
-        app = read(APP_JS)
+        app = read_app(ROOT)
         self.assertRegex(app, r"document\.addEventListener\('click', function \(e\) \{\s*const el = e\.target[^}]*\}, true\);")
         self.assertRegex(app, r"document\.addEventListener\('input', function \(e\) \{[^}]*\}, true\);")
 

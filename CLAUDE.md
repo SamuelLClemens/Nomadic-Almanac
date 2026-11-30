@@ -10,7 +10,7 @@ Static PWA, vanilla JS, no build step, served by GitHub Pages at https://nomadic
 tiles. Dark retro cartographic look is the brand: new features must match it.
 
 ## Layout
-- `index.html`, `style.css`, `app.js` (12,240 lines, over the 1,500 limit, see Debt), `sw.js`
+- `index.html`, `style.css`, `app.js` plus `app-02-map.js` .. `app-10-i18n.js` (one program in ten classic scripts, loaded in that order; guards read them through `scripts/app_source.py`), `sw.js`
 - `data.js`, `data-detail.js`, `data-cities.js`, `data-admin2.js`: eager or post-boot tables
 - `na-boot.js`, `na-update.js`, `na-viewport.js`: boot, update check on return, iOS viewport
 - `data/*.json`: countries, admin1, admin2, `visitors.json` (generated, never edit by hand)
@@ -67,8 +67,8 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
   never renders; not fixed).
 
 ## Debt (tracked in `docs/PLAN.md`)
-- `app.js` 12,240 lines and `style.css` 3,137: split by feature, lazy loaded (slice S2).
-- No CI job runs all guards; `test_visitors_changed.py` is red and unnoticed.
+- `style.css` 3,137 and the data tables (`data*.js`) are over the limit, listed with ceilings in `scripts/check_file_sizes.py`.
+- The `app-NN-*.js` files are loaded eagerly, in order, as one shared-global program. Making them lazy per layer is a later step; it needs real module boundaries (see `docs/app-split.md`).
 - 46 worktrees and 37 remote branches: owner approves deletion lists before anything is removed.
 
 ## Git
