@@ -25,6 +25,7 @@ Each slice is one branch and one PR; the owner merges. Done criterion is what mu
 
 ### S2 Guards and file shape
 - Add a file-size guard and a CI job that runs every guard even after one fails. Split `app.js` by feature into modules loaded lazily, starting with the layer it blocks next. No behaviour change.
+- Status: guard, CI job and red-test fix shipped (PR 87). `app.js` split into ten files under 1,500 lines, behaviour-neutral, eager and ordered (release 68; `docs/app-split.md`). Lazy loading per layer is NOT done and moves to the slice that first needs it.
 - Done when: guard green in CI; smoke suite 16 of 16 at 1440 and 375 before and after; no file over 1,500 lines or an explicit, dated allowlist entry with a split date.
 
 ### S3 Release 67 phone follow-up (owner action first, see below)

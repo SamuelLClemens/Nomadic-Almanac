@@ -10,10 +10,13 @@ The tests read local files only. They make no network request.
 """
 import hashlib
 import os
+import sys
 import re
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from app_source import app_files  # noqa: E402
 COUNT_JS = os.path.join(ROOT, "lib", "count.js")
 DOC = os.path.join(ROOT, "docs", "visitors-layer.md")
 APP_JS = os.path.join(ROOT, "app.js")
@@ -82,7 +85,7 @@ class PageWiring(unittest.TestCase):
 
     def test_the_vendor_host_is_not_referenced_by_the_page(self):
         # Only the docs (pin record and update procedure) may name the vendor host.
-        for path in (APP_JS, INDEX_HTML, os.path.join(ROOT, "sw.js")):
+        for path in app_files(ROOT) + [INDEX_HTML, os.path.join(ROOT, "sw.js")]:
             self.assertNotIn("zgo.at", read(path).decode("utf-8"), os.path.basename(path) + " must not name the vendor host")
 
 

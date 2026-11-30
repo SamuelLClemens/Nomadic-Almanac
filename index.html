@@ -1177,6 +1177,17 @@
 <script defer src="lib/leaflet.js"></script>
 <script defer src="data.js"></script>
 <script defer src="app.js"></script>
+<!-- app.js continues in the numbered app-NN-*.js files. They are ONE program cut at section
+     boundaries (shared globals), so the order here is the original order and must not change. -->
+<script defer src="app-02-map.js"></script>
+<script defer src="app-03-style.js"></script>
+<script defer src="app-04-markers.js"></script>
+<script defer src="app-05-layers.js"></script>
+<script defer src="app-06-tooltip.js"></script>
+<script defer src="app-07-sections.js"></script>
+<script defer src="app-08-ui.js"></script>
+<script defer src="app-09-boot.js"></script>
+<script defer src="app-10-i18n.js"></script>
 <!-- Heavy split-out data tables are NOT script tags here, so that nothing but the
      files above (na-boot.js is a few hundred bytes) competes with them on a slow first visit:
      - data-cities.js (the city table, 0.12 MB gz) is injected by app.js
