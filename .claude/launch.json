@@ -2,12 +2,627 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "nomadic-almanac",
+      "name": "home-polish",
       "runtimeExecutable": "python3",
       "runtimeArgs": [
-        "serve.py"
+        "-m",
+        "http.server",
+        "8912",
+        "--directory",
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/home-polish"
+      ],
+      "port": 8912
+    },
+    {
+      "name": "nomadic-almanac",
+      "runtimeExecutable": "/usr/bin/python3",
+      "runtimeArgs": [
+        "/Users/zim/Claude Code/.claude/worktrees/nomadic-almanac-main/serve.py"
       ],
       "port": 7432
+    },
+    {
+      "name": "mekong",
+      "runtimeExecutable": "/usr/bin/python3",
+      "runtimeArgs": [
+        "/Users/zim/Claude Code/Mekong/scripts/serve.py",
+        "8742"
+      ],
+      "port": 8742
+    },
+    {
+      "name": "offline-map-hospitals-layer",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd '/Users/zim/Claude Code/Mekong/.claude/worktrees/feat+offline-map-hospitals-layer' && python3 scripts/serve.py 8850"
+      ],
+      "port": 8850
+    },
+    {
+      "name": "audio-stop-and-talk-clear",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd '/Users/zim/Claude Code/Mekong/.claude/worktrees/audio-stop-and-talk-clear' && python3 scripts/serve.py 8913"
+      ],
+      "port": 8913
+    },
+    {
+      "name": "atm-layer",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd '/Users/zim/Claude Code/Mekong/.claude/worktrees/atm-layer' && python3 scripts/serve.py 8914"
+      ],
+      "port": 8914
+    },
+    {
+      "name": "bus-layer",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd '/Users/zim/Claude Code/Mekong/.claude/worktrees/bus-layer' && python3 scripts/serve.py 8915"
+      ],
+      "port": 8915
+    },
+    {
+      "name": "mekong-orphans",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8791",
+        "--directory",
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/wire-orphans"
+      ],
+      "port": 8791,
+      "url": "http://127.0.0.1:8791"
+    },
+    {
+      "name": "mekong-tavan-stays",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8792",
+        "--directory",
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/tavan-stays"
+      ],
+      "port": 8792,
+      "url": "http://127.0.0.1:8792"
+    },
+    {
+      "name": "typeface-preview",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8794",
+        "--directory",
+        "/private/tmp/claude-504/-Users-zim-Claude-Code/08a7c98a-2332-4f86-a711-855f4caa3c6f/scratchpad/fonts"
+      ],
+      "port": 8794,
+      "url": "http://127.0.0.1:8794"
+    },
+    {
+      "name": "mekong-lazy-phrasebook",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8795",
+        "--directory",
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/lazy-phrasebook"
+      ],
+      "port": 8795,
+      "url": "http://127.0.0.1:8795"
+    },
+    {
+      "name": "mekong-talk-cats",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8796",
+        "--directory",
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/talk-cats"
+      ],
+      "port": 8796,
+      "url": "http://127.0.0.1:8796"
+    },
+    {
+      "name": "mekong-spacing",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8797",
+        "--directory",
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/spacing-stacks"
+      ],
+      "port": 8797,
+      "url": "http://127.0.0.1:8797"
+    },
+    {
+      "name": "mekong-topbar",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8798",
+        "--directory",
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/topbar-title"
+      ],
+      "port": 8798,
+      "url": "http://127.0.0.1:8798"
+    },
+    {
+      "name": "mekong-btnspaced",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8799",
+        "--directory",
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/spacing-places"
+      ],
+      "port": 8799,
+      "url": "http://127.0.0.1:8799"
+    },
+    {
+      "name": "mekong-deployref",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8800",
+        "--directory",
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/scaffold-integration"
+      ],
+      "port": 8800,
+      "url": "http://127.0.0.1:8800"
+    },
+    {
+      "name": "mekong-emoji-titles",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8801",
+        "--directory",
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/emoji-titles"
+      ],
+      "port": 8801,
+      "url": "http://127.0.0.1:8801"
+    },
+    {
+      "name": "mekong-typeface",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8802",
+        "--directory",
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/typeface"
+      ],
+      "port": 8802,
+      "url": "http://127.0.0.1:8802"
+    },
+    {
+      "name": "mekong-lazy-places",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8803",
+        "--directory",
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/lazy-places"
+      ],
+      "port": 8803,
+      "url": "http://127.0.0.1:8803"
+    },
+    {
+      "name": "mekong-journey-satellite",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "scripts/serve.py",
+        "8804"
+      ],
+      "cwd": "/Users/zim/Claude Code/Mekong/.claude/worktrees/journey-satellite-map",
+      "port": 8804
+    },
+    {
+      "name": "mekong-resilience",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "scripts/serve.py",
+        "8806"
+      ],
+      "cwd": "/Users/zim/Claude Code/Mekong/.claude/worktrees/resilience",
+      "port": 8806
+    },
+    {
+      "name": "mekong-wxfix",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "scripts/serve.py",
+        "8805"
+      ],
+      "cwd": "/Users/zim/Claude Code/Mekong/.claude/worktrees/fix-wxmetric-scope",
+      "port": 8805
+    },
+    {
+      "name": "mekong-talk",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "scripts/serve.py",
+        "8811"
+      ],
+      "cwd": "Mekong/.claude/worktrees/talk-translations",
+      "port": 8811
+    },
+    {
+      "name": "mekong-ux",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "scripts/serve.py",
+        "8815"
+      ],
+      "cwd": "Mekong/.claude/worktrees/ux-collapse",
+      "port": 8815
+    },
+    {
+      "name": "mekong-sweep",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "scripts/serve.py",
+        "8817"
+      ],
+      "cwd": "/Users/zim/Claude Code/Mekong/.claude/worktrees/net-gates",
+      "port": 8817
+    },
+    {
+      "name": "spacing-home",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8823",
+        "--directory",
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/spacing-home"
+      ],
+      "port": 8823
+    },
+    {
+      "name": "spacing-medical",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8824",
+        "--directory",
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/spacing-medical"
+      ],
+      "port": 8824
+    },
+    {
+      "name": "spacing-p3",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8825",
+        "--directory",
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/spacing-p3"
+      ],
+      "port": 8825
+    },
+    {
+      "name": "spacing-you",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8826",
+        "--directory",
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/spacing-you"
+      ],
+      "port": 8826
+    },
+    {
+      "name": "places-laos-gaps",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8827",
+        "--directory",
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/places-laos-gaps"
+      ],
+      "port": 8827
+    },
+    {
+      "name": "gap-provinces-2",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8828",
+        "--directory",
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/gap-provinces-2"
+      ],
+      "port": 8828
+    },
+    {
+      "name": "gap-provinces-3",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8829",
+        "--directory",
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/gap-provinces-3"
+      ],
+      "port": 8829
+    },
+    {
+      "name": "gap-provinces-4",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8830",
+        "--directory",
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/gap-provinces-4"
+      ],
+      "port": 8830
+    },
+    {
+      "name": "split-country-info",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8832",
+        "--directory",
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/split-country-info"
+      ],
+      "port": 8832
+    },
+    {
+      "name": "identify-flora",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8835",
+        "--directory",
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/identify-flora"
+      ],
+      "port": 8835
+    },
+    {
+      "name": "split-arrival-info",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8833",
+        "--directory",
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/split-arrival-info"
+      ],
+      "port": 8833
+    },
+    {
+      "name": "mekong-home-fixes",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8851",
+        "--directory",
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/home-fixes"
+      ],
+      "port": 8851,
+      "url": "http://127.0.0.1:8851"
+    },
+    {
+      "name": "split-main",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8763",
+        "--directory",
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/split-main"
+      ],
+      "port": 8763
+    },
+    {
+      "name": "mekong-i18n",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/i18n-priority/scripts/serve.py",
+        "8907"
+      ],
+      "port": 8907
+    },
+    {
+      "name": "mekong-topbar-settings",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/topbar-settings-icon/scripts/serve.py",
+        "8908"
+      ],
+      "port": 8908
+    },
+    {
+      "name": "mekong-mai-chau",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/content-mai-chau/scripts/serve.py",
+        "8909"
+      ],
+      "port": 8909
+    },
+    {
+      "name": "mekong-sources-ui",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/source-citations-ui/scripts/serve.py",
+        "8910"
+      ],
+      "port": 8910
+    },
+    {
+      "name": "mekong-retranslate",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/retranslate-repaints/scripts/serve.py",
+        "8911"
+      ],
+      "port": 8911
+    },
+    {
+      "name": "walk-routing",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd '/Users/zim/Claude Code/Mekong/.claude/worktrees/walk-routing' && python3 scripts/serve.py 8916"
+      ],
+      "port": 8916
+    },
+    {
+      "name": "load-speed",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd '/Users/zim/Claude Code/Mekong/.claude/worktrees/load-speed' && python3 scripts/serve.py 8917"
+      ],
+      "port": 8917
+    },
+    {
+      "name": "mekong-kohmak",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "/Users/zim/Claude Code/Mekong/.claude/worktrees/koh-mak/scripts/serve.py",
+        "8761"
+      ],
+      "port": 8761
+    },
+    {
+      "name": "pending-merge",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd '/Users/zim/Claude Code/Mekong/.claude/worktrees/pending-merge' && python3 scripts/serve.py 8921"
+      ],
+      "port": 8921,
+      "url": "http://127.0.0.1:8921"
+    },
+    {
+      "name": "mekong-s1",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd '/Users/zim/Claude Code/Mekong/.claude/worktrees/s1-emergency' && python3 scripts/serve.py 8931"
+      ],
+      "port": 8931,
+      "url": "http://127.0.0.1:8931"
+    },
+    {
+      "name": "laos-loop-depth",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd '/Users/zim/Claude Code/Mekong/.claude/worktrees/laos-loop-depth' && python3 scripts/serve.py 8940"
+      ],
+      "port": 8940
+    },
+    {
+      "name": "d2-city-gaps",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd '/Users/zim/Claude Code/Mekong/.claude/worktrees/d2-city-gaps' && python3 scripts/serve.py 8941"
+      ],
+      "port": 8941,
+      "url": "http://127.0.0.1:8941"
+    },
+    {
+      "name": "mekong-d5",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd '/Users/zim/Claude Code/Mekong/.claude/worktrees/d5-citations' && python3 scripts/serve.py 8746"
+      ],
+      "port": 8746,
+      "url": "http://127.0.0.1:8746"
+    },
+    {
+      "name": "mekong-d5vi",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd '/Users/zim/Claude Code/Mekong/.claude/worktrees/d5-vietnam' && python3 scripts/serve.py 8747"
+      ],
+      "port": 8747,
+      "url": "http://127.0.0.1:8747"
+    },
+    {
+      "name": "mekong-m3b",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd '/Users/zim/Claude Code/Mekong/.claude/worktrees/m3b' && python3 scripts/serve.py 8753"
+      ],
+      "port": 8753
+    },
+    {
+      "name": "mekong-m4b1",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd '/Users/zim/Claude Code/Mekong/.claude/worktrees/m4b1' && python3 scripts/serve.py 8954"
+      ],
+      "port": 8954
+    },
+    {
+      "name": "mekong-m4b1-before",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd '/Users/zim/Claude Code/Mekong/.claude/worktrees/m4b1-before' && python3 scripts/serve.py 8955"
+      ],
+      "port": 8955
+    },
+    {
+      "name": "mekong-f1",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd '/Users/zim/Claude Code/Mekong/.claude/worktrees/f1' && python3 scripts/serve.py 8961"
+      ],
+      "port": 8961
+    },
+    {
+      "name": "mekong-f1-before",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd '/Users/zim/Claude Code/Mekong/.claude/worktrees/f1-before' && python3 scripts/serve.py 8962"
+      ],
+      "port": 8962
+    },
+    {
+      "name": "mekong-f3",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": [
+        "-c",
+        "cd '/Users/zim/Claude Code/Mekong/.claude/worktrees/f3' && python3 scripts/serve.py 8963"
+      ],
+      "port": 8963
     }
   ]
 }
