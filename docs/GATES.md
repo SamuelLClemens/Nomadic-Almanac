@@ -34,12 +34,12 @@ Method note: items marked "partial" where the implementing code was read only in
 | Passport selector | done | 7122, data.js:855 | 30 passports; EU/KR/SG inherit columns (6913). |
 | Colour classes (free, eta, evisa, voa, req, banned) | partial | 6856, 2433-2442 | Banned is dark red dashed, spec wants charcoal. |
 | No-data hatching | partial | 2446-2458 | `RC_NODATA` dashed border, no real hatch. |
-| Recolour transition 300 ms | partial | style.css:496-501 | 250 ms. |
+| Recolour transition 300 ms | done | style.css (Layer Lens block) | Release 70: 300 ms. |
 | Hover card | missing | 2906-2911 | Border restyle only. |
 | Click panel: entry type, max stay, cost | done | 6962-7110 | Fields t, d, c only; no date. |
 | Click panel: validity, onward ticket, funds | missing | grep `onward`, `proof of funds` | Not in data model. |
 | Processing time, where to apply, checklist | missing | grep `processing`, `checklist` | Not in data model. |
-| Source date, 6-month stale banner, verified badge | missing | grep `Verified`, `stale` | No per-row dates; NOT labelled ESTIMATED. |
+| Source date, 6-month stale banner, verified badge | partial | app-06-tooltip.js `naVisaFreshness`; scripts/test_visa_freshness.py | Release 70. Rule and badge built and tested; no row has a verification date, so every row shows ESTIMATED (D2). Per-row `v` dates or a table-wide `VISA_VERIFIED` fill it in once someone verifies. |
 | Global freshness indicator | missing | grep `freshness`, `last updated` | None found. |
 | Passport rank widget | partial | 6962-7110 | Ranks among 30 passports, not all. |
 | Always-verify disclaimer | done | 6962-7110 | Shown in visa section. |

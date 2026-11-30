@@ -495,10 +495,10 @@ html, body {
 .leaflet-choroplethPane-pane { transition: opacity .2s ease; }
 .leaflet-pane.leaflet-choroplethPane-pane .leaflet-interactive,
 .leaflet-pane.leaflet-admin2Pane-pane .leaflet-interactive {
-  /* "Layer Lens": 250ms recolour, pane-scoped (admin-1 also renders in
+  /* "Layer Lens": 300ms recolour, pane-scoped (admin-1 also renders in
      choroplethPane). Borders / overlays are deliberately excluded to avoid
      thousands of simultaneous SVG transitions at high zoom. */
-  transition: fill-opacity 250ms var(--ease-chart, ease), fill 250ms var(--ease-chart, ease);
+  transition: fill-opacity 300ms var(--ease-chart, ease), fill 300ms var(--ease-chart, ease);
 }
 @media (prefers-reduced-motion: reduce) {
   .leaflet-pane.leaflet-choroplethPane-pane .leaflet-interactive,
