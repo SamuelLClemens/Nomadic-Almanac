@@ -15,7 +15,7 @@
 - No nav-rebuild code was found uncommitted; the branch name does not match its content (map fixes plus .claude cleanup) | the expected nav work may live on another worktree.
 - Main's small edits (2-22 lines each) to seven deleted .claude files were dropped by keeping the deletions.
 - ~30 untracked project folders at the repo root (BetterVolunteer, Mekong variants, bv-* worktrees, reports/, tools/) remain untracked on purpose.
-- gh pr list returned nothing for the branch although PR 83 is open | not investigated.
+- gh pr list returned nothing for the branch while PR 83 was open | not investigated.
 
 ## Open decisions (need the owner)
 1. Browser check of the map on main (not done before PR 83 merged) | recommended: do it
