@@ -17,8 +17,8 @@ Method note: items marked "partial" where the implementing code was read only in
 | URL param `nat` | done | 7704-7790 | Read and written. |
 | URL params `zoom`, `center` | done | 7704-7790 | Read and written. |
 | URL param `compare` (max 4) | done | 7704-7790 | Restores `pinnedCountries`. |
-| URL param `country` | missing | grep `get('country')`, `country=`, `.hash` | No deep link opens a dossier. |
-| URL param `panel` | missing | grep `get('panel')`, `panel=` | Not implemented. |
+| URL param `country` | done | app-07-sections.js `initURLState`, `_naApplyPendingCountry` | Release 69. Valid ISO2 only; unknown or malformed codes are ignored and dropped from the hash. Without `panel=open` it flies to the country. |
+| URL param `panel` | done | app-07-sections.js `updateURLState` | Release 69. `panel=open` opens the dossier on load and on hashchange; closing it removes both params. Proved at 375 and 1440 px (8/8 checks). |
 | Loading overlay, 3 s cap | done | index.html:324-335, style.css:209-223 | Safety valve and reduced-motion handled. |
 | Period loader (rose, sepia noise, barometer, unroll) | missing | index.html:306-318 | Plain spinning compass, caption only. Grep `barometer`, `unroll`. |
 | Skeleton map and period map labels in loader | missing | index.html:306-318 | Grep `skeleton`, `OCEANUS`: logo only (index.html:608). |
@@ -226,5 +226,5 @@ Counts are computed from the tables above (partial includes items where code was
 1. No hover tooltip card on any layer (Gates 2 to 6); hover only restyles borders.
 2. No per-row source dates, verification badges or ESTIMATED labels in any data table; tier data is 0-3 throughout.
 3. Gate 10 terrain is mostly absent beyond one tile overlay (3D deferred by D1).
-4. URL `country` and `panel` params missing, and `month` is 0-indexed against the spec.
+4. `month` URL param is 0-indexed against the spec's 1-12 (left unchanged so old shared links keep working; owner decision). `country` and `panel` shipped in release 69.
 5. Safety lacks the Context tab, GPI figures and advisory dates; the "ETHICS-SIGN-OFF" code comment is unverified against owner decision D5.

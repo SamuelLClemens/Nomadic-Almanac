@@ -581,6 +581,7 @@ function _saveJournalEntry(iso2) {
 
 // ─── URL Deep Linking ─────────────────────────────────────────────────────────
 let _applyingHash = false;   // re-entrancy guard: suppresses updateURLState while restoring
+let _pendingCountry = null;  // {iso2, open, hasView} from #country=XX[&panel=open], applied once boot has the map and data
 let _pendingView  = null;    // {zoom, center:[lat,lng]} stashed when map is not yet ready
 
 function initURLState() {
@@ -611,6 +612,14 @@ function initURLState() {
     const c = (params.get('center') || '').split(',').map(Number);
     if (!isNaN(z) && c.length === 2 && c.every(n => !isNaN(n))) {
       if (map) map.setView([c[0], c[1]], z); else _pendingView = { zoom: z, center: [c[0], c[1]] };
+    }
+    // Country deep link: #country=JP opens nothing by itself; #country=JP&panel=open (the spec's form)
+    // also opens that country's dossier. Only a two-letter code is accepted, and it is checked against
+    // the country table when applied.
+    const ctry = (params.get('country') || '').toUpperCase();
+    if (/^[A-Z]{2}$/.test(ctry)) {
+      _pendingCountry = { iso2: ctry, open: params.get('panel') === 'open', hasView: !isNaN(z) && c.length === 2 && c.every(n => !isNaN(n)) };
+      if (map) _naApplyPendingCountry();
     }
     const nat = params.get('nat');
     if (nat) {
@@ -660,10 +669,31 @@ function updateURLState() {
     const encoded = _tripPins.map(function(p) { return [Math.round(p.lat*1000)/1000, Math.round(p.lng*1000)/1000, p.name.slice(0,40)]; });
     hash += '&pins=' + encodeURIComponent(JSON.stringify(encoded));
   }
+  // The open dossier (or a deep link still waiting for boot to finish) is part of the shared state.
+  const ctry = (tooltipVisible && _activeTooltipKey && _activeTooltipKey.indexOf('country:') === 0)
+    ? { iso2: _activeTooltipKey.slice(8), open: true } : _pendingCountry;
+  if (ctry && /^[A-Z]{2}$/.test(ctry.iso2)) hash += '&country=' + ctry.iso2 + (ctry.open ? '&panel=open' : '');
   if (typeof pinnedCountries !== 'undefined' && pinnedCountries.length >= 2) {
     hash += '&compare=' + pinnedCountries.join(',');
   }
   history.replaceState(null, '', '#' + hash);
+}
+
+// Applies a #country= link once the map and country table exist (boot, or a hashchange). An unknown
+// code is dropped silently. With #panel=open the dossier opens; the map flies there unless the link
+// also carries its own zoom and centre.
+function _naApplyPendingCountry() {
+  const pc = _pendingCountry;
+  _pendingCountry = null;
+  const _sync = () => { if (typeof updateURLState === 'function') updateURLState(); };   // drop a stale country from the hash
+  if (!pc || !map || typeof countryNames === 'undefined' || !countryNames[pc.iso2]) { _sync(); return; }
+  if (tooltipVisible && _activeTooltipKey === 'country:' + pc.iso2) { _sync(); return; }   // already open: opening again would toggle it shut
+  if (pc.open && typeof na_openCountryDossier === 'function') {
+    na_openCountryDossier(pc.iso2, pc.hasView);
+  } else if (!pc.hasView && typeof COUNTRY_CENTERS !== 'undefined' && COUNTRY_CENTERS[pc.iso2]) {
+    map.flyTo(COUNTRY_CENTERS[pc.iso2], 5, { duration: 1.0 });
+  }
+  _sync();
 }
 
 // Restore state on browser back/forward or manual hash edits. replaceState does

@@ -33,6 +33,7 @@ Each slice is one branch and one PR; the owner merges. Done criterion is what mu
 - Done when: owner confirms on a real iPhone that the bottom menu sits at the bottom edge and the version line reads the new release after a return from background.
 
 ### S4 Gate 1 gaps
+- Status: `country` and `panel=open` shipped in release 69 (dossier opens from a link, writes back on close, ignores bad codes; smoke 16/16 at 1440 and 375). `layer`, `zoom`, `center`, `compare`, `nat` already worked. Open: `month` is 0-indexed vs the spec's 1-12 (owner decision, changing it breaks old links). Loader polish (rose, barometer, unroll, skeleton map) deliberately NOT done: it risks the 4.6 s slow-link LCP and needs its own measured slice.
 - Extend the URL hash to `layer`, `country`, `panel`, `zoom`, `center`, `compare` if not complete. Loader polish (compass, progress, unroll) only if S1 says missing, and never at the cost of the 4.6 s slow-link LCP; reduced-motion respected.
 - Done when: a shared link restores layer, country and panel at 375 px; tokens block present in `style.css`.
 
