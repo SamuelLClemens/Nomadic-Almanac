@@ -53,6 +53,7 @@
   updateBestPanel();
   showOnboardingHint();
   renderComparePanel();
+  _naApplyPendingCountry();   // #country=XX[&panel=open] deep link, now that the map and tables exist
   updateZoomAnnotation();
   initTopbarToggle();
   initTripPlanner();

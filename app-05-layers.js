@@ -218,6 +218,7 @@ function hideTooltip() {
     try { _ttReturnFocus.focus(); } catch (_) {}
   }
   _ttReturnFocus = null;
+  if (typeof updateURLState === 'function') updateURLState();   // the shared link no longer names a dossier
 }
 
 // ─── Holiday Markers ──────────────────────────────────────────────────────────
@@ -669,6 +670,7 @@ function toggleTooltip(key, html, cx, cy) {
   _activeTooltipKey = key;
   _ttX = cx; _ttY = cy;
   showTooltip(html);
+  if (typeof updateURLState === 'function') updateURLState();   // an open country dossier is part of the link
 }
 
 // Track mouse position so positionTooltip() has a fallback coordinate.
