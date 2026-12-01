@@ -1141,6 +1141,28 @@ function getStrengthRating(iso2) {
 }
 
 // Builds the visa detail section appended to the country tooltip.
+// ── Visa data freshness (Gate 2, rule D2: unverifiable means ESTIMATED) ──────
+// No visa row carries a verification date yet, so every row is ESTIMATED. A row may later carry
+// `v: 'YYYY-MM-DD'`; VISA_VERIFIED is a table-wide date, null until someone verifies the table.
+// Older than VISA_STALE_DAYS (about six months) the row shows a stale banner instead of a badge.
+const VISA_STALE_DAYS = 183;
+const VISA_VERIFIED = null;
+function naVisaFreshness(verified, now) {
+  const ok = typeof verified === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(verified);
+  const t = ok ? Date.parse(verified + 'T00:00:00Z') : NaN;
+  if (isNaN(t)) return { state: 'estimated', label: 'ESTIMATED', note: 'Not verified against an official source. No source date.' };
+  const days = Math.floor((now - t) / 86400000);
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const when = months[+verified.slice(5, 7) - 1] + ' ' + verified.slice(0, 4);
+  if (days > VISA_STALE_DAYS) return { state: 'stale', label: 'STALE', note: 'Last verified ' + when + ', more than six months ago. Check before you rely on it.' };
+  return { state: 'verified', label: 'Verified ' + when, note: '' };
+}
+function _naVisaFreshnessHtml(entry) {
+  const f = naVisaFreshness((entry && entry.v) || VISA_VERIFIED, Date.now());
+  const col = f.state === 'verified' ? '#43A047' : (f.state === 'stale' ? '#EF6C00' : '#c9a84c');
+  return `<div class="ttdesc na-visa-fresh" data-state="${f.state}" style="margin-top:4px;color:${col}"><strong>${f.label}</strong>${f.note ? ' &middot; ' + f.note : ''}</div>`;
+}
+
 function buildVisaSection(iso2) {
   const needsPassport = activeLayers.has('visa') || activeLayers.has('strength');
   if (!needsPassport && !selectedNationality) return '';
@@ -1294,6 +1316,7 @@ function buildVisaSection(iso2) {
         <div class="ttdesc">${m.desc}</div>
         <div class="ttdesc" style="margin-top:3px;color:#7a8a5a">${days ? days.trim() : ''}${cost}</div>
         <div class="ttdesc" style="margin-top:4px;color:#4a3a18">Always verify with your country's official government travel site before booking.</div>
+        ${_naVisaFreshnessHtml(entry)}
       </div>
     </div>${coverageHtml}${entryDeniedHtml}${passportRankHtml}
   </div>`;
