@@ -706,6 +706,14 @@ const NA_ACTIONS = {
     const c = (typeof COUNTRY_CENTERS !== 'undefined') && COUNTRY_CENTERS[el.dataset.naArg];
     if (c && map) map.flyTo(c, 5, { duration: 1.2 });
   },
+  costtier: (el) => {
+    const tier = el.dataset.naTier, iso2 = el.dataset.naIso;
+    if (tier !== 'budget' && tier !== 'mid' && tier !== 'lux') return;
+    try { NA_LS.setItem('na_cost_tier', tier); } catch (_) {}
+    document.querySelectorAll('.na-cost-tier').forEach(b => { const on = b.dataset.naTier === tier; b.setAttribute('aria-pressed', String(on)); b.style.opacity = on ? '1' : '0.5'; });
+    const bd = document.getElementById('na-cost-bd-' + iso2);
+    if (bd && typeof COST_DETAILS !== 'undefined' && COST_DETAILS[iso2]) bd.innerHTML = naCostBreakdownHtml(COST_DETAILS[iso2], tier);
+  },
   addTripPin: (el) => {
     const iso2 = el.dataset.naArg, name = el.dataset.naName || '';
     const c = (typeof COUNTRY_CENTERS !== 'undefined') && COUNTRY_CENTERS[iso2];
