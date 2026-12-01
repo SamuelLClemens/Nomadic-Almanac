@@ -50,6 +50,7 @@ Each slice is one branch and one PR; the owner merges. Done criterion is what mu
 ### S7 Gate 3 cost completion
 - Budget-tier calculator, price reference table, home-city comparison (localStorage, guarded), local purchasing power, sample size and date.
 - Done when: switching tier changes the breakdown; empty and no-data states render.
+- Status: S7a shipped in release 73 (tier switching, breakdown, no-data state). Open: price reference table, home-city comparison, purchasing power, sample size and date (need free sources, D2).
 
 ### S8 Gate 7 climate wheel and best month
 - 12-month wheel, month drives recolouring, best and worst month, alerts.

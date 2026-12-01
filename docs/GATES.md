@@ -52,7 +52,7 @@ Method note: items marked "partial" where the implementing code was read only in
 |---|---|---|---|
 | Cost choropleth | partial | data.js:24 | CD_COST 162 countries, tiers 0-3, "Numbeo/Expatistan 2024-2025" file comment only. |
 | Country cost details | done | 7215-7283, data.js:801 | COST_DETAILS 200 countries, approximate USD, undated. |
-| Budget and mid and luxury tiers | partial | 7215-7283 | No comfortable tier; computed card. |
+| Budget and mid and luxury tiers | partial | app-07-sections.js `naCostTier` | Release 73: tier cards switch the breakdown (lodging, meals, transport, drinks), choice stored, no-data state. Labelled ESTIMATED. No comfortable tier. |
 | Currency conversion | done | 607 | `_money`. |
 | Daily budget slider | missing | grep `slider`, `range` in cost section | None found. |
 | Price reference table | missing | grep `price table`, `reference` | Only five line items. |

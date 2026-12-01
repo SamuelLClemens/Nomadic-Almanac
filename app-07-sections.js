@@ -92,27 +92,57 @@ function buildTimezoneSection(iso2) {
   </div>`;
 }
 
+// ─── Budget-tier maths (Gate 3). Pure, so scripts/test_cost_tier.py can run it. ───
+//  Budget: hostel + 3 street meals + local transport. Mid-range: 3-star stay, restaurant meals,
+//  some taxis, a coffee and a drink. Luxury: 4-5-star stay, fine dining, private transport, drinks.
+//  Figures are approximate USD and not dated: every cost row is ESTIMATED.
+const NA_COST_MULT = {
+  budget: { lodging: 1,   meals: 3,  transport: 1,   coffee: 0, beer: 0 },
+  mid:    { lodging: 2.6, meals: 6,  transport: 1.6, coffee: 1, beer: 1 },
+  lux:    { lodging: 6,   meals: 12, transport: 3,   coffee: 2, beer: 3 },
+};
+function naCostTier(d, tier) {
+  const m = NA_COST_MULT[tier] || NA_COST_MULT.budget;
+  const lodging = (d.hostel || 0) * m.lodging, meals = (d.meal || 0) * m.meals, transport = (d.transport || 0) * m.transport;
+  const drinks = (d.coffee || 0) * m.coffee + (d.beer || 0) * m.beer;
+  return { lodging: Math.round(lodging), meals: Math.round(meals), transport: Math.round(transport),
+           drinks: Math.round(drinks), total: Math.round(lodging + meals + transport + drinks) };
+}
+function naCostTierPref() {
+  try { const v = NA_LS.getItem('na_cost_tier'); if (v === 'budget' || v === 'mid' || v === 'lux') return v; } catch (_) {}
+  return 'mid';
+}
+function naCostBreakdownHtml(d, tier) {
+  const t = naCostTier(d, tier);
+  const row = (label, v) => `<div style="display:flex;justify-content:space-between"><span>${label}</span><span>~${_money(v)}</span></div>`;
+  return `<div style="margin-top:6px;font-size:8px;color:var(--sand);line-height:1.6">${row('Lodging', t.lodging)}${row('Meals', t.meals)}${row('Local transport', t.transport)}${row('Drinks', t.drinks)}</div>
+    <div style="margin-top:3px;font-size:6.5px;color:#c9a84c">ESTIMATED &middot; approximate USD, no source date</div>`;
+}
+
 // ─── Cost Details Tooltip Section ────────────────────────────────────────────
 // Appended to the country tooltip when the Cost layer is active.
 function buildCostDetailsSection(iso2) {
-  if (typeof COST_DETAILS === 'undefined' || !COST_DETAILS[iso2]) return '';
+  if (typeof COST_DETAILS === 'undefined' || !COST_DETAILS[iso2]) {
+    // No-data state: say so when the cost layer is on, stay silent otherwise.
+    return (typeof activeLayers !== 'undefined' && activeLayers.has('cost'))
+      ? '<div class="na-cost-nodata" style="margin-top:8px;font-size:8.5px;color:#8a8a8a">No cost data for this country yet.</div>' : '';
+  }
   const d    = COST_DETAILS[iso2];
   const curr = (typeof CURRENCY !== 'undefined' && CURRENCY[iso2]) ? CURRENCY[iso2] : '';
 
-  // Three daily-budget tiers derived from the per-item costs.
-  //  • Budget  : hostel + 3 street meals + local transport (backpacker)
-  //  • Mid-range: 3-star stay, restaurant meals, some taxis, a coffee and a drink
-  //  • Luxury   : 4–5-star stay, fine dining, private transport, drinks
-  const budgetDay = (d.hostel || 0) + (d.meal || 0) * 3 + (d.transport || 0);
-  const midDay    = Math.round((d.hostel || 0) * 2.6 + (d.meal || 0) * 2 * 3 + (d.transport || 0) * 1.6 + (d.coffee || 0) + (d.beer || 0));
-  const luxDay    = Math.round((d.hostel || 0) * 6 + (d.meal || 0) * 4 * 3 + (d.transport || 0) * 3 + (d.coffee || 0) * 2 + (d.beer || 0) * 3);
+  // Three daily-budget tiers derived from the per-item costs (see naCostTier).
+  const budgetDay = naCostTier(d, 'budget').total;
+  const midDay    = naCostTier(d, 'mid').total;
+  const luxDay    = naCostTier(d, 'lux').total;
+  const selTier   = naCostTierPref();
 
-  const tierCol = (label, val, rgb) =>
-    `<div style="flex:1;text-align:center;padding:4px 0;background:rgba(${rgb},0.07);border-radius:5px;border:1px solid rgba(${rgb},0.16)">
+  const tierCol = (key, label, val, rgb) =>
+    `<button type="button" class="na-cost-tier" data-na-act="costtier" data-na-tier="${key}" data-na-iso="${_esc(iso2)}" aria-pressed="${key === selTier}"
+        style="flex:1;font:inherit;cursor:pointer;text-align:center;padding:4px 0;background:rgba(${rgb},0.12);border-radius:5px;border:1px solid rgba(${rgb},0.55);color:inherit;opacity:${key === selTier ? 1 : 0.5}">
         <div style="font-size:6.5px;color:rgba(${rgb},0.7);letter-spacing:0.6px;text-transform:uppercase">${_esc(label)}</div>
         <div style="font-size:clamp(10px,3vw,12.5px);font-weight:700;color:rgb(${rgb});white-space:nowrap" title="~${_money(val)}/day">~${_moneyCompact(val)}</div>
         <div style="font-size:6px;color:rgba(${rgb},0.5)">${_esc(_t('cost.perDay'))}</div>
-      </div>`;
+      </button>`;
 
   // Compact always-visible summary card
   const compactCard = `<div style="margin-top:8px;padding:8px 10px;background:rgba(201,168,76,0.05);border:1px solid rgba(201,168,76,0.14);border-radius:7px">
@@ -121,10 +151,11 @@ function buildCostDetailsSection(iso2) {
       ${curr ? `<div style="font-size:7px;font-weight:700;color:var(--gold);background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.25);border-radius:3px;padding:1px 6px;letter-spacing:0.8px">${_esc(curr)}</div>` : ''}
     </div>
     <div style="display:flex;gap:6px;margin-bottom:6px">
-      ${tierCol(_t('cost.budget'), budgetDay, '74,222,128')}
-      ${tierCol(_t('cost.mid'), midDay, '251,191,36')}
-      ${tierCol(_t('cost.lux'), luxDay, '167,139,250')}
+      ${tierCol('budget', _t('cost.budget'), budgetDay, '74,222,128')}
+      ${tierCol('mid', _t('cost.mid'), midDay, '251,191,36')}
+      ${tierCol('lux', _t('cost.lux'), luxDay, '167,139,250')}
     </div>
+    <div id="na-cost-bd-${_esc(iso2)}" class="na-cost-bd">${naCostBreakdownHtml(d, selTier)}</div>
     <div style="display:flex;justify-content:space-between;font-size:8px;color:var(--dim)">
       <span title="Hostel/guesthouse per night">🛏 ${_money(d.hostel)}</span>
       <span title="Street meal">🍜 ${_money(d.meal)}</span>
