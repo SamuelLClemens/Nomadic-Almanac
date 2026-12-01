@@ -720,9 +720,10 @@ const NA_INPUTS = {
   tipcalc: (el) => {
     const res = document.getElementById(el.dataset.naTarget);
     if (!res) return;
-    const bill = parseFloat(el.value);
-    if (isNaN(bill) || bill <= 0) { res.textContent = ''; return; }
-    res.textContent = 'Tip: ' + (bill * Number(el.dataset.naPct) / 100).toFixed(2);
+    const r = naTipCalc(parseFloat(el.value), parseFloat(el.dataset.naLo), parseFloat(el.dataset.naHi));
+    if (!r) { res.textContent = ''; return; }
+    const cur = el.dataset.naCur ? ' ' + el.dataset.naCur : '';
+    res.textContent = 'Min ' + r.min + ' / Typical ' + r.typical + ' / Generous ' + r.generous + cur + '. Total with typical tip ' + r.total + cur;
   },
 };
 document.addEventListener('click', function (e) {
