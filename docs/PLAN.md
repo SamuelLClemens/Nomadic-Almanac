@@ -43,6 +43,7 @@ Each slice is one branch and one PR; the owner merges. Done criterion is what mu
 - Done when: choropleth recolours for 3 test nationalities; every shown row carries a source date; stale rule tested.
 
 ### S6 Gate 4 tipping completion
+- Status: S6a shipped in release 72 (stacked on PR 93): calculator with min/typical/generous/total in the country currency, tested on five hand-checked amounts; tip-calc styles fixed (dead selectors replaced). Remaining: 7-tier classification, legally restricted tier, sit-down vs fine dining, what not to do, WageIndicator citation, collapsible sections, USD conversion, hover card (data work, free sources, ESTIMATED).
 - Industry depth, service-charge status, quick reference card, currency tip calculator.
 - Done when: calculator correct for 5 hand-checked amounts; quick card readable at 375 px.
 

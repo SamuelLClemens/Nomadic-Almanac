@@ -839,6 +839,24 @@ function _buildGasstationsTooltip(t) {
   return '<div style="padding:4px 0">'+r('Brand',t.brand||t.operator)+r('Fuel',t.fuel||t['fuel:diesel']||'')+r('24h',t.opening_hours)+r('Shop',t.shop)+'</div>';
 }
 
+// ── Tip calculator maths (Gate 4). Pure, so scripts/test_tip_calc.py can run it. ──
+// "18-20%" gives {lo:18, hi:20}; "12%" gives {lo:12, hi:12}; text with no percentage gives null.
+function naTipRange(text) {
+  const t = String(text == null ? '' : text);
+  let m = t.match(/(\d+(?:\.\d+)?)\s*[-\u2013]\s*(\d+(?:\.\d+)?)\s*%/);
+  if (m) return { lo: parseFloat(m[1]), hi: parseFloat(m[2]) };
+  m = t.match(/(\d+(?:\.\d+)?)\s*%/);
+  return m ? { lo: parseFloat(m[1]), hi: parseFloat(m[1]) } : null;
+}
+// Whole minor units (cents), halves rounded up, so 6.825 is 6.83 and never 6.82 through float noise.
+function naTipCalc(bill, lo, hi) {
+  if (!(bill > 0) || !(lo >= 0) || !(hi >= lo)) return null;
+  const cents = pct => Math.round(bill * pct + 1e-9);
+  const min = cents(lo), typ = cents((lo + hi) / 2), max = cents(hi);
+  const f = c => (c / 100).toFixed(2);
+  return { min: f(min), typical: f(typ), generous: f(max), total: f(Math.round(bill * 100) + typ) };
+}
+
 function _buildTippingTooltip(iso2) {
   if (typeof CD_TIPPING === "undefined" || CD_TIPPING[iso2] == null) return "";
   var v = CD_TIPPING[iso2];
@@ -947,11 +965,14 @@ function _buildTippingTooltip(iso2) {
     else if (!calcPct && v === 2) calcPct = 12;
     else if (!calcPct && v === 1) calcPct = 5;
 
+    var calcRange = naTipRange(industries.restaurant && industries.restaurant.tip) || { lo: calcPct, hi: calcPct };
     var calcId = "tc-result-" + iso2.replace(/[^a-zA-Z0-9]/g, "_");
+    var calcCur = (typeof CURRENCY !== "undefined" && CURRENCY[iso2]) ? CURRENCY[iso2] : "";
     var calculator = '<div class="tt-tip-calc">'
-      + '<span class="tt-tip-calc-label">Tip calc (' + calcPct + '%):</span>'
+      + '<span class="tt-tip-calc-label">Tip calc (' + (calcRange.lo === calcRange.hi ? calcRange.lo : calcRange.lo + '-' + calcRange.hi) + '%)' + (calcCur ? ' in ' + _esc(calcCur) : '') + ':</span>'
       + '<input class="tt-tip-calc-input" type="number" min="0" step="0.01" placeholder="Bill amount"'
-      + ' data-na-input="tipcalc" data-na-target="' + calcId + '" data-na-pct="' + calcPct + '">'
+      + ' data-na-input="tipcalc" data-na-target="' + calcId + '" data-na-lo="' + calcRange.lo + '" data-na-hi="' + calcRange.hi + '"'
+      + ' data-na-cur="' + _esc(calcCur) + '">'
       + '<span class="tt-tip-calc-result" id="' + calcId + '"></span>'
       + '</div>';
 

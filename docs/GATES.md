@@ -71,10 +71,10 @@ Method note: items marked "partial" where the implementing code was read only in
 | Legally restricted tier | missing | grep `legally`, `prohibited` | Not found. |
 | Industry grid | partial | 4084-4235, data-detail.js:921 | 56 countries, 10 industries; others fallback. Undated. |
 | Service charge notice, quick tip | done | 4084-4235 | `serviceCharge`, `quickTip`. |
-| Min, typical, generous range | missing | 4084-4235 | Single tip value. |
+| Min, typical, generous range | partial | app-04-markers.js | Release 72: calculator shows all three from the restaurant range text (e.g. 18-20%); the industry grid still shows one text value per industry. |
 | Sit-down versus fine dining split | missing | grep `fine dining` | Not found. |
 | What not to do | missing | grep `do not`, `offensive` | Not found. |
-| Calculator | partial | 4181-4200 | Percent times bill only; no currency or USD. |
+| Calculator | done | app-04-markers.js `naTipRange`, `naTipCalc`; scripts/test_tip_calc.py | Release 72: min, typical, generous and total in the country's currency code, whole minor units, five hand-checked amounts. No live USD conversion (needs a free rate source). |
 | Source citation (WageIndicator) | missing | grep `WageIndicator`, `source` | Not cited. |
 | Collapsible sections | missing | 4084-4235 | Not collapsible. |
 | Hover card | missing | 2906-2911 | None. |
