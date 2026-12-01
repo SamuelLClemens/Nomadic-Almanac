@@ -27,7 +27,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 70;
+  var VERSION = 71;
 
   var AWAY_MS = 30000;          // away at least this long: coming back counts as a "return"
   var POLL_MS = 600000;         // while the app is in use, ask this often (ten minutes)

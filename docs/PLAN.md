@@ -38,7 +38,7 @@ Each slice is one branch and one PR; the owner merges. Done criterion is what mu
 - Done when: a shared link restores layer, country and panel at 375 px; tokens block present in `style.css`.
 
 ### S5 Gate 2 visa layer completion
-- Status: S5a shipped in release 70 (PR below): ESTIMATED/STALE/verified badge rule with test, 300 ms recolour. Remaining: validity, onward ticket, funds, processing time, where to apply (need data, free sources only, ESTIMATED until verified), hover card, banned colour to charcoal, hatch no-data, global freshness indicator, passport comparison, land/air/sea.
+- Status: S5a shipped in release 70 (PR below): ESTIMATED/STALE/verified badge rule with test, 300 ms recolour. S5b (release 71, stacked on PR 92): charcoal banned, hatched legend swatch, global freshness line. Remaining: validity, onward ticket, funds, processing time, where to apply (need data, free sources only, ESTIMATED until verified), hover card, hatch on the map itself, passport comparison, land/air/sea.
 - Four tiers plus not-admitted, max stay, cost, processing time, "verified month year" badge, stale banner, passport rank widget, two-passport comparison.
 - Done when: choropleth recolours for 3 test nationalities; every shown row carries a source date; stale rule tested.
 
