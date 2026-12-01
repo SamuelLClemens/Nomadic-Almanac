@@ -405,7 +405,9 @@ function updateLegend() {
       VISA_LEGEND_ROWS.forEach(row => {
         html += `<div class="lr"><div class="lsw" style="background:${VISA_TYPE_COLORS[row.t]}"></div><span class="llabel">${row.label}</span></div>`;
       });
-      html += `<div class="lr"><div class="lsw" style="background:${RC_NODATA};opacity:0.6"></div><span class="llabel" style="color:#8a8a8a">No data</span></div>`;
+      html += `<div class="lr"><div class="lsw na-hatch" style="background:repeating-linear-gradient(45deg,#B0BEC5 0 2px,transparent 2px 5px);opacity:.75"></div><span class="llabel" style="color:#8a8a8a">No data</span></div>`;
+      const fr = naVisaFreshness(VISA_VERIFIED, Date.now());
+      html += `<div class="lr na-visa-global" data-state="${fr.state}"><span class="llabel" style="color:#c9a84c">Visa data: ${fr.label}${fr.state === 'estimated' ? ' (no source date)' : ''}</span></div>`;
       html += `</div>`;
       return;
     }
@@ -452,7 +454,7 @@ function updateLegend() {
       Object.values(VISA_DATA).some(d => d[selectedNationality] && d[selectedNationality].t === 'banned');
     if (hasBanned) {
       html += `<div class="lr" style="margin-top:6px;padding-top:5px;border-top:1px solid rgba(201,168,76,0.08)">
-        <div class="lsw" style="background:#1a0000;border:1.5px dashed #cc2222;border-radius:2px"></div>
+        <div class="lsw" style="background:${NA_BANNED_FILL};border:1.5px dashed #cc2222;border-radius:2px"></div>
         <span class="llabel" style="color:#e57373">Entry Denied: passport not accepted</span>
       </div>`;
     }
@@ -1225,7 +1227,7 @@ function buildVisaSection(iso2) {
         <div style="flex:${cov.free};background:${VISA_TYPE_COLORS.free}"></div>
         <div style="flex:${cov.easy};background:${VISA_TYPE_COLORS.voa}"></div>
         <div style="flex:${cov.req};background:${VISA_TYPE_COLORS.req}"></div>
-        ${cov.banned ? `<div style="flex:${cov.banned};background:#1a0000"></div>` : ''}
+        ${cov.banned ? `<div style="flex:${cov.banned};background:${NA_BANNED_FILL}"></div>` : ''}
       </div>
       <div style="font-size:8px;color:#7a8a5a;margin-top:4px">Visa-free to <strong style="color:#43A047">${cov.free}</strong> of ${cov.total} almanac destinations (${covPct}%).</div>
     </div>` : '';

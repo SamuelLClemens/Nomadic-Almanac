@@ -474,6 +474,8 @@ function getAdmin1Rating(subCode, parentIso2) {
 // entering iso2 (VISA_DATA entry type === 'banned').  Used by getCountryStyle
 // to render entry-denied countries with a distinct black + red-border visual so
 // they are unmistakable at world zoom, not just dark red like "visa required."
+// Charcoal fill for entry-denied countries (Gate 2 spec); the dashed red border keeps them unmistakable.
+const NA_BANNED_FILL = '#3a3f44';
 function isBannedEntry(iso2) {
   if (!selectedNationality) return false;
   if (!(activeLayers.has('visa') || activeLayers.has('strength'))) return false;
@@ -493,10 +495,10 @@ function getCountryStyle(iso2, hover) {
     return { fillColor: '#000', fillOpacity: 0, color: 'rgba(201,168,76,0.04)', weight: 0.3 };
   }
 
-  // Banned entry: near-black fill + red dashed border: visually unmistakable
+  // Banned entry: charcoal fill + red dashed border: visually unmistakable
   if (isBannedEntry(iso2)) {
     return {
-      fillColor:   '#1a0000',
+      fillColor:   NA_BANNED_FILL,
       fillOpacity: hover ? 0.97 : 0.92,
       color:       hover ? '#ff4444' : '#cc2222',
       weight:      hover ? 2.5 : 1.8,
@@ -544,7 +546,7 @@ function getAdmin1Style(iso2, subCode, hover) {
   }
   if (isBannedEntry(iso2)) {
     return {
-      fillColor:   '#1a0000',
+      fillColor:   NA_BANNED_FILL,
       fillOpacity: hover ? 0.97 : 0.90,
       color:       hover ? '#ff4444' : '#cc2222',
       weight:      hover ? 2.0 : 1.5,
