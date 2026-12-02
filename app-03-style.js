@@ -74,22 +74,9 @@ function toggleTimezoneLayer(active) {
   updateLegend();
 }
 
+// Terrain (Gate 10) lives in app-11-terrain.js: modes, point elevation, profile, peaks, trenches.
 function toggleElevationLayer(active) {
-  if (active) {
-    if (!_elevationTileLayer && map) {
-      _elevationTileLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
-        maxZoom: 17,
-        attribution: '© OpenTopoMap (CC-BY-SA)',
-        opacity: 0.65,
-        pane: 'choroplethPane',
-      }).addTo(map);
-    }
-  } else {
-    if (_elevationTileLayer) {
-      _elevationTileLayer.remove();
-      _elevationTileLayer = null;
-    }
-  }
+  if (typeof naTerrainSet === 'function') naTerrainSet(!!active);
 }
 
 function syncTransportBtn() {
