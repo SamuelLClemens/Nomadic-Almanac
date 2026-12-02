@@ -354,134 +354,99 @@ function buildLanguageSection(iso2) {
 
 
 // ─── Climate Wheel Section ────────────────────────────────────────────────────
-function buildClimateWheelSection(iso2) {
-  if (typeof CD_CLIMATE === 'undefined' || !CD_CLIMATE[iso2]) return '';
+// A 12-segment wheel (January at the top, clockwise). Each segment is a month, coloured by a comfort
+// rating, and clicking it sets the map month (setMonth, which also writes #month=). The centre shows the
+// selected month; below it sit the best and worst month and any alert for the selected month.
+// ESTIMATED: the rating is derived here from CD_CLIMATE monthly means (temperature and rainfall) with a
+// fixed comfort rule; it is not a published index. Months are 0-indexed (Jan = 0), as in activeMonth.
+const NA_CW_M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const NA_CW_MF = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+// Lower is better. Comfort band 18 to 26 C; rain adds up to 12 points at 300 mm and above.
+function naClimateScore(t, r) {
+  const tp = t < 18 ? (18 - t) : (t > 26 ? (t - 26) * 1.3 : 0);
+  return tp + Math.min(r, 300) / 25;
+}
+
+// Returns { ratings:[12 of 'best'|'fair'|'poor'], best, worst, alerts:[12 arrays of strings] } or null.
+function naClimateModel(iso2) {
+  if (typeof CD_CLIMATE === 'undefined' || !CD_CLIMATE[iso2]) return null;
   const d = CD_CLIMATE[iso2];
-  if (!Array.isArray(d.temp) || !Array.isArray(d.rain) || d.temp.length < 12 || d.rain.length < 12) return '';
-
-  const temps = d.temp;
-  const rains = d.rain;
-  const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
-  const MONTH_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-
-  // activeMonth is 1-indexed (Jan=1); fall back to current real month
-  const activeMonth = (typeof window !== 'undefined' && window.activeMonth != null)
-    ? window.activeMonth
-    : (new Date().getMonth() + 1);
-  const curMon = activeMonth - 1; // convert to 0-indexed
-
-  // Temperature unit
-  const useFahrenheit = (typeof window !== 'undefined' && window._tempUnit === 'F');
-  function displayTemp(c) {
-    if (useFahrenheit) return Math.round(c * 9 / 5 + 32) + '&deg;F';
-    return c + '&deg;C';
-  }
-  function displayTempShort(c) {
-    if (useFahrenheit) return Math.round(c * 9 / 5 + 32) + '&deg;';
-    return c + '&deg;';
-  }
-
-  // Scale rain bars: max bar = 32px
-  const maxRain = Math.max(...rains, 1);
-  const BAR_MAX = 32;
-
-  // --- ENHANCE 1: Best / Shoulder / Avoid computation ---
-  // Percentile helpers
-  const sortedRain = rains.slice().sort((a, b) => a - b);
-  function percentileVal(arr, p) {
-    const idx = (p / 100) * (arr.length - 1);
-    const lo = Math.floor(idx);
-    const hi = Math.ceil(idx);
-    if (lo === hi) return arr[lo];
-    return arr[lo] + (arr[hi] - arr[lo]) * (idx - lo);
-  }
-  const rain35 = percentileVal(sortedRain, 35);
-  const rain50 = percentileVal(sortedRain, 50);
-
-  // Classify each month (use Celsius for classification regardless of display unit)
-  const classification = rains.map((r, i) => {
-    const t = temps[i];
-    if (r <= rain35 && t >= 18 && t <= 30) return 'best';
-    if (r <= rain50 && t >= 14 && t <= 33) return 'shoulder';
-    return 'avoid';
-  });
-
-  // --- ENHANCE 3: Dry season summary ---
-  const dryMonths = MONTH_SHORT.filter((_, i) => rains[i] < 30);
-  const seasonLine = dryMonths.length > 0
-    ? `DRY: ${dryMonths.join(' ')}`
-    : 'YEAR-ROUND RAIN';
-
-  // --- Build 12-column bar chart ---
-  let bars = '';
+  if (!Array.isArray(d.temp) || !Array.isArray(d.rain) || d.temp.length < 12 || d.rain.length < 12) return null;
+  const scores = [], alerts = [];
   for (let i = 0; i < 12; i++) {
-    const h = Math.max(2, Math.round((rains[i] / maxRain) * BAR_MAX));
-    const isActive = (i === curMon);
-    const border = isActive
-      ? 'border:1px solid rgba(201,168,76,0.9);'
-      : 'border:1px solid transparent;';
-
-    // Temperature label colour
-    const tempColor = isActive
-      ? 'rgba(251,191,36,0.9)'
-      : 'rgba(232,213,163,0.35)';
-
-    // ENHANCE 2: NOW indicator: gold "v" above the active column
-    const nowIndicator = isActive
-      ? `<div style="font-size:7px;color:#c9a84c;text-align:center;line-height:1;margin-bottom:1px;font-weight:700">v</div>`
-      : `<div style="font-size:7px;line-height:1;margin-bottom:1px">&nbsp;</div>`;
-
-    const tempLabel = `<div style="font-size:6px;color:${tempColor};text-align:center;margin-bottom:1px">${displayTempShort(temps[i])}</div>`;
-
-    bars += `<div style="display:flex;flex-direction:column;align-items:center;width:14px">
-      ${nowIndicator}
-      ${tempLabel}
-      <div style="width:10px;height:${BAR_MAX}px;display:flex;align-items:flex-end;${border}border-radius:2px;box-sizing:border-box">
-        <div style="width:100%;height:${h}px;background:rgba(56,189,248,0.6);border-radius:1px"></div>
-      </div>
-      <div style="font-size:5.5px;color:rgba(232,213,163,${isActive ? '0.9' : '0.4'});text-align:center;margin-top:2px;letter-spacing:0.3px">${MONTHS[i]}</div>
-    </div>`;
+    const t = d.temp[i], r = d.rain[i];
+    if (typeof t !== 'number' || typeof r !== 'number' || isNaN(t) || isNaN(r)) return null;
+    scores.push(naClimateScore(t, r));
+    const a = [];
+    if (t >= 35) a.push('Extreme heat: monthly mean ' + t + ' C or more');
+    else if (t >= 30 && r >= 150) a.push('Hot and very wet: likely monsoon or wet season');
+    else if (r >= 250) a.push('Very heavy rain: monthly mean ' + r + ' mm');
+    if (t <= -10) a.push('Severe cold: monthly mean ' + t + ' C or below');
+    alerts.push(a);
   }
+  let best = 0, worst = 0;
+  for (let i = 1; i < 12; i++) { if (scores[i] < scores[best]) best = i; if (scores[i] > scores[worst]) worst = i; }
+  const ratings = scores.map(s => s <= 4 ? 'best' : (s <= 9 ? 'fair' : 'poor'));
+  return { ratings, best, worst, alerts, temp: d.temp, rain: d.rain };
+}
 
-  // --- ENHANCE 1: Coloured month chips ---
-  const chipColors = { best: '#c9a84c', shoulder: '#7a8a5a', avoid: 'rgba(232,213,163,0.15)' };
-  const chipTextColors = { best: '#1a1710', shoulder: '#d4dcb8', avoid: 'rgba(232,213,163,0.35)' };
+function _naWheelSeg(i, cx, cy, ro, ri) {
+  const p = (a, r) => [cx + r * Math.sin(a), cy - r * Math.cos(a)];
+  const gap = 0.012, a0 = i * Math.PI / 6 + gap, a1 = (i + 1) * Math.PI / 6 - gap;
+  const [x0, y0] = p(a0, ro), [x1, y1] = p(a1, ro), [x2, y2] = p(a1, ri), [x3, y3] = p(a0, ri);
+  const f = n => n.toFixed(2);
+  return 'M' + f(x0) + ' ' + f(y0) + 'A' + ro + ' ' + ro + ' 0 0 1 ' + f(x1) + ' ' + f(y1) +
+    'L' + f(x2) + ' ' + f(y2) + 'A' + ri + ' ' + ri + ' 0 0 0 ' + f(x3) + ' ' + f(y3) + 'Z';
+}
 
-  let bestChips = '', shoulderChips = '', avoidChips = '';
-  classification.forEach((cls, i) => {
-    const chip = `<span style="display:inline-block;background:${chipColors[cls]};color:${chipTextColors[cls]};border-radius:2px;padding:1px 3px;font-size:5.5px;letter-spacing:0.4px;margin:1px 1px">${MONTHS[i]}</span>`;
-    if (cls === 'best') bestChips += chip;
-    else if (cls === 'shoulder') shoulderChips += chip;
-    else avoidChips += chip;
+function buildClimateWheelSection(iso2) {
+  const m = naClimateModel(iso2);
+  if (!m) return '';
+  const sel = (typeof activeMonth === 'number') ? activeMonth : new Date().getMonth();
+  const imp = (typeof _tempUnit !== 'undefined' && _tempUnit === 'F');
+  const dT = c => imp ? Math.round(c * 9 / 5 + 32) + '&deg;F' : c + '&deg;C';
+  const fillOf = { best: '#c9a84c', fair: '#7a8a5a', poor: '#4a4a52' };
+  const txtOf  = { best: '#1a1710', fair: '#e8edd0', poor: '#cfcab8' };
+  const cx = 100, cy = 100, ro = 92, ri = 56;
+  let segs = '', lbls = '';
+  for (let i = 0; i < 12; i++) {
+    const on = i === sel, c = m.ratings[i];
+    const mid = (i + 0.5) * Math.PI / 6, rl = (ro + ri) / 2;
+    const lx = cx + rl * Math.sin(mid), ly = cy - rl * Math.cos(mid);
+    segs += '<path d="' + _naWheelSeg(i, cx, cy, ro, ri) + '" fill="' + fillOf[c] + '" stroke="' + (on ? '#fff3c4' : 'none') +
+      '" stroke-width="' + (on ? 2.5 : 0) + '" class="na-cw-seg" tabindex="0" role="button" data-na-act="climateMonth" data-na-arg="' + i +
+      '" data-na-iso="' + iso2 + '" aria-pressed="' + on + '" aria-label="' + NA_CW_MF[i] + ': ' + m.temp[i] + ' C, ' + m.rain[i] + ' mm, ' + c + '"></path>';
+    lbls += '<text x="' + lx.toFixed(1) + '" y="' + (ly + 3).toFixed(1) + '" text-anchor="middle" font-size="9" font-weight="' + (on ? 700 : 400) +
+      '" fill="' + txtOf[m.ratings[i]] + '" pointer-events="none">' + NA_CW_M[i] + '</text>';
+  }
+  const centre =
+    '<text x="100" y="86" text-anchor="middle" font-size="11" fill="#e8d5a3" letter-spacing="1">' + NA_CW_MF[sel].toUpperCase() + '</text>' +
+    '<text x="100" y="108" text-anchor="middle" font-size="18" font-weight="700" fill="#fbbf24">' + dT(m.temp[sel]) + '</text>' +
+    '<text x="100" y="124" text-anchor="middle" font-size="9" fill="#93c5fd">' + (typeof _fmtRainHTML === 'function' ? _fmtRainHTML(m.rain[sel]).replace(/<[^>]*>/g, '') : m.rain[sel] + ' mm') + '</text>';
+  const al = m.alerts[sel].map(a => '<div style="margin-top:4px;padding:3px 6px;border:1px solid rgba(251,191,36,0.35);background:rgba(251,191,36,0.08);border-radius:3px;font-size:7.5px;color:#fbbf24">&#9888; ' + _esc(a) + '</div>').join('');
+  const mini = (lab, i) => '<div style="flex:1"><div style="font-size:6px;letter-spacing:1px;color:rgba(201,168,76,0.55)">' + lab + '</div><div style="font-size:9px;color:var(--sand)">' +
+    NA_CW_MF[i] + ' <span style="color:var(--dim)">' + dT(m.temp[i]) + ', ' + m.rain[i] + ' mm</span></div></div>';
+  const key = ['best', 'fair', 'poor'].map(k => '<span style="display:inline-flex;align-items:center;gap:3px;margin-right:8px"><i style="width:8px;height:8px;border-radius:2px;background:' + fillOf[k] + ';display:inline-block"></i>' +
+    ({ best: 'Best', fair: 'Fair', poor: 'Poor' })[k] + '</span>').join('');
+  return '<div id="na-cw-' + iso2 + '" class="na-cw" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(201,168,76,0.10)">' +
+    '<div style="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:4px">CLIMATE WHEEL &middot; TAP A MONTH TO RECOLOUR THE MAP</div>' +
+    '<svg viewBox="0 0 200 200" width="100%" style="max-width:220px;display:block;margin:0 auto" role="group" aria-label="Climate by month">' + segs + lbls + centre + '</svg>' +
+    '<div style="display:flex;gap:8px;margin-top:6px">' + mini('BEST MONTH', m.best) + mini('WORST MONTH', m.worst) + '</div>' + al +
+    '<div style="margin-top:5px;font-size:7px;color:var(--dim)">' + key + '</div>' +
+    '<div style="margin-top:3px;font-size:6.5px;color:rgba(232,213,163,0.4)">ESTIMATED: comfort rating derived from monthly mean temperature and rainfall (comfort band 18 to 26 C, rain penalty). Not an official index.</div>' +
+    '</div>';
+}
+
+// Redraws every open climate wheel for the current month (called by setMonth, so the wheel follows the
+// month strip, a #month= link and the wheel's own segments alike).
+function naRedrawClimateWheels() {
+  document.querySelectorAll('.na-cw').forEach(function (box) {
+    const iso = (box.id || '').slice(6);
+    if (!/^[A-Z]{2}$/.test(iso)) return;
+    const html = buildClimateWheelSection(iso);
+    if (html) box.outerHTML = html;
   });
-
-  const hasBest = bestChips.length > 0;
-  const hasShoulder = shoulderChips.length > 0;
-  const hasAvoid = avoidChips.length > 0;
-
-  const labelStyle = 'font-size:5.5px;color:rgba(201,168,76,0.5);letter-spacing:0.8px;text-transform:uppercase;margin-right:3px;min-width:46px;display:inline-block';
-
-  let chipsSection = `<div style="margin-top:6px;font-size:0;line-height:1.6">`;
-  if (hasBest) {
-    chipsSection += `<div style="display:flex;align-items:center;margin-bottom:2px"><span style="${labelStyle}">BEST</span>${bestChips}</div>`;
-  }
-  if (hasShoulder) {
-    chipsSection += `<div style="display:flex;align-items:center;margin-bottom:2px"><span style="${labelStyle}">SHOULDER</span>${shoulderChips}</div>`;
-  }
-  if (hasAvoid) {
-    chipsSection += `<div style="display:flex;align-items:center;margin-bottom:2px"><span style="${labelStyle}">AVOID</span>${avoidChips}</div>`;
-  }
-  chipsSection += `</div>`;
-
-  // --- ENHANCE 3: Season summary line ---
-  const seasonSummary = `<div style="margin-top:4px;font-size:6px;color:rgba(232,213,163,0.45);letter-spacing:0.8px">${seasonLine}</div>`;
-
-  return `<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(201,168,76,0.10)">
-    <div style="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:6px">CLIMATE &middot; RAINFALL ${_rainUnit} / TEMP ${useFahrenheit ? '&deg;F' : '&deg;C'}</div>
-    <div style="display:flex;gap:1px;align-items:flex-end">${bars}</div>
-    ${chipsSection}
-    ${seasonSummary}
-  </div>`;
 }
 
 

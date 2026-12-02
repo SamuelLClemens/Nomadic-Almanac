@@ -830,6 +830,7 @@ function setMonth(i) {
   syncMonthButtons();
   refresh();
   if (POI_LAYERS.holidays && POI_LAYERS.holidays.active) _renderHolidayMarkers();
+  if (typeof naRedrawClimateWheels === 'function') naRedrawClimateWheels();
   updateURLState();
   saveState();
 }

@@ -696,6 +696,14 @@ const NA_ACTIONS = {
   journalOpen:     (el) => _openJournalEditor(el.dataset.naArg),
   journalSave:     (el) => _saveJournalEntry(el.dataset.naArg),
   journalCancel:   (el) => _closeJournalEditor(el.dataset.naArg),
+  // Climate wheel segment: set the map month (setMonth writes #month=), then redraw the wheel in place.
+  climateMonth: (el) => {
+    const mo = parseInt(el.dataset.naArg, 10), iso = el.dataset.naIso;
+    if (!(mo >= 0 && mo <= 11)) return;
+    setMonth(mo);   // setMonth redraws the wheel (naRedrawClimateWheels)
+    const f = !/^[A-Z]{2}$/.test(iso) ? null : document.querySelector('#na-cw-' + iso + ' .na-cw-seg[aria-pressed="true"]');
+    if (f && f.focus) f.focus();
+  },
   shareCompareUrl: () => _shareCompareURL(),
   closeCompare:    () => closeComparePanel(),
   closeBestForX: () => {
@@ -749,6 +757,12 @@ document.addEventListener('input', function (e) {
 
 // Allow keyboard users to dismiss an open tooltip with the Escape key.
 document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTooltip(); });
+// Climate wheel segments are focusable SVG paths: Enter or Space selects the month.
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.classList && e.target.classList.contains('na-cw-seg')) {
+    e.preventDefault(); NA_ACTIONS.climateMonth(e.target);
+  }
+});
 
 // ─── Persistence helpers ──────────────────────────────────────────────────────
 // Silently no-ops if localStorage is unavailable (private browsing, quota full).
