@@ -85,7 +85,7 @@ Each slice is one branch and one PR; the owner merges. Done criterion is what mu
 - Dossier "Similar" row never renders (`_findSimilarCountries` reads `ISO_A2`, data has `ISO3166-1-Alpha-2`): found 2026-11-11, not fixed.
 - Region level shows no names until a US, RU or CN visit or a blank list proves otherwise; confirm the blank list and the first region row.
 - Old-address installs (`samuellclemens.github.io`) may not update; unconfirmed on a device.
-- `wip/lcp-tbt-experiment` stays parked (speed work stopped 2026-11-10).
+- `wip/lcp-tbt-experiment` was archived to a git bundle and deleted on 2026-12-02 (speed work stopped 2026-11-10).
 - Worktree and branch cleanup lists (46 worktrees, 37 remote branches) for the owner to approve before any deletion.
 - The AI assistant design (`docs/ai-chat-design.md`) has no code in `app.js` (no hits); decision D4.
 
