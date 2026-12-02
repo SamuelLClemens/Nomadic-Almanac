@@ -621,6 +621,7 @@ function refresh() {
   updateLegend();
   updateBadge();
   if (pinnedCountries.length > 0) renderComparePanel();
+  if (_naOpenCompare) { _naOpenCompare = false; if (typeof openComparePanel === 'function') openComparePanel(); }
   renderChoropleth();
   renderAdmin1Styles();
   renderAdmin2Styles();

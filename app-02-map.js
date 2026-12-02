@@ -590,6 +590,7 @@ function _setPlacingPin(on) {
 let _ttX = 0, _ttY = 0;
 
 // ─── Comparison panel state ───────────────────────────────────────────────────
+let _naOpenCompare = false;   // a #compare= link opens the panel on the next refresh()
 let pinnedCountries = [];   // ordered list of ISO-2 codes pinned to comparison
 
 // ─── Map Init ────────────────────────────────────────────────────────────────
