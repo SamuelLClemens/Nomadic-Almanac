@@ -603,6 +603,55 @@ function buildSafetySection(iso2) {
 }
 
 
+// ─── History Section (Gate 5): origin, timeline, fast facts, identity, honest complexity ────────
+// Content lives in data/history.json (lazy). Every entry there is labelled ESTIMATED until it is checked
+// against three named sources; the label is shown to the reader. Countries not yet in a batch keep the
+// one-paragraph summary from COUNTRY_FACTS.
+let naHistState = 'idle', naHistData = {};
+function naHistLoad() {
+  if (naHistState !== 'idle') return;
+  naHistState = 'loading';
+  fetch('data/history.json', { credentials: 'omit' })
+    .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+    .then(function (j) { naHistData = (j && j.data) || {}; })
+    .catch(function () { naHistData = {}; })
+    .then(function () {
+      naHistState = 'ready';
+      document.querySelectorAll('.na-hist').forEach(function (el) { el.innerHTML = naHistInner(el.getAttribute('data-na-iso')); });
+    });
+}
+function naHistYear(y) { return y < 0 ? (-y) + ' BCE' : String(y); }
+function naHistInner(iso2) {
+  const H = naHistData[iso2];
+  const F = (typeof COUNTRY_FACTS !== 'undefined') ? COUNTRY_FACTS[iso2] : null;
+  if (!H) return (F && F.hist) ? '<p class="na-history-p">' + _esc(F.hist) + '</p>' : '';
+  const lab = 'font-size:6.5px;color:rgba(201,168,76,0.5);letter-spacing:1.6px;text-transform:uppercase;margin:8px 0 3px';
+  const body = 'font-size:8px;color:rgba(232,213,163,0.75);line-height:1.5';
+  let h = '<div style="padding:5px 8px;border-left:3px solid #F0C05A;background:rgba(14,11,6,0.5);border-radius:0 3px 3px 0;margin-bottom:6px">' +
+    '<div style="font-size:7.5px;color:#F0C05A;font-weight:700">ESTIMATED</div>' +
+    '<div style="font-size:7.5px;color:rgba(232,213,163,0.6);line-height:1.45">Compiled from widely documented general history. Not yet checked claim by claim against three named sources.</div></div>';
+  h += '<div style="' + body + '">' + _esc(H.origin) + '</div>';
+  h += '<div style="' + lab + '">Timeline</div><ol style="margin:0;padding:0;list-style:none">';
+  (H.timeline || []).forEach(function (t) {
+    h += '<li style="display:flex;gap:8px;margin-bottom:3px;' + body + '"><span style="flex:0 0 54px;color:var(--gold);font-weight:700">' + _esc(naHistYear(t[0])) + '</span><span>' + _esc(t[1]) + '</span></li>';
+  });
+  h += '</ol>';
+  if (H.facts && H.facts.length) {
+    h += '<div style="' + lab + '">Fast facts</div><ul style="margin:0;padding-left:14px;' + body + '">' +
+      H.facts.map(function (f) { return '<li>' + _esc(f) + '</li>'; }).join('') + '</ul>';
+  }
+  if (H.identity) h += '<div style="' + lab + '">Cultural identity</div><div style="' + body + '">' + _esc(H.identity) + '</div>';
+  if (H.complexity) h += '<div style="' + lab + '">Honest complexity</div><div style="' + body + '">' + _esc(H.complexity) + '</div>';
+  return h;
+}
+function buildHistorySection(iso2) {
+  if (naHistState === 'idle') naHistLoad();
+  const inner = naHistInner(iso2);
+  if (!inner && naHistState === 'ready') return '';
+  // Before the file arrives a batch country shows its summary; the box repaints on load.
+  return '<div class="na-history na-hist" data-na-iso="' + _esc(iso2) + '">' + inner + '</div>';
+}
+
 // ─── Travel Journal Section ───────────────────────────────────────────────────
 function buildJournalSection(iso2) {
   const note = _getNote(iso2);
