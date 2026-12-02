@@ -47,10 +47,9 @@ Small items, any time:
 - `scripts/test_visitors_changed.py` fails on main (see `docs/PLAN.md`, standing items).
 
 ## Cleanup list (owner approves before any deletion; nothing deleted by this session)
-- Branches: `feat/nav-rebuild-qa` (one superseded handoff commit), `feature/design-overhaul-v1`, `ui-master-build-v2` (both June, stale), merged `feat/gates-v2.1` (remote branch must go first, or `-D`).
-- 15 branches checked out in worktrees (all merged) and about 37 remote branches.
+- Branch cleanup done 2026-12-02: `feat/nav-rebuild-qa`, `feature/design-overhaul-v1`, `ui-master-build-v2`, `wip/lcp-tbt-experiment`, `feat/gates-v2.1` and `preview/main` are deleted (the four unmerged ones are archived in a git bundle in the session notes folder). 14 merged worktrees were removed. `origin` holds only `main`.
+- Local `main` in the repo root is behind `origin/main`; an uncommitted `.claude/launch.json` edit there blocks `git merge --ff-only origin/main`.
 - Leftover worktree `.claude/worktrees/docs-zimpost-plan-14eb17`: belongs to this repo, Zimpost work is done.
-- `wip/lcp-tbt-experiment` stays parked on purpose.
 
 ## Unverified
 Live site (`live_check.py`), iPhone safe-area insets, real devices.
@@ -78,12 +77,10 @@ Live site (`live_check.py`), iPhone safe-area insets, real devices.
 - The name `feat/nav-rebuild-qa` is a reused branch label. PRs 44 to 50 and 83 merged under it (map fixes, desktop nav sizing, bottom menu inset, .claude cleanup). All of that is already in `main`.
 - `feat/nav-rebuild-qa` (local and origin, `087226b`) holds one unmerged commit: the old 2026-11-30 handoff. It is superseded by this file. Safe to delete after the owner agrees.
 
-## Left alone, and why
-- `feat/gates-v2.1`: its commits are in `main`, but `git branch -d` refuses because origin still has the branch. Delete the remote branch first, or use `-D` with owner approval.
-- `feature/design-overhaul-v1` (1 commit, sw.js cache bump to `nomadic-v5`, dated 2026-06) and `ui-master-build-v2` (1 commit, 6 files, June UI rework): old and stale against 68 or more releases since. Unclear, owner decides.
-- `wip/lcp-tbt-experiment`: parked on purpose (speed work stopped 2026-11-10).
-- `main` (stale local) and `preview/main`: not touched.
-- 15 branches checked out in worktrees (all merged, plus main): cannot be deleted until their worktrees are removed. The owner approves the worktree and remote-branch deletion lists (CLAUDE.md). 37 or more remote branches remain.
+## Branch cleanup (resolved 2026-12-02)
+- Deleted after owner approval: `feat/gates-v2.1`, `docs/na-plan-and-claude-md`, `preview/main`, `feat/nav-rebuild-qa`, `feature/design-overhaul-v1`, `ui-master-build-v2`, `wip/lcp-tbt-experiment`, plus 14 merged worktrees and their branches.
+- The four unmerged branches are archived in `archive-unmerged-branches-2026-12-02.bundle` (session notes folder, outside the repo). Restore with `git fetch <bundle> <branch>:<branch>`.
+- Still open: local `main` in the repo root is behind `origin/main`, blocked by an uncommitted `.claude/launch.json` edit there.
 
 ## What remains
 - `VERIFICATION_PROGRESS.md` is dated 2026-06-05 and is stale. It lists layers 4 to 8 as NOT STARTED: cost, climate, health, tipping, language and connectivity.

@@ -55,7 +55,7 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
 
 ## Known facts worth keeping
 - Live figures (lab): 375 px LCP about 2.0 s, TBT 666 ms, slow link LCP 4.6 s. Speed work is
-  stopped (2026-11-10); reopen only on real user reports. `wip/lcp-tbt-experiment` is parked.
+  stopped (2026-11-10); reopen only on real user reports. The unfinished `wip/lcp-tbt-experiment` was archived and its branch deleted (2026-12-02).
 - iOS Home Screen: `viewport-fit=cover` with `black-translucent`, so every fixed bar needs
   `env(safe-area-inset-*)`. Desktop Chrome has no insets; test with
   `Emulation.setSafeAreaInsetsOverride` (47/34).
@@ -69,7 +69,7 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
 ## Debt (tracked in `docs/PLAN.md`)
 - `style.css` 3,137 and the data tables (`data*.js`) are over the limit, listed with ceilings in `scripts/check_file_sizes.py`.
 - The `app-NN-*.js` files are loaded eagerly, in order, as one shared-global program. Making them lazy per layer is a later step; it needs real module boundaries (see `docs/app-split.md`).
-- 46 worktrees and 37 remote branches: owner approves deletion lists before anything is removed.
+- Branches and worktrees were cleaned on 2026-12-02 (`origin` holds only `main`). Owner approves deletion lists before anything is removed.
 
 ## Git
 - Stage named files only. Check `git branch --show-current` and `git status` before committing.
