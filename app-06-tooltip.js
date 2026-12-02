@@ -66,13 +66,6 @@ function buildEmergencySection(iso2) {
     '</div></div>';
 }
 
-// Brief, neutral country history.
-function buildHistorySection(iso2) {
-  var F = (typeof COUNTRY_FACTS !== 'undefined') ? COUNTRY_FACTS[iso2] : null;
-  if (!F || !F.hist) return '';
-  return '<div class="na-history"><p class="na-history-p">' + _esc(F.hist) + '</p></div>';
-}
-
 // Additional traveler dossier content (tap water, etiquette, getting around,
 // connectivity, money & payments). Renders only when COUNTRY_EXTRA is present.
 function buildExtraSection(iso2) {
