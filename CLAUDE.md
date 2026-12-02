@@ -71,6 +71,13 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
 - The `app-NN-*.js` files are loaded eagerly, in order, as one shared-global program. Making them lazy per layer is a later step; it needs real module boundaries (see `docs/app-split.md`).
 - Branches and worktrees were cleaned on 2026-12-02 (`origin` holds only `main`). Owner approves deletion lists before anything is removed.
 
+## "Merge and clean" (when the owner says it)
+1. `git fetch`, then confirm the PR is open, green and mergeable (`gh pr view`).
+2. `gh pr merge <n> --squash --delete-branch` with a plain message (no AI-attribution lines). If the classifier blocks it, say so and ask the owner to merge.
+3. `git checkout main && git pull --ff-only && git fetch -p`.
+4. Delete local branches whose PR is merged (`git branch -d`); never touch unmerged ones or worktrees in use.
+5. Report the merge commit and what was deleted. If checks fail or a merge is blocked, say so and stop.
+
 ## Git
 - Stage named files only. Check `git branch --show-current` and `git status` before committing.
 - `git fetch` before any claim about merge or PR state. Delete branches after merge.
