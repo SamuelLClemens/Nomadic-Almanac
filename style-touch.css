@@ -1,0 +1,20 @@
+/* Touch targets (S14, QA-4): at least 44 x 44 px for controls on small or touch screens.
+   Separate file because style.css is at its size ceiling. Loaded after style.css. */
+@media (max-width: 767px), (pointer: coarse) {
+  #na-header-logo { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; }
+  .na-header-btn { min-width: 44px; min-height: 44px; }
+  .mb { min-height: 44px; }
+  #na-header { gap: 2px; }
+  #na-header-actions { gap: 0; }
+  #btn-political, #btn-trip-planner, #btn-dist-unit, #btn-currency, #btn-lang { min-width: 44px; min-height: 44px; }
+  #passport-select { min-height: 44px; }
+  .leaflet-control-zoom a { width: 44px !important; height: 44px !important; line-height: 44px !important; }
+  .na-hint-flag-btn, .onboarding-hint a, .onboarding-hint button { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+}
+@media (max-width: 767px), (pointer: coarse) {
+  #na-hint-tutorial, #na-hint-faq, #na-hint-privacy, .na-hint-tutorial, .na-hint-faq, .na-hint-privacy { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center; }
+}
+/* Reduced motion (S14, QA-9): no entrance animation when the visitor asks for none. */
+@media (prefers-reduced-motion: reduce) {
+  .na-search-panel, .onboarding-hint, #na-search-panel, #onboarding-hint { animation: none !important; }
+}
