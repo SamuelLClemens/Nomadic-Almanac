@@ -424,7 +424,7 @@ function updateLegend() {
     html += `<div class="ll">`;
     lyrLabels.forEach((lbl, i) => {
       html += `<div class="lr">
-        <div class="lsw" style="background:${RC2[i]}"></div>
+        <div class="lsw" style="background:${(key === 'safety' && activeLayers.size === 1) ? NA_SAF_RAMP[i] : RC2[i]}"></div>
         <span class="llabel">${lbl}</span>
       </div>`;
     });

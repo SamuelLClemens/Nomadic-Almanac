@@ -704,6 +704,17 @@ const NA_ACTIONS = {
     const f = !/^[A-Z]{2}$/.test(iso) ? null : document.querySelector('#na-cw-' + iso + ' .na-cw-seg[aria-pressed="true"]');
     if (f && f.focus) f.focus();
   },
+  // Safety tabs: repaint the chosen tab in place; the Context tab is always one of the four.
+  safetyTab: (el) => {
+    const iso = el.dataset.naIso, t = el.dataset.naArg;
+    if (!/^[A-Z]{2}$/.test(iso) || !['ov', 'cr', 'tg', 'cx'].includes(t)) return;
+    const box = document.getElementById('na-saf-' + iso);
+    if (!box) return;
+    box.setAttribute('data-tab', t);
+    naSafPaint(box);
+    const b = box.querySelector('[role="tab"][aria-selected="true"]');
+    if (b && b.focus) b.focus();
+  },
   shareCompareUrl: () => _shareCompareURL(),
   closeCompare:    () => closeComparePanel(),
   closeBestForX: () => {

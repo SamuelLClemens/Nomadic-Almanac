@@ -496,82 +496,110 @@ function naRedrawClimateWheels() {
 }
 
 
-// ─── Safety Section ──────────────────────────────────────────────────────────
-// ETHICS-SIGN-OFF: Mandatory context tab: framing reviewed. No red-dominant palette.
+// ─── Safety Section (Gate 6: public safety intelligence for travellers) ──────
+// ETHICS-SIGN-OFF: PENDING. The owner signs the framing (decision D5) before this merges.
+// Framing rules in force: never a safe/dangerous binary; a blue-to-amber scale, never red; every
+// figure carries its year and source; perceived safety and reported crime are kept apart; the
+// Context tab is always rendered, for every country, and no setting can remove it.
+const naSafRow = (label, txt) => '<div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:5px;flex-wrap:wrap"><div style="font-size:7.5px;color:rgba(232,213,163,0.7);flex-shrink:0;padding-top:2px">' + label + '</div><div style="flex:1;font-size:7.5px;color:rgba(232,213,163,0.55);padding-top:2px">' + txt + '</div></div>';
+const NA_SAF_TABS = [['ov', 'Overview'], ['cr', 'Crime data'], ['tg', 'Traveller guide'], ['cx', 'Context']];
+const NA_US_LVL = ['', 'Level 1: normal precautions', 'Level 2: increased caution', 'Level 3: reconsider travel', 'Level 4: do not travel'];
+const NA_UK_LVL = ['No warnings in force', 'Advises against all but essential travel to parts', 'Advises against all but essential travel to the whole country', 'Advises against all travel'];
+let naSafState = 'idle', naSafData = {};
+function naSafLoad() {
+  if (naSafState !== 'idle') return;
+  naSafState = 'loading';
+  fetch('data/safety.json', { credentials: 'omit' })
+    .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+    .then(function (j) { naSafData = (j && j.data) || {}; })
+    .catch(function () { naSafData = {}; })
+    .then(function () {
+      naSafState = 'ready';
+      document.querySelectorAll('.na-saf').forEach(function (el) { naSafPaint(el); });
+    });
+}
+// Data reliability: derived from the sources themselves, ESTIMATED. Low when the US advisory is Level 4
+// (active conflict or collapse of services) or no homicide figure exists; Moderate when the advisory is
+// Level 3 or the newest homicide figure is older than 2018; otherwise High.
+function naSafReliability(iso2) {
+  const d = naSafData[iso2] || {};
+  const us = d.us ? d.us[0] : null, h = d.hom || null;
+  if (us === 4) return ['Low', 'Official statistics are likely incomplete: the US advisory cites active conflict or a breakdown of services.'];
+  if (!h) return ['Low', 'No recent homicide figure is published for this country, so the picture is incomplete.'];
+  if (us === 3 || h[1] < 2018) return ['Moderate', us === 3 ? 'Conditions are unsettled, which makes reporting less consistent.' : 'The newest homicide figure is from ' + h[1] + '.'];
+  return ['High', 'Recent homicide data from national authorities, collated by UNODC.'];
+}
+function naSafPaint(el) {
+  const iso = el.getAttribute('data-na-iso');
+  el.innerHTML = naSafInner(iso, el.getAttribute('data-tab') || 'ov');
+}
+function naSafBar(label, v, labels) {
+  if (v == null) return naSafRow(label, '<span style="color:var(--dim)">Data not available</span>');
+  const c = NA_SAF_RAMP[Math.min(3, Math.max(0, v))], pct = Math.round(((v + 1) / 4) * 100);
+  return '<div style="margin-bottom:5px"><div style="display:flex;justify-content:space-between;margin-bottom:2px">' +
+    '<span style="font-size:7px;color:rgba(232,213,163,0.55);letter-spacing:0.8px;text-transform:uppercase">' + _esc(label) + '</span>' +
+    '<span style="font-size:7.5px;color:' + c + ';font-weight:700">' + _esc(labels[Math.min(3, Math.max(0, v))]) + '</span></div>' +
+    '<div style="height:3px;background:rgba(201,168,76,0.1);border-radius:2px"><div style="height:3px;width:' + pct + '%;background:' + c + ';border-radius:2px"></div></div></div>';
+}
+function naSafInner(iso2, tab) {
+  const d = naSafData[iso2] || {};
+  const idx = (typeof CD_SAFETY !== 'undefined' && CD_SAFETY[iso2] != null) ? CD_SAFETY[iso2] : null;
+  const fem = (typeof CD_FEMALE_SAFETY !== 'undefined' && CD_FEMALE_SAFETY[iso2] != null) ? CD_FEMALE_SAFETY[iso2] : null;
+  const scam = (typeof CD_SCAM !== 'undefined' && CD_SCAM[iso2] != null) ? CD_SCAM[iso2] : null;
+  const na = '<span style="color:var(--dim)">Data not available</span>';
+  const loading = naSafState !== 'ready';
+  let h = '<div role="tablist" aria-label="Safety brief" style="display:flex;gap:3px;margin-bottom:7px;flex-wrap:wrap">';
+  NA_SAF_TABS.forEach(function (t) {
+    const on = t[0] === tab;
+    h += '<button type="button" role="tab" aria-selected="' + on + '" data-na-act="safetyTab" data-na-iso="' + _esc(iso2) + '" data-na-arg="' + t[0] +
+      '" style="font-family:var(--fm);font-size:7.5px;padding:4px 8px;border-radius:3px;cursor:pointer;border:1px solid ' + (on ? 'var(--gold)' : 'rgba(201,168,76,0.2)') +
+      ';background:' + (on ? 'rgba(201,168,76,0.14)' : 'none') + ';color:' + (on ? 'var(--gold)' : 'var(--dim)') + '">' + t[1] + '</button>';
+  });
+  h += '</div><div role="tabpanel">';
+  if (tab === 'ov') {
+    const rel = naSafReliability(iso2);
+    const relC = { High: NA_SAF_RAMP[0], Moderate: NA_SAF_RAMP[2], Low: NA_SAF_RAMP[3] }[rel[0]];
+    h += naSafBar('Overall safety index (estimated)', idx, ['Lower concern', 'Some concern', 'Elevated concern', 'High concern']);
+    h += '<div style="font-size:7px;color:rgba(232,213,163,0.4);line-height:1.45;margin:3px 0 7px;font-style:italic">A broad estimate on a four-step scale compiled for this almanac. It is not the Global Peace Index (licence restricted), and it is a snapshot, not a ranking of countries.</div>';
+    h += '<div style="font-size:6.5px;color:rgba(201,168,76,0.5);letter-spacing:1.6px;text-transform:uppercase;margin-bottom:3px">Government advisories (side by side)</div>';
+    h += naSafRow('US State Dept', d.us ? _esc(NA_US_LVL[d.us[0]]) + ' <span style="color:var(--dim)">issued ' + _esc(d.us[1]) + '</span>' : (loading ? 'Loading' : na));
+    h += naSafRow('UK FCDO', d.uk ? _esc(NA_UK_LVL[d.uk[0]]) + ' <span style="color:var(--dim)">updated ' + _esc(d.uk[1]) + '</span>' : (loading ? 'Loading' : na));
+    h += naSafRow('Australia DFAT', '<span style="color:var(--dim)">Not collected here. Read it at smartraveller.gov.au</span>');
+    h += '<div style="margin-top:7px;padding:6px 8px;border-left:3px solid ' + relC + ';background:rgba(14,11,6,0.5);border-radius:0 3px 3px 0">' +
+      '<div style="font-size:7.5px;color:' + relC + ';font-weight:700;margin-bottom:2px">Data reliability: ' + rel[0].toUpperCase() + ' (estimated)</div>' +
+      '<div style="font-size:7.5px;color:rgba(232,213,163,0.6);line-height:1.45">' + _esc(rel[1]) + '</div></div>';
+    h += '<div style="font-size:7.5px;color:rgba(232,213,163,0.6);line-height:1.45;margin-top:6px">Before relying on any figure here, read the Context tab. Always check your own government advisory before you travel.</div>';
+  } else if (tab === 'cr') {
+    h += naSafRow('Homicide rate', d.hom ? d.hom[0] + ' per 100,000 people <span style="color:var(--dim)">' + d.hom[1] + ', UNODC via World Bank, CC BY 4.0</span>' : (loading ? 'Loading' : na));
+    h += naSafRow('Trend', '<span style="color:var(--dim)">Not shown: one year per country is bundled</span>');
+    h += naSafRow('Assault and robbery', na);
+    h += naSafRow('Property crime and theft', na);
+    h += naSafRow('Fraud and cybercrime', na);
+    h += '<div style="font-size:7px;color:rgba(232,213,163,0.4);line-height:1.45;margin-top:6px;font-style:italic">Reported crime only. Reporting rates differ between countries, so a higher figure can mean more reporting, not more crime. Perceived safety is a separate measure and is not mixed in.</div>';
+  } else if (tab === 'tg') {
+    h += naSafBar('Scam risk (estimated)', scam, ['Minimal', 'Low', 'Moderate', 'High']);
+    h += naSafBar('Solo female travel (estimated)', fem, ['Very safe', 'Safe', 'Take care', 'High caution']);
+    const lg = (typeof CD !== 'undefined' && CD[iso2] && CD[iso2].lgbtq != null) ? getRating(CD[iso2].lgbtq) : null;
+    h += naSafBar('LGBTQ+ legal climate (estimated)', lg, ['Welcoming', 'Accepted', 'Restrictive', 'Hostile']);
+    h += '<div style="font-size:7px;color:rgba(232,213,163,0.4);margin:-2px 0 5px;font-style:italic">Estimated from public sources, not the ILGA World index.</div>';
+    h += naSafRow('Common tourist scams', na);
+    h += naSafRow('Areas of tourist incidents', na);
+    h += naSafRow('Night safety and ATMs', na);
+    h += naSafRow('Drug laws', (typeof CD_CANNABIS !== 'undefined' && CD_CANNABIS[iso2] != null) ? 'Cannabis (estimated, verify before travel): ' + _esc(['legal for adults', 'decriminalised or medical', 'minor penalties', 'severe or zero tolerance'][Math.min(3, CD_CANNABIS[iso2])]) + '. Other drugs: ' + na : na);
+  } else {
+    const gini = d.gini, note = (typeof SAFETY_NOTES !== 'undefined' && SAFETY_NOTES[iso2]) || '';
+    h += '<div style="font-size:8px;color:rgba(232,213,163,0.75);line-height:1.55">' +
+      '<p style="margin:0 0 6px">A safety figure describes reported events in a place and a year. It does not describe the people who live there. Most visits to any country pass without incident.</p>' +
+      '<p style="margin:0 0 6px">Numbers are shaped by how crime is defined and recorded, by whether people trust the authorities enough to report, and by conflict or restricted press, which can hide events. Differences in income, opportunity and history across regions explain a great deal of the pattern.</p></div>';
+    h += naSafRow('Income inequality (Gini)', gini ? gini[0] + ' <span style="color:var(--dim)">' + gini[1] + ', World Bank, CC BY 4.0. Higher means a wider gap, scale 0 to 100.</span>' : (loading ? 'Loading' : na));
+    if (note) h += '<div style="margin-top:6px;font-size:7.5px;color:rgba(232,213,163,0.6);line-height:1.45;font-style:italic"><span style="color:rgba(201,168,76,0.5);font-style:normal">Local context: </span>' + _esc(note) + '</div>';
+    h += '<div style="margin-top:6px;font-size:7.5px;color:rgba(232,213,163,0.6);line-height:1.45"><b>What these numbers cannot show:</b> your own route, neighbourhood, time of day and preparation, or events after the date shown.</div>';
+  }
+  return h + '</div>';
+}
 function buildSafetySection(iso2) {
-  if (!activeLayers.has('safety')) return '';
-  const safetyVal   = (typeof CD_SAFETY !== 'undefined' && CD_SAFETY[iso2] != null)   ? CD_SAFETY[iso2]   : null;
-  const femaleVal   = (typeof CD_FEMALE_SAFETY !== 'undefined' && CD_FEMALE_SAFETY[iso2] != null) ? CD_FEMALE_SAFETY[iso2] : null;
-  const scamVal     = (typeof CD_SCAM !== 'undefined' && CD_SCAM[iso2] != null)        ? CD_SCAM[iso2]     : null;
-  if (safetyVal === null && femaleVal === null && scamVal === null) return '';
-
-  const safetyColors  = ['#43A047','#7CB342','#EF6C00','#C62828'];
-  const safetyLabels  = ['Very Safe','Generally Safe','Exercise Caution','High Risk'];
-  const femaleLabels  = ['Very Safe for Solo Women','Safe for Solo Women','Exercise Caution','High Caution Advised'];
-  const scamLabels    = ['Minimal Scam Risk','Low Scam Risk','Moderate Scam Risk','High Scam Risk'];
-
-  function _safeColor(v) { return safetyColors[Math.min(3, Math.max(0, v))]; }
-  function _safeLabel(arr, v) { return arr[Math.min(3, Math.max(0, v))] || ''; }
-
-  function _metricRow(label, v, labelArr) {
-    if (v === null) return '';
-    const c = _safeColor(v);
-    const lbl = _safeLabel(labelArr, v);
-    const pct = Math.round(((v + 1) / 4) * 100);
-    return `<div style="margin-bottom:5px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
-        <span style="font-size:7px;color:rgba(232,213,163,0.55);letter-spacing:0.8px;text-transform:uppercase">${_esc(label)}</span>
-        <span style="font-size:7.5px;color:${c};font-weight:700">${_esc(lbl)}</span>
-      </div>
-      <div style="height:3px;background:rgba(201,168,76,0.1);border-radius:2px">
-        <div style="height:3px;width:${pct}%;background:${c};border-radius:2px"></div>
-      </div>
-    </div>`;
-  }
-
-  const sv = safetyVal !== null ? Math.min(3, Math.max(0, safetyVal)) : null;
-  const chipColor = sv !== null ? _safeColor(sv) : '#7CB342';
-  const chipLabel = sv !== null ? _safeLabel(safetyLabels, sv) : 'Data Limited';
-
-  const noteHtml = (typeof SAFETY_NOTES !== 'undefined' && SAFETY_NOTES[iso2])
-    ? `<div style="margin-top:6px;padding-top:5px;border-top:1px solid rgba(201,168,76,0.08);font-size:7.5px;color:rgba(232,213,163,0.6);line-height:1.45;font-style:italic"><span style="color:rgba(201,168,76,0.5);font-style:normal">Local context: </span>${_esc(SAFETY_NOTES[iso2])}</div>`
-    : '';
-
-  // Data reliability badge: derived from CD_SAFETY index value
-  let reliabilityBadge = '';
-  if (typeof CD_SAFETY !== 'undefined' && CD_SAFETY[iso2] != null) {
-    const rv = CD_SAFETY[iso2];
-    if (rv <= 1) {
-      reliabilityBadge = `<span class="tt-safety-reliability high" style="font-size:7px;color:#43A047;background:rgba(67,160,71,0.10);border:1px solid rgba(67,160,71,0.25);border-radius:3px;padding:1px 5px;white-space:nowrap">Data: HIGH reliability</span>`;
-    } else if (rv === 2) {
-      reliabilityBadge = `<span class="tt-safety-reliability moderate" style="font-size:7px;color:#EF6C00;background:rgba(239,108,0,0.10);border:1px solid rgba(239,108,0,0.25);border-radius:3px;padding:1px 5px;white-space:nowrap">Data: MODERATE reliability</span>`;
-    } else {
-      reliabilityBadge = `<span class="tt-safety-reliability low" style="font-size:7px;color:rgba(232,213,163,0.65);background:rgba(201,168,76,0.07);border:1px solid rgba(201,168,76,0.18);border-radius:3px;padding:1px 5px;white-space:nowrap">Data: LOW: conflict/authoritarian context</span>`;
-    }
-  }
-
-  // Mandatory traveller advisory ethics context block
-  const ethicsHtml = `<div class="tt-safety-ethics" style="margin-top:8px;padding:8px 10px;background:rgba(14,11,6,0.6);border-left:3px solid #c9a84c;border-radius:0 3px 3px 0">
-    <div style="font-size:9px;color:rgba(201,168,76,0.75);letter-spacing:0.12em;text-transform:small-caps;font-variant:small-caps;margin-bottom:4px;font-weight:700">TRAVELLER ADVISORY</div>
-    <div style="font-size:7.5px;color:rgba(232,213,163,0.65);line-height:1.5;margin-bottom:5px">Index-based estimates only. Always check your government travel advisory before travel.</div>
-    <div style="font-size:7px;color:rgba(201,168,76,0.45);line-height:1.6">
-      travel.state.gov &nbsp;/&nbsp; gov.uk/foreign-travel-advice &nbsp;/&nbsp; smartraveller.gov.au
-    </div>
-    ${reliabilityBadge ? `<div style="margin-top:5px">${reliabilityBadge}</div>` : ''}
-  </div>`;
-
-  return `<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(201,168,76,0.10)">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-      <div style="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase">SAFETY INDEX</div>
-      <div style="font-size:7.5px;font-weight:700;color:${chipColor};background:rgba(0,0,0,0.25);border:1px solid ${chipColor}44;border-radius:3px;padding:2px 6px">${_esc(chipLabel)}</div>
-    </div>
-    <div style="font-size:7px;color:rgba(232,213,163,0.38);line-height:1.4;margin-bottom:7px;font-style:italic">Index-based estimate only. Conditions change rapidly: check your government's current travel advisory before departure.</div>
-    ${_metricRow('Overall Safety', safetyVal, safetyLabels)}
-    ${_metricRow('Female Solo Safety', femaleVal, femaleLabels)}
-    ${_metricRow('Scam Risk', scamVal, scamLabels)}
-    ${noteHtml}
-    ${ethicsHtml}
-  </div>`;
+  if (naSafState === 'idle') naSafLoad();
+  return '<div id="na-saf-' + _esc(iso2) + '" class="na-saf" data-na-iso="' + _esc(iso2) + '" data-tab="ov">' + naSafInner(iso2, 'ov') + '</div>';
 }
 
 
