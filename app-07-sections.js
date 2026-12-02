@@ -194,9 +194,8 @@ function buildCostDetailsSection(iso2) {
 
 // ─── Health & Safety Section ─────────────────────────────────────────────────
 function buildHealthSection(iso2) {
-  if (!activeLayers.has('health') && !activeLayers.has('healthcare') &&
-      !activeLayers.has('tapwater') && !activeLayers.has('airquality') &&
-      !activeLayers.has('malaria')) return '';
+  // Always rendered (Gate 9): a panel with no figures says "Data not available" instead of vanishing.
+  const NA_ROW = (label, txt) => `<div style="display:flex;align-items:flex-start;gap:6px;margin-bottom:5px;flex-wrap:wrap"><div style="font-size:7.5px;color:rgba(232,213,163,0.7);flex-shrink:0;padding-top:2px">${label}</div><div style="flex:1;font-size:7.5px;color:rgba(232,213,163,0.55);padding-top:2px">${txt}</div></div>`;
 
   const HC_COLORS = ['#43A047', '#7CB342', '#EF6C00', '#C62828'];
   const MAL_COLORS = ['#43A047', '#FDD835', '#EF6C00', '#C62828'];
@@ -261,7 +260,22 @@ function buildHealthSection(iso2) {
       ${recommendedList}
       <div style="margin-top:4px;font-size:7px;color:rgba(201,168,76,0.50);line-height:1.5">Consult a travel health clinic 4-6 weeks before departure.</div>
     </div>`;
+  } else {
+    vaccineBlock = `<div class="na-health-nodata" style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(201,168,76,0.08)">
+      <div style="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:6px">Vaccinations</div>
+      ${NA_ROW('Required / recommended', 'Data not available. Check official travel health advice before departure.')}
+    </div>`;
   }
+
+  // ── Disease zones: malaria level and yellow fever, from the vaccine table, else the malaria layer ──
+  const vE = (typeof VACCINE_DATA !== 'undefined' && VACCINE_DATA.BY_COUNTRY) ? VACCINE_DATA.BY_COUNTRY[iso2] : null;
+  const malWord = { none: 'No malaria risk recorded', low: 'Low malaria risk', moderate: 'Moderate malaria risk', high: 'High malaria risk', regional: 'Malaria risk in some regions' };
+  let malTxt = null;
+  if (vE && vE.malaria && malWord[vE.malaria]) malTxt = malWord[vE.malaria];
+  else if (malRaw != null) malTxt = ['No malaria risk recorded', 'Low malaria risk', 'Moderate malaria risk', 'High malaria risk'][Math.min(3, Math.max(0, malRaw))];
+  const yfTxt = (typeof VACCINE_DATA !== 'undefined' && VACCINE_DATA.YF_ENDEMIC && VACCINE_DATA.YF_ENDEMIC.indexOf(iso2) >= 0) ? 'Yellow fever endemic' : null;
+  const zoneTxt = [malTxt, yfTxt].filter(Boolean).map(_esc).join('. ');
+  const zoneBlock = `<div class="na-health-zones" style="margin-top:6px">${NA_ROW('Disease zones', zoneTxt || 'Data not available')}</div>`;
 
   // ── Altitude warning block ───────────────────────────────────────────────────
   let altitudeBlock = '';
@@ -276,21 +290,43 @@ function buildHealthSection(iso2) {
       <div style="margin-top:3px;font-size:7px;color:rgba(239,154,154,0.85);line-height:1.5">Risk of altitude sickness. Ascend gradually. Acclimatise before exertion.</div>
       ${diamoxLine}
     </div>`;
+  } else if (typeof ALTITUDE_DATA !== 'undefined' && ALTITUDE_DATA[iso2] != null) {
+    altitudeBlock = `<div class="na-health-alt" style="margin-top:6px">${NA_ROW('Altitude', 'No altitude warning: main destinations below 2,500 m')}</div>`;
+  } else {
+    altitudeBlock = `<div class="na-health-alt" style="margin-top:6px">${NA_ROW('Altitude', 'Data not available')}</div>`;
   }
 
   const advisory = `<div style="margin-top:6px;padding:4px 6px;background:rgba(201,168,76,0.06);border:1px solid rgba(201,168,76,0.15);border-radius:4px;font-size:7px;color:rgba(201,168,76,0.6);line-height:1.5">Always consult a travel health clinic 4–6 weeks before departure for current vaccination requirements.</div>`;
 
   return `<div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(201,168,76,0.10)">
     <div style="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:6px">🏥 HEALTH &amp; SAFETY ESSENTIALS</div>
-    ${rows}${malariaWarn}${waterWarn}${advisory}${vaccineBlock}${altitudeBlock}
+    ${rows}${malariaWarn}${waterWarn}${advisory}${vaccineBlock}${zoneBlock}${altitudeBlock}
   </div>`;
 }
 
 
+// Internet use, % of population: data/connectivity.json (World Bank IT.NET.USER.ZS, CC BY 4.0), loaded
+// once on first use. The dossier shows "loading" until it lands, then every open value is filled in.
+let naConnState = 'idle', naConnData = null;
+function naConnText(iso2) {
+  if (naConnState === 'loading' || naConnState === 'idle') return 'loading';
+  const r = naConnData && naConnData[iso2];
+  return r ? (r[0] + '% of people <span style="color:var(--dim);font-weight:400">' + r[1] + ', World Bank</span>') : 'Data not available';
+}
+function naConnLoad() {
+  if (naConnState !== 'idle') return;
+  naConnState = 'loading';
+  fetch('data/connectivity.json', { credentials: 'omit' })
+    .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+    .then(function (j) { naConnData = (j && j.data) || {}; naConnState = 'ready'; })
+    .catch(function () { naConnData = {}; naConnState = 'ready'; })
+    .then(function () {
+      document.querySelectorAll('.na-conn-val').forEach(function (el) { el.innerHTML = naConnText(el.getAttribute('data-na-iso')); });
+    });
+}
+
 // ─── Language & Connectivity Section ─────────────────────────────────────────
 function buildLanguageSection(iso2) {
-  if (!activeLayers.has('english') && !activeLayers.has('nomad') && !activeLayers.has('internet')) return '';
-
   const RC4 = ['#43A047', '#7CB342', '#EF6C00', '#C62828'];
 
   // Retrieve raw rating values, clamped to 0-3
@@ -318,6 +354,16 @@ function buildLanguageSection(iso2) {
   const rows = metricRow('English Proficiency', engRaw, engLabels)
              + metricRow('Internet Quality', netRaw, netLabels)
              + metricRow('Nomad Score', nomadRaw, nomadLabels);
+
+  // Connectivity figure (World Bank internet users, lazy JSON) and plug types, each or "Data not available".
+  const F = (typeof COUNTRY_FACTS !== 'undefined') ? COUNTRY_FACTS[iso2] : null;
+  const plugTxt = (F && F.plugs && F.plugs.length)
+    ? 'Type ' + F.plugs.map(_esc).join(' / ') + (F.volt ? ' (' + _esc(F.volt) + (F.freq ? ' ' + _esc(F.freq) : '') + ')' : '')
+    : 'Data not available';
+  const plain = (label, html) => `<div style="display:flex;align-items:center;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(201,168,76,0.06)"><span style="font-size:6.5px;color:rgba(232,213,163,0.5);letter-spacing:0.8px;text-transform:uppercase">${label}</span><span style="font-size:8px;color:rgba(232,213,163,0.8);font-weight:600;text-align:right">${html}</span></div>`;
+  const connRows = plain('Internet users', `<span class="na-conn-val" data-na-iso="${_esc(iso2)}">${naConnText(iso2)}</span>`)
+                 + plain('Plug types', plugTxt);
+  if (naConnState === 'idle') naConnLoad();
 
   // Practical notes
   const notes = [];
@@ -347,7 +393,7 @@ function buildLanguageSection(iso2) {
 
   return `<div style="margin-top:8px;padding:8px 10px;background:rgba(201,168,76,0.04);border:1px solid rgba(201,168,76,0.10);border-radius:7px">
     <div style="font-size:6.5px;color:rgba(201,168,76,0.6);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:6px;font-weight:700">&#x1F5E3; LANGUAGE &amp; CONNECTIVITY</div>
-    <div>${rows}</div>
+    <div>${rows}${connRows}</div>
     ${notesHtml}
   </div>`;
 }

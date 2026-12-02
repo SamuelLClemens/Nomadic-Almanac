@@ -127,9 +127,8 @@ function _phraseLangFor(iso2) {
 // up-front, the rest plus numbers in an expandable section.
 function buildPhrasebookSection(iso2) {
   var lang = _phraseLangFor(iso2);
-  if (!lang) return '';
-  var P = PHRASES_BY_LANG[lang];
-  if (!P || !P.phrases || !P.phrases.length) return '';
+  var P = lang ? PHRASES_BY_LANG[lang] : null;
+  if (!P || !P.phrases || !P.phrases.length) return '<div class="na-phrasebook na-ph-nodata">Data not available: no phrasebook for this territory yet.</div>';
   function row(p) {
     return '<tr><td class="na-ph-en">' + _esc(p.en || '') + '</td><td class="na-ph-loc">' +
       _esc(p.loc || '') + (p.pron ? ' <span class="na-ph-pron">' + _esc(p.pron) + '</span>' : '') + '</td></tr>';
