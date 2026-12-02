@@ -315,6 +315,9 @@ function buildTransportButtons() {
 }
 
 // ─── Rating Helpers ───────────────────────────────────────────────────────────
+// Safety map ramp (Gate 6): blue to amber, never red. Used only when Safety is the sole active layer.
+const NA_SAF_RAMP = ['#2B6CB0', '#8FBCE3', '#F0C05A', '#C27A12'];
+function naRamp() { return (activeLayers.size === 1 && activeLayers.has('safety')) ? NA_SAF_RAMP : RC; }
 function getRating(arr) {
   if (!arr) return null;
   if (yearMode) return Math.round(arr.reduce((a, b) => a + b, 0) / 12);
@@ -522,7 +525,7 @@ function getCountryStyle(iso2, hover) {
   }
 
   const r = getCountryRating(iso2);
-  const fc = r !== null ? RC[Math.min(3, Math.max(0, r))] : RC_NODATA;
+  const fc = r !== null ? naRamp()[Math.min(3, Math.max(0, r))] : RC_NODATA;
   // Multi-layer mode: the per-layer glyph chips carry the detail, so the
   // worst-case choropleth fill drops to a faint summary wash beneath them.
   const multi = activeLayers.size >= 2;
@@ -554,7 +557,7 @@ function getAdmin1Style(iso2, subCode, hover) {
     };
   }
   const r = getAdmin1Rating(subCode, iso2);
-  const fc = r !== null ? RC[Math.min(3, Math.max(0, r))] : RC_NODATA;
+  const fc = r !== null ? naRamp()[Math.min(3, Math.max(0, r))] : RC_NODATA;
   const multi = activeLayers.size >= 2;
   const fo = r !== null
     ? (multi ? (hover ? 0.46 : 0.30) : (hover ? 0.88 : 0.72))
@@ -620,7 +623,7 @@ function getAdmin2Style(shapeID, parentAdmin1Code, iso2, hover) {
     return { fillColor: '#000', fillOpacity: 0, color: 'rgba(255,255,255,0.05)', weight: 0.15 };
   }
   const r = getAdmin2Rating(shapeID, parentAdmin1Code, iso2);
-  const fc = r !== null ? RC[Math.min(3, Math.max(0, r))] : RC_NODATA;
+  const fc = r !== null ? naRamp()[Math.min(3, Math.max(0, r))] : RC_NODATA;
   const fo = r !== null ? (hover ? 0.88 : 0.72) : (activeLayers.size > 0 ? 0.16 : 0);
   return {
     fillColor: fc,
@@ -733,7 +736,7 @@ function makeBorderIcon(bc, zoom) {
 function getTerritoryStyle(props, hover) {
   if (props.type === 'territory') {
     const r = getCountryRating(props.id);
-    const fc = r !== null ? RC[Math.min(3, r)] : '#5a4a20';
+    const fc = r !== null ? naRamp()[Math.min(3, r)] : '#5a4a20';
     return {
       fillColor: fc,
       fillOpacity: r !== null ? (hover ? 0.88 : 0.72) : 0.18,
@@ -744,7 +747,7 @@ function getTerritoryStyle(props, hover) {
   if (props.type === 'contested') {
     // Show full data-driven fill; dotted border is the only visual distinction from sovereign states
     const r = getCountryRating(props.id);
-    const fc = r !== null ? RC[Math.min(3, r)] : '#5a4a20';
+    const fc = r !== null ? naRamp()[Math.min(3, r)] : '#5a4a20';
     return {
       fillColor: fc,
       fillOpacity: r !== null ? (hover ? 0.88 : 0.72) : 0.15,
@@ -755,7 +758,7 @@ function getTerritoryStyle(props, hover) {
   }
   if (props.type === 'admin') {
     const r = getCountryRating(props.adminIso);
-    const fc = r !== null ? RC[Math.min(3, r)] : 'transparent';
+    const fc = r !== null ? naRamp()[Math.min(3, r)] : 'transparent';
     return {
       fillColor: fc,
       fillOpacity: r !== null ? (hover ? 0.88 : 0.72) : 0,

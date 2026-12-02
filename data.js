@@ -160,7 +160,7 @@ const CD_INTERNET = {
 const LAYER_LABELS = {
   weather:  ['Excellent','Acceptable','Challenging','Harsh'],
   cost:     ['Budget','Moderate','Expensive','Very Expensive'],
-  safety:   ['Very Safe','Safe','Use Caution','High Risk'],
+  safety:   ['Lower concern','Some concern','Elevated concern','High concern'],
   internet: ['Excellent','Good','Fair','Poor'],
   visa:     ['Visa-free','Easy Access','Visa Required','Restricted'],
   strength: ['Open & Sunny','Visa-Free','Accessible','Restricted'],
@@ -1064,7 +1064,7 @@ const CD_CLIMATE = {
 
 const LAYERS = {
   weather:  { name:'Weather',          emoji:'🌤', color:'#7EC8E3', levels:['Excellent','Good','Mixed','Harsh'] },
-  safety:   { name:'Safety',           emoji:'🛡', color:'#5B9BD5', levels:['Very Safe','Moderate','Caution','Avoid'] },
+  safety:   { name:'Safety',           emoji:'🛡', color:'#5B9BD5', levels:['Lower concern','Some concern','Elevated concern','High concern'] },
   cost:     { name:'Cost',             emoji:'💰', color:'#C8A84B', levels:['Budget','Mid-range','Expensive','Premium'] },
   family:   { name:'Family',           emoji:'👨‍👩‍👧', color:'#B87FC4', levels:['Ideal','Suitable','Limited','Not Recommended'] },
   solo:     { name:'Solo Female',      emoji:'👩', color:'#E87AAF', levels:['Excellent','Good','Take Care','High Risk'] },
