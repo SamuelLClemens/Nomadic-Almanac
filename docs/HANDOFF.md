@@ -31,8 +31,8 @@ Active now: this master session; the sub-session once started.
 ## Outstanding, in priority order
 1. S3 Release 67 phone follow-up. Owner action first: Settings, tap the last line, "Try the full-height screen", report what the bottom menu did. Then decide release 68.
 2. S8 Gate 7: DONE, PR 98 (release 74, CI green). Climate wheel, best and worst month, `#month=` round-trips (0-indexed, deliberate deviation from the spec). Merge pending (owner).
-3. S9 Gates 8 and 9: DONE, PR 99 (release 75, stacked on PR 98 because both bump the `sw.js` cache). Always-on language, connectivity and health panels. Open data gaps listed in the PR body (phrasebook missing for 46 territories and EE, GE, AZ, AM, SI; 67 countries without vaccine rows; altitude list 43 countries; connectivity missing for 24). Merge PR 98 first.
-4. S10 Gate 6 safety with ethics mandate. Blocked on owner sign-off of the framing (D5) before merge. Never red-dominant.
+3. S9 Gates 8 and 9: DONE, PR 99 (release 75, stacked on PR 98 because both bump the `sw.js` cache). Always-on language, connectivity and health panels. Open data gaps listed in the PR body (phrasebook missing for 46 territories and EE, GE, AZ, AM, SI; 67 countries without vaccine rows; altitude list 43 countries; connectivity missing for 24). PR 98 and PR 99 are merged.
+4. S10 Gate 6 safety with ethics mandate: DONE, PR 102 merged (release 76) after owner D5 sign-off recorded on the PR. Two dated advisories (US, UK); Australia not collected (source unreachable).
 5. S11 Gate 5 history layer (20 countries first, three sources per claim or ESTIMATED).
 6. S12 Gate 10 terrain (keyless tile or DEM source with licence named).
 7. S13 Gates 11 and 12 verification (planner, compare).
