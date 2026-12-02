@@ -1,3 +1,62 @@
+# Session board: Nomadic Almanac (master, 2026-12-02)
+
+One master session holds this board. One sub-session, "Nomadic Almanac: outstanding work", works the outstanding list below in order. Base: `origin/main` `feed88c` (release 73, PR 96). Sources: `docs/PLAN.md`, the 2026-12-02 portfolio inventory (16 sessions). Out of scope: the game and Max-Capacity projects, and every untracked folder in the repo root.
+
+## Sessions (16 found)
+Status key: finished = work merged or superseded; unresolved = no merged PR and no record of what it left; active = running now.
+
+| Session id | Title | Status | Evidence |
+|---|---|---|---|
+| local_fc9f1fd2-3132-4abb-b4e0-b9e4190c51fd | Locate nav work, check map | finished | PR 96 merged |
+| local_cb80b0a8-b1e9-4091-88a5-68cecf37bacf | Full remaining plan and start | finished | PR 95 merged |
+| local_4998d590-ffbc-4b2e-8e85-7ae21a85d911 | Map completion | unresolved | idle, no PR |
+| local_9877142b-2b7e-448b-a15f-28ea3613c0b7 | Build next steps | unresolved | idle, no PR |
+| local_862d917f-a910-454a-bef0-e04c0b91d7af | English options and expert site review | unresolved | idle, no PR |
+| local_4c9dba06-47f3-462d-9070-2840c3c07612 | Map night mode launch and emoji | unresolved | idle, no PR |
+| local_c42585d9-8a46-4cd5-ba02-bb6047364f15 | Redesign | unresolved | idle, no PR; June UI work, see stale branches |
+| local_dee0067d-538f-430d-a1fa-11cc9c95dbeb | Build documentation (fork) | finished | docs superseded by `CLAUDE.md` and `docs/PLAN.md` |
+| local_2cd0d541-ff26-4766-b317-81611e492ea8 | Build documentation | finished | same |
+| local_676a02d4-9eb0-45a8-b38e-7f1ff924e889 | Multi-layer mapping system architecture | finished | layers shipped (cost, elevation, english, health, nomad, safety, tipping, weather) |
+| local_e79ad736-d78e-46e9-a7ec-1063b0c3db7a | Development | unresolved | idle, no PR |
+| local_066e9813-c623-46cc-b7fe-6fdc8b27924a | Admin-2 county/municipality choropleth | finished | `data/admin2` and `data-admin2.js` in `main` |
+| local_20b49fe3-08ce-40ba-9389-6c9ecec82925 | Development | unresolved | idle, no PR |
+| local_63d7f977-0ec4-4e82-873c-a4b2c6d4beba | Map development | unresolved | idle, no PR |
+| local_9c91555c-af93-46c1-ba87-a6d029aa7fb1 | Travel map | unresolved | idle, no PR |
+| local_11b73b69-7dbf-4b59-94b8-3f6788b9fb3a | Travel map | unresolved | idle, no PR |
+
+"Unresolved" sessions are old map work. Their commits are most likely already in `main` (85 merged branches were deleted on 2026-12-02), but no per-session proof exists. The owner may archive them; nothing is lost because the code is in git.
+The two statuses marked "finished" without a PR rest on the evidence column, not on a transcript read.
+Active now: this master session; the sub-session once started.
+
+## Outstanding, in priority order
+1. S3 Release 67 phone follow-up. Owner action first: Settings, tap the last line, "Try the full-height screen", report what the bottom menu did. Then decide release 68.
+2. S8 Gate 7: climate wheel (12 months), best and worst month, month recolours the map, `#month=` round-trips. First job of the sub-session.
+3. S9 Gates 8 and 9: phrasebook (20 phrases), connectivity, plug types; vaccination required versus recommended, disease zones, altitude warning.
+4. S10 Gate 6 safety with ethics mandate. Blocked on owner sign-off of the framing (D5) before merge. Never red-dominant.
+5. S11 Gate 5 history layer (20 countries first, three sources per claim or ESTIMATED).
+6. S12 Gate 10 terrain (keyless tile or DEM source with licence named).
+7. S13 Gates 11 and 12 verification (planner, compare).
+8. S14 Gate 13 sweep (nine QA passes).
+9. Remaining pieces of S5 visa, S6 tipping, S7 cost (data work, free sources, ESTIMATED).
+
+Small items, any time:
+- `month` is 0-indexed in the URL hash, the spec says 1 to 12. Owner decision; changing it breaks old links.
+- `_findSimilarCountries` reads `ISO_A2` but data uses `ISO3166-1-Alpha-2`, so the dossier "Similar" row never renders.
+- Safety framing sign-off (D5).
+- Retire or update `VERIFICATION_PROGRESS.md` (dated 2026-06-05, stale).
+- `scripts/test_visitors_changed.py` fails on main (see `docs/PLAN.md`, standing items).
+
+## Cleanup list (owner approves before any deletion; nothing deleted by this session)
+- Branches: `feat/nav-rebuild-qa` (one superseded handoff commit), `feature/design-overhaul-v1`, `ui-master-build-v2` (both June, stale), merged `feat/gates-v2.1` (remote branch must go first, or `-D`).
+- 15 branches checked out in worktrees (all merged) and about 37 remote branches.
+- Leftover worktree `.claude/worktrees/docs-zimpost-plan-14eb17`: belongs to this repo, Zimpost work is done.
+- `wip/lcp-tbt-experiment` stays parked on purpose.
+
+## Unverified
+Live site (`live_check.py`), iPhone safe-area insets, real devices.
+
+---
+
 # Handoff: 2026-12-02
 
 ## Shipped
