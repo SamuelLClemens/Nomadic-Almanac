@@ -55,7 +55,7 @@ def check_size():
             continue
         n = sum(1 for _ in f.open(encoding="utf-8", errors="replace"))
         if n > MAX_LINES:
-            errs.append(f"{rel(f)}: {n} lines > {MAX_LINES} — split by feature before adding more")
+            errs.append(f"{rel(f)}: {n} lines > {MAX_LINES} - split by feature before adding more")
     return errs
 
 def check_manifest():
@@ -69,7 +69,7 @@ def check_manifest():
         if not p.exists():
             errs.append(f"manifest lists missing file {path}")
         elif hashlib.sha256(p.read_bytes()).hexdigest()[:12] != h:
-            errs.append(f"{path}: hash changed — run scripts/build-manifest.py")
+            errs.append(f"{path}: hash changed - run scripts/build-manifest.py")
     return errs
 
 CHECKS = [("parse", check_parse), ("size", check_size), ("manifest", check_manifest)]

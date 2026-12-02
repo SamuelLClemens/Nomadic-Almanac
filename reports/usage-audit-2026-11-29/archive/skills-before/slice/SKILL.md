@@ -1,9 +1,9 @@
 ---
 name: slice
-description: Start a focused session on the next slice of docs/PLAN.md — read only CLAUDE.md, docs/HANDOFF.md and the slice's files, confirm the done criterion, build on a branch, verify on the real screen, then /handoff. Use when the user says "/slice", "next slice", "what's next", or "continue the project".
+description: Start a focused session on the next slice of docs/PLAN.md - read only CLAUDE.md, docs/HANDOFF.md and the slice's files, confirm the done criterion, build on a branch, verify on the real screen, then /handoff. Use when the user says "/slice", "next slice", "what's next", or "continue the project".
 ---
 
-# /slice — one slice, one session
+# /slice - one slice, one session
 
 ## Steps
 1. **Orient cheaply.** Read the project `CLAUDE.md`, `docs/HANDOFF.md`, and the slice entry in
