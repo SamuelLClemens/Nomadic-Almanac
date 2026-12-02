@@ -5,7 +5,7 @@
 - 85 local branches proven merged into `origin/main` and deleted with `git branch -d` (local count 106 to 22).
 
 ## Verified
-- Base: `origin/main` = `cb0d3d9` (PR 95 merged). The main checkout at `/Users/zim/Claude Code` still sits on local `main` = `05ab0d2`, 14 commits behind origin. It was not touched (fast-forward it before building there).
+- Base: `origin/main` = `cb0d3d9` (PR 95 merged). The main checkout at `/Users/zim/Claude Code` still sits on local `main` = `05ab0d2`, 20 commits behind origin. It was not touched (fast-forward it before building there).
 - Open PRs: none (`gh pr list --state open` returned `[]`).
 - Parse check (`jsc -m`): `app.js` and `app-02-map.js` to `app-10-i18n.js` show no SyntaxError. The only output is the expected runtime `ReferenceError` for `document`, `window` or `_I18N`.
 - Real Chrome over CDP, local server on 127.0.0.1, tree at `cb0d3d9`:
@@ -24,7 +24,7 @@
 - `feature/design-overhaul-v1` (1 commit, sw.js cache bump to `nomadic-v5`, dated 2026-06) and `ui-master-build-v2` (1 commit, 6 files, June UI rework): old and stale against 68 or more releases since. Unclear, owner decides.
 - `wip/lcp-tbt-experiment`: parked on purpose (speed work stopped 2026-11-10).
 - `main` (stale local) and `preview/main`: not touched.
-- 10 branches checked out in worktrees (all merged): cannot be deleted until their worktrees are removed. The owner approves the worktree and remote-branch deletion lists (CLAUDE.md). 37 or more remote branches remain.
+- 15 branches checked out in worktrees (all merged, plus main): cannot be deleted until their worktrees are removed. The owner approves the worktree and remote-branch deletion lists (CLAUDE.md). 37 or more remote branches remain.
 
 ## What remains
 - `VERIFICATION_PROGRESS.md` is dated 2026-06-05 and is stale. It lists layers 4 to 8 as NOT STARTED: cost, climate, health, tipping, language and connectivity.
