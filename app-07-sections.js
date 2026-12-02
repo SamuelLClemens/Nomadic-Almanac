@@ -763,7 +763,8 @@ function initURLState() {
     if (compareParam) {
       const codes = compareParam.split(',').map(s => s.trim().toUpperCase()).filter(s => s.length === 2);
       if (codes.length >= 2) {
-        pinnedCountries = codes.slice(0, 4);
+        pinnedCountries = codes.filter((c, i) => /^[A-Z]{2}$/.test(c) && codes.indexOf(c) === i).slice(0, 4);
+        _naOpenCompare = pinnedCountries.length >= 2;
         // renderComparePanel() will be called after refresh()
       }
     }
