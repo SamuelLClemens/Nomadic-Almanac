@@ -80,9 +80,29 @@ Each slice is one branch and one PR; the owner merges. Done criterion is what mu
 - The nine QA passes, contrast, colour-blind check, reduced motion, console clean, secrets scan, edge cases (disputed territories, Antarctica, ocean).
 - Done when: every checklist line has proof or a written reason.
 
+## Round 2 (opened 2026-12-03)
+
+S0 to S14 are merged (release 80, PRs 98 to 113). Every slice below bumps the release, so they are stacked and serial: one open PR at a time. Owner decisions 2026-12-03: split `style.css` by feature (D6), keep `#month=` 0 to 11 (D7), colour clean-up covers map ramps only (D8).
+
+| # | Slice | Done when | Status |
+|---|---|---|---|
+| R0 | Dossier "Similar" row and "Surprise me" read the right country code; retire `VERIFICATION_PROGRESS.md` | Similar row shows 5 countries for JP; Surprise me picks a country instead of the "No great matches" alert | built, release 81 |
+| R1 | Split `style.css` into feature files under 1,500 lines, added to the SW precache | Screenshots before and after match at 375 and 1440; size guard has no `style.css` entry | next |
+| R2 | Map colour ramps move to CSS tokens; replace the red-green `RC` ramp with a colour-blind-safe one | Minimum pair delta E above 20 for deuteranopia and protanopia | |
+| R3 | Hover card on every layer (desktop hover, nothing new on touch: tap already opens the dossier) | Card shows layer value and source date at 1440; no change at 375 | |
+| R4 | No-data hatch drawn on the map itself (SVG pattern fill, not only the legend) | Hatched countries visible at 375 and 1440 | |
+| R5 | Cost: home-city comparison (stored through `NA_LS`) and daily budget slider | Changing home city changes the ratio; empty state renders | |
+| R6 | Tipping: 7 tiers including legally restricted, "what not to do", collapsible sections | 7-tier legend; sections collapse at 375 | |
+| R7 | Visa: two-passport comparison (best of both for each destination) | Two nationalities recolour the map to the better tier | |
+| R8 | Country facts: area, government, national day, internet domain, UNESCO count, lazy `data/facts.json` from open sources | 20 sampled countries show facts or "Data not available" | |
+| R9 | History batch 2: 40 more countries, three sources per claim or ESTIMATED | Batch merged, labels on screen | |
+| R10 | Data gaps: phrasebook (46 territories plus EE, GE, AZ, AM, SI), vaccine rows (67 countries), connectivity (24) | Gap counts in the PR body go down, new data lazy JSON only | |
+
+Rules for Round 2: new data goes into lazily loaded `data/*.json`, never into the `data*.js` tables. Free sources only (D2). A `/handoff` after every two shipped slices.
+
 ### Standing items (any time, small)
-- `scripts/test_visitors_changed.py` fails on `main` (1 of 38): the committed `data/visitors.json` carries region keys and the test does not pass `--allow-regions`. Measured 2026-11-30; no workflow runs this test, so CI is blind to it. Fix in S2 together with the run-every-guard job.
-- Dossier "Similar" row never renders (`_findSimilarCountries` reads `ISO_A2`, data has `ISO3166-1-Alpha-2`): found 2026-11-11, not fixed.
+- `scripts/test_visitors_changed.py`: passes on `main` (measured 2026-12-03).
+- Dossier "Similar" row: fixed in R0 (release 81).
 - Region level shows no names until a US, RU or CN visit or a blank list proves otherwise; confirm the blank list and the first region row.
 - Old-address installs (`samuellclemens.github.io`) may not update; unconfirmed on a device.
 - `wip/lcp-tbt-experiment` was archived to a git bundle and deleted on 2026-12-02 (speed work stopped 2026-11-10).
@@ -102,3 +122,6 @@ Each slice is one branch and one PR; the owner merges. Done criterion is what mu
 - D3 Order: the order above. DECIDED.
 - D4 AI assistant: stays design only. DECIDED.
 - D5 Safety ethics sign-off: the owner signs it personally before S10 merges. DECIDED.
+- D6 `style.css`: split by feature, not a raised ceiling. DECIDED 2026-12-03.
+- D7 `#month=` stays 0 to 11 so old links keep working. DECIDED 2026-12-03.
+- D8 Colour clean-up: map ramps only, plus a colour-blind-safe replacement for `RC`. DECIDED 2026-12-03.
