@@ -7,7 +7,7 @@
 //   contours  OpenTopoMap tiles (contour lines are part of that map's cartography)
 //   elevation Open-Meteo elevation API (Copernicus DEM, 90 m, CC BY 4.0), batched, no key
 //   peaks and trenches: data/terrain.json, rounded figures, labelled ESTIMATED
-// No CSS file changes (style.css is at its size ceiling): styles are inline.
+// Styles are inline (written before the style sheet split in R1).
 var NA_TERRAIN = {
   mode: 'combined', tool: '', layers: [], panel: null, data: null, dataState: 'idle',
   groups: { peaks: null, trenches: null }, pts: [], tmp: null, click: null,
