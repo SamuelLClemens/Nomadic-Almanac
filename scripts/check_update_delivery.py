@@ -30,7 +30,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # revalidating request and refreshed weekly by a bot, so it reaches visitors without a new release.
 EXEMPT_PREFIXES = ("docs/", "scripts/", ".github/", ".claude/", "reports/")
 EXEMPT_FILES = frozenset([
-    "CNAME", "README.md", "VERIFICATION_PROGRESS.md", "serve.py", ".gitignore", "data/visitors.json",
+    "CNAME", "README.md", "serve.py", ".gitignore", "data/visitors.json",
 ])
 
 

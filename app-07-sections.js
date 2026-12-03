@@ -909,7 +909,7 @@ function _surpriseMe() {
   var prev = new Set(activeLayers);
   var candidates = [];
   _geoData.features.forEach(function(f) {
-    var iso2 = f.properties && (f.properties.ISO_A2 || f.properties.iso_a2 || f.properties.ISO2);
+    var iso2 = getIso2(f.properties);
     if (!iso2 || iso2 === '-99') return;
     var totalScore = 0;
     geoLayers.forEach(function(lk) {
@@ -950,7 +950,7 @@ function _findSimilarCountries(iso2) {
   var results = [];
   if (!_geoData) return [];
   _geoData.features.forEach(function(f) {
-    var code = f.properties && (f.properties.ISO_A2 || f.properties.iso_a2 || f.properties.ISO2);
+    var code = getIso2(f.properties);
     if (!code || code === '-99' || code === iso2) return;
     var prof = getProfile(code);
     var dist = Math.sqrt(target.reduce(function(sum,v,i){return sum+Math.pow(v-prof[i],2);},0));
@@ -1061,7 +1061,7 @@ function _runBestForX() {
   var matches = [];
   if (!_geoData || !_geoData.features) return;
   _geoData.features.forEach(function(f) {
-    var iso2 = f.properties && (f.properties.ISO_A2 || f.properties.iso_a2 || f.properties.ISO2);
+    var iso2 = getIso2(f.properties);
     if (!iso2 || iso2 === '-99') return;
     var ok = criteria.every(function(c) {
       activeLayers.clear(); activeLayers.add(c.layer);
