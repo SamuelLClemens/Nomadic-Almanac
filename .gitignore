@@ -1,3 +1,39 @@
+# Root allowlist (audit 2026-12-04).
+# The root of this PUBLIC repository is also the owner's workspace folder, so other projects, private
+# notes and reports sit next to the site files. Everything at the root is ignored unless it is named
+# below. A new site file or folder at the root needs a line here AND in scripts/test_tracked_paths.py.
+# Files that are already tracked stay tracked; an ignore rule never removes them.
+/*
+!/.gitignore
+!/.github/
+!/.claude/
+!/CLAUDE.md
+!/CNAME
+!/Nomadic-Almanac/
+!/index.html
+!/manifest.json
+!/version.json
+!/serve.py
+!/sw.js
+!/app.js
+!/app-[0-9][0-9]-*.js
+!/na-*.js
+!/data.js
+!/data-*.js
+!/style.css
+!/style-*.css
+!/apple-touch-icon.png
+!/icon-192.png
+!/icon-512.png
+!/assets/
+!/data/
+!/docs/
+!/lib/
+!/scripts/
+
+# Worktrees of other sessions live under .claude/ and are never part of the site.
+/.claude/worktrees/
+
 # Old backup builds, not part of the live site
 index_*.html
 ~$*
