@@ -19,7 +19,9 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
 - `docs/`: `csp.md`, `update-delivery.md`, `visitors-layer.md`, `ai-chat-design.md` (design only)
 
 ## Hard rules
-- Never commit to `main`. Branch, PR, the owner merges (the classifier blocks `gh pr merge`).
+- Never commit to `main`. Branch, PR, then Claude merges its own PR once CI is green (owner rule,
+  2026-12-04, see "Merge and clean"). Never bypass a check. If the classifier blocks `gh pr merge`,
+  say so and ask the owner.
 - Every shipped file change needs a new release: `python3 scripts/bump_version.py`
   (raises `version.json`, the `sw.js` cache and `na-update.js` together). CI guard: `check_update_delivery.py`.
 - CSP has no inline scripts. New external hosts need an entry in the CSP line in `index.html`
@@ -71,7 +73,7 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
 - The `app-NN-*.js` files are loaded eagerly, in order, as one shared-global program. Making them lazy per layer is a later step; it needs real module boundaries (see `docs/app-split.md`).
 - Branches and worktrees were cleaned on 2026-12-02 (`origin` holds only `main`). Owner approves deletion lists before anything is removed.
 
-## "Merge and clean" (when the owner says it)
+## "Merge and clean" (after every green PR, owner rule 2026-12-04)
 1. `git fetch`, then confirm the PR is open, green and mergeable (`gh pr view`).
 2. `gh pr merge <n> --squash --delete-branch` with a plain message (no AI-attribution lines). If the classifier blocks it, say so and ask the owner to merge.
 3. `git checkout main && git pull --ff-only && git fetch -p`.
