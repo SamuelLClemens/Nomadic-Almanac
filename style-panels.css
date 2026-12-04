@@ -836,3 +836,20 @@ html[dir="rtl"] .na-hint-flag-menu .na-lang-opt { justify-content: flex-end; }
 [data-theme="light"] .tt-open-country:focus-visible {
   background: rgba(107, 82, 18, 0.14);
 }
+
+/* Hover card (R3): desktop pointer only, never intercepts the pointer, hidden from assistive tech. */
+#na-hover-card {
+  position: fixed; z-index: 1200; max-width: 280px; padding: 8px 10px; pointer-events: none;
+  background: var(--panel); color: var(--na-text-primary); border: 1px solid var(--b2); border-radius: 3px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.5); font-family: var(--font-data); font-size: 12px; line-height: 1.35;
+}
+#na-hover-card[hidden] { display: none; }
+#na-hover-card .nhc-head { font-family: var(--font-label); font-size: 12px; letter-spacing: 0.04em; color: var(--na-gold-bright); margin-bottom: 5px; }
+#na-hover-card .nhc-row { display: flex; gap: 7px; align-items: flex-start; margin-top: 4px; }
+#na-hover-card .nhc-sw { flex: none; width: 10px; height: 10px; margin-top: 3px; border: 1px solid rgba(255,255,255,0.35); }
+#na-hover-card .nhc-line { display: block; }
+#na-hover-card .nhc-src { display: block; font-size: 10px; color: var(--na-text-secondary); }
+[data-theme="light"] #na-hover-card { background: var(--na-parchment); color: #1A1008; }
+[data-theme="light"] #na-hover-card .nhc-head { color: #5a3a08; }
+[data-theme="light"] #na-hover-card .nhc-src { color: #4a3a1a; }
+@media (hover: none), (pointer: coarse) { #na-hover-card { display: none !important; } }
