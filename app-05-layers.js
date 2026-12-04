@@ -752,6 +752,9 @@ const NA_INPUTS = {
     const cur = el.dataset.naCur ? ' ' + el.dataset.naCur : '';
     res.textContent = 'Min ' + r.min + ' / Typical ' + r.typical + ' / Generous ' + r.generous + cur + '. Total with typical tip ' + r.total + cur;
   },
+  // Cost card (R5): home-country comparison and daily budget slider. Logic lives in app-13-cost.js.
+  costhome:   (el) => { if (typeof naCostHomeSet === 'function') naCostHomeSet(el); },
+  costbudget: (el) => { if (typeof naCostBudgetSet === 'function') naCostBudgetSet(el); },
 };
 document.addEventListener('click', function (e) {
   const el = e.target && e.target.closest ? e.target.closest('[data-na-act]') : null;
