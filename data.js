@@ -6,17 +6,17 @@ const bc  = (name, from, to, lat, lng, status, hours, note) => ({ name, from, to
 const bch = (name, country, lat, lng, status, season, water, facilities, dresscode, note) =>
   ({ name, country, lat, lng, status, season, water, facilities, dresscode, note });
 
-// Rating colour ramps (0=best … 3=worst). `classic` is the original green→red.
-// `cvd` is a colour-blind-safe, luminance-varied ramp (ColorBrewer RdYlBu, reversed)
-// that stays distinguishable under deuteranopia/protanopia and in greyscale.
-// Consumers read RC/RC2 by reference; na_setRatingPalette() mutates them in place.
+// Rating colour ramps (0=best ... 3=worst), colour-blind-safe. Source of truth: the --na-rate-*
+// tokens in style.css; literals are fallbacks (scripts/test_palette_cvd.py checks both agree).
+// `classic` is the default, `cvd` a higher-contrast variant; na_setRatingPalette() mutates RC.
+const NA_TOKEN = (k, fb) => { try { return getComputedStyle(document.documentElement).getPropertyValue(k).trim() || fb; } catch (_e) { return fb; } };
+const NA_TOKEN_RAMP = (pre, fb) => fb.map((f, i) => NA_TOKEN(pre + i, f));
 const RC_PALETTES = {
-  classic: ['#43A047', '#FDD835', '#EF6C00', '#C62828'],
-  cvd:     ['#2C7BB6', '#ABD9E9', '#FDAE61', '#D7191C'],
+  classic: NA_TOKEN_RAMP('--na-rate-', ['#2C7BB6', '#ABD9E9', '#FDAE61', '#D7191C']),
+  cvd:     NA_TOKEN_RAMP('--na-rate-hc-', ['#1F5C99', '#8CC4E8', '#F5B04C', '#B2182B']),
 };
-const RC  = RC_PALETTES.classic.slice();
-const RC2 = RC;                       // legend swatches share the working palette
-const RC_NODATA = '#B0BEC5';
+const RC  = RC_PALETTES.classic.slice(), RC2 = RC;   // legend swatches share the working palette
+const RC_NODATA = NA_TOKEN('--na-rate-nodata', '#B0BEC5');
 
 // ─── Static Travel Layer Data ─────────────────────────────────────────────────
 // Cost of living index: 0=budget, 1=moderate, 2=expensive, 3=very expensive

@@ -987,7 +987,6 @@ function _renderNYCCrime() {
   if (!safetyActive || !inNYC || z < 10) { _clearNYCCrime(); return; }
   if (_nycCrimeActive) return;
   _nycCrimeActive = true;
-  var RC = ['#43A047','#FDD835','#EF6C00','#C62828'];
   _clearNYCCrime();
   (typeof NYPD_PRECINCTS !== 'undefined' ? NYPD_PRECINCTS : []).forEach(function(pr) {
     var col = RC[Math.min(3, Math.max(0, pr.ci))];
