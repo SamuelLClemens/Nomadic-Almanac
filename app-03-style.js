@@ -360,7 +360,7 @@ function countryLayerRating(iso2, lk) {
     return null;
   }
   if (lk === 'parks')    { if (typeof CD_PARKS !== 'undefined' && CD_PARKS[iso2] != null) return CD_PARKS[iso2]; return null; }
-  if (lk === 'visa')     return selectedNationality ? getVisaRating(iso2, selectedNationality) : null;
+  if (lk === 'visa')     return selectedNationality ? getVisaRating(iso2, naEffectivePassport(iso2)) : null;
   if (lk === 'strength') return selectedNationality ? getStrengthRating(iso2) : null;
   const arr = d ? d[lk] : null;
   return arr != null ? getRating(arr) : null;
@@ -449,7 +449,7 @@ function getAdmin1Rating(subCode, parentIso2) {
       return null;
     }
     if (lk === 'parks')    { if (typeof CD_PARKS !== 'undefined' && CD_PARKS[parentIso2] != null) return CD_PARKS[parentIso2]; return null; }
-    if (lk === 'visa')     return selectedNationality ? getVisaRating(parentIso2, selectedNationality) : null;
+    if (lk === 'visa')     return selectedNationality ? getVisaRating(parentIso2, naEffectivePassport(parentIso2)) : null;
     if (lk === 'strength') return selectedNationality ? getStrengthRating(parentIso2) : null;
     const derivedA1 = subCode ? _admin1CityData[subCode] : null;
     const arr = (d1 && d1[lk]) || (derivedA1 && derivedA1[lk]) || (d2 && d2[lk]);
@@ -472,10 +472,11 @@ const NA_HATCH_FILL = 'url(#na-hatch)';
 function isBannedEntry(iso2) {
   if (!selectedNationality) return false;
   if (!(activeLayers.has('visa') || activeLayers.has('strength'))) return false;
-  if (iso2 === selectedNationality) return false;
+  const pp = naEffectivePassport(iso2);
+  if (iso2 === pp) return false;
   const dest = typeof VISA_DATA !== 'undefined' ? VISA_DATA[iso2] : null;
   if (!dest) return false;
-  const entry = dest[selectedNationality];
+  const entry = dest[pp];
   return entry && entry.t === 'banned';
 }
 
@@ -502,12 +503,13 @@ function getCountryStyle(iso2, hover) {
   // Visa layer (sole active layer): colour by actual entry TYPE so VOA / e-Visa / ETA /
   // embassy read as distinct hues. Gated to size===1 so Combined View is unaffected.
   if (activeLayers.has('visa') && activeLayers.size === 1 && selectedNationality) {
-    const vc = visaTypeColor(iso2, selectedNationality);
+    const ppv = naEffectivePassport(iso2);
+    const vc = visaTypeColor(iso2, ppv);
     if (vc) {
       return { fillColor: vc, fillOpacity: hover ? 0.9 : 0.74,
                color: hover ? 'rgba(232,213,163,0.65)' : 'rgba(255,255,255,0.30)', weight: hover ? 2.5 : 0.65 };
     }
-    if (iso2 !== selectedNationality) {
+    if (iso2 !== ppv) {
       // No visa data for this destination → terra incognita (faint, hatched border).
       return { fillColor: NA_HATCH_FILL, fillOpacity: hover ? 0.8 : 0.55,
                color: 'rgba(201,168,76,0.18)', weight: 0.4, dashArray: '2,3' };
@@ -598,7 +600,7 @@ function getAdmin2Rating(shapeID, parentAdmin1Code, parentIso2) {
       return d0 && d0.family != null ? getRating(d0.family) : null;
     }
     if (lk === 'parks')    { if (typeof CD_PARKS !== 'undefined' && CD_PARKS[parentIso2] != null) return CD_PARKS[parentIso2]; return null; }
-    if (lk === 'visa')     return selectedNationality ? getVisaRating(parentIso2, selectedNationality) : null;
+    if (lk === 'visa')     return selectedNationality ? getVisaRating(parentIso2, naEffectivePassport(parentIso2)) : null;
     if (lk === 'strength') return selectedNationality ? getStrengthRating(parentIso2) : null;
     const derivedA2 = shapeID ? _admin2CityData[shapeID] : null;
     const arr = (d2 && d2[lk]) || (derivedA2 && derivedA2[lk]) || (d1 && d1[lk]) || (d0 && d0[lk]);

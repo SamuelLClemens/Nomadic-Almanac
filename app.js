@@ -149,6 +149,7 @@ let _ttReturnFocus   = null;   // element focused before the dossier opened; foc
 let _featureClicked    = false;   // prevents map-click from dismissing tooltip when a feature was just clicked
 let _admin1Visible     = false;   // tracks whether admin-1 layer is currently on the map (zoom ≥ 5)
 let selectedNationality = null;   // ISO-2 passport code chosen in the nationality selector
+let selectedNationality2 = null;  // optional second passport (R7): each country shows the better of the two
 
 // Admin-1 sub-national choropleth
 let _admin1GeoData    = null;

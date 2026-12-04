@@ -784,6 +784,7 @@ function saveState() {
   try {
     NA_LS.setItem('na_layers',      JSON.stringify([...activeLayers]));
     NA_LS.setItem('na_nationality', selectedNationality || '');
+    NA_LS.setItem('na_nationality2', selectedNationality2 || '');
   } catch (_) {}
 }
 function loadState() {
@@ -798,6 +799,8 @@ function loadState() {
     NA_LS.removeItem('na_month');   // clear the legacy persisted month
     const nat = NA_LS.getItem('na_nationality');
     if (nat) selectedNationality = nat;
+    const nat2 = NA_LS.getItem('na_nationality2');
+    if (nat && nat2 && nat2 !== nat && /^[A-Z]{2}$/.test(nat2) && typeof PASSPORT_NATIONALITIES !== 'undefined' && PASSPORT_NATIONALITIES[nat2]) selectedNationality2 = nat2;
   } catch (_) {}
 }
 
@@ -850,7 +853,7 @@ function buildCompositeScore(dataObj, iso2) {
     if (key === 'cost'     && typeof CD_COST     !== 'undefined') r = CD_COST[iso2]     ?? null;
     else if (key === 'safety'   && typeof CD_SAFETY   !== 'undefined') r = CD_SAFETY[iso2]   ?? null;
     else if (key === 'internet' && typeof CD_INTERNET !== 'undefined') r = CD_INTERNET[iso2] ?? null;
-    else if (key === 'visa') r = selectedNationality ? getVisaRating(iso2, selectedNationality) : null;
+    else if (key === 'visa') r = selectedNationality ? getVisaRating(iso2, naEffectivePassport(iso2)) : null;
     else if (dataObj[key] != null) r = getRating(dataObj[key]);
     if (r !== null) ratings.push(r);
   });
