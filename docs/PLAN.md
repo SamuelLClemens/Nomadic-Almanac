@@ -106,12 +106,31 @@ Rules for Round 2: new data goes into lazily loaded `data/*.json`, never into th
 - Old-address installs (`samuellclemens.github.io`) may not update; unconfirmed on a device.
 - `wip/lcp-tbt-experiment` was archived to a git bundle and deleted on 2026-12-02 (speed work stopped 2026-11-10).
 - Worktree and branch cleanup lists (46 worktrees, 37 remote branches) for the owner to approve before any deletion.
-- The AI assistant design (`docs/ai-chat-design.md`) has no code in `app.js` (no hits); decision D4.
+- The AI assistant (decision D4: design only) does have code: `app-04-markers.js` line 1037 calls the Anthropic API from the browser with a key the visitor types. Found in the 2026-12-04 audit; the owner decides (see Owner actions).
+
+### Audit 2026-12-04 follow-ups (report: `docs/audit-2026-12-04.md`)
+Fixed and live: PR 126 (root allowlist, path guard, Leaflet pins), PR 127 (release 90: trip pins, link and stored-state checks, cached copy on server errors), PR 128 (release 91: 44 px touch targets, marker names). Open, each small and stacked on the release chain:
+
+| # | Item | Done when |
+|---|---|---|
+| A1 | `COUNTRY_CENTERS` gap (95 of 234 codes, unverified count) | Count verified; every code has a centre or a written reason |
+| A2 | Overpass fetches check `res.ok` | A failed answer shows the layer's empty state, no uncaught error |
+| A3 | Legacy `_STRINGS` block and first `_t` in `app.js` | Proven dead by a search of all 16 scripts, then removed; smoke 16 of 16 |
+| A4 | Lazy `data/*.json` offline | Decision: precache the small ones or show "needs a connection"; shown offline at 375 |
+| A5 | Compare button alignment in the dossier header | Three header buttons share one top edge (measured) at 375 and 1440 |
+| A6 | City dots (12 px) hit area | Hit area 24 px or more without a larger drawn dot, or a written reason |
+| A7 | QA-7 data accuracy pass | Each sampled claim has three sources or reads ESTIMATED |
+| A8 | `style-src 'unsafe-inline'` | Owner decision first; then a plan for moving inline styles to classes |
 
 ## Owner actions (not Claude's to do)
 1. Region names: the owner signed off on 2026-12-04 to show them with a visible disclaimer (Claude gives no legal advice). Open: check the GoatCounter Region list with the walkthrough, then a slice adds the disclaimer and the names.
 2. Check that an old-address install (`samuellclemens.github.io`) receives the update (needs a phone).
 3. Approve any further worktree and branch deletion lists when presented (group 1 was approved and deleted on 2026-12-04).
+4. Audit 2026-12-04: decide on the browser call to the Anthropic API (keep, remove, or move behind a server; D4 says design only).
+5. Audit 2026-12-04: keep or remove the six tracked skill templates under `reports/usage-audit-2026-11-29/archive/skills-before/`.
+6. Audit 2026-12-04: confirm that pins from a shared link are saved into the visitor's own trip (new behaviour, release 90).
+7. Audit 2026-12-04: phone check of the 44 px settings chips and the dossier header (release 91).
+8. Audit 2026-12-04: approve deletion of the leftover worktree `docs-zimpost-plan-14eb17` and the branch `docs/claude-md-stale-wip` (its lines are already on `main`); fast-forward the main checkout (blocked by an uncommitted `.claude/launch.json` edit).
 
 ## Decisions (owner, 2026-11-30)
 - D1 Map library: keep Leaflet with keyless sources; 3D terrain deferred. DECIDED.

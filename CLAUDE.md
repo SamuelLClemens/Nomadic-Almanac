@@ -10,13 +10,13 @@ Static PWA, vanilla JS, no build step, served by GitHub Pages at https://nomadic
 tiles. Dark retro cartographic look is the brand: new features must match it.
 
 ## Layout
-- `index.html`, `style.css` + `style-shell.css` + `style-panels.css` + `style-touch.css` (one cascade, linked in that order), `app.js` plus `app-02-map.js` .. `app-10-i18n.js` (one program in ten classic scripts, loaded in that order; guards read them through `scripts/app_source.py`), `sw.js`
+- `index.html`, `style.css` + `style-shell.css` + `style-panels.css` + `style-touch.css` (one cascade, linked in that order), `app.js` plus `app-02-map.js` .. `app-16-facts.js` (one program in 16 classic scripts, loaded in that order; guards read them through `scripts/app_source.py`), `sw.js`
 - `data.js`, `data-detail.js`, `data-cities.js`, `data-admin2.js`: eager or post-boot tables
 - `na-boot.js`, `na-update.js`, `na-viewport.js`: boot, update check on return, iOS viewport
 - `data/*.json`: countries, admin1, admin2, `visitors.json` (generated, never edit by hand)
-- `lib/`: self-hosted Leaflet and GoatCounter `count.js` (SHA-256 pinned, see `docs/visitors-layer.md`)
-- `scripts/`: guards, tests, updaters. `.github/workflows/`: refresh-visitors, tile-check, update-delivery
-- `docs/`: `csp.md`, `update-delivery.md`, `visitors-layer.md`, `ai-chat-design.md` (design only)
+- `lib/`: self-hosted Leaflet 1.9.4 and GoatCounter `count.js` (both SHA-256 pinned: `test_lib_pins.py`, `test_count_js_pin.py`)
+- `scripts/`: guards, tests, updaters. `.github/workflows/`: guards, refresh-visitors, tile-check, update-delivery
+- `docs/`: `csp.md`, `update-delivery.md`, `visitors-layer.md`, `ai-chat-design.md` (design only), `audit-2026-12-04.md`
 
 ## Hard rules
 - Never commit to `main`. Branch, PR, then Claude merges its own PR once CI is green (owner rule,
@@ -24,10 +24,12 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
   say so and ask the owner.
 - Every shipped file change needs a new release: `python3 scripts/bump_version.py`
   (raises `version.json`, the `sw.js` cache and `na-update.js` together). CI guard: `check_update_delivery.py`.
-- CSP has no inline scripts. New external hosts need an entry in the CSP line in `index.html`
+- CSP allows one inline script block by SHA-256 hash and no other inline script. New external hosts need an entry in the CSP line in `index.html`
   and in `docs/csp.md`; `scripts/test_csp_policy.py` checks both ways.
 - All storage goes through `NA_LS` / `NA_SS` (storage can throw). Never raw `localStorage`.
 - Relative `start_url` and `scope` in `manifest.json`.
+- `.gitignore` is a root allowlist (the repo root is also the workspace folder). A new root file or folder
+  needs a `!/name` line there and an entry in `scripts/test_tracked_paths.py`. Never `git add -A`.
 - No secrets, tokens or PII. Visitor data is country level, floor 10 (region floor 25).
   No raw IPs. The GoatCounter key lives in the owner's Keychain, passed by pipe, never argv.
 - Updates never lose typed input; no automatic reload while a field has unsaved text.
@@ -44,11 +46,12 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
   They need the tool sandbox off and `--no-sandbox`.
 - Smoke suite: serve the folder (`python3 -m http.server PORT --bind 127.0.0.1`), then
   `python3 ~/Library/Caches/nomadic-audit/interact.py http://127.0.0.1:PORT/ 1440|375 TAG`.
-  Expected 16 of 16 at both widths (measured on `05ab0d2`, 2026-11-30).
+  Expected 16 of 16 at both widths (measured on release 91, 2026-12-04).
 - Live: `live_check.py nomadicalmanac.com RELEASE`. Layout with iPhone insets: `safe_area_check.py`.
-- Parse-check edited JS: `jsc -m FILE` (no Node here). A runtime `document` error is expected.
+- Parse-check edited JS: `jsc -m FILE` (no Node here; full path
+  `/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc`). A runtime `document` error is expected.
 - Guards and tests: `python3 -I scripts/test_*.py`, `python3 -I scripts/check_update_delivery.py`.
-  `test_visitors_changed.py` currently fails on main (see `docs/PLAN.md`, standing items).
+  All 20 tests pass on `main` (2026-12-04). The full run takes over 2 minutes: run it in the background.
 - The drivers do NOT block the GoatCounter hosts on a live URL: a run against production would
   count a visit. Local runs are safe. Wrap live runs with `--host-resolver-rules`.
 - Timing: single TBT readings are noise (A/A sd about 0.55 s). Use 4+ interleaved runs, medians,
@@ -65,8 +68,9 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
   right country to appear; the updater ignores a row with an empty name.
 - GitHub Pages deploys can stall; only a new commit redeploys, a re-run of the same SHA fails.
 - The Write tool turns typed backslash-u escapes into raw characters.
-- `_findSimilarCountries` reads `ISO_A2` but data uses `ISO3166-1-Alpha-2` (dossier "Similar"
-  never renders; not fixed).
+- Values from the link (`#nat`, `#layer`, `#zoom`, `#center`, `#pins`) and from storage are checked before use
+  (`_naKnownNationality`, `_validLatLng`, `_validatePin`). New link or stored fields need the same.
+- The worker answers a server error (500 and up) with the cached copy; a 404 passes through.
 
 ## Debt (tracked in `docs/PLAN.md`)
 - The data tables (`data*.js`) are over the limit, listed with ceilings in `scripts/check_file_sizes.py`. `style.css` was split in R1 (2026-12-03).
