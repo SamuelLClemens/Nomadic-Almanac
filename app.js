@@ -388,7 +388,21 @@ function _deriveCityClimate(features, getCode, isoOf, cities, store) {
   });
 }
 
-let _visitedSet = new Set(JSON.parse((() => { try { return NA_LS.getItem('na_visited') || '[]'; } catch (_) { return '[]'; } })()));
+// A passport code from a link or from storage is used only when it is one the app offers. Anything
+// else (a typo, an old code, text put into a link by someone else) is ignored.
+function _naKnownNationality(code) {
+  return typeof code === 'string' && /^[A-Z]{2}$/.test(code) && typeof PASSPORT_NATIONALITIES !== 'undefined' &&
+    Object.prototype.hasOwnProperty.call(PASSPORT_NATIONALITIES, code);
+}
+
+// A stored value that is not a JSON array of strings (a half-written or hand-edited entry) must not
+// stop the boot: this line runs at load, before anything else can catch the error.
+let _visitedSet = new Set((() => {
+  try {
+    const v = JSON.parse(NA_LS.getItem('na_visited') || '[]');
+    return Array.isArray(v) ? v.filter(c => typeof c === 'string' && c.length <= 8) : [];
+  } catch (_) { return []; }
+})());
 
 function _persistVisited() {
   try {
@@ -476,7 +490,7 @@ function _shareTrip() {
     if (typeof _haversineKm === 'function') totalKm += _haversineKm(_tripPins[i-1].lat,_tripPins[i-1].lng,_tripPins[i].lat,_tripPins[i].lng);
   }
   if (totalKm > 0) lines.push('Total route distance: ' + _dist(totalKm));
-  lines.push('Planned with Nomadic Almanac: https://samuellclemens.github.io/Nomadic-Almanac/');
+  lines.push('Planned with Nomadic Almanac: https://nomadicalmanac.com/');
   var text = lines.join('\n');
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(function(){showToast('📋 Trip copied to clipboard!');}).catch(function(){_fallbackShare(text);});

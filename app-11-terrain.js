@@ -197,8 +197,8 @@ function naTerrainGroup(kind) {
       var peak = kind === 'peaks';
       var m = L.circleMarker([r[1], r[2]], { radius: 6, weight: 2, color: peak ? '#C9A84C' : '#8FBCE3',
         fillColor: peak ? '#C9A84C' : '#2B6CB0', fillOpacity: 0.85, pane: 'markerPane' });
-      m.bindTooltip(r[0] + ': ' + (peak ? '' : '-') + fmtElev(r[3]) + ' (ESTIMATED, rounded)', { direction: 'top' });
-      m.bindPopup('<b>' + r[0] + '</b><br>' + (peak ? 'Height ' : 'Depth ') + fmtElev(r[3]) +
+      m.bindTooltip(_esc(r[0]) + ': ' + (peak ? '' : '-') + fmtElev(r[3]) + ' (ESTIMATED, rounded)', { direction: 'top' });
+      m.bindPopup('<b>' + _esc(r[0]) + '</b><br>' + (peak ? 'Height ' : 'Depth ') + fmtElev(r[3]) +
         '<br><i>ESTIMATED: rounded figure from public references, see docs/terrain.md.</i>');
       g.addLayer(m);
     });

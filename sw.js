@@ -3,7 +3,7 @@
 // request when they differ or when shipped files change without a new number. The activate handler
 // deletes every cache whose name is not CACHE, so returning visitors drop stale copies on their next
 // visit; na-update.js uses the same number to tell an open app that a newer release exists.
-const CACHE = 'nomadic-v89';
+const CACHE = 'nomadic-v90';
 const CORE = [
   './', './index.html', './app.js', './app-02-map.js', './app-03-style.js', './app-04-markers.js', './app-05-layers.js', './app-06-tooltip.js', './app-07-sections.js', './app-08-ui.js', './app-09-boot.js', './app-10-i18n.js', './app-11-terrain.js', './app-12-hover.js', './app-13-cost.js', './app-14-tipping.js', './app-15-passport2.js', './app-16-facts.js', './na-boot.js', './na-update.js', './na-viewport.js', './data.js', './data-cities.js', './data-detail.js', './data-admin2.js', './style.css', './style-shell.css', './style-panels.css', './style-touch.css',
   './lib/leaflet.js', './lib/leaflet.css',
@@ -83,5 +83,8 @@ function networkFirst(e) {
       .then(hit => hit || network);   // nothing cached yet: wait for the network after all
 
   const timer = new Promise(resolve => setTimeout(() => resolve(null), NETWORK_TIMEOUT_MS));
-  return Promise.race([network.catch(() => null), timer]).then(res => res || cached());
+  // A server error (500 and up: GitHub Pages answers 503 during an incident) is treated like a
+  // failed network: the cached copy is better than an error page in place of a script or a style
+  // sheet. cached() falls back to the network answer when nothing is stored. A 404 passes through.
+  return Promise.race([network.catch(() => null), timer]).then(res => (res && res.status < 500) ? res : cached());
 }

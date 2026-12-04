@@ -798,9 +798,9 @@ function loadState() {
     // Nationality, units and basemap still persist.
     NA_LS.removeItem('na_month');   // clear the legacy persisted month
     const nat = NA_LS.getItem('na_nationality');
-    if (nat) selectedNationality = nat;
+    if (_naKnownNationality(nat)) selectedNationality = nat;
     const nat2 = NA_LS.getItem('na_nationality2');
-    if (nat && nat2 && nat2 !== nat && /^[A-Z]{2}$/.test(nat2) && typeof PASSPORT_NATIONALITIES !== 'undefined' && PASSPORT_NATIONALITIES[nat2]) selectedNationality2 = nat2;
+    if (_naKnownNationality(nat) && nat2 && nat2 !== nat && /^[A-Z]{2}$/.test(nat2) && typeof PASSPORT_NATIONALITIES !== 'undefined' && PASSPORT_NATIONALITIES[nat2]) selectedNationality2 = nat2;
   } catch (_) {}
 }
 
