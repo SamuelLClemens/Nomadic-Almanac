@@ -422,7 +422,7 @@ function updateLegend() {
       </div>`;
     });
     html += `<div class="lr">
-        <div class="lsw" style="background:${RC_NODATA};opacity:0.7"></div>
+        <div class="lsw na-hatch" style="background:repeating-linear-gradient(45deg,#B0BEC5 0 2px,transparent 2px 5px);opacity:.75"></div>
         <span class="llabel" style="color:#8a8a8a">No data</span>
       </div>`;
     html += `</div>`;
