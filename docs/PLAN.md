@@ -28,9 +28,8 @@ Each slice is one branch and one PR; the owner merges. Done criterion is what mu
 - Status: guard, CI job and red-test fix shipped (PR 87). `app.js` split into ten files under 1,500 lines, behaviour-neutral, eager and ordered (release 68; `docs/app-split.md`). Lazy loading per layer is NOT done and moves to the slice that first needs it.
 - Done when: guard green in CI; smoke suite 16 of 16 at 1440 and 375 before and after; no file over 1,500 lines or an explicit, dated allowlist entry with a split date.
 
-### S3 Release 67 phone follow-up (owner action first, see below)
-- Based on the owner's phone answers decide release 68: full-height layout as default or leave the 0 px strip.
-- Done when: owner confirms on a real iPhone that the bottom menu sits at the bottom edge and the version line reads the new release after a return from background.
+### S3 Release 67 phone follow-up (superseded)
+- Overtaken: release 89 is live and the bottom menu and version line have shipped through many releases since. No separate owner check is open; the phone checks that remain are in `docs/SUBSESSIONS.md` SS11.
 
 ### S4 Gate 1 gaps
 - Status: `country` and `panel=open` shipped in release 69 (dossier opens from a link, writes back on close, ignores bad codes; smoke 16/16 at 1440 and 375). `layer`, `zoom`, `center`, `compare`, `nat` already worked. Open: `month` is 0-indexed vs the spec's 1-12 (owner decision, changing it breaks old links). Loader polish (rose, barometer, unroll, skeleton map) deliberately NOT done: it risks the 4.6 s slow-link LCP and needs its own measured slice.
@@ -110,18 +109,16 @@ Rules for Round 2: new data goes into lazily loaded `data/*.json`, never into th
 - The AI assistant design (`docs/ai-chat-design.md`) has no code in `app.js` (no hits); decision D4.
 
 ## Owner actions (not Claude's to do)
-1. Phone check, release 67: open the app, Settings, tap the last line, "Try the full-height screen", report what the bottom menu did.
-2. Confirm in GoatCounter that the Region country list is blank, and confirm with Omri Siri in writing before region names are shown.
-3. Review and sign the safety layer framing before S10 merges.
-4. Merge each PR on GitHub (the classifier blocks `gh pr merge`).
-5. Approve the worktree and branch deletion lists when presented.
+1. Region names: the owner signed off on 2026-12-04 to show them with a visible disclaimer (Claude gives no legal advice). Open: check the GoatCounter Region list with the walkthrough, then a slice adds the disclaimer and the names.
+2. Check that an old-address install (`samuellclemens.github.io`) receives the update (needs a phone).
+3. Approve any further worktree and branch deletion lists when presented (group 1 was approved and deleted on 2026-12-04).
 
 ## Decisions (owner, 2026-11-30)
 - D1 Map library: keep Leaflet with keyless sources; 3D terrain deferred. DECIDED.
 - D2 Data sources: free and open sources only; unverifiable items labelled `ESTIMATED`. DECIDED.
 - D3 Order: the order above. DECIDED.
 - D4 AI assistant: stays design only. DECIDED.
-- D5 Safety ethics sign-off: the owner signs it personally before S10 merges. DECIDED.
+- D5 Safety ethics sign-off: the owner signs it personally before S10 merges. DECIDED, SIGNED (PR 102).
 - D6 `style.css`: split by feature, not a raised ceiling. DECIDED 2026-12-03.
 - D7 `#month=` stays 0 to 11 so old links keep working. DECIDED 2026-12-03.
 - D8 Colour clean-up: map ramps only, plus a colour-blind-safe replacement for `RC`. DECIDED 2026-12-03.

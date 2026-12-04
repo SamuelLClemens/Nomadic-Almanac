@@ -29,7 +29,7 @@ The two statuses marked "finished" without a PR rest on the evidence column, not
 Active now: this master session; the sub-session once started.
 
 ## Outstanding, in priority order
-1. S3 Release 67 phone follow-up. Owner action first: Settings, tap the last line, "Try the full-height screen", report what the bottom menu did. Then decide release 68.
+1. S3 Release 67 phone follow-up: superseded (release 89 is live); see `docs/SUBSESSIONS.md` SS11 for the phone checks that remain.
 2. S8 Gate 7: DONE, PR 98 (release 74, CI green). Climate wheel, best and worst month, `#month=` round-trips (0-indexed, deliberate deviation from the spec). Merge pending (owner).
 3. S9 Gates 8 and 9: DONE, PR 99 (release 75, stacked on PR 98 because both bump the `sw.js` cache). Always-on language, connectivity and health panels. Open data gaps listed in the PR body (phrasebook missing for 46 territories and EE, GE, AZ, AM, SI; 67 countries without vaccine rows; altitude list 43 countries; connectivity missing for 24). PR 98 and PR 99 are merged.
 4. S10 Gate 6 safety with ethics mandate: DONE, PR 102 merged (release 76) after owner D5 sign-off recorded on the PR. Two dated advisories (US, UK); Australia not collected (source unreachable).
@@ -40,9 +40,9 @@ Active now: this master session; the sub-session once started.
 9. Remaining pieces of S5 visa, S6 tipping, S7 cost (data work, free sources, ESTIMATED).
 
 Small items, any time:
-- `month` is 0-indexed in the URL hash, the spec says 1 to 12. Owner decision; changing it breaks old links.
+- `month` is 0-indexed in the URL hash on purpose (D7, decided); old links keep working.
 - `_findSimilarCountries` reads `ISO_A2` but data uses `ISO3166-1-Alpha-2`, so the dossier "Similar" row never renders.
-- Safety framing sign-off (D5).
+- Safety framing sign-off (D5): signed, PR 102.
 - Retire or update `VERIFICATION_PROGRESS.md` (dated 2026-06-05, stale).
 - `scripts/test_visitors_changed.py` fails on main (see `docs/PLAN.md`, standing items).
 
@@ -86,7 +86,7 @@ Live site (`live_check.py`), iPhone safe-area insets, real devices.
 - `VERIFICATION_PROGRESS.md` is dated 2026-06-05 and is stale. It lists layers 4 to 8 as NOT STARTED: cost, climate, health, tipping, language and connectivity.
 - `git log` shows cost (PR 95), tipping (PR 94) and the visa layer and UI (PRs 92, 93) merged since. `docs/PLAN.md` S8 (climate wheel and best month) and S9 (language, connectivity, health) are still open. Whether the June data audit for layers 4 to 8 was done is unknown: the file was not updated.
 - Update or retire `VERIFICATION_PROGRESS.md` before relying on it.
-- Open items from earlier: `month` 0-indexed vs spec (owner decision), `_findSimilarCountries` reads `ISO_A2` (dossier "Similar" never renders), safety framing sign-off (D5).
+- Open items from earlier: `month` 0-indexed vs spec (decided, D7), `_findSimilarCountries` reads `ISO_A2` (fixed in R0), safety framing sign-off (signed, PR 102).
 
 ## Next session prompt
 > Model: Sonnet 5.5. Effort: medium.
