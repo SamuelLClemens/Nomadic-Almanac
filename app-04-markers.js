@@ -976,12 +976,17 @@ function _buildTippingTooltip(iso2) {
       + '<span class="tt-tip-calc-result" id="' + calcId + '"></span>'
       + '</div>';
 
+    var tier = (typeof naTipTier === "function") ? naTipTier(v, detail.serviceCharge === true, iso2) : null;
+    if (tier == null) {
+      return '<div class="tt-section">' + header + industryGrid + scNotice + quickTipBox + calculator + '</div>';
+    }
+    // R6: 7-tier strip, then collapsible sections (see app-14-tipping.js).
     return '<div class="tt-section">'
       + header
-      + industryGrid
-      + scNotice
-      + quickTipBox
-      + calculator
+      + naTipLegendHtml(tier)
+      + naTipSection("Who to tip and how much", industryGrid + scNotice + quickTipBox, true)
+      + naTipSection("What not to do", naTipDontsHtml(tier), false)
+      + naTipSection("Tip calculator", calculator, false)
       + '</div>';
   }
 
@@ -1008,6 +1013,12 @@ function _buildTippingTooltip(iso2) {
       + '</div>';
   }
   var note = '<p class="tt-note">' + _esc(notes[v]) + '</p>';
+  var tierF = (typeof naTipTier === "function") ? naTipTier(v, false, iso2) : null;
+  if (tierF != null) {
+    return '<div class="tt-section">' + header + naTipLegendHtml(tierF)
+      + naTipSection("Who to tip and how much", grid + note, true)
+      + naTipSection("What not to do", naTipDontsHtml(tierF), false) + '</div>';
+  }
   return '<div class="tt-section">' + header + grid + note + '</div>';
 }
 

@@ -853,3 +853,26 @@ html[dir="rtl"] .na-hint-flag-menu .na-lang-opt { justify-content: flex-end; }
 [data-theme="light"] #na-hover-card .nhc-head { color: #5a3a08; }
 [data-theme="light"] #na-hover-card .nhc-src { color: #4a3a1a; }
 @media (hover: none), (pointer: coarse) { #na-hover-card { display: none !important; } }
+
+/* Tipping: 7-tier strip and collapsible sections (R6). */
+.tt-tip7 { margin: 6px 0; }
+.tt-tip7-row { display: flex; flex-wrap: wrap; gap: 3px; }
+.tt-tip7-chip { flex: 1 1 auto; min-width: 0; text-align: center; padding: 3px 4px; font-size: 8px; border: 1px solid rgba(201,168,76,0.25); border-radius: 3px; opacity: 0.55; }
+.tt-tip7-chip.on { opacity: 1; background: rgba(201,168,76,0.22); border-color: var(--gold); font-weight: 700; }
+.tt-tip7-cur { margin-top: 4px; font-size: 9px; color: var(--gold); }
+.tt-tip7-src { margin-top: 3px; font-size: 7.5px; color: var(--dim); line-height: 1.4; }
+.tt-tip-sec { margin-top: 6px; border-top: 1px solid rgba(201,168,76,0.12); }
+.tt-tip-sec > summary { cursor: pointer; padding: 6px 0; min-height: 24px; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
+.tt-tip-donts { margin: 2px 0 2px 16px; padding: 0; font-size: 9px; line-height: 1.5; }
+/* The rich tipping panel had no styles for these: its cells rendered as unstyled large text. The icon
+   field holds an icon NAME, not a glyph, so it stays hidden (the label carries the meaning). */
+.tt-tip-header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 10px; }
+.tt-tip-label { color: var(--na-gold-bright); font-weight: 700; }
+.tt-tip-dots { letter-spacing: 2px; color: var(--gold); }
+.tt-tip-industry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin: 4px 0; }
+.tt-tip-industry-cell { display: flex; flex-direction: column; font-size: 9px; line-height: 1.35; padding: 2px 0; }
+.tt-tip-ind-icon { display: none; }
+.tt-tip-ind-name { color: rgba(232,213,163,0.65); font-size: 8px; }
+.tt-tip-ind-val { color: var(--sand); font-weight: 700; }
+.tt-tip-sc-notice { display: flex; gap: 6px; align-items: baseline; margin: 4px 0; font-size: 8.5px; color: #c9a84c; }
+.tt-tip-quicktip { margin: 4px 0; font-size: 9px; font-style: italic; line-height: 1.45; color: var(--sand); }
