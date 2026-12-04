@@ -3,9 +3,9 @@
 // request when they differ or when shipped files change without a new number. The activate handler
 // deletes every cache whose name is not CACHE, so returning visitors drop stale copies on their next
 // visit; na-update.js uses the same number to tell an open app that a newer release exists.
-const CACHE = 'nomadic-v86';
+const CACHE = 'nomadic-v87';
 const CORE = [
-  './', './index.html', './app.js', './app-02-map.js', './app-03-style.js', './app-04-markers.js', './app-05-layers.js', './app-06-tooltip.js', './app-07-sections.js', './app-08-ui.js', './app-09-boot.js', './app-10-i18n.js', './app-11-terrain.js', './app-12-hover.js', './app-13-cost.js', './na-boot.js', './na-update.js', './na-viewport.js', './data.js', './data-cities.js', './data-detail.js', './data-admin2.js', './style.css', './style-shell.css', './style-panels.css', './style-touch.css',
+  './', './index.html', './app.js', './app-02-map.js', './app-03-style.js', './app-04-markers.js', './app-05-layers.js', './app-06-tooltip.js', './app-07-sections.js', './app-08-ui.js', './app-09-boot.js', './app-10-i18n.js', './app-11-terrain.js', './app-12-hover.js', './app-13-cost.js', './app-14-tipping.js', './na-boot.js', './na-update.js', './na-viewport.js', './data.js', './data-cities.js', './data-detail.js', './data-admin2.js', './style.css', './style-shell.css', './style-panels.css', './style-touch.css',
   './lib/leaflet.js', './lib/leaflet.css',
   './data/countries.geojson',
   './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
