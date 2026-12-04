@@ -51,7 +51,7 @@ function renderCityMarkers() {
       if (existing._naIcon !== icon) { existing.setIcon(icon); existing._naIcon = icon; }
       return;
     }
-    const marker = L.marker([city.lat, city.lng], { icon, pane: 'markersPane' });
+    const marker = _naLabelMarker(L.marker([city.lat, city.lng], { icon, pane: 'markersPane' }), city.name);
     marker._naIcon = icon;
 
     marker.on('click', e => {
@@ -210,7 +210,7 @@ function renderBorderMarkers() {
   // Zoom 3–6: render curated static list
   BORDERS.forEach(bc => {
     const icon = makeBorderIcon(bc, zoom);
-    const marker = L.marker([bc.lat, bc.lng], { icon, pane: 'markersPane' });
+    const marker = _naLabelMarker(L.marker([bc.lat, bc.lng], { icon, pane: 'markersPane' }), 'Border crossing: ' + (bc.name || ''));
     marker.on('click', e => {
       _featureClicked = true;
       toggleTooltip('border:' + (bc.id || (bc.lat + ':' + bc.lng)), buildBorderTooltip(bc), e.originalEvent.clientX, e.originalEvent.clientY);
@@ -275,7 +275,7 @@ function _placeBorderPois(elements) {
     const bc = { id: 'osm:' + el.id, name, from: fromNote || '–', to: toNote || '–',
                  lat: el.lat, lng: el.lon, status, hours, note: tags.note || tags.description || '' };
     const icon = makeBorderIcon(bc, zoom);
-    const marker = L.marker([el.lat, el.lon], { icon, pane: 'markersPane' });
+    const marker = _naLabelMarker(L.marker([el.lat, el.lon], { icon, pane: 'markersPane' }), 'Border crossing: ' + name);
     marker.on('click', e => {
       _featureClicked = true;
       toggleTooltip('border:' + el.id, buildBorderTooltip(bc), e.originalEvent.clientX, e.originalEvent.clientY);
@@ -344,7 +344,7 @@ function renderBeachMarkers() {
   if (zoom < 3) return;
   BEACHES.forEach(beach => {
     const icon = makeBeachIcon(beach, zoom);
-    const marker = L.marker([beach.lat, beach.lng], { icon, pane: 'markersPane' });
+    const marker = _naLabelMarker(L.marker([beach.lat, beach.lng], { icon, pane: 'markersPane' }), 'Beach: ' + (beach.name || ''));
     marker.on('click', e => {
       _featureClicked = true;
       toggleTooltip('beach:' + (beach.name || beach.lat + ':' + beach.lng), buildBeachTooltip(beach), e.originalEvent.clientX, e.originalEvent.clientY);

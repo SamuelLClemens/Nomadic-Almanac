@@ -388,6 +388,18 @@ function _deriveCityClimate(features, getCode, isoOf, cities, store) {
   });
 }
 
+// Leaflet makes a marker a keyboard stop (tabindex 0, role button) but gives a divIcon no name, so
+// a screen reader announced only "button". This puts the name on the element once it exists; the
+// element is reused by setIcon, so the name stays.
+function _naLabelMarker(marker, label) {
+  const text = String(label || '').slice(0, 120);
+  if (!text) return marker;
+  const set = () => { const el = marker.getElement && marker.getElement(); if (el) el.setAttribute('aria-label', text); };
+  marker.on('add', set);
+  set();
+  return marker;
+}
+
 // A passport code from a link or from storage is used only when it is one the app offers. Anything
 // else (a typo, an old code, text put into a link by someone else) is ignored.
 function _naKnownNationality(code) {

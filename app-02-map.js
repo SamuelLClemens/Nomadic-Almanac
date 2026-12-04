@@ -235,7 +235,7 @@ function _renderTripPinMarker(pin, index) {
     iconSize: [28, 40],
     iconAnchor: [14, 40],
   });
-  const m = L.marker([pin.lat, pin.lng], { icon, pane: 'markersPane', draggable: true });
+  const m = _naLabelMarker(L.marker([pin.lat, pin.lng], { icon, pane: 'markersPane', draggable: true }), 'Trip pin ' + (index + 1) + ': ' + pin.name);
   m.on('click', ev => {
     // While placing a new pin, clicks on existing pin markers are ignored so the
     // user can position the new pin precisely without accidentally triggering tooltips.
