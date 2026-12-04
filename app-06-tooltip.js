@@ -43,8 +43,11 @@ function buildCountryFactsSection(iso2) {
     + fact('📞', _esc(_t('doss.calling')), callStr)
     + fact('🚗', _esc(_t('doss.driving')), driveStr)
     + fact('🧭', _esc(_t('doss.region')), F.region ? _esc(F.region) : null);
+  // R8: area, government, domain, national day, UNESCO count from open data (app-16-facts.js).
+  if (typeof naFactsRows === 'function') grid += naFactsRows(iso2);
   if (!grid) return '';
-  return '<div class="na-facts"><div class="na-facts-grid">' + grid + '</div></div>';
+  return '<div class="na-facts"><div class="na-facts-grid">' + grid + '</div>' +
+    (typeof naFactsRows === 'function' ? '<div class="na-fact-sub" style="margin-top:4px;font-size:7.5px;color:var(--dim)">Area, government and domain: Wikidata (CC0), ESTIMATED.</div>' : '') + '</div>';
 }
 
 // Prominent emergency-numbers band (safety-critical, visually distinct).

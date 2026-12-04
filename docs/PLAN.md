@@ -93,8 +93,8 @@ S0 to S14 are merged (release 80, PRs 98 to 113). Every slice below bumps the re
 | R4 | No-data hatch drawn on the map itself (SVG pattern fill, not only the legend) | Hatched countries visible at 375 and 1440 | merged, release 85 (country and province polygons; counties stay a faint wash for speed) |
 | R5 | Cost: home-city comparison (stored through `NA_LS`) and daily budget slider | Changing home city changes the ratio; empty state renders | merged, release 86 (home COUNTRY: price data is country level; `app-13-cost.js`, `test_cost_home.py`) |
 | R6 | Tipping: 7 tiers including legally restricted, "what not to do", collapsible sections | 7-tier legend; sections collapse at 375 | merged, release 87 (`app-14-tipping.js`; tiers derived, tier 1 legally restricted has no sourced country yet) |
-| R7 | Visa: two-passport comparison (best of both for each destination) | Two nationalities recolour the map to the better tier | built, release 88 (`app-15-passport2.js`, `nat2=` in the link, `test_passport_pick.py`) |
-| R8 | Country facts: area, government, national day, internet domain, UNESCO count, lazy `data/facts.json` from open sources | 20 sampled countries show facts or "Data not available" | |
+| R7 | Visa: two-passport comparison (best of both for each destination) | Two nationalities recolour the map to the better tier | merged, release 88 (`app-15-passport2.js`, `nat2=` in the link, `test_passport_pick.py`) |
+| R8 | Country facts: area, government, national day, internet domain, UNESCO count, lazy `data/facts.json` from open sources | 20 sampled countries show facts or "Data not available" | built, release 89: area, government and domain from Wikidata (`data/facts.json`, `scripts/build_facts.py`); national day and UNESCO count have no open source reached yet and say "Data not available" |
 | R9 | History batch 2: 40 more countries, three sources per claim or ESTIMATED | Batch merged, labels on screen | |
 | R10 | Data gaps: phrasebook (46 territories plus EE, GE, AZ, AM, SI), vaccine rows (67 countries), connectivity (24) | Gap counts in the PR body go down, new data lazy JSON only | |
 
