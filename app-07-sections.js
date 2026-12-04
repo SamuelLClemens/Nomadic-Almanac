@@ -156,6 +156,7 @@ function buildCostDetailsSection(iso2) {
       ${tierCol('lux', _t('cost.lux'), luxDay, '167,139,250')}
     </div>
     <div id="na-cost-bd-${_esc(iso2)}" class="na-cost-bd">${naCostBreakdownHtml(d, selTier)}</div>
+    ${typeof naCostHomeHtml === 'function' ? naCostHomeHtml(iso2) : ''}
     <div style="display:flex;justify-content:space-between;font-size:8px;color:var(--dim)">
       <span title="Hostel/guesthouse per night">🛏 ${_money(d.hostel)}</span>
       <span title="Street meal">🍜 ${_money(d.meal)}</span>
