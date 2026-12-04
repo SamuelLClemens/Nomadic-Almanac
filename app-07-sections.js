@@ -719,7 +719,8 @@ function initURLState() {
     const lyr = params.get('layer');
     if (lyr && typeof LAYERS !== 'undefined') {
       // 'visitors' is a pin overlay with its own flag, never a member of activeLayers.
-      const wanted = lyr.split(',').filter(k => k in LAYERS && k !== 'visitors');
+      // Own keys only: 'constructor' or 'toString' in a link are not layers.
+      const wanted = lyr.split(',').filter(k => Object.prototype.hasOwnProperty.call(LAYERS, k) && k !== 'visitors');
       if (wanted.length) { activeLayers.clear(); wanted.forEach(k => activeLayers.add(k)); }
     }
     // Like the layers above: the hash only decides when it mentions them, so an unrelated hash edit
@@ -728,9 +729,12 @@ function initURLState() {
       _naVisitors.active = params.get('visitors') === '1' || (!!lyr && lyr.split(',').indexOf('visitors') >= 0);
     }
     // Map view: apply now if the map exists (hashchange path), else stash for boot.
+    // Only a real view is accepted: a finite zoom in Leaflet's range and a centre on the globe
+    // (#zoom=Infinity or #center=1e999,5 used to reach map.setView).
     const z = parseFloat(params.get('zoom'));
     const c = (params.get('center') || '').split(',').map(Number);
-    if (!isNaN(z) && c.length === 2 && c.every(n => !isNaN(n))) {
+    const hasView = isFinite(z) && z >= 0 && z <= 22 && c.length === 2 && _validLatLng(c[0], c[1]);
+    if (hasView) {
       if (map) map.setView([c[0], c[1]], z); else _pendingView = { zoom: z, center: [c[0], c[1]] };
     }
     // Country deep link: #country=JP opens nothing by itself; #country=JP&panel=open (the spec's form)
@@ -738,14 +742,14 @@ function initURLState() {
     // the country table when applied.
     const ctry = (params.get('country') || '').toUpperCase();
     if (/^[A-Z]{2}$/.test(ctry)) {
-      _pendingCountry = { iso2: ctry, open: params.get('panel') === 'open', hasView: !isNaN(z) && c.length === 2 && c.every(n => !isNaN(n)) };
+      _pendingCountry = { iso2: ctry, open: params.get('panel') === 'open', hasView: hasView };
       if (map) _naApplyPendingCountry();
     }
     const nat2 = (params.get('nat2') || '').toUpperCase();
     // Validated inline: this runs during boot, before app-15-passport2.js has defined its helpers.
     if (/^[A-Z]{2}$/.test(nat2) && typeof PASSPORT_NATIONALITIES !== 'undefined' && PASSPORT_NATIONALITIES[nat2]) selectedNationality2 = nat2;
-    const nat = params.get('nat');
-    if (nat) {
+    const nat = (params.get('nat') || '').toUpperCase();
+    if (_naKnownNationality(nat)) {
       selectedNationality = nat;
       // The select element is populated later by initNationalitySelector();
       // it reads selectedNationality on init and sets sel.value accordingly.
@@ -753,13 +757,12 @@ function initURLState() {
     const pinsParam = params.get('pins');
     if (pinsParam) {
       try {
-        const pinsRaw = JSON.parse(decodeURIComponent(pinsParam));
-        if (Array.isArray(pinsRaw)) {
-          pinsRaw.forEach(function(p, i) {
-            if (Array.isArray(p) && typeof p[0] === 'number' && typeof p[1] === 'number') {
-              _tripPins.push({ id: 'tp_url' + i, lat: p[0], lng: p[1], name: (typeof p[2] === 'string' ? p[2] : 'Pin ' + (i+1)).slice(0,120) });
-            }
-          });
+        // URLSearchParams has already decoded the value once; a second decodeURIComponent threw on a
+        // pin name holding a '%' and dropped every pin in the link.
+        if (_mergeLinkPins(JSON.parse(pinsParam)) > 0) {
+          _saveTripPins();
+          // On a hashchange the planner already exists: draw the new pins. At boot it is built later.
+          if (map && document.getElementById('trip-pin-list')) { _renderAllTripPins(); _updateTripPlannerPanel(); }
         }
       } catch(_e) {}
     }

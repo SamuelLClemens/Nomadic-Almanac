@@ -455,7 +455,7 @@ function _shareCompareURL() {
     navigator.clipboard.writeText(url).then(function() {
       var btn = document.querySelector('[data-na-act="shareCompareUrl"]');
       if (btn) { btn.textContent = '✓ Copied!'; setTimeout(function(){ btn.textContent = '⎘ Copy Comparison URL'; }, 1800); }
-    });
+    }).catch(function() { if (typeof na_toast === 'function') na_toast('Copy failed: copy the address bar instead.'); });
   }
 }
 
@@ -638,7 +638,7 @@ function renderComparePanel() {
 
     var winnerName = (typeof countryNames !== 'undefined' && countryNames[winner.iso2]) || winner.iso2;
     var natNote = (typeof selectedNationality === 'string' && selectedNationality)
-      ? 'For ' + selectedNationality + ' passport holders: '
+      ? 'For ' + _esc(selectedNationality) + ' passport holders: '
       : '';
 
     var insightParts = [];

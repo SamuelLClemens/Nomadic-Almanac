@@ -26,12 +26,41 @@ function na_setRatingPalette(name) {
   } catch (_e) {}
 })();
 
+// A usable map position: two finite numbers inside the globe (rejects NaN, Infinity and 1e999).
+function _validLatLng(lat, lng) {
+  return typeof lat === 'number' && typeof lng === 'number' && isFinite(lat) && isFinite(lng) &&
+    lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+}
+
+// Adds the pins a shared link carries ([[lat, lng, name], ...]) to _tripPins. A pin already in the
+// list (same place to three decimals and same name, which is what the link stores) is skipped, so
+// loading the same link twice, or a hashchange that repeats it, never doubles the route.
+// Returns how many were added. Capped at 50 pins in total.
+function _mergeLinkPins(rows) {
+  if (!Array.isArray(rows)) return 0;
+  const key = (lat, lng, name) => Math.round(lat * 1000) + ',' + Math.round(lng * 1000) + ',' + String(name).slice(0, 40);
+  const have = new Set(_tripPins.map(p => key(p.lat, p.lng, p.name)));
+  let added = 0;
+  rows.forEach(function (r) {
+    if (!Array.isArray(r) || !_validLatLng(r[0], r[1]) || _tripPins.length >= 50) return;
+    const name = (typeof r[2] === 'string' && r[2].trim() ? r[2] : 'Pin ' + (_tripPins.length + 1)).slice(0, 120);
+    const k = key(r[0], r[1], name);
+    if (have.has(k)) return;
+    have.add(k);
+    _tripPins.push({ id: 'tp_' + Date.now() + '_' + _tripPins.length, lat: r[0], lng: r[1], name: name });
+    added++;
+  });
+  return added;
+}
+
 // Validate and sanitise a pin object loaded from localStorage.
 // Returns the pin if it looks legitimate; returns null if it is malformed.
 function _validatePin(p) {
   if (!p || typeof p !== 'object') return null;
-  if (typeof p.id !== 'string' || !/^tp_\d+$/.test(p.id)) return null;
-  if (typeof p.lat !== 'number' || typeof p.lng !== 'number') return null;
+  // Ids are 'tp_<time>_<n>' (_placeTripPinAt) or 'tp_<n>' (older saves). The old test accepted only
+  // the second form, so every pin placed on the map was dropped at the next load.
+  if (typeof p.id !== 'string' || !/^tp_[0-9]+(_[0-9]+)?$/.test(p.id)) return null;
+  if (!_validLatLng(p.lat, p.lng)) return null;
   if (typeof p.name !== 'string') return null;
   // Sanitise name length: truncate anything implausibly long
   const out = { id: p.id, lat: p.lat, lng: p.lng, name: p.name.slice(0, 120) };
@@ -58,7 +87,10 @@ function _saveTripPins() {
 
 const _JOURNAL_KEY = 'na_journal';
 function _getJournal() {
-  try { return JSON.parse(NA_LS.getItem(_JOURNAL_KEY) || '{}'); } catch(_) { return {}; }
+  try {
+    const j = JSON.parse(NA_LS.getItem(_JOURNAL_KEY) || '{}');
+    return (j && typeof j === 'object' && !Array.isArray(j)) ? j : {};
+  } catch(_) { return {}; }
 }
 function _saveJournal(j) {
   try { NA_LS.setItem(_JOURNAL_KEY, JSON.stringify(j)); } catch(_) {}
@@ -430,7 +462,8 @@ function _updateTripPlannerPanel() {
 }
 
 function initTripPlanner() {
-  _loadTripPins();
+  // _tripPins is already loaded (boot calls _loadTripPins, then initURLState adds a link's pins).
+  // Loading again here used to throw the link's pins away.
 
   // Add the floating trip planner button
   const floatBtn = document.createElement('button');
@@ -505,12 +538,13 @@ function initTripPlanner() {
   shareBtn.addEventListener('click', function() {
     if (_tripPins.length === 0) { shareBtn.textContent = 'No pins!'; setTimeout(function(){shareBtn.textContent='📤 Share';},1500); return; }
     updateURLState();
+    var _failed = function() { if (typeof na_toast === 'function') na_toast('Copy failed: copy the address bar instead.'); };
     try {
       navigator.clipboard.writeText(window.location.href).then(function() {
         shareBtn.textContent = '✓ Copied!';
         setTimeout(function(){ shareBtn.textContent = '📤 Share'; }, 2000);
-      });
-    } catch(_e) { shareBtn.textContent = '📤 Share'; }
+      }).catch(_failed);
+    } catch(_e) { _failed(); }
   });
   document.getElementById('trip-panel-actions').appendChild(shareBtn);
 
