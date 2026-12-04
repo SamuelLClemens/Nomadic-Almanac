@@ -89,7 +89,7 @@ S0 to S14 are merged (release 80, PRs 98 to 113). Every slice below bumps the re
 | R0 | Dossier "Similar" row and "Surprise me" read the right country code; retire `VERIFICATION_PROGRESS.md` | Similar row shows 5 countries for JP; Surprise me picks a country instead of the "No great matches" alert | built, release 81 |
 | R1 | Split `style.css` into feature files under 1,500 lines, added to the SW precache | Screenshots before and after match at 375 and 1440; size guard has no `style.css` entry | merged, release 82 |
 | R2 | Map colour ramps move to CSS tokens; replace the red-green `RC` ramp with a colour-blind-safe one | Minimum pair delta E above 20 for deuteranopia and protanopia | built, release 83: tokens `--na-rate-*`, guard `test_palette_cvd.py` (default 23.2 and 28.5, high-contrast 32.0 and 33.9, safety 25.4 and 28.7) |
-| R3 | Hover card on every layer (desktop hover, nothing new on touch: tap already opens the dossier) | Card shows layer value and source date at 1440; no change at 375 | |
+| R3 | Hover card on every layer (desktop hover, nothing new on touch: tap already opens the dossier) | Card shows layer value and source date at 1440; no change at 375 | built, release 84 (`app-12-hover.js`; layers with no recorded source date say ESTIMATED; country level only) |
 | R4 | No-data hatch drawn on the map itself (SVG pattern fill, not only the legend) | Hatched countries visible at 375 and 1440 | |
 | R5 | Cost: home-city comparison (stored through `NA_LS`) and daily budget slider | Changing home city changes the ratio; empty state renders | |
 | R6 | Tipping: 7 tiers including legally restricted, "what not to do", collapsible sections | 7-tier legend; sections collapse at 375 | |

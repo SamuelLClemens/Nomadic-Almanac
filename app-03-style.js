@@ -957,14 +957,18 @@ async function initChoropleth() {
       const iso2 = getIso2(feature.properties);
       if (!iso2 || iso2 === '-99') return;
 
-      layer.on('mouseover', () => {
+      layer.on('mouseover', e => {
         layer.setStyle(getCountryStyle(iso2, true));
+        if (typeof naHoverShow === 'function') naHoverShow(iso2, e.originalEvent);   // R3 hover card
       });
+      layer.on('mousemove', e => { if (typeof naHoverMove === 'function') naHoverMove(e.originalEvent); });
       layer.on('mouseout', () => {
         layer.setStyle(getCountryStyle(iso2, false));
+        if (typeof naHoverHide === 'function') naHoverHide();
       });
       layer.on('click', e => {
         if (_placingPin) return;   // yield to trip-pin placement
+        if (typeof naHoverHide === 'function') naHoverHide();
         _featureClicked = true;
         const html = buildCountryTooltip(iso2);
         if (html) {
