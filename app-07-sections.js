@@ -741,6 +741,9 @@ function initURLState() {
       _pendingCountry = { iso2: ctry, open: params.get('panel') === 'open', hasView: !isNaN(z) && c.length === 2 && c.every(n => !isNaN(n)) };
       if (map) _naApplyPendingCountry();
     }
+    const nat2 = (params.get('nat2') || '').toUpperCase();
+    // Validated inline: this runs during boot, before app-15-passport2.js has defined its helpers.
+    if (/^[A-Z]{2}$/.test(nat2) && typeof PASSPORT_NATIONALITIES !== 'undefined' && PASSPORT_NATIONALITIES[nat2]) selectedNationality2 = nat2;
     const nat = params.get('nat');
     if (nat) {
       selectedNationality = nat;
@@ -781,6 +784,7 @@ function updateURLState() {
   if (layers.length) hash += '&layer=' + layers.join(',');   // all active layers, not just the first
   if (_naVisitors.active) hash += '&visitors=1';
   if (selectedNationality) hash += '&nat=' + selectedNationality;
+  if (selectedNationality && selectedNationality2) hash += '&nat2=' + selectedNationality2;
   if (map) {
     const ctr = map.getCenter();
     hash += '&zoom=' + map.getZoom();

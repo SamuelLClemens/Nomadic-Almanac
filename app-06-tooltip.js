@@ -440,7 +440,8 @@ function updateLegend() {
       + '<select id="legend-passport-sel" style="width:100%;margin-top:4px;background:rgba(201,168,76,0.06);border:1px solid rgba(201,168,76,0.22);border-radius:5px;color:var(--gold);font-family:var(--fm);font-size:9px;padding:4px 6px;cursor:pointer;outline:none">'
       + '<option value="">Select nationality…</option>'
       + opts
-      + '</select>';
+      + '</select>'
+      + (typeof naPassport2LegendHtml === 'function' ? naPassport2LegendHtml() : '');
     // Banned-entry swatch, only shown when a nationality with banned countries is selected
     const hasBanned = selectedNationality && typeof VISA_DATA !== 'undefined' &&
       Object.values(VISA_DATA).some(d => d[selectedNationality] && d[selectedNationality].t === 'banned');
@@ -594,10 +595,19 @@ function updateLegend() {
 
   body.innerHTML = html;
 
+  const legendSel2 = document.getElementById('legend-passport2-sel');
+  if (legendSel2) {
+    legendSel2.addEventListener('change', () => {
+      selectedNationality2 = naPassport2Valid(legendSel2.value) ? legendSel2.value : null;
+      refresh(); updateURLState(); saveState();
+    });
+  }
   const legendSel = document.getElementById('legend-passport-sel');
   if (legendSel) {
     legendSel.addEventListener('change', () => {
       selectedNationality = legendSel.value || null;
+      if (selectedNationality && selectedNationality === selectedNationality2) selectedNationality2 = null;
+      if (!selectedNationality) selectedNationality2 = null;
       if (selectedNationality && !activeLayers.has('visa')) {
         activeLayers.add('visa');
         document.querySelectorAll('.lb[data-key="visa"]').forEach(b => b.classList.add('on'));
@@ -1118,10 +1128,11 @@ function getVisaRating(destIso2, passport) {
 // 3 = Restricted (embassy visa required or entry closed)
 function getStrengthRating(iso2) {
   if (!selectedNationality) return null;
+  const pp = naEffectivePassport(iso2);
   // Own country: no rating applicable
-  if (iso2 === selectedNationality) return null;
+  if (iso2 === pp) return null;
 
-  const visaR = getVisaRating(iso2, selectedNationality);
+  const visaR = getVisaRating(iso2, pp);
   if (visaR === null) return null;
 
   // Get the weather rating for the currently selected month
@@ -1162,9 +1173,13 @@ function buildVisaSection(iso2) {
   const needsPassport = activeLayers.has('visa') || activeLayers.has('strength');
   if (!needsPassport && !selectedNationality) return '';
   const sel = document.getElementById('passport-select');
-  const natName = sel && sel.value
+  let natName = sel && sel.value
     ? (sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : sel.value)
     : null;
+  if (selectedNationality && selectedNationality2 && typeof naEffectivePassport === 'function') {
+    const used = naEffectivePassport(iso2);
+    if (used !== selectedNationality && typeof PASSPORT_NATIONALITIES !== 'undefined') natName = PASSPORT_NATIONALITIES[used] || used;
+  }
 
   if (!selectedNationality) {
     return needsPassport
@@ -1177,9 +1192,11 @@ function buildVisaSection(iso2) {
   const dest = typeof VISA_DATA !== 'undefined' ? VISA_DATA[iso2] : null;
   if (!dest) return '';
 
-  const entry = _resolveVisaEntry(iso2, selectedNationality);
-  const isSelf = iso2 === selectedNationality ||
-    (EU_PASSPORTS.has(selectedNationality) && SCHENGEN_AREA.indexOf(iso2) !== -1);
+  // R7: with a second passport set, this destination is shown for whichever passport gives the better entry.
+  const ppDoss = naEffectivePassport(iso2);
+  const entry = _resolveVisaEntry(iso2, ppDoss);
+  const isSelf = iso2 === ppDoss ||
+    (EU_PASSPORTS.has(ppDoss) && SCHENGEN_AREA.indexOf(iso2) !== -1);
 
   const TYPE_META = {
     free:   { col:'#43A047', icon:'✅', label:'Visa-free',       desc:'No visa required. Present your passport on arrival.' },
@@ -1290,8 +1307,8 @@ function buildVisaSection(iso2) {
     VISA_DATA[iso2] &&
     typeof selectedNationality !== 'undefined' &&
     selectedNationality &&
-    VISA_DATA[iso2][selectedNationality] &&
-    VISA_DATA[iso2][selectedNationality].t === 'banned'
+    VISA_DATA[iso2][ppDoss] &&
+    VISA_DATA[iso2][ppDoss].t === 'banned'
   ) {
     entryDeniedHtml = `
       <div class="tt-entry-denied" style="margin-top:7px;padding:8px;border-left:3px solid #C62828;background:rgba(198,40,40,0.08)">
@@ -1313,7 +1330,7 @@ function buildVisaSection(iso2) {
         <div class="ttdesc" style="margin-top:4px;color:#4a3a18">Always verify with your country's official government travel site before booking.</div>
         ${_naVisaFreshnessHtml(entry)}
       </div>
-    </div>${coverageHtml}${entryDeniedHtml}${passportRankHtml}
+    </div>${coverageHtml}${entryDeniedHtml}${passportRankHtml}${typeof naPassport2NoteHtml === 'function' ? naPassport2NoteHtml(iso2) : ''}
   </div>`;
 }
 
