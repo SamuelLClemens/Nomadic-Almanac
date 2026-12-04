@@ -1130,3 +1130,7 @@ html, body {
   display: none !important;
 }
 
+
+/* No-data hatch pattern host (R4): zero size but still rendered, so url(#na-hatch) resolves everywhere. */
+.na-svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+.na-hatch-line { stroke: var(--na-rate-nodata, #B0BEC5); }

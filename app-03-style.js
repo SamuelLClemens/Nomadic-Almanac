@@ -466,6 +466,9 @@ function getAdmin1Rating(subCode, parentIso2) {
 // they are unmistakable at world zoom, not just dark red like "visa required."
 // Charcoal fill for entry-denied countries (Gate 2 spec); the dashed red border keeps them unmistakable.
 const NA_BANNED_FILL = '#3a3f44';
+// No-data hatch (R4): the SVG pattern #na-hatch is defined in index.html. Leaflet writes fillColor straight
+// into the path's fill attribute, so a url() reference paints the pattern on the map itself.
+const NA_HATCH_FILL = 'url(#na-hatch)';
 function isBannedEntry(iso2) {
   if (!selectedNationality) return false;
   if (!(activeLayers.has('visa') || activeLayers.has('strength'))) return false;
@@ -506,19 +509,19 @@ function getCountryStyle(iso2, hover) {
     }
     if (iso2 !== selectedNationality) {
       // No visa data for this destination → terra incognita (faint, hatched border).
-      return { fillColor: RC_NODATA, fillOpacity: hover ? 0.4 : 0.16,
+      return { fillColor: NA_HATCH_FILL, fillOpacity: hover ? 0.8 : 0.55,
                color: 'rgba(201,168,76,0.18)', weight: 0.4, dashArray: '2,3' };
     }
   }
 
   const r = getCountryRating(iso2);
-  const fc = r !== null ? naRamp()[Math.min(3, Math.max(0, r))] : RC_NODATA;
+  const fc = r !== null ? naRamp()[Math.min(3, Math.max(0, r))] : NA_HATCH_FILL;
   // Multi-layer mode: the per-layer glyph chips carry the detail, so the
   // worst-case choropleth fill drops to a faint summary wash beneath them.
   const multi = activeLayers.size >= 2;
   const fo = r !== null
     ? (multi ? (hover ? 0.46 : 0.30) : (hover ? 0.88 : 0.72))
-    : (activeLayers.size > 0 ? 0.25 : 0);
+    : (activeLayers.size > 0 ? (hover ? 0.8 : 0.55) : 0);
   return {
     fillColor: fc,
     fillOpacity: fo,
@@ -544,11 +547,11 @@ function getAdmin1Style(iso2, subCode, hover) {
     };
   }
   const r = getAdmin1Rating(subCode, iso2);
-  const fc = r !== null ? naRamp()[Math.min(3, Math.max(0, r))] : RC_NODATA;
+  const fc = r !== null ? naRamp()[Math.min(3, Math.max(0, r))] : NA_HATCH_FILL;
   const multi = activeLayers.size >= 2;
   const fo = r !== null
     ? (multi ? (hover ? 0.46 : 0.30) : (hover ? 0.88 : 0.72))
-    : (activeLayers.size > 0 ? 0.20 : 0);
+    : (activeLayers.size > 0 ? (hover ? 0.7 : 0.45) : 0);
   return {
     fillColor: fc,
     fillOpacity: fo,
