@@ -72,6 +72,14 @@
   --na-status-closed: #4A3828;
   --na-status-info:   #5A7A9A;
 
+  /* MAP RATING RAMPS (0 = best, 3 = worst). Colour-blind-safe: min CIEDE2000
+     pair delta E above 20 under deuteranopia and protanopia (scripts/test_palette_cvd.py).
+     JS reads these at load (data.js, app-03-style.js); literals there are fallbacks. */
+  --na-rate-0: #2C7BB6;  --na-rate-1: #ABD9E9;  --na-rate-2: #FDAE61;  --na-rate-3: #D7191C;
+  --na-rate-hc-0: #1F5C99;  --na-rate-hc-1: #8CC4E8;  --na-rate-hc-2: #F5B04C;  --na-rate-hc-3: #B2182B;
+  --na-rate-saf-0: #2B6CB0;  --na-rate-saf-1: #9CC9EA;  --na-rate-saf-2: #F0C05A;  --na-rate-saf-3: #A8610A;
+  --na-rate-nodata: #B0BEC5;
+
   /* SPACING (8px base grid) */
   --sp-1: 4px;   --sp-2: 8px;   --sp-3: 12px;  --sp-4: 16px;
   --sp-5: 24px;  --sp-6: 32px;  --sp-7: 48px;  --sp-8: 64px;

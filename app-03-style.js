@@ -303,7 +303,7 @@ function buildTransportButtons() {
 
 // ─── Rating Helpers ───────────────────────────────────────────────────────────
 // Safety map ramp (Gate 6): blue to amber, never red. Used only when Safety is the sole active layer.
-const NA_SAF_RAMP = ['#2B6CB0', '#8FBCE3', '#F0C05A', '#C27A12'];
+const NA_SAF_RAMP = NA_TOKEN_RAMP('--na-rate-saf-', ['#2B6CB0', '#9CC9EA', '#F0C05A', '#A8610A']);
 function naRamp() { return (activeLayers.size === 1 && activeLayers.has('safety')) ? NA_SAF_RAMP : RC; }
 function getRating(arr) {
   if (!arr) return null;
