@@ -1,39 +1,32 @@
-# Handoff: 2026-12-04
+# Handoff: 2026-12-05
 
-Full audit of the project. Report with every finding and measured value: `docs/audit-2026-12-04.md`.
-The older session board (16 sessions, 2026-12-02) lives in git history of this file.
+Scores session for this project (brief from the organizing session; plan entries NA1 to NA3 and decisions
+D9 to D12 are in `docs/PLAN.md`).
 
 ## Shipped
-- Root allowlist in `.gitignore`, tracked-path guard, Leaflet hash pins | `fix/repo-hygiene-guards` | [PR 126](https://github.com/SamuelLClemens/Nomadic-Almanac/pull/126), `fa9ead1`
-- Release 90: trip pins survive a reload, link and stored values checked, cached copy on server errors | `fix/audit-hardening` | [PR 127](https://github.com/SamuelLClemens/Nomadic-Almanac/pull/127), `a8ecd3b`
-- Release 91: 44 px touch targets (settings, search, dossier header), names for map markers | `fix/touch-targets-375` | [PR 128](https://github.com/SamuelLClemens/Nomadic-Almanac/pull/128), `6c11021`
-- Audit report, plan follow-ups A1 to A8, stale lines in `CLAUDE.md` fixed | `docs/audit-2026-12-04` | this PR
+- Plan entries NA1 to NA3, decisions D9 to D12 | [PR 130](https://github.com/SamuelLClemens/Nomadic-Almanac/pull/130)
+- NA1, release 92: 44 px `#na-hint-faq` and `#na-hint-privacy` on every screen; accessible names start with the visible text (logo, sidebar logo, months, All year, Passport & Visa) | [PR 131](https://github.com/SamuelLClemens/Nomadic-Almanac/pull/131), `14dd50b`
+- NA2 measured and dropped (gain under the noise), recorded in `docs/PLAN.md` | [PR 132](https://github.com/SamuelLClemens/Nomadic-Almanac/pull/132)
+- NA3: `_headers` (8 headers), guard `scripts/test_headers_file.py`, `docs/cloudflare-pages-move.md` with the owner walkthrough. Nothing moved | [PR 133](https://github.com/SamuelLClemens/Nomadic-Almanac/pull/133), `5f543aa`
 
-## Verified
-- Guards and tests: 20 of 20 pass, update delivery ok (release 91), file sizes ok (73 files, 4 listed as debt).
-- Parse check (`jsc -m`): every edited script, no SyntaxError.
-- Smoke suite (headless Chrome over CDP, local server): 16 of 16 at 1440 px and at 375 px on release 91.
-- Probe, before and after (local): corrupt `na_visited` boots with 0 errors (was 3 errors, no map); 2 placed pins stay 2 after reload (was 0); link pins 2, 2, 2 (was 1 at boot, 4 after a hash change); `#nat` markup and `ZZ` give `null`; `#layer=constructor,weather` gives `["weather"]`; bad zoom and centre give the default view; a 503 for a cached file gives the page `200 text/css`.
-- Touch at 375 px, controls under 44 px: map 4 to 1, dossier 13 to 5, search 3 to 0, settings 56 to 0. Unnamed controls: 204 to 0 at 1440 px, 5 to 0 at 375 px. `scrollWidth` equals `innerWidth` in 10 states.
-- Live (`live_check.py nomadicalmanac.com 91`, counter hosts blocked): 11 of 11. Production at 375 px: 0 of 80 settings chips under 44 px, 2 pins still 2 after reload, bad link gives nationality `null`, layers `["weather"]`, zoom 2.
+## Verified (local lab figures, one run unless stated)
+- Lighthouse 13.7.0 on a local server, before to after NA1: desktop Accessibility 96 to 100 (Best Practices 100); phone Accessibility 100, Best Practices 96 unchanged. Label-name mismatch nodes: desktop 16 to 4 (three more fixes added afterwards, not re-measured), phone 8 to 1.
+- The one phone image finding is the Esri map tiles (256 px, no 2x exists); `detectRetina` would load 4x the bytes. Left as is.
+- NA2: 10 interleaved A/B pairs, TBT difference 17 +- 228 ms against run noise sd 640 to 750 ms (machine load average 200 to 500). Dropped. Cause: the data tables were already out of the first-paint path.
+- Smoke suite on release 92 code: 16 of 16 at 1440 px and at 375 px. 20 tests plus update-delivery and file-size checks pass (22 ok); CI green on all four PRs.
+- Live: `live_check.py nomadicalmanac.com 92` (counter hosts blocked): 11 of 11. Production serves the new labels and CSS.
+- Old address: `https://samuellclemens.github.io/Nomadic-Almanac/` answers 301 to the apex (curl, 2026-12-05).
 
 ## Not done / known issues
-- R9 History batch 2 not started | the session passed its context limit after the audit; 40 countries need three sources each, a fresh session is cheaper.
-- Audit follow-ups A1 to A8 | small, listed in `docs/PLAN.md`; none loses data or exposes anything.
-- Real phone checks | need a device (owner).
-- `COUNTRY_CENTERS` count (95 of 234) and the dead `_STRINGS` block | subagent figures, not verified.
+- The move to Cloudflare Pages itself (owner steps in `docs/cloudflare-pages-move.md`).
+- Live security headers stay 0 of 8 until that move; a live Lighthouse re-run was not done (machine overloaded, figures would be noise).
+- Language flag button in the welcome hint still has an accessible name that does not start with its visible text (flag emoji plus name; i18n string).
+- Earlier items unchanged: R9, R10, A1 to A8 in `docs/PLAN.md`.
 
-## Open decisions (need the owner)
-1. Browser call to the Anthropic API with a visitor-typed key (`app-04-markers.js` line 1037) while D4 says design only | recommended: remove the call until the assistant is designed with a server side.
-2. Six tracked skill templates under `reports/` in this public repo | recommended: remove them from the repo (they stay in the workspace).
-3. Pins from a shared link are now saved into the visitor's own trip | recommended: keep.
-4. Region names disclaimer wording | no recommendation (legal point; the owner decides, or asks Omer Hanegbi or Omri Siri).
-5. Delete the leftover worktree `docs-zimpost-plan-14eb17` and the branch `docs/claude-md-stale-wip`; fast-forward the main checkout | recommended: yes to all three.
-6. `style-src 'unsafe-inline'` in the CSP | recommended: accept for now, plan under A8.
+## Open decisions (owner)
+1. Start the Cloudflare Pages trial: walkthrough steps 1 to 6 first (private test copy).
+2. Earlier list from 2026-12-04 still stands (Anthropic API call from the browser, skill templates under `reports/`, shared-link pins, region disclaimer wording, leftover worktree and branch, `style-src 'unsafe-inline'`).
 
 ## Next session prompt
-> Model: Sonnet 5.5. Effort: high.
-> Open in: /Users/zim/Claude Code (make a worktree: `git worktree add -b claude/r9-history-batch2 .claude/worktrees/r9-history origin/main`).
-> Read CLAUDE.md and docs/HANDOFF.md. Run /slice for slice R9: history batch 2, 40 more countries in lazy `data/history.json`, three named sources per claim or the label ESTIMATED with reasoning.
-> Done when: the batch is merged with a new release, labels show on screen at 375 and 1440, smoke 16 of 16 at both widths, live check passes. Start no other sessions.
-> Out of scope: safety framing (D5), tile sources (D1, D2), speed work, audit follow-ups A1 to A8, every folder outside this repo's allowlist.
+> Model: Sonnet 5.5. Effort: high. Open in the Nomadic Almanac folder (make a worktree from origin/main).
+> Read CLAUDE.md, docs/HANDOFF.md and docs/cloudflare-pages-move.md. If the owner has finished walkthrough step 6, run phase 2 (curl the 8 headers on the pages.dev address, smoke 16 of 16 at 1440 and 375, live_check with the counter hosts blocked). Otherwise run /slice for R9. Start no other sessions.
