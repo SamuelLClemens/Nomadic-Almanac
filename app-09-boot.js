@@ -1385,7 +1385,7 @@ function na_initSidebarCollapse() {
     sidebar.classList.toggle('collapsed', collapsed);
     logo.setAttribute('aria-pressed', collapsed ? 'true' : 'false');
     logo.setAttribute('title', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
-    logo.setAttribute('aria-label', collapsed ? 'Expand navigation sidebar' : 'Collapse navigation sidebar');
+    logo.setAttribute('aria-label', collapsed ? 'Nomadic Almanac: expand navigation sidebar' : 'Nomadic Almanac: collapse navigation sidebar');
     if (persist) { try { NA_LS.setItem('na_sidebar_collapsed', collapsed ? '1' : '0'); } catch (e) {} }
     // Tell Leaflet about the new map width once the width transition settles
     // (na_initMapResize also catches transitionend; this is a belt-and-braces).
@@ -1405,7 +1405,7 @@ function na_initSidebarCollapse() {
   if (headerLogo) {
     headerLogo.setAttribute('role', 'button');
     headerLogo.setAttribute('tabindex', '0');
-    headerLogo.setAttribute('aria-label', 'Collapse or expand the navigation sidebar');
+    headerLogo.setAttribute('aria-label', 'Nomadic Almanac: collapse or expand the navigation sidebar');
     headerLogo.style.cursor = 'pointer';
     headerLogo.addEventListener('click', function () { apply(!sidebar.classList.contains('collapsed'), true); });
     headerLogo.addEventListener('keydown', function (e) {

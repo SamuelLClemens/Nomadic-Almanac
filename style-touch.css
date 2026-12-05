@@ -36,3 +36,7 @@
 @media (prefers-reduced-motion: reduce) {
   .na-search-panel, .onboarding-hint, #na-search-panel, #onboarding-hint { animation: none !important; }
 }
+
+/* NA1 (2026-12-05): the welcome hint links meet 44 px on every screen, not only on touch or narrow
+   ones (Lighthouse target-size on desktop: 31 x 16 and 47 x 16 px). */
+#na-hint-faq, #na-hint-privacy { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }

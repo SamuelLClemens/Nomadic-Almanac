@@ -808,7 +808,9 @@ function buildMonthSelector() {
     btn.className = 'mb';
     btn.textContent = m;
     btn.dataset.idx = i;
-    btn.setAttribute('aria-label', (typeof MONTHS_F !== 'undefined' && MONTHS_F[i]) ? MONTHS_F[i] : m);
+    // Accessible name starts with the visible text (WCAG 2.5.3): "Jan, January".
+    var _full = (typeof MONTHS_F !== 'undefined' && MONTHS_F[i]) ? MONTHS_F[i] : m;
+    btn.setAttribute('aria-label', _full.toLowerCase() === String(m).toLowerCase() ? m : (m + ', ' + _full));
     // Keyboard activation: the mouse path uses mousedown for drag-select, which
     // keyboard cannot reach, so Enter/Space explicitly selects the single month.
     btn.addEventListener('keydown', e => {
@@ -840,7 +842,7 @@ function buildMonthSelector() {
   const yearBtn = document.createElement('button');
   yearBtn.id = 'btn-year';
   yearBtn.textContent = 'ALL YEAR';
-  yearBtn.setAttribute('aria-label', 'Toggle year-round selection');
+  yearBtn.setAttribute('aria-label', 'All year: toggle year-round selection');
   yearBtn.addEventListener('click', () => {
     yearMode = !yearMode;
     if (yearMode) {
