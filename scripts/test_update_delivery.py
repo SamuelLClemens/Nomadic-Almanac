@@ -110,7 +110,7 @@ class ParserTests(unittest.TestCase):
 
     def test_exempt_paths(self):
         for path in ("docs/x.md", "scripts/a.py", ".github/workflows/a.yml", "README.md", "notes/b.md",
-                     "data/visitors.json", "CNAME"):
+                     "data/visitors.json", "CNAME", "_headers"):
             self.assertTrue(cud.is_exempt(path), path)
         for path in ("app.js", "style.css", "data/countries.geojson", "lib/leaflet.js",
                      "Nomadic-Almanac/index.html", "sw.js", "version.json", "manifest.json"):

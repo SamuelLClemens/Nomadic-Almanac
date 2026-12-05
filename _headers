@@ -1,0 +1,27 @@
+# Cloudflare Pages response headers (docs/cloudflare-pages-move.md, owner decision D10, 2026-12-05).
+# Read by Cloudflare Pages only. GitHub Pages ignores it and serves it as a plain file; nothing in the
+# app reads it, the service worker does not precache it, and it does not change the release number.
+# The eight headers the 2026-12-05 score check counts: Content-Security-Policy, Strict-Transport-Security,
+# X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy, Cross-Origin-Opener-Policy,
+# Cross-Origin-Resource-Policy.
+# Content-Security-Policy: the full policy stays in the meta tag of index.html (docs/csp.md, guarded by
+# scripts/test_csp_policy.py). The header carries only frame-ancestors, the one rule a meta tag cannot give.
+# It adds no fetch rule, so nothing the app loads changes. Same approach as ZimplyTax decision T17.
+# Strict-Transport-Security: 180 days, this host only (no includeSubDomains, no preload) so a rollback to
+# another host stays possible.
+# Referrer-Policy: the same value as the meta tag in index.html, now for every file.
+# Permissions-Policy: the app uses none of these features. Geolocation is off because no code calls it.
+# Cross-Origin-Opener-Policy / Cross-Origin-Resource-Policy: no other site gets a handle on the window or
+# loads these files.
+# Access-Control-Allow-Origin is detached (the leading !): Pages adds a wildcard by default and no other site
+# reads these files (same step as ZimplyTax, owner decision 2026-12-04).
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  Strict-Transport-Security: max-age=15552000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  ! Access-Control-Allow-Origin

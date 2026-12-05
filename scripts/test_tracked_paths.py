@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Root entries that belong to the site. Folders end with "/". Keep in step with .gitignore.
 ALLOWED_DIRS = frozenset([".github", ".claude", "Nomadic-Almanac", "assets", "data", "docs", "lib", "scripts"])
 ALLOWED_FILES = (
-    ".gitignore", "CLAUDE.md", "CNAME", "index.html", "manifest.json", "version.json", "serve.py",
+    ".gitignore", "CLAUDE.md", "CNAME", "_headers", "index.html", "manifest.json", "version.json", "serve.py",
     "sw.js", "app.js", "app-[0-9][0-9]-*.js", "na-*.js", "data.js", "data-*.js", "style.css",
     "style-*.css", "apple-touch-icon.png", "icon-192.png", "icon-512.png",
 )
