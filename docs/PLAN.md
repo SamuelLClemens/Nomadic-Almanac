@@ -128,8 +128,18 @@ Lab figures (Lighthouse 13.7.0, headless Chrome, one run, counters blocked): pho
 | # | Slice | Done when |
 |---|---|---|
 | NA1 | Small accessibility items: 44 px tap targets for `#na-hint-faq` and `#na-hint-privacy`; accessible names of `#na-header-logo` and `.mb` month buttons start with the visible text; the one low-resolution phone image | Lighthouse Accessibility 100 on desktop, Best Practices 100 on phone; smoke 16 of 16 at 1440 and 375 |
-| NA2 | One measured speed slice: load the big data tables (`data*.js`) only when needed | 4 or more interleaved runs, medians, noise quoted; dropped if the gain is under the noise |
+| NA2 | One measured speed slice: load the big data tables (`data*.js`) only when needed | 4 or more interleaved runs, medians, noise quoted; dropped if the gain is under the noise. **DROPPED 2026-12-05, see below** |
 | NA3 | Prepare (not perform) the trial move to Cloudflare Pages: `_headers` with the 8 headers, redirect plan keeping the old address working, owner walkthrough in `docs/` | Files merged; the move itself waits for the owner's steps |
+
+NA2 result (2026-12-05, dropped, no code shipped). Finding: `data-cities.js`, `data-detail.js` and `data-admin2.js` were already out of the first-paint path (release 60s chain in `app-08-ui.js`: they load after the page is quiet, or at once on demand). Only `data.js` (0.49 MB) is eager. Variant tried: the quiet-page chain no longer pulls in the city table and the dossier prose; they load only on demand (zoom 4 and up, search, dossier). Test: `bench.py` (375 px, 4x CPU slowdown, 150 ms and 1.6 Mbit/s link, 12 s settle), 10 interleaved A/B pairs, local servers, machine load average 200 to 500 (other sessions running, so noise was high).
+
+| Metric | A (release 92) median | B (variant) median | Paired difference (A minus B), mean +- standard error | Noise (sd of one run) |
+|---|---|---|---|---|
+| TBT | 2,029 ms | 2,004 ms | 17 +- 228 ms | about 640 to 750 ms |
+| LCP | 16,134 ms | 14,958 ms | 1,002 +- 644 ms | about 1,500 ms |
+| Longest task | 528 ms | 533 ms | 52 +- 62 ms | 90 to 176 ms |
+
+B was better in 5 of 10 pairs for TBT. The TBT gain (17 ms) is far below the noise, so by the owner's rule (D9) the change is dropped. The LCP difference is also inside its standard error. Page bytes did not change either (1,971 kB both): the service worker install fetches every file anyway. The remaining TBT is boot work on `data.js` plus the ten app scripts; a real cut needs real module boundaries (`docs/app-split.md`), not a different load trigger. Do not reopen without that design. Lab only, no real phone.
 
 Owner decisions of 2026-12-05 (from the session form):
 - D9 Speed work reopened for one slice only (NA2: load the big data tables when needed). Replaces the stop of 2026-11-10 for that slice; stop again if the gain is under the noise.
