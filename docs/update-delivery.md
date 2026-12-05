@@ -37,7 +37,7 @@ The release number lives in three places and must be the same in all of them. Do
 5. The owner merges. After the Pages build, `curl -s https://nomadicalmanac.com/version.json` shows the new
    number. Copies pick it up the next time they come back to the app (below).
 
-Exempt from the bump: `docs/`, `scripts/`, `.github/`, `.claude/`, any `*.md`, `CNAME`, `serve.py` and
+Exempt from the bump: `docs/`, `scripts/`, `.github/`, `.claude/`, any `*.md`, `CNAME`, `_headers`, `serve.py` and
 `data/visitors.json` (read on demand and refreshed weekly by a bot).
 
 ## What a copy does
