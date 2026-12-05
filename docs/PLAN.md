@@ -122,6 +122,21 @@ Fixed and live: PR 126 (root allowlist, path guard, Leaflet pins), PR 127 (relea
 | A7 | QA-7 data accuracy pass | Each sampled claim has three sources or reads ESTIMATED |
 | A8 | `style-src 'unsafe-inline'` | Owner decision first; then a plan for moving inline styles to classes |
 
+### Scores 2026-12-05 (report: `reports/scores-2026-12-05/README.md`, workspace folder, not in the repo)
+Lab figures (Lighthouse 13.7.0, headless Chrome, one run, counters blocked): phone 52/100/96/100 (LCP 4.9 s, TBT 2,270 ms, 5.4 MB), desktop 74/96/100/100, security headers 0 of 8. Single runs move by a few points. Slices are stacked (shared version line):
+
+| # | Slice | Done when |
+|---|---|---|
+| NA1 | Small accessibility items: 44 px tap targets for `#na-hint-faq` and `#na-hint-privacy`; accessible names of `#na-header-logo` and `.mb` month buttons start with the visible text; the one low-resolution phone image | Lighthouse Accessibility 100 on desktop, Best Practices 100 on phone; smoke 16 of 16 at 1440 and 375 |
+| NA2 | One measured speed slice: load the big data tables (`data*.js`) only when needed | 4 or more interleaved runs, medians, noise quoted; dropped if the gain is under the noise |
+| NA3 | Prepare (not perform) the trial move to Cloudflare Pages: `_headers` with the 8 headers, redirect plan keeping the old address working, owner walkthrough in `docs/` | Files merged; the move itself waits for the owner's steps |
+
+Owner decisions of 2026-12-05 (from the session form):
+- D9 Speed work reopened for one slice only (NA2: load the big data tables when needed). Replaces the stop of 2026-11-10 for that slice; stop again if the gain is under the noise.
+- D10 Hosting: move Nomadic Almanac to Cloudflare Pages first, as a trial, with the old address kept working (GitHub Pages cannot send the 8 security headers). Mekonging and Garden Moves follow only if it goes well.
+- D11 Better Volunteer deploys with its daily run; no manual deploy (other project).
+- D12 be4now: Cloudflare Web Analytics is turned off by the owner in the dashboard; no visitor data collection (other project).
+
 ## Owner actions (not Claude's to do)
 1. Region names: the owner signed off on 2026-12-04 to show them with a visible disclaimer (Claude gives no legal advice). Open: check the GoatCounter Region list with the walkthrough, then a slice adds the disclaimer and the names.
 2. Check that an old-address install (`samuellclemens.github.io`) receives the update (needs a phone).
