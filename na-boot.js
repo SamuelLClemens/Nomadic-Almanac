@@ -4,19 +4,7 @@
 (function () {
   'use strict';
 
-  // 1. Non-blocking Google Fonts. The stylesheet link in index.html starts as media="print", which
-  //    does not block first paint; once it has arrived it is switched to "all". This replaces the old
-  //    inline onload="this.media='all'". If it loaded before this script ran, link.sheet is already
-  //    set and the switch happens at once; otherwise the load event does it. If Google Fonts is slow
-  //    or blocked the page simply keeps its fallback fonts (display=swap), as before.
-  var fonts = document.getElementById('na-fonts-css');
-  if (fonts) {
-    var showFonts = function () { fonts.media = 'all'; };
-    if (fonts.sheet) showFonts();
-    else fonts.addEventListener('load', showFonts, { once: true });
-  }
-
-  // 2. Service worker registration. The worker's install precaches about 15 MB (country polygons,
+  // 1. Service worker registration. The worker's install precaches about 15 MB (country polygons,
   //    county tables, scripts). Started at window load on a first visit it competed with the page's own
   //    country-polygon download on a slow link, so app.js calls _naSwRegister once the page is quiet
   //    (polygons built, data-detail.js loaded). The timer is only a backstop in case that never
@@ -31,7 +19,7 @@
     window.addEventListener('load', function () { setTimeout(window._naSwRegister, 20000); });
   }
 
-  // 3. Style bridge. The page policy (docs/csp.md) has no 'unsafe-inline' in style-src, so the browser
+  // 2. Style bridge. The page policy (docs/csp.md) has no 'unsafe-inline' in style-src, so the browser
   //    ignores a style="..." attribute that arrives in markup. Generated markup therefore writes
   //    data-nas="..." instead, and this bridge copies the value into the element through the CSSOM
   //    (el.style.cssText), which the policy allows. It wraps the HTML setters (innerHTML, outerHTML,

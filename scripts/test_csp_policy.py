@@ -380,8 +380,6 @@ class HostInventory(unittest.TestCase):
             for src in host_sources(POLICY[name]):
                 if not any(source_allows(src, u) for u in urls) and src not in KEPT_WITHOUT_LITERAL:
                     stale.append("%s: %s" % (name, src))
-        # fonts.googleapis.com / fonts.gstatic.com are named in index.html (the stylesheet link), not in JS.
-        stale = [s for s in stale if not s.endswith(("fonts.googleapis.com", "fonts.gstatic.com"))]
         # img-src entries are tile hosts named in app.js; connect-src and img-src share some hosts.
         self.assertEqual(stale, [], "policy entries that no URL in the code uses; remove them or explain in KEPT_WITHOUT_LITERAL")
 
@@ -458,9 +456,15 @@ class ServiceWorkerWiring(unittest.TestCase):
     def test_cache_name_has_the_expected_shape(self):
         self.assertRegex(read(SW_JS), re.compile(r"^const CACHE = 'nomadic-v\d+';", re.M))
 
-    def test_font_stylesheet_is_activated_by_the_boot_file(self):
-        self.assertIn('id="na-fonts-css"', HTML)
-        self.assertIn("na-fonts-css", read(os.path.join(ROOT, "na-boot.js")))
+    def test_fonts_are_self_hosted_and_no_font_host_is_named(self):
+        # NA-P9 (release 97): the interface fonts are files on this site (style-fonts.css, assets/fonts/).
+        self.assertIn('<link rel="stylesheet" href="style-fonts.css">', HTML)
+        self.assertEqual(POLICY["style-src"], ["'self'"])
+        self.assertEqual(POLICY["font-src"], ["'self'"])
+        doc = read(os.path.join(ROOT, "docs", "csp.md"))
+        for host in ("fonts.googleapis.com", "fonts.gstatic.com"):
+            for name, text in (("index.html", HTML), ("docs/csp.md", doc), ("style-fonts.css", read(os.path.join(ROOT, "style-fonts.css")))):
+                self.assertNotIn(host, text, "%s still names %s" % (name, host))
         self.assertNotIn("onload=", HTML)
 
 

@@ -32,8 +32,8 @@
   <meta http-equiv="Content-Security-Policy" content="
     default-src 'self';
     script-src 'self' 'sha256-GxyhVb9WZAYC+Hljpr7ZX7oI9Xu1NImW7XIHycRdGvE=';
-    style-src 'self' https://fonts.googleapis.com;
-    font-src 'self' https://fonts.gstatic.com data:;
+    style-src 'self';
+    font-src 'self';
     img-src 'self'
         data:
         https://server.arcgisonline.com
@@ -81,20 +81,13 @@
   <meta name="description" content="The Nomadic Almanac: an interactive atlas of where to go and when. Costs, safety, weather, visas, and key phrases for 195 countries, by month.">
   <title>The Nomadic Almanac: World Travel Intelligence</title>
   <!-- Resource hints: resolve DNS / open sockets before scripts run -->
-  <link rel="preconnect"    href="https://fonts.googleapis.com" crossorigin>
-  <link rel="preconnect"    href="https://fonts.gstatic.com" crossorigin>
   <!-- Full preconnect (DNS+TCP+TLS) for the host the DEFAULT view hits immediately: Esri
        serves both the satellite tiles and the place-label overlay. No crossorigin: tiles are
        plain <img>. -->
   <link rel="preconnect"    href="https://server.arcgisonline.com">
   <link rel="dns-prefetch"  href="https://raw.githubusercontent.com">
-  <!-- All six interface font families in ONE request (was 3 links + a duplicate @import).
-       Loaded without blocking first paint: media="print" does not block rendering, and na-boot.js
-       (deferred, same origin) switches it to "all" once it has arrived; an inline onload cannot be
-       used because the policy forbids inline handlers. If Google Fonts is slow or blocked the page
-       simply keeps its fallback fonts (display=swap), so the CDN is never a single point of failure. -->
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,400&family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@700&family=IM+Fell+English:ital@0;1&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" media="print" id="na-fonts-css">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,400&family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@700&family=IM+Fell+English:ital@0;1&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"></noscript>
+  <!-- Interface fonts are self-hosted: @font-face rules in style-fonts.css, files in assets/fonts/ (docs/csp.md). No font host is contacted. -->
+  <link rel="stylesheet" href="style-fonts.css">
   <!-- Leaflet served locally: eliminates CDN as a failure point -->
   <link rel="stylesheet" href="lib/leaflet.css">
   <link rel="stylesheet" href="style.css">
