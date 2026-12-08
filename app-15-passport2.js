@@ -34,10 +34,10 @@ function naPassport2LegendHtml() {
   if (!selectedNationality) return '';
   const opts = Object.entries(PASSPORT_NATIONALITIES).filter(([c]) => c !== selectedNationality).map(([c, l]) =>
     '<option value="' + _esc(c) + '"' + (c === selectedNationality2 ? ' selected' : '') + '>' + _esc(l) + '</option>').join('');
-  return '<div class="ll-name" style="margin-top:8px">SECOND PASSPORT (OPTIONAL)</div>' +
-    '<select id="legend-passport2-sel" aria-label="Second passport" style="width:100%;margin-top:4px;background:rgba(201,168,76,0.06);border:1px solid rgba(201,168,76,0.22);border-radius:5px;color:var(--gold);font-family:var(--fm);font-size:9px;padding:4px 6px;cursor:pointer;outline:none">' +
+  return '<div class="ll-name" data-nas="margin-top:8px">SECOND PASSPORT (OPTIONAL)</div>' +
+    '<select id="legend-passport2-sel" aria-label="Second passport" data-nas="width:100%;margin-top:4px;background:rgba(201,168,76,0.06);border:1px solid rgba(201,168,76,0.22);border-radius:5px;color:var(--gold);font-family:var(--fm);font-size:9px;padding:4px 6px;cursor:pointer;outline:none">' +
     '<option value="">None</option>' + opts + '</select>' +
-    (selectedNationality2 ? '<div class="llabel" style="margin-top:4px;font-size:8px;color:var(--dim)">Each country shows the better entry of the two passports.</div>' : '');
+    (selectedNationality2 ? '<div class="llabel" data-nas="margin-top:4px;font-size:8px;color:var(--dim)">Each country shows the better entry of the two passports.</div>' : '');
 }
 
 // Which passport gives the better entry for a destination, for the dossier note. '' when only one passport is set.
@@ -45,5 +45,5 @@ function naPassport2NoteHtml(iso2) {
   if (!selectedNationality || !selectedNationality2 || selectedNationality2 === selectedNationality) return '';
   const used = naEffectivePassport(iso2);
   const label = (PASSPORT_NATIONALITIES[used] || used);
-  return '<div class="na-pp2-note" style="margin-top:6px;font-size:8px;color:var(--gold)">Better entry with the ' + _esc(label) + ' passport (best of your two).</div>';
+  return '<div class="na-pp2-note" data-nas="margin-top:6px;font-size:8px;color:var(--gold)">Better entry with the ' + _esc(label) + ' passport (best of your two).</div>';
 }

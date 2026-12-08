@@ -115,9 +115,9 @@ function _haversineKm(lat1, lng1, lat2, lng2) {
 
 function _buildBudgetEstimate() {
   if (!_tripPins || _tripPins.length === 0) return '';
-  var html = '<div style="margin-top:10px;padding:8px;background:rgba(201,168,76,0.08);border-radius:6px;border:1px solid rgba(201,168,76,0.2)">' +
-    '<div style="font-size:8px;letter-spacing:1.5px;color:rgba(201,168,76,0.6);text-transform:uppercase;margin-bottom:6px">Budget Estimator</div>' +
-    '<div style="font-size:8px;color:rgba(255,255,255,0.5);margin-bottom:6px">Enter days per destination:</div>';
+  var html = '<div data-nas="margin-top:10px;padding:8px;background:rgba(201,168,76,0.08);border-radius:6px;border:1px solid rgba(201,168,76,0.2)">' +
+    '<div data-nas="font-size:8px;letter-spacing:1.5px;color:rgba(201,168,76,0.6);text-transform:uppercase;margin-bottom:6px">Budget Estimator</div>' +
+    '<div data-nas="font-size:8px;color:rgba(255,255,255,0.5);margin-bottom:6px">Enter days per destination:</div>';
   var totalBudget = 0, totalComfort = 0;
   _tripPins.forEach(function(pin, i) {
     var cd = (typeof COST_DETAILS !== 'undefined' && pin.iso2) ? COST_DETAILS[pin.iso2] : null;
@@ -128,16 +128,16 @@ function _buildBudgetEstimate() {
     totalComfort += comfortDay * days;
     var flag = typeof _countryFlag === 'function' ? _countryFlag(pin.iso2 || '') : '';
     var name = _esc(pin.name || pin.iso2 || ('Pin ' + (i+1)));
-    html += '<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">' +
-      '<span style="font-size:10px">' + flag + '</span>' +
-      '<span style="font-size:8px;color:var(--sand);flex:1">' + name + '</span>' +
-      '<span style="font-size:8px;color:var(--dim)">~$' + Math.round(budgetDay) + '/day</span>' +
+    html += '<div data-nas="display:flex;align-items:center;gap:6px;margin-bottom:4px">' +
+      '<span data-nas="font-size:10px">' + flag + '</span>' +
+      '<span data-nas="font-size:8px;color:var(--sand);flex:1">' + name + '</span>' +
+      '<span data-nas="font-size:8px;color:var(--dim)">~$' + Math.round(budgetDay) + '/day</span>' +
       '</div>';
   });
-  html += '<div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(201,168,76,0.15)">' +
-    '<div style="font-size:8px;color:var(--dim)">Est. 7 days each:</div>' +
-    '<div style="font-size:10px;color:#4ade80;font-weight:700;margin-top:2px">Budget: ~$' + Math.round(totalBudget) + '</div>' +
-    '<div style="font-size:10px;color:#fbbf24;font-weight:700">Comfort: ~$' + Math.round(totalComfort) + '</div>' +
+  html += '<div data-nas="margin-top:8px;padding-top:6px;border-top:1px solid rgba(201,168,76,0.15)">' +
+    '<div data-nas="font-size:8px;color:var(--dim)">Est. 7 days each:</div>' +
+    '<div data-nas="font-size:10px;color:#4ade80;font-weight:700;margin-top:2px">Budget: ~$' + Math.round(totalBudget) + '</div>' +
+    '<div data-nas="font-size:10px;color:#fbbf24;font-weight:700">Comfort: ~$' + Math.round(totalComfort) + '</div>' +
     '</div></div>';
   return html;
 }
@@ -176,10 +176,10 @@ function _buildPackingList() {
   if (hasPoorHealth) items.poor_health.forEach(function(i){pack.add(i);});
   if (hasActive) items.active.forEach(function(i){pack.add(i);});
   var arr = Array.from(pack);
-  return '<div style="margin-top:10px;padding:8px;background:rgba(255,255,255,0.04);border-radius:6px;border:1px solid rgba(255,255,255,0.08)">' +
-    '<div style="font-size:8px;letter-spacing:1.5px;color:rgba(201,168,76,0.6);text-transform:uppercase;margin-bottom:6px">Smart Packing List (' + arr.length + ' items)</div>' +
-    '<div style="columns:2;column-gap:10px">' +
-    arr.map(function(item){return '<div style="font-size:7.5px;color:var(--sand);margin-bottom:2px;break-inside:avoid">✓ ' + _esc(item) + '</div>';}).join('') +
+  return '<div data-nas="margin-top:10px;padding:8px;background:rgba(255,255,255,0.04);border-radius:6px;border:1px solid rgba(255,255,255,0.08)">' +
+    '<div data-nas="font-size:8px;letter-spacing:1.5px;color:rgba(201,168,76,0.6);text-transform:uppercase;margin-bottom:6px">Smart Packing List (' + arr.length + ' items)</div>' +
+    '<div data-nas="columns:2;column-gap:10px">' +
+    arr.map(function(item){return '<div data-nas="font-size:7.5px;color:var(--sand);margin-bottom:2px;break-inside:avoid">✓ ' + _esc(item) + '</div>';}).join('') +
     '</div></div>';
 }
 
@@ -205,19 +205,19 @@ function _buildRoutePanel() {
   if (_tripPins.length < 2) { el.style.display = 'none'; return; }
   el.style.display = 'block';
   let totalKm = 0;
-  let html = '<div style="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.4px;text-transform:uppercase;margin-bottom:5px">ROUTE DISTANCES</div>';
+  let html = '<div data-nas="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.4px;text-transform:uppercase;margin-bottom:5px">ROUTE DISTANCES</div>';
   for (let i = 1; i < _tripPins.length; i++) {
     const prev = _tripPins[i - 1];
     const cur = _tripPins[i];
     const km = _haversineKm(prev.lat, prev.lng, cur.lat, cur.lng);
     totalKm += km;
-    html += '<div style="display:flex;align-items:center;gap:5px;padding:3px 0;border-bottom:1px solid rgba(201,168,76,0.06);font-size:8px">' +
-      '<span style="color:var(--crimson);font-weight:700;flex-shrink:0">' + i + '→' + (i+1) + '</span>' +
-      '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim)">' + _esc(prev.name) + ' → ' + _esc(cur.name) + '</span>' +
-      '<span style="color:var(--gold);font-weight:600;white-space:nowrap">' + _dist(km) + '</span>' +
+    html += '<div data-nas="display:flex;align-items:center;gap:5px;padding:3px 0;border-bottom:1px solid rgba(201,168,76,0.06);font-size:8px">' +
+      '<span data-nas="color:var(--crimson);font-weight:700;flex-shrink:0">' + i + '→' + (i+1) + '</span>' +
+      '<span data-nas="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim)">' + _esc(prev.name) + ' → ' + _esc(cur.name) + '</span>' +
+      '<span data-nas="color:var(--gold);font-weight:600;white-space:nowrap">' + _dist(km) + '</span>' +
       '</div>';
   }
-  html += '<div style="margin-top:5px;text-align:right;font-size:9px;font-weight:700;color:var(--gold)">Total: ' + _dist(totalKm) + '</div>';
+  html += '<div data-nas="margin-top:5px;text-align:right;font-size:9px;font-weight:700;color:var(--gold)">Total: ' + _dist(totalKm) + '</div>';
   html += _buildBudgetEstimate();
   html += _buildPackingList();
   el.innerHTML = html;
@@ -252,9 +252,9 @@ function _renderTripPinMarker(pin, index) {
       <div class="tm" id="tt-period">${pin.lat.toFixed(4)}, ${pin.lng.toFixed(4)}</div>
     </div>
     <div class="ttb" id="tt-body">
-      <div id="trip-pin-tooltip-btns" style="display:flex;gap:6px;margin-top:4px">
-        <button id="tp-rename-btn" style="flex:1;padding:5px;font-family:var(--fm);font-size:8px;background:rgba(201,168,76,0.08);border:1px solid var(--b1);border-radius:4px;color:var(--gold);cursor:pointer">Rename</button>
-        <button id="tp-delete-btn" style="flex:1;padding:5px;font-family:var(--fm);font-size:8px;background:rgba(155,28,46,0.08);border:1px solid rgba(155,28,46,0.3);border-radius:4px;color:#e88888;cursor:pointer">Remove</button>
+      <div id="trip-pin-tooltip-btns" data-nas="display:flex;gap:6px;margin-top:4px">
+        <button id="tp-rename-btn" data-nas="flex:1;padding:5px;font-family:var(--fm);font-size:8px;background:rgba(201,168,76,0.08);border:1px solid var(--b1);border-radius:4px;color:var(--gold);cursor:pointer">Rename</button>
+        <button id="tp-delete-btn" data-nas="flex:1;padding:5px;font-family:var(--fm);font-size:8px;background:rgba(155,28,46,0.08);border:1px solid rgba(155,28,46,0.3);border-radius:4px;color:#e88888;cursor:pointer">Remove</button>
       </div>
     </div>`;
     toggleTooltip('trip-pin:' + pin.id, html, ev.originalEvent.clientX, ev.originalEvent.clientY);
@@ -426,7 +426,7 @@ function _updateTripPlannerPanel() {
   if (!list) return;
   list.innerHTML = '';
   if (_tripPins.length === 0) {
-    list.innerHTML = '<li style="font-size:8px;color:rgba(201,168,76,0.35);text-align:center;padding:8px 0">No pins placed yet.</li>';
+    list.innerHTML = '<li data-nas="font-size:8px;color:rgba(201,168,76,0.35);text-align:center;padding:8px 0">No pins placed yet.</li>';
     return;
   }
   _tripPins.forEach((pin, i) => {
@@ -484,7 +484,7 @@ function initTripPlanner() {
     </div>
     <div id="trip-hint">Click the map while "Add Pin" is active to place a waypoint. Drag pins to reposition.</div>
   `;
-  panel.insertAdjacentHTML('beforeend', '<div id="trip-route-panel" style="display:none;margin-top:8px;padding:6px 8px;background:rgba(201,168,76,0.04);border:1px solid rgba(201,168,76,0.10);border-radius:6px"></div>');
+  panel.insertAdjacentHTML('beforeend', '<div id="trip-route-panel" data-nas="display:none;margin-top:8px;padding:6px 8px;background:rgba(201,168,76,0.04);border:1px solid rgba(201,168,76,0.10);border-radius:6px"></div>');
   document.body.appendChild(panel);
 
   // Render existing pins
@@ -992,7 +992,7 @@ function buildLayerButtons() {
     const catBtn = document.createElement('button');
     catBtn.id = 'cat-btn-' + group.id;
     catBtn.className = 'cat-btn';
-    catBtn.innerHTML = `<span>${group.emoji}</span><span data-i18n="cat.${group.id}">${_catLabel(group.id)}</span><span style="font-size:7px;opacity:0.6">▾</span>`;
+    catBtn.innerHTML = `<span>${group.emoji}</span><span data-i18n="cat.${group.id}">${_catLabel(group.id)}</span><span data-nas="font-size:7px;opacity:0.6">▾</span>`;
     const anyOn = group.keys.some(k => activeLayers.has(k));
     catBtn.classList.toggle('has-active', anyOn);
 
@@ -1081,7 +1081,7 @@ function buildUnitButtons() {
 
   var distBtn = document.createElement('button');
   distBtn.id = 'btn-dist-unit';
-  distBtn.setAttribute('style', btnStyle);
+  distBtn.style.cssText = btnStyle;
   distBtn.setAttribute('title', 'Toggle distance unit (km / mi)');
   distBtn.textContent = _distUnit === 'km' ? 'km' : 'mi';
   distBtn.addEventListener('click', _toggleDistUnit);
@@ -1090,7 +1090,7 @@ function buildUnitButtons() {
 
   var currBtn = document.createElement('button');
   currBtn.id = 'btn-currency';
-  currBtn.setAttribute('style', btnStyle);
+  currBtn.style.cssText = btnStyle;
   currBtn.setAttribute('title', 'Cycle currency');
   currBtn.textContent = _currCode;
   currBtn.addEventListener('click', _cycleCurrency);
@@ -1099,7 +1099,7 @@ function buildUnitButtons() {
 
   var langBtn = document.createElement('button');
   langBtn.id = 'btn-lang';
-  langBtn.setAttribute('style', btnStyle);
+  langBtn.style.cssText = btnStyle;
   langBtn.setAttribute('title', 'Cycle interface language');
   langBtn.textContent = (_LANG_META[_lang] && _LANG_META[_lang].flag) ? _LANG_META[_lang].flag : '🌐';
   langBtn.addEventListener('click', _cycleLang);

@@ -20,7 +20,7 @@ var NA_TERRAIN_SRC = {
 };
 
 function naTerrainBtn(act, label, on) {
-  return '<button type="button" data-t="' + act + '" aria-pressed="' + (on ? 'true' : 'false') + '" style="' +
+  return '<button type="button" data-t="' + act + '" aria-pressed="' + (on ? 'true' : 'false') + '" data-nas="' +
     'font:11px/1 \'IBM Plex Mono\',monospace;padding:8px 9px;min-height:36px;border-radius:4px;cursor:pointer;' +
     'border:1px solid ' + (on ? '#C9A84C' : 'rgba(201,168,76,.35)') + ';' +
     'background:' + (on ? 'rgba(201,168,76,.25)' : 'rgba(20,20,20,.9)') + ';color:#e8dfc8">' + label + '</button>';
@@ -68,14 +68,14 @@ function naTerrainHint() {
 function naTerrainPaint() {
   var p = NA_TERRAIN.panel;
   if (!p) return;
-  var T = NA_TERRAIN, h = '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px" role="group" aria-label="Terrain mode">';
+  var T = NA_TERRAIN, h = '<div data-nas="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px" role="group" aria-label="Terrain mode">';
   NA_TERRAIN_MODES.forEach(function (m) { h += naTerrainBtn('m:' + m[0], m[1], T.mode === m[0]); });
-  h += '</div><div style="display:flex;flex-wrap:wrap;gap:4px" role="group" aria-label="Terrain tools">';
+  h += '</div><div data-nas="display:flex;flex-wrap:wrap;gap:4px" role="group" aria-label="Terrain tools">';
   h += naTerrainBtn('t:elev', 'Elevation', T.tool === 'elev');
   h += naTerrainBtn('t:prof', 'Profile', T.tool === 'prof');
   h += naTerrainBtn('g:peaks', 'Peaks', !!T.groups.peaks && map.hasLayer(T.groups.peaks));
   h += naTerrainBtn('g:trenches', 'Trenches', !!T.groups.trenches && map.hasLayer(T.groups.trenches));
-  h += '</div><div id="na-terrain-out" aria-live="polite" style="font:11px/1.4 \'IBM Plex Mono\',monospace;margin-top:5px;min-height:14px"></div>';
+  h += '</div><div id="na-terrain-out" aria-live="polite" data-nas="font:11px/1.4 \'IBM Plex Mono\',monospace;margin-top:5px;min-height:14px"></div>';
   p.innerHTML = h;
   naTerrainHint();
 }
@@ -182,7 +182,7 @@ function naTerrainProfile(el, dist) {
   var km = dist / 1000, dtxt = (typeof _unitsAreImperial === 'function' && _unitsAreImperial())
     ? (km * 0.621371).toFixed(km > 100 ? 0 : 1) + ' mi' : km.toFixed(km > 100 ? 0 : 1) + ' km';
   naTerrainOut('<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" role="img" aria-label="Elevation profile" ' +
-    'preserveAspectRatio="none" style="display:block;background:rgba(201,168,76,.08);border-radius:3px">' +
+    'preserveAspectRatio="none" data-nas="display:block;background:rgba(201,168,76,.08);border-radius:3px">' +
     '<path d="' + d + '" fill="none" stroke="#C9A84C" stroke-width="1.6"/></svg>' +
     dtxt + ' | low ' + fmtElev(mn) + ' | high ' + fmtElev(mx) + ' | climb ' + fmtElev(up), true);
 }

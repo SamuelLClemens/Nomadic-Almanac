@@ -73,15 +73,15 @@ function naCostHomeHtml(iso2) {
   const opts = '<option value="">No home set</option>' + isos.map(k =>
     '<option value="' + _esc(k) + '"' + (k === home ? ' selected' : '') + '>' + _esc(countryNames[k] || k) + '</option>').join('');
   const id = _esc(iso2);
-  return '<div class="na-cost-home" style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(201,168,76,0.12);font-size:8px;color:var(--sand)">' +
-    '<label style="display:flex;gap:6px;align-items:center;justify-content:space-between">Compare with home' +
-    '<select data-na-input="costhome" data-na-iso="' + id + '" style="font:inherit;max-width:55%;background:transparent;color:inherit;border:1px solid rgba(201,168,76,0.3)">' + opts + '</select></label>' +
-    '<div id="na-cost-cmp-' + id + '" aria-live="polite" style="margin:4px 0 8px;line-height:1.5">' + naCostCompareHtml(iso2) + '</div>' +
-    '<label style="display:flex;gap:6px;align-items:center;justify-content:space-between">Daily budget' +
-    '<span id="na-cost-bv-' + id + '" style="font-weight:700;color:var(--gold)">' + _money(budget) + '</span></label>' +
+  return '<div class="na-cost-home" data-nas="margin-top:8px;padding-top:6px;border-top:1px solid rgba(201,168,76,0.12);font-size:8px;color:var(--sand)">' +
+    '<label data-nas="display:flex;gap:6px;align-items:center;justify-content:space-between">Compare with home' +
+    '<select data-na-input="costhome" data-na-iso="' + id + '" data-nas="font:inherit;max-width:55%;background:transparent;color:inherit;border:1px solid rgba(201,168,76,0.3)">' + opts + '</select></label>' +
+    '<div id="na-cost-cmp-' + id + '" aria-live="polite" data-nas="margin:4px 0 8px;line-height:1.5">' + naCostCompareHtml(iso2) + '</div>' +
+    '<label data-nas="display:flex;gap:6px;align-items:center;justify-content:space-between">Daily budget' +
+    '<span id="na-cost-bv-' + id + '" data-nas="font-weight:700;color:var(--gold)">' + _money(budget) + '</span></label>' +
     '<input type="range" data-na-input="costbudget" data-na-iso="' + id + '" min="' + NA_BUDGET_MIN + '" max="' + NA_BUDGET_MAX + '" step="' + NA_BUDGET_STEP +
-    '" value="' + budget + '" aria-label="Daily budget in US dollars" style="width:100%;margin:2px 0">' +
-    '<div id="na-cost-fit-' + id + '" aria-live="polite" style="line-height:1.5">' + naCostFitHtml(iso2, budget) + '</div></div>';
+    '" value="' + budget + '" aria-label="Daily budget in US dollars" data-nas="width:100%;margin:2px 0">' +
+    '<div id="na-cost-fit-' + id + '" aria-live="polite" data-nas="line-height:1.5">' + naCostFitHtml(iso2, budget) + '</div></div>';
 }
 
 function naCostHomeRefresh(iso2) {

@@ -110,7 +110,7 @@ function _glyphChipHTML(lk, rating) {
   const badge = (cvd && tier != null)
     ? '<span class="na-glyph-tier" aria-hidden="true">' + (tier + 1) + '</span>'
     : '';
-  const html = '<span class="na-glyph-chip" style="background:' + col + '">' +
+  const html = '<span class="na-glyph-chip" data-nas="background:' + col + '">' +
                '<span class="na-glyph-sym">' + sym + '</span>' + badge + '</span>';
   _glyphHTMLCache[key] = html;
   return html;
@@ -315,7 +315,7 @@ function makeBeachIcon(beach, zoom) {
     ctx.stroke();
   }
   return L.divIcon({
-    html: `<img src="${cv.toDataURL()}" width="${D}" height="${D}" style="display:block">`,
+    html: `<img src="${cv.toDataURL()}" width="${D}" height="${D}" data-nas="display:block">`,
     className: '',
     iconSize: [D, D],
     iconAnchor: [D / 2, D / 2],
@@ -375,7 +375,7 @@ function renderEventMarkers() {
     // Offset slightly so multiple events in same country don't overlap
     const offset = eventMarkers.filter(m => m._eventCountry === ev.country).length * 0.8;
     const icon = L.divIcon({
-      html: `<div style="font-size:${zoom >= 5 ? 18 : 14}px;cursor:pointer;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))">${ev.emoji}</div>`,
+      html: `<div data-nas="font-size:${zoom >= 5 ? 18 : 14}px;cursor:pointer;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))">${ev.emoji}</div>`,
       className: '', iconSize: [24, 24], iconAnchor: [12, 12]
     });
     const marker = L.marker([center[0] + offset, center[1]], { icon, pane: 'markersPane', zIndexOffset: 100 });
@@ -383,7 +383,7 @@ function renderEventMarkers() {
     marker.on('click', e => {
       _featureClicked = true;
       toggleTooltip('event:' + ev.country + ':' + ev.month + ':' + ev.name,
-        `<div class="tth"><h3>${ev.emoji} ${ev.name}</h3><div class="ts">SEASONAL EVENT</div><div class="tm">${MONTHS_F[ev.month]}</div></div><div class="ttb"><div class="ttdesc" style="font-size:10px;line-height:1.7;color:#333">${ev.desc}</div></div>`,
+        `<div class="tth"><h3>${ev.emoji} ${ev.name}</h3><div class="ts">SEASONAL EVENT</div><div class="tm">${MONTHS_F[ev.month]}</div></div><div class="ttb"><div class="ttdesc" data-nas="font-size:10px;line-height:1.7;color:#333">${ev.desc}</div></div>`,
         e.originalEvent.clientX, e.originalEvent.clientY);
       setTimeout(() => { _featureClicked = false; }, 10);
     });
@@ -404,7 +404,7 @@ function buildBeachTooltip(beach) {
   };
   const dc = dcMap[beach.dresscode] || beach.dresscode || 'n/a';
   const fac = beach.facilities || 'n/a';
-  const note = beach.note ? `<div class="ttdesc" style="margin-top:4px">${beach.note}</div>` : '';
+  const note = beach.note ? `<div class="ttdesc" data-nas="margin-top:4px">${beach.note}</div>` : '';
   return `<div class="tth">
     <h3 id="tt-name">${beach.name}</h3>
     <div class="ts" id="tt-sub">${cname}</div>
@@ -412,26 +412,26 @@ function buildBeachTooltip(beach) {
   </div>
   <div class="ttb" id="tt-body">
     <div class="ttr">
-      <div class="ttstrip" style="background:${scol}"></div>
+      <div class="ttstrip" data-nas="background:${scol}"></div>
       <div class="tti">
         <div class="ttln">Status</div>
-        <div class="ttrat" style="color:${scol}">${(beach.status || 'open').toUpperCase()}</div>
+        <div class="ttrat" data-nas="color:${scol}">${(beach.status || 'open').toUpperCase()}</div>
         <div class="ttdesc">Best season: ${beach.season || 'n/a'}</div>
       </div>
     </div>
     <div class="ttr">
-      <div class="ttstrip" style="background:${wqCol}"></div>
+      <div class="ttstrip" data-nas="background:${wqCol}"></div>
       <div class="tti">
         <div class="ttln">Water Quality</div>
-        <div class="ttrat" style="color:${wqCol}">${(beach.water || 'good').charAt(0).toUpperCase() + (beach.water || 'good').slice(1)}</div>
+        <div class="ttrat" data-nas="color:${wqCol}">${(beach.water || 'good').charAt(0).toUpperCase() + (beach.water || 'good').slice(1)}</div>
         <div class="ttdesc">Facilities: ${fac}</div>
       </div>
     </div>
     <div class="ttr">
-      <div class="ttstrip" style="background:#8878c8"></div>
+      <div class="ttstrip" data-nas="background:#8878c8"></div>
       <div class="tti">
         <div class="ttln">Dress Code</div>
-        <div class="ttrat" style="color:#b8a8f8">${dc}</div>
+        <div class="ttrat" data-nas="color:#b8a8f8">${dc}</div>
         ${note}
       </div>
     </div>
@@ -515,7 +515,7 @@ function _buildOsmBeachTooltip(t) {
     <h3 id="tt-name">${_esc(t.name || 'Beach')}</h3>
     <div class="ts" id="tt-sub">${_esc(t['addr:country'] || '')}</div>
     <div class="tm" id="tt-period">PUBLIC BEACH: OSM</div>
-  </div><div class="ttb" id="tt-body">${fields || '<div style="color:var(--dim);font-size:8px;padding:4px 0">No additional OSM data for this beach.</div>'}</div>`;
+  </div><div class="ttb" id="tt-body">${fields || '<div data-nas="color:var(--dim);font-size:8px;padding:4px 0">No additional OSM data for this beach.</div>'}</div>`;
 }
 
 // ─── Generic Overpass POI Layer (Camping + Parks) ─────────────────────────────
@@ -683,7 +683,7 @@ function _buildCampingTooltip(t) {
     <h3 id="tt-name">${_esc(t.name || 'Camp Site')}</h3>
     <div class="ts" id="tt-sub">${_esc(t.operator || '')}</div>
     <div class="tm" id="tt-period">CAMPING: OSM</div>
-  </div><div class="ttb" id="tt-body">${fields || '<div style="color:var(--dim);font-size:8px;padding:4px 0">No additional OSM data for this campsite.</div>'}</div>`;
+  </div><div class="ttb" id="tt-body">${fields || '<div data-nas="color:var(--dim);font-size:8px;padding:4px 0">No additional OSM data for this campsite.</div>'}</div>`;
 }
 
 function _buildParkTooltip(t) {
@@ -700,7 +700,7 @@ function _buildParkTooltip(t) {
     <h3 id="tt-name">${_esc(t.name || 'Protected Area')}</h3>
     <div class="ts" id="tt-sub">${_esc(t.operator || '')}</div>
     <div class="tm" id="tt-period">${_esc(kind.toUpperCase())}: OSM</div>
-  </div><div class="ttb" id="tt-body">${fields || '<div style="color:var(--dim);font-size:8px;padding:4px 0">No additional OSM data for this area.</div>'}</div>`;
+  </div><div class="ttb" id="tt-body">${fields || '<div data-nas="color:var(--dim);font-size:8px;padding:4px 0">No additional OSM data for this area.</div>'}</div>`;
 }
 
 function _buildViewpointTooltip(t) {
@@ -737,7 +737,7 @@ function _buildViewpointTooltip(t) {
     <div class="tm" id="tt-period">VIEWPOINT: OSM</div>
   </div>
   <div class="ttb" id="tt-body">
-    ${fields || '<div style="color:var(--dim);font-size:8px;padding:4px 0">No additional OSM data for this viewpoint.</div>'}
+    ${fields || '<div data-nas="color:var(--dim);font-size:8px;padding:4px 0">No additional OSM data for this viewpoint.</div>'}
   </div>`;
 }
 
@@ -758,7 +758,7 @@ function _buildClimbingTooltip(t) {
     <h3 id="tt-name">${_esc(t.name || 'Climbing Area')}</h3>
     <div class="ts" id="tt-sub">${_esc(t.operator || t['addr:city'] || '')}</div>
     <div class="tm" id="tt-period">🧗 ROCK CLIMBING: OSM</div>
-  </div><div class="ttb" id="tt-body">${fields || '<div style="color:var(--dim);font-size:8px;padding:4px 0">No additional OSM data for this site.</div>'}</div>`;
+  </div><div class="ttb" id="tt-body">${fields || '<div data-nas="color:var(--dim);font-size:8px;padding:4px 0">No additional OSM data for this site.</div>'}</div>`;
 }
 
 function _buildHotspringTooltip(t) {
@@ -776,7 +776,7 @@ function _buildHotspringTooltip(t) {
     <h3 id="tt-name">${_esc(t.name || 'Hot Spring')}</h3>
     <div class="ts" id="tt-sub">${_esc(t.operator || t['addr:city'] || '')}</div>
     <div class="tm" id="tt-period">♨ HOT SPRING: OSM</div>
-  </div><div class="ttb" id="tt-body">${fields || '<div style="color:var(--dim);font-size:8px;padding:4px 0">No additional OSM data for this spring.</div>'}</div>`;
+  </div><div class="ttb" id="tt-body">${fields || '<div data-nas="color:var(--dim);font-size:8px;padding:4px 0">No additional OSM data for this spring.</div>'}</div>`;
 }
 
 function _buildAirportTooltip(t) {
@@ -795,48 +795,48 @@ function _buildAirportTooltip(t) {
     <h3 id="tt-name">${_esc(t.name || 'Airport')}</h3>
     <div class="ts" id="tt-sub">${t.iata ? '✈ ' + _esc(t.iata) : ''} ${_esc(t['addr:city'] || '')}</div>
     <div class="tm" id="tt-period">AIRPORT: OSM</div>
-  </div><div class="ttb" id="tt-body">${fields || '<div style="color:var(--dim);font-size:8px;padding:4px 0">No additional OSM data for this airport.</div>'}</div>`;
+  </div><div class="ttb" id="tt-body">${fields || '<div data-nas="color:var(--dim);font-size:8px;padding:4px 0">No additional OSM data for this airport.</div>'}</div>`;
 }
 
 function _buildBirdwatchingTooltip(t) {
   const row = (lbl, val) => val ? `<div class="ttr"><div class="tti"><div class="ttln">${lbl}</div><div class="ttrat">${_esc(val)}</div></div></div>` : '';
   const fields = [row('Species',t['species']||t['bird_species']||''),row('Habitat',t['habitat']||t['natural']||''),row('Access',t.access||''),row('Fee',t.fee||''),row('Hours',t['opening_hours']||'')].join('');
-  return `<div class="tth"><h3 id="tt-name">${_esc(t.name||'Bird Watching Site')}</h3><div class="ts" id="tt-sub">${_esc(t.operator||t['addr:city']||'')}</div><div class="tm" id="tt-period">🐦 BIRD WATCHING: OSM</div></div><div class="ttb" id="tt-body">${fields||'<div style="color:var(--dim);font-size:8px;padding:4px 0">No additional data for this site.</div>'}</div>`;
+  return `<div class="tth"><h3 id="tt-name">${_esc(t.name||'Bird Watching Site')}</h3><div class="ts" id="tt-sub">${_esc(t.operator||t['addr:city']||'')}</div><div class="tm" id="tt-period">🐦 BIRD WATCHING: OSM</div></div><div class="ttb" id="tt-body">${fields||'<div data-nas="color:var(--dim);font-size:8px;padding:4px 0">No additional data for this site.</div>'}</div>`;
 }
 function _buildSurfingTooltip(t) {
   const row = (lbl, val) => val ? `<div class="ttr"><div class="tti"><div class="ttln">${lbl}</div><div class="ttrat">${_esc(val)}</div></div></div>` : '';
   const fields = [row('Break Type',t['surfing:break_type']||t['wave_type']||''),row('Difficulty',t['surfing:difficulty']||t['difficulty']||''),row('Best Season',t['surfing:season']||t['opening_hours']||''),row('Access',t.access||''),row('Fee',t.fee||'')].join('');
-  return `<div class="tth"><h3 id="tt-name">${_esc(t.name||'Surf Spot')}</h3><div class="ts" id="tt-sub">${_esc(t.operator||t['addr:city']||'')}</div><div class="tm" id="tt-period">🏄 SURF SPOT: OSM</div></div><div class="ttb" id="tt-body">${fields||'<div style="color:var(--dim);font-size:8px;padding:4px 0">No additional data.</div>'}</div>`;
+  return `<div class="tth"><h3 id="tt-name">${_esc(t.name||'Surf Spot')}</h3><div class="ts" id="tt-sub">${_esc(t.operator||t['addr:city']||'')}</div><div class="tm" id="tt-period">🏄 SURF SPOT: OSM</div></div><div class="ttb" id="tt-body">${fields||'<div data-nas="color:var(--dim);font-size:8px;padding:4px 0">No additional data.</div>'}</div>`;
 }
 function _buildDivingTooltip(t) {
   const row = (lbl, val) => val ? `<div class="ttr"><div class="tti"><div class="ttln">${lbl}</div><div class="ttrat">${_esc(val)}</div></div></div>` : '';
   const fields = [row('Sport',t.sport||t.leisure||''),row('Depth',t['diving:depth']||t['max_depth']||''),row('Visibility',t['diving:visibility']||''),row('Cert.',t['diving:certification']||''),row('Access',t.access||''),row('Fee',t.fee||'')].join('');
-  return `<div class="tth"><h3 id="tt-name">${_esc(t.name||'Dive Site')}</h3><div class="ts" id="tt-sub">${_esc(t.operator||t['addr:city']||'')}</div><div class="tm" id="tt-period">🤿 DIVE / SNORKEL: OSM</div></div><div class="ttb" id="tt-body">${fields||'<div style="color:var(--dim);font-size:8px;padding:4px 0">No additional data.</div>'}</div>`;
+  return `<div class="tth"><h3 id="tt-name">${_esc(t.name||'Dive Site')}</h3><div class="ts" id="tt-sub">${_esc(t.operator||t['addr:city']||'')}</div><div class="tm" id="tt-period">🤿 DIVE / SNORKEL: OSM</div></div><div class="ttb" id="tt-body">${fields||'<div data-nas="color:var(--dim);font-size:8px;padding:4px 0">No additional data.</div>'}</div>`;
 }
 function _buildAttractionsTooltip(t) {
   const row = (lbl, val) => val ? `<div class="ttr"><div class="tti"><div class="ttln">${lbl}</div><div class="ttrat">${_esc(val)}</div></div></div>` : '';  const fields = [row('Type',t.tourism||t.historic||''),row('Hours',t.opening_hours||''),row('Fee',t.fee||''),_websiteRow(t.website||t['contact:website'])].join('');
-  return `<div class="tth"><h3 id="tt-name">${_esc(t.name||'Attraction')}</h3><div class="ts" id="tt-sub">${_esc(t.operator||t['addr:city']||'')}</div><div class="tm" id="tt-period">⭐ ATTRACTION: OSM</div></div><div class="ttb" id="tt-body">${fields||'<div style="color:var(--dim);font-size:8px;padding:4px 0">No additional data.</div>'}</div>`;
+  return `<div class="tth"><h3 id="tt-name">${_esc(t.name||'Attraction')}</h3><div class="ts" id="tt-sub">${_esc(t.operator||t['addr:city']||'')}</div><div class="tm" id="tt-period">⭐ ATTRACTION: OSM</div></div><div class="ttb" id="tt-body">${fields||'<div data-nas="color:var(--dim);font-size:8px;padding:4px 0">No additional data.</div>'}</div>`;
 }
 
 function _buildHospitalsTooltip(t) {
-  var r = function(l,v){return v?'<div style="font-size:8px;color:var(--dim);margin-top:2px"><span style="color:rgba(255,255,255,0.5)">'+_esc(l)+': </span>'+_esc(v)+'</div>':'';}
-  return '<div style="padding:4px 0">'+r('Type',t.emergency||t.health_facility_type||'Hospital')+r('Beds',t.beds)+r('Phone',t['contact:phone']||t.phone)+r('Emergency',t.emergency)+'</div>';
+  var r = function(l,v){return v?'<div data-nas="font-size:8px;color:var(--dim);margin-top:2px"><span data-nas="color:rgba(255,255,255,0.5)">'+_esc(l)+': </span>'+_esc(v)+'</div>':'';}
+  return '<div data-nas="padding:4px 0">'+r('Type',t.emergency||t.health_facility_type||'Hospital')+r('Beds',t.beds)+r('Phone',t['contact:phone']||t.phone)+r('Emergency',t.emergency)+'</div>';
 }
 function _buildToiletsTooltip(t) {
-  var r = function(l,v){return v?'<div style="font-size:8px;color:var(--dim);margin-top:2px"><span style="color:rgba(255,255,255,0.5)">'+_esc(l)+': </span>'+_esc(v)+'</div>':'';}
-  return '<div style="padding:4px 0">'+r('Access',t.access)+r('Fee',t.fee)+r('Unisex',t.unisex)+r('Wheelchair',t.wheelchair)+r('Showers',t.shower)+'</div>';
+  var r = function(l,v){return v?'<div data-nas="font-size:8px;color:var(--dim);margin-top:2px"><span data-nas="color:rgba(255,255,255,0.5)">'+_esc(l)+': </span>'+_esc(v)+'</div>':'';}
+  return '<div data-nas="padding:4px 0">'+r('Access',t.access)+r('Fee',t.fee)+r('Unisex',t.unisex)+r('Wheelchair',t.wheelchair)+r('Showers',t.shower)+'</div>';
 }
 function _buildDrinkwaterTooltip(t) {
-  var r = function(l,v){return v?'<div style="font-size:8px;color:var(--dim);margin-top:2px"><span style="color:rgba(255,255,255,0.5)">'+_esc(l)+': </span>'+_esc(v)+'</div>':'';}
-  return '<div style="padding:4px 0">'+r('Access',t.access)+r('Seasonal',t.seasonal)+r('Fee',t.fee)+'<div style="font-size:8px;color:#22d3ee;margin-top:3px">💧 Safe drinking water</div></div>';
+  var r = function(l,v){return v?'<div data-nas="font-size:8px;color:var(--dim);margin-top:2px"><span data-nas="color:rgba(255,255,255,0.5)">'+_esc(l)+': </span>'+_esc(v)+'</div>':'';}
+  return '<div data-nas="padding:4px 0">'+r('Access',t.access)+r('Seasonal',t.seasonal)+r('Fee',t.fee)+'<div data-nas="font-size:8px;color:#22d3ee;margin-top:3px">💧 Safe drinking water</div></div>';
 }
 function _buildWildlifeTooltip(t) {
-  var r = function(l,v){return v?'<div style="font-size:8px;color:var(--dim);margin-top:2px"><span style="color:rgba(255,255,255,0.5)">'+_esc(l)+': </span>'+_esc(v)+'</div>':'';}
-  return '<div style="padding:4px 0">'+r('Species',t.species||t.animal)+r('Type',t.leisure||t.natural)+r('Access',t.access)+r('Website',t.website)+'</div>';
+  var r = function(l,v){return v?'<div data-nas="font-size:8px;color:var(--dim);margin-top:2px"><span data-nas="color:rgba(255,255,255,0.5)">'+_esc(l)+': </span>'+_esc(v)+'</div>':'';}
+  return '<div data-nas="padding:4px 0">'+r('Species',t.species||t.animal)+r('Type',t.leisure||t.natural)+r('Access',t.access)+r('Website',t.website)+'</div>';
 }
 function _buildGasstationsTooltip(t) {
-  var r = function(l,v){return v?'<div style="font-size:8px;color:var(--dim);margin-top:2px"><span style="color:rgba(255,255,255,0.5)">'+_esc(l)+': </span>'+_esc(v)+'</div>':'';}
-  return '<div style="padding:4px 0">'+r('Brand',t.brand||t.operator)+r('Fuel',t.fuel||t['fuel:diesel']||'')+r('24h',t.opening_hours)+r('Shop',t.shop)+'</div>';
+  var r = function(l,v){return v?'<div data-nas="font-size:8px;color:var(--dim);margin-top:2px"><span data-nas="color:rgba(255,255,255,0.5)">'+_esc(l)+': </span>'+_esc(v)+'</div>':'';}
+  return '<div data-nas="padding:4px 0">'+r('Brand',t.brand||t.operator)+r('Fuel',t.fuel||t['fuel:diesel']||'')+r('24h',t.opening_hours)+r('Shop',t.shop)+'</div>';
 }
 
 // ── Tip calculator maths (Gate 4). Pure, so scripts/test_tip_calc.py can run it. ──
@@ -1001,14 +1001,14 @@ function _buildTippingTooltip(iso2) {
   var gridRows = "";
   for (var i = 0; i < industries_fallback.length; i++) {
     var row = industries_fallback[i];
-    gridRows += '<div style="display:flex;align-items:center;justify-content:space-between;padding:2px 0;">'
-      + '<span style="font-size:7.5px;color:rgba(255,255,255,0.65);">' + _esc(row[0]) + " " + _esc(row[1]) + '</span>'
-      + '<span style="font-size:7.5px;font-weight:600;color:var(--sand);text-align:right;">' + _esc(row[2][v]) + '</span>'
+    gridRows += '<div data-nas="display:flex;align-items:center;justify-content:space-between;padding:2px 0;">'
+      + '<span data-nas="font-size:7.5px;color:rgba(255,255,255,0.65);">' + _esc(row[0]) + " " + _esc(row[1]) + '</span>'
+      + '<span data-nas="font-size:7.5px;font-weight:600;color:var(--sand);text-align:right;">' + _esc(row[2][v]) + '</span>'
       + '</div>';
   }
   var grid = "";
   if (typeof activeLayers !== "undefined" && activeLayers.has("tipping")) {
-    grid = '<div style="margin:4px 0;padding:5px 7px;background:rgba(201,168,76,0.04);border:1px solid rgba(201,168,76,0.10);border-radius:4px;">'
+    grid = '<div data-nas="margin:4px 0;padding:5px 7px;background:rgba(201,168,76,0.04);border:1px solid rgba(201,168,76,0.10);border-radius:4px;">'
       + gridRows
       + '</div>';
   }
@@ -1146,7 +1146,7 @@ function _buildRailStopTooltip(t) {
     <h3>🚉 ${_esc(t.name || t['name:en'] || 'Station')}</h3>
     <div class="ts">${_esc(type.toUpperCase())}</div>
     <div class="tm">RAIL STOP: OSM</div>
-  </div><div class="ttb">${fields || '<div style="color:#888;font-size:9px;padding:4px 0">No additional data for this stop.</div>'}</div>`;
+  </div><div class="ttb">${fields || '<div data-nas="color:#888;font-size:9px;padding:4px 0">No additional data for this stop.</div>'}</div>`;
 }
 
 // ─── Park Border Vectors ──────────────────────────────────────────────────────
@@ -1313,9 +1313,9 @@ function _renderRoadVectors(ways) {
         <div class="ts" id="tt-sub">${_esc(hw.replace(/_/g,' ').toUpperCase())}${ref}</div>
         <div class="tm" id="tt-period">ROAD: OSM</div>
       </div><div class="ttb" id="tt-body">
-        <div class="ttr"><div class="ttstrip" style="background:${color}"></div><div class="tti">
+        <div class="ttr"><div class="ttstrip" data-nas="background:${color}"></div><div class="tti">
           <div class="ttln">ROUTE</div>
-          <div class="ttrat" style="color:${color}">${name}</div>
+          <div class="ttrat" data-nas="color:${color}">${name}</div>
           <div class="ttdesc">${from ? 'From: ' + _esc(from) : ''}${to ? ' → To: ' + _esc(to) : ''}${spd}${surf}${lanes}</div>
         </div></div>
       </div>`;

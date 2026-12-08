@@ -888,6 +888,6 @@ function _websiteRow(url) {
   const u = _safeUrl(url);
   if (!u) return '';
   return `<div class="ttr"><div class="tti"><div class="ttln">Website</div>` +
-         `<div class="ttrat"><a href="${_esc(u)}" target="_blank" rel="noopener noreferrer" style="color:#3b9ad9">Open &#x2197;</a></div></div></div>`;
+         `<div class="ttrat"><a href="${_esc(u)}" target="_blank" rel="noopener noreferrer" data-nas="color:#3b9ad9">Open &#x2197;</a></div></div></div>`;
 }
 

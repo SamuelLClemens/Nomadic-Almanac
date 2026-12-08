@@ -17,8 +17,9 @@
        - object-src 'none', base-uri 'self' and form-action 'self' close the plugin, <base> and
          form-post routes.
        It does NOT guarantee:
-       - style-src keeps 'unsafe-inline' because the generated HTML sets many inline styles. Injected
-         CSS can restyle or hide the page; it cannot run script.
+       - Injected CSS from a listed host or from the style sheets themselves is still CSS: style-src has
+         no 'unsafe-inline', so a style attribute or style element that arrives in markup is ignored.
+         Generated markup writes data-nas="..." and na-boot.js applies it through the CSSOM.
        - A <meta> policy cannot carry frame-ancestors, report-uri, report-to or sandbox, and GitHub
          Pages cannot send response headers. The page can still be framed by another site, and a
          violation is only visible in the visitor's own console.
@@ -31,7 +32,7 @@
   <meta http-equiv="Content-Security-Policy" content="
     default-src 'self';
     script-src 'self' 'sha256-GxyhVb9WZAYC+Hljpr7ZX7oI9Xu1NImW7XIHycRdGvE=';
-    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+    style-src 'self' https://fonts.googleapis.com;
     font-src 'self' https://fonts.gstatic.com data:;
     img-src 'self'
         data:
@@ -94,21 +95,6 @@
        simply keeps its fallback fonts (display=swap), so the CDN is never a single point of failure. -->
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,400&family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@700&family=IM+Fell+English:ital@0;1&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" media="print" id="na-fonts-css">
   <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,400&family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@700&family=IM+Fell+English:ital@0;1&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"></noscript>
-  <style>
-    :root {
-      --na-prussian: #1B2A4A;
-      --na-parchment: #F2E8C9;
-      --na-vermillion: #C0392B;
-      --na-sienna: #A0522D;
-      --na-green: #2D5A27;
-      --na-ink: #0D0D0D;
-      --na-gold: #B8960C;
-      --na-night: #0F1A2E;
-      --na-aged: #D4C8A0;
-    }
-    #logo-wrap { line-height: 0; display: inline-block; }
-    #logo-wrap svg { display: block; }
-  </style>
   <!-- Leaflet served locally: eliminates CDN as a failure point -->
   <link rel="stylesheet" href="lib/leaflet.css">
   <link rel="stylesheet" href="style.css">
@@ -140,7 +126,7 @@
 <svg class="na-svg-defs" width="0" height="0" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="na-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="na-hatch-line" x1="0" y1="0" x2="0" y2="6" stroke-width="2"/></pattern></defs></svg>
 
 <!-- ─── Period Cartographic Icon Set (all 17 icons) ──────────────────────── -->
-<svg id="na-icons" xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<svg id="na-icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <!-- Explore / Compass Rose -->
   <symbol id="icon-explore" viewBox="0 0 24 24">
     <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
@@ -307,7 +293,7 @@
 <!-- Loading overlay: dismissed by JS as soon as the map is ready.
      Safety timer guarantees it never blocks the page for more than 6 s. -->
 <div id="loading-overlay">
-  <svg viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg" style="width:64px;height:64px;animation:lo-spin 8s linear infinite">
+  <svg viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg">
     <circle cx="28" cy="28" r="25" fill="#100c05" stroke="#c9a84c" stroke-width="1.6"/>
     <polygon points="28,3 31.5,21 28,18 24.5,21" fill="#e8d5a3"/>
     <polygon points="28,3 29.5,13 28,15 26.5,13" fill="#9b1c2e"/>
@@ -316,8 +302,8 @@
     <circle cx="28" cy="28" r="5" fill="#100c05" stroke="#c9a84c" stroke-width="1.4"/>
     <circle cx="28" cy="28" r="1.5" fill="#c9a84c"/>
   </svg>
-  <div style="font-family:'Cinzel','Cinzel Decorative',Georgia,serif;font-size:13px;font-weight:700;color:#E8D8A0;letter-spacing:5px;margin-top:18px;text-transform:uppercase">Nomadic Almanac</div>
-  <div style="font-family:'Cinzel',Georgia,serif;font-size:8px;color:#A89060;letter-spacing:3px;margin-top:6px;text-transform:uppercase">Loading World Data&hellip;</div>
+  <div class="lo-title">Nomadic Almanac</div>
+  <div class="lo-sub">Loading World Data&hellip;</div>
 </div>
 <!-- This is the page's ONE inline script. The policy allows it by SHA-256 (script-src above), not by
      'unsafe-inline'. It stays inline on purpose: it is the fallback for a page whose scripts or network
@@ -483,30 +469,6 @@
     <div id="logo">
       <div id="logo-wrap"><svg id="na-logo" xmlns="http://www.w3.org/2000/svg" width="320" height="110" viewBox="0 0 480 165" role="img" aria-label="Nomadic Almanac: World Travel Intelligence">
 <defs>
-  <style>
-    /* Cinzel / Cinzel Decorative are loaded once in <head>; no per-SVG @import needed. */
-    /* Only the compass needle animates: all other elements are static */
-    .naml-cring  { transform-box:view-box; transform-origin:82px 82px; }
-    .naml-needle { transform-box:view-box; transform-origin:82px 82px; animation:namlSettle 2.4s cubic-bezier(0.34,1.2,0.64,1) forwards, namlSeek 8s ease-in-out 2.4s infinite; will-change:transform; }
-    /* Compass needle: settle from east, overshoot north, damp to micro-oscillation */
-    @keyframes namlSettle {
-      0%   { transform: rotate(90deg); }
-      35%  { transform: rotate(-15deg); }
-      55%  { transform: rotate(8deg); }
-      70%  { transform: rotate(-4deg); }
-      82%  { transform: rotate(2deg); }
-      91%  { transform: rotate(-1deg); }
-      100% { transform: rotate(0.3deg); }
-    }
-    @keyframes namlSeek {
-      0%,100% { transform: rotate(0.3deg); }
-      33%     { transform: rotate(-0.4deg); }
-      67%     { transform: rotate(0.6deg); }
-    }
-    @media (prefers-reduced-motion:reduce){
-      .naml-needle { animation:none!important; transform:none!important; }
-    }
-  </style>
 
   <!-- Backgrounds / gradients -->
   <linearGradient id="gNavy" x1="0" y1="0" x2="0" y2="1">
@@ -914,7 +876,7 @@
 <!-- Legend + Best This Month widget (integrated) -->
 <div id="legend">
   <h4 id="legend-title">FIELD GUIDE</h4>
-  <div id="legend-zoom-note" style="display:none;font-size:7px;color:rgba(201,168,76,0.5);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid rgba(201,168,76,0.08)"></div>
+  <div id="legend-zoom-note"></div>
   <div id="legend-body"></div>
   <!-- Best This Month: collapsed by default, expands on click -->
   <div id="best-toggle">
@@ -1116,17 +1078,17 @@
 
       <div class="pref-row">
         <span class="pref-label">🧭 <span data-i18n="prefs.tour">Replay guided tour</span></span>
-        <button class="pref-opt" id="na-prefs-tour" data-val="tour" aria-label="Start the guided walkthrough" style="flex:0 0 auto;padding-left:14px;padding-right:14px" data-i18n="welcome.tour">Take the guided tour</button>
+        <button class="pref-opt" id="na-prefs-tour" data-val="tour" aria-label="Start the guided walkthrough" data-i18n="welcome.tour">Take the guided tour</button>
       </div>
 
       <div class="pref-row">
         <span class="pref-label">📖 <span data-i18n="prefs.tutorial">Written tutorial</span></span>
-        <button class="pref-opt" id="na-prefs-tutorial" data-val="tutorial" aria-label="Open the written tutorial" style="flex:0 0 auto;padding-left:14px;padding-right:14px" data-i18n="welcome.tutorial">How it works</button>
+        <button class="pref-opt" id="na-prefs-tutorial" data-val="tutorial" aria-label="Open the written tutorial" data-i18n="welcome.tutorial">How it works</button>
       </div>
 
       <div class="pref-row">
         <span class="pref-label">❓ <span data-i18n="prefs.faq">FAQ</span></span>
-        <button class="pref-opt" id="na-prefs-faq" data-val="faq" aria-label="Open frequently asked questions" style="flex:0 0 auto;padding-left:14px;padding-right:14px" data-i18n="welcome.faq">FAQ</button>
+        <button class="pref-opt" id="na-prefs-faq" data-val="faq" aria-label="Open frequently asked questions" data-i18n="welcome.faq">FAQ</button>
       </div>
 
       <!-- Privacy: the notice for visit counting, for every visitor (it does not depend on any layer),

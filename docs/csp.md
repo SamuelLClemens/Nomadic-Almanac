@@ -14,7 +14,6 @@ In any browser that enforces CSP:
 
 ## What it does not guarantee
 
-- **Inline styles.** `style-src` keeps `'unsafe-inline'` because the generated HTML sets many inline `style` attributes. Injected CSS can restyle or hide the page. It cannot run script. This is the remaining, lower-risk gap; removing it means moving every inline style in `app.js` and `index.html` into classes.
 - **Header-only features.** A `<meta>` policy cannot carry `frame-ancestors`, `report-uri`, `report-to` or `sandbox`, and GitHub Pages cannot send response headers. Another site can still frame the page, and a violation is visible only in the visitor's own console. Moving to a host that sends headers (Cloudflare Pages, Netlify) would allow both.
 - **Listed hosts.** Injected code can still send a request to a host that is on the list. The list is kept small, and the multi-tenant hosts are path-limited, to keep that set small.
 - **Escaping.** The policy does not replace `_esc()`.
@@ -26,7 +25,7 @@ In any browser that enforces CSP:
 | --- | --- | --- |
 | `default-src` | `'self'` | Everything not named below (frames, media) is same-origin only. |
 | `script-src` | `'self'`, one `'sha256-...'` | All scripts are files on this site; one inline block is allowed by hash. |
-| `style-src` | `'self'`, `'unsafe-inline'`, `https://fonts.googleapis.com` | The Google Fonts stylesheet; inline styles (the gap above). |
+| `style-src` | `'self'`, `https://fonts.googleapis.com` | The style sheets on this site and the Google Fonts stylesheet. No `'unsafe-inline'`: a `style` attribute or `<style>` element in markup is ignored (see "Inline styles" below). |
 | `font-src` | `'self'`, `https://fonts.gstatic.com`, `data:` | The font files the stylesheet names. |
 | `img-src` | `'self'`, `data:`, tile hosts, the counter host | Map tiles; canvas icons are `data:` URLs; the style sheet has a `data:` SVG. |
 | `connect-src` | `'self'`, the API hosts below | `fetch()` and `sendBeacon()`. |
@@ -112,7 +111,6 @@ Generated HTML marks a clickable element with `data-na-act="<name>"` (arguments 
 
 ## Remaining gaps
 
-- `style-src 'unsafe-inline'` (above). Out of scope for this change.
 - No `frame-ancestors`, no violation reporting (a `<meta>` policy cannot carry them).
 - Path-limited entries rely on the browser applying CSP3 redirect handling, which ignores the path after a redirect. Chrome does. None of the path-limited endpoints redirected when tested (`curl`, zero redirects for the ArcGIS services and `raw.githubusercontent.com`), so the point is theoretical today; a browser that checks the path after a redirect would block an endpoint that started redirecting, and the visible result would be the existing "crime data is unavailable" toast. Safari and Firefox were not tested.
 - Hosts on the list are trusted: a compromise of a listed provider is not covered.
@@ -126,3 +124,12 @@ Found in the same run on the unchanged page, so they are not regressions; they a
 - `overpass-api.de` rate-limits (HTTP 429, then refused connections) when many layers are switched on in a short time.
 - NASA GIBS answers a Wildfires tile with no hotspot in it with HTTP 404 and an HTML body, and the browser blocks that response (`ERR_BLOCKED_BY_ORB`). The code already treats missing tiles as empty, so nothing is drawn, as intended.
 - The "Similar" row in the country dossier never renders: `_findSimilarCountries` reads `ISO_A2`, but `data/countries.geojson` carries `ISO3166-1-Alpha-2`. Its click handler was migrated and tested with the function stubbed.
+
+## Inline styles (NA-CSP, release 94)
+
+`style-src` has no `'unsafe-inline'`. The browser ignores a `style="..."` attribute and a `<style>` element that arrive in markup; it still allows style changes made through the CSSOM (`el.style.cssText`, `el.style.prop = v`).
+
+- The two former `<style>` blocks of `index.html` (colour tokens, logo animation) and the static `style` attributes of the loading overlay and welcome buttons now live in `style.css`.
+- Generated markup (template strings in `app*.js`) writes `data-nas="..."` instead of `style="..."`. `na-boot.js` wraps the `innerHTML`, `outerHTML` and `insertAdjacentHTML` setters and copies each `data-nas` value into the element through `el.style.cssText` in the same call, before layout or paint. Leaflet popups, tooltips and marker icons arrive through `innerHTML`, so they are covered.
+- Rule for new code: never write `style="` in markup or `setAttribute('style', ...)`. Use a class in a style sheet, or `data-nas="..."` in a template string, or a CSSOM write.
+- A style value carried in `data-nas` is parsed by the CSS parser, not by the HTML parser, and cannot run script.

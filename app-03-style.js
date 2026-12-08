@@ -63,7 +63,7 @@ function toggleTimezoneLayer(active) {
     }).addTo(g);
     L.marker([76, lng - 7.5], {
       icon: L.divIcon({
-        html: `<div style="color:rgba(201,168,76,0.55);font-size:7.5px;font-family:'IBM Plex Mono',monospace;white-space:nowrap;transform:translateX(-50%);text-shadow:0 1px 3px rgba(0,0,0,.9);pointer-events:none">${lbl}</div>`,
+        html: `<div data-nas="color:rgba(201,168,76,0.55);font-size:7.5px;font-family:'IBM Plex Mono',monospace;white-space:nowrap;transform:translateX(-50%);text-shadow:0 1px 3px rgba(0,0,0,.9);pointer-events:none">${lbl}</div>`,
         className: '', iconAnchor: [0, 0],
       }),
       interactive: false, pane: 'labelPane',
@@ -128,7 +128,7 @@ function buildTransportButtons() {
   const transpBtn = document.createElement('button');
   transpBtn.id = 'btn-transport-menu';
   transpBtn.className = 'cat-btn';
-  transpBtn.innerHTML = '<span>🚗</span><span>Transport</span><span style="font-size:7px;opacity:0.6">▾</span>';
+  transpBtn.innerHTML = '<span>🚗</span><span>Transport</span><span data-nas="font-size:7px;opacity:0.6">▾</span>';
 
   const transpDd = _makeDropdown('transport-dropdown');
 
@@ -237,7 +237,7 @@ function buildTransportButtons() {
   const exploreBtn = document.createElement('button');
   exploreBtn.id = 'btn-explore-menu';
   exploreBtn.className = 'cat-btn';
-  exploreBtn.innerHTML = '<span>🔍</span><span>Explore</span><span style="font-size:7px;opacity:0.6">▾</span>';
+  exploreBtn.innerHTML = '<span>🔍</span><span>Explore</span><span data-nas="font-size:7px;opacity:0.6">▾</span>';
 
   const exploreDd = _makeDropdown('explore-dropdown');
 
@@ -694,7 +694,7 @@ function makeMarkerIcon(city, zoom) {
   }
 
   // toDataURL() encodes the drawn pixels as a PNG data URI used in an <img>.
-  const icon = L.divIcon({ html: `<img src="${cv.toDataURL()}" width="${D}" height="${D}" style="display:block">`, className: '', iconSize: [D, D], iconAnchor: [SZ, SZ] });
+  const icon = L.divIcon({ html: `<img src="${cv.toDataURL()}" width="${D}" height="${D}" data-nas="display:block">`, className: '', iconSize: [D, D], iconAnchor: [SZ, SZ] });
   // Bound the cache so long sessions across many month/layer combos can't grow it forever.
   if (Object.keys(_markerIconCache).length > 2400) _markerIconCache = {};
   _markerIconCache[sig] = icon;
@@ -721,7 +721,7 @@ function makeBorderIcon(bc, zoom) {
     ctx.beginPath(); ctx.moveTo(c - x, c - x); ctx.lineTo(c + x, c + x);
     ctx.moveTo(c + x, c - x); ctx.lineTo(c - x, c + x); ctx.stroke();
   }
-  return L.divIcon({ html: `<img src="${cv.toDataURL()}" width="${D}" height="${D}" style="display:block">`, className: '', iconSize: [D, D], iconAnchor: [sz, sz] });
+  return L.divIcon({ html: `<img src="${cv.toDataURL()}" width="${D}" height="${D}" data-nas="display:block">`, className: '', iconSize: [D, D], iconAnchor: [sz, sz] });
 }
 
 // ─── Political Borders & Territory Overlays ───────────────────────────────────
@@ -764,11 +764,11 @@ function getTerritoryStyle(props, hover) {
 
 function buildTerritoryTooltip(id, name, type, adminIso) {
   const sub = { territory: 'TERRITORY', contested: 'DISPUTED TERRITORY', admin: 'ADMINISTERED TERRITORY' }[type] || 'TERRITORY';
-  const note = type === 'contested' ? '<div style="font-size:6.5px;color:#5a4a20;margin-top:3px;letter-spacing:.5px">Data reflects general regional conditions</div>' : '';
+  const note = type === 'contested' ? '<div data-nas="font-size:6.5px;color:#5a4a20;margin-top:3px;letter-spacing:.5px">Data reflects general regional conditions</div>' : '';
   const dataId = CD[id] ? id : (adminIso && CD[adminIso] ? adminIso : null);
   const rows = dataId
     ? buildLayerRows(CD[dataId], {iso2: dataId})
-    : '<div style="color:#5a4a20;font-size:8px;padding:4px 0">Contested: no unified travel data available.</div>';
+    : '<div data-nas="color:#5a4a20;font-size:8px;padding:4px 0">Contested: no unified travel data available.</div>';
   return `<div class="tth">
     <h3 id="tt-name">${name}</h3>
     <div class="ts" id="tt-sub">${sub}</div>

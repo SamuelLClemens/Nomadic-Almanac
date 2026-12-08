@@ -467,16 +467,16 @@ function renderComparePanel() {
   var closeBtn = '<button class="compare-close" aria-label="Close comparison" data-na-act="closeCompare">✕</button>';
   if (!pinnedCountries || pinnedCountries.length === 0) {
     panel.innerHTML = closeBtn + '<div class="compare-empty-state">' +
-      '<svg width="32" height="32" viewBox="0 0 24 24" style="opacity:0.4;margin-bottom:10px"><use href="#icon-compare"/></svg>' +
-      '<p style="font-family:var(--font-label);font-size:10px;color:var(--na-text-primary);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">Compare Countries</p>' +
-      '<p style="font-size:9px;color:var(--na-text-secondary);line-height:1.6;max-width:240px">Click any country on the map, then tap the <strong style="color:var(--na-gold-mid)">⊕ pin</strong> button in its panel to add it here. Add 2–4 countries to compare.</p>' +
+      '<svg width="32" height="32" viewBox="0 0 24 24" data-nas="opacity:0.4;margin-bottom:10px"><use href="#icon-compare"/></svg>' +
+      '<p data-nas="font-family:var(--font-label);font-size:10px;color:var(--na-text-primary);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">Compare Countries</p>' +
+      '<p data-nas="font-size:9px;color:var(--na-text-secondary);line-height:1.6;max-width:240px">Click any country on the map, then tap the <strong data-nas="color:var(--na-gold-mid)">⊕ pin</strong> button in its panel to add it here. Add 2–4 countries to compare.</p>' +
       '</div>';
     return;
   }
   if (pinnedCountries.length < 2) {
     panel.innerHTML = closeBtn + '<div class="compare-empty-state">' +
-      '<p style="font-family:var(--font-label);font-size:10px;color:var(--na-text-primary);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">One More Country</p>' +
-      '<p style="font-size:9px;color:var(--na-text-secondary);line-height:1.6;max-width:240px">You have <strong style="color:var(--na-gold-mid)">1 of 2</strong> countries pinned. Click a second country on the map and tap ⊕ to begin comparing.</p>' +
+      '<p data-nas="font-family:var(--font-label);font-size:10px;color:var(--na-text-primary);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">One More Country</p>' +
+      '<p data-nas="font-size:9px;color:var(--na-text-secondary);line-height:1.6;max-width:240px">You have <strong data-nas="color:var(--na-gold-mid)">1 of 2</strong> countries pinned. Click a second country on the map and tap ⊕ to begin comparing.</p>' +
       '</div>';
     return;
   }
@@ -492,10 +492,10 @@ function renderComparePanel() {
     var r = getCountryRating(iso2);
     activeLayers.clear();
     prev.forEach(function(k){ activeLayers.add(k); });
-    if (r === null || r === undefined) return '<span style="color:rgba(255,255,255,0.2);font-size:8px">n/a</span>';
+    if (r === null || r === undefined) return '<span data-nas="color:rgba(255,255,255,0.2);font-size:8px">n/a</span>';
     var idx = Math.min(3, Math.max(0, r));
     var lbl = (labels && labels[idx]) ? labels[idx] : String(r);
-    return '<span style="background:' + RCOL[idx] + ';color:#fff;font-size:7px;padding:1px 5px;border-radius:3px;font-weight:700">' + _esc(lbl) + '</span>';
+    return '<span data-nas="background:' + RCOL[idx] + ';color:#fff;font-size:7px;padding:1px 5px;border-radius:3px;font-weight:700">' + _esc(lbl) + '</span>';
   }
 
   function tempCell(iso2) {
@@ -576,8 +576,8 @@ function renderComparePanel() {
   if (!canShowVerdict) {
     // Single cell spanning all country columns + label column
     var colSpan = countries.length + 1;
-    verdictRow = '<tr class="tt-verdict-row" style="background:rgba(201,168,76,0.10);border-top:2px solid #c9a84c">' +
-      '<td colspan="' + colSpan + '" style="padding:5px 10px;font-size:7.5px;color:rgba(255,255,255,0.35);font-style:italic;text-align:center">' +
+    verdictRow = '<tr class="tt-verdict-row" data-nas="background:rgba(201,168,76,0.10);border-top:2px solid #c9a84c">' +
+      '<td colspan="' + colSpan + '" data-nas="padding:5px 10px;font-size:7.5px;color:rgba(255,255,255,0.35);font-style:italic;text-align:center">' +
       'Activate 2 or more layers to compare' +
       '</td></tr>';
   } else {
@@ -586,24 +586,24 @@ function renderComparePanel() {
     var winner = ranked[0];
 
     // Label cell
-    var verdictLabel = '<td style="padding:5px 8px;font-size:7.5px;font-variant:small-caps;color:#c9a84c;font-weight:700;border-bottom:1px solid rgba(201,168,76,0.15);white-space:nowrap">Verdict</td>';
+    var verdictLabel = '<td data-nas="padding:5px 8px;font-size:7.5px;font-variant:small-caps;color:#c9a84c;font-weight:700;border-bottom:1px solid rgba(201,168,76,0.15);white-space:nowrap">Verdict</td>';
 
     // Per-country cells
     var verdictCells = countries.map(function(iso2) {
       var entry = countryAverages.find(function(c){ return c.iso2 === iso2; });
       if (!entry || entry.avg === null) {
-        return '<td style="padding:5px 8px;text-align:center;border-bottom:1px solid rgba(201,168,76,0.15);font-size:7.5px;color:rgba(255,255,255,0.25)">n/a</td>';
+        return '<td data-nas="padding:5px 8px;text-align:center;border-bottom:1px solid rgba(201,168,76,0.15);font-size:7.5px;color:rgba(255,255,255,0.25)">n/a</td>';
       }
       if (iso2 === winner.iso2) {
-        return '<td class="tt-verdict-winner" style="padding:5px 8px;text-align:center;border-bottom:1px solid rgba(201,168,76,0.15)">' +
-          '<span style="background:rgba(201,168,76,0.20);border:1px solid #c9a84c;border-radius:4px;color:#c9a84c;font-size:7px;padding:2px 6px;font-weight:700;letter-spacing:0.5px">BEST MATCH</span>' +
+        return '<td class="tt-verdict-winner" data-nas="padding:5px 8px;text-align:center;border-bottom:1px solid rgba(201,168,76,0.15)">' +
+          '<span data-nas="background:rgba(201,168,76,0.20);border:1px solid #c9a84c;border-radius:4px;color:#c9a84c;font-size:7px;padding:2px 6px;font-weight:700;letter-spacing:0.5px">BEST MATCH</span>' +
           '</td>';
       }
       var diff = entry.avg - winner.avg;
-      return '<td class="tt-verdict-behind" style="padding:5px 8px;text-align:center;border-bottom:1px solid rgba(201,168,76,0.15);font-size:8px;color:rgba(255,255,255,0.45)">+' + diff.toFixed(1) + ' pts</td>';
+      return '<td class="tt-verdict-behind" data-nas="padding:5px 8px;text-align:center;border-bottom:1px solid rgba(201,168,76,0.15);font-size:8px;color:rgba(255,255,255,0.45)">+' + diff.toFixed(1) + ' pts</td>';
     }).join('');
 
-    verdictRow = '<tr class="tt-verdict-row" style="background:rgba(201,168,76,0.10);border-top:2px solid #c9a84c">' +
+    verdictRow = '<tr class="tt-verdict-row" data-nas="background:rgba(201,168,76,0.10);border-top:2px solid #c9a84c">' +
       verdictLabel + verdictCells + '</tr>';
 
     // ── Verdict insight row ─────────────────────────────────────────────────
@@ -656,7 +656,7 @@ function renderComparePanel() {
 
     var insightColSpan = countries.length + 1;
     verdictInsightRow = '<tr class="tt-verdict-insight">' +
-      '<td colspan="' + insightColSpan + '" style="padding:4px 10px 6px;font-size:7.5px;color:rgba(255,255,255,0.45);font-style:italic;border-bottom:1px solid rgba(201,168,76,0.08)">' +
+      '<td colspan="' + insightColSpan + '" data-nas="padding:4px 10px 6px;font-size:7.5px;color:rgba(255,255,255,0.45);font-style:italic;border-bottom:1px solid rgba(201,168,76,0.08)">' +
       insightText +
       '</td></tr>';
   }
@@ -677,33 +677,33 @@ function renderComparePanel() {
     { key:'scam',     label:'Scam Risk',      labels: typeof LAYER_LABELS!=='undefined'?LAYER_LABELS.scam:null },
   ];
 
-  var heads = '<th style="padding:5px 8px;font-size:7px;color:var(--dim);text-align:left;border-bottom:1px solid rgba(201,168,76,0.15)">Metric</th>' +
+  var heads = '<th data-nas="padding:5px 8px;font-size:7px;color:var(--dim);text-align:left;border-bottom:1px solid rgba(201,168,76,0.15)">Metric</th>' +
     countries.map(function(iso2){
       var flag = typeof getFlag==='function'?getFlag(iso2):'';
       var name = (typeof countryNames!=='undefined'&&countryNames[iso2])||iso2;
-      return '<th style="padding:5px 8px;font-size:8px;font-weight:700;color:var(--sand);text-align:center;border-bottom:1px solid rgba(201,168,76,0.15)">' + (flag||'') + ' ' + _esc(name.length>12?iso2:name) + '<br><button data-na-act="togglePin" data-na-arg="' + _esc(iso2) + '" style="font-size:7px;color:var(--dim);background:none;border:none;cursor:pointer;margin-top:2px">✕ remove</button></th>';
+      return '<th data-nas="padding:5px 8px;font-size:8px;font-weight:700;color:var(--sand);text-align:center;border-bottom:1px solid rgba(201,168,76,0.15)">' + (flag||'') + ' ' + _esc(name.length>12?iso2:name) + '<br><button data-na-act="togglePin" data-na-arg="' + _esc(iso2) + '" data-nas="font-size:7px;color:var(--dim);background:none;border:none;cursor:pointer;margin-top:2px">✕ remove</button></th>';
     }).join('');
 
   var dataRows = ROWS.map(function(row){
     var cells = countries.map(function(iso2){
-      return '<td style="padding:4px 8px;text-align:center;border-bottom:1px solid rgba(255,255,255,0.04)">' + ratingChip(iso2, row.key, row.labels) + '</td>';
+      return '<td data-nas="padding:4px 8px;text-align:center;border-bottom:1px solid rgba(255,255,255,0.04)">' + ratingChip(iso2, row.key, row.labels) + '</td>';
     }).join('');
-    return '<tr><td style="padding:4px 8px;font-size:7.5px;color:var(--dim);border-bottom:1px solid rgba(255,255,255,0.04)">' + row.label + '</td>' + cells + '</tr>';
+    return '<tr><td data-nas="padding:4px 8px;font-size:7.5px;color:var(--dim);border-bottom:1px solid rgba(255,255,255,0.04)">' + row.label + '</td>' + cells + '</tr>';
   }).join('');
 
-  var climateRow = '<tr><td style="padding:4px 8px;font-size:7.5px;color:var(--dim)">Temp (' + ((typeof MONTHS_F!=='undefined'&&MONTHS_F[activeMonth])||'') + ')</td>' +
-    countries.map(function(iso2){ return '<td style="padding:4px 8px;text-align:center;font-size:9px;color:var(--sand)">' + tempCell(iso2) + '</td>'; }).join('') + '</tr>';
+  var climateRow = '<tr><td data-nas="padding:4px 8px;font-size:7.5px;color:var(--dim)">Temp (' + ((typeof MONTHS_F!=='undefined'&&MONTHS_F[activeMonth])||'') + ')</td>' +
+    countries.map(function(iso2){ return '<td data-nas="padding:4px 8px;text-align:center;font-size:9px;color:var(--sand)">' + tempCell(iso2) + '</td>'; }).join('') + '</tr>';
 
-  var budgetRow = '<tr><td style="padding:4px 8px;font-size:7.5px;color:var(--dim)">Daily Budget</td>' +
-    countries.map(function(iso2){ return '<td style="padding:4px 8px;text-align:center;font-size:9px;color:#4ade80">' + budgetCell(iso2) + '</td>'; }).join('') + '</tr>';
+  var budgetRow = '<tr><td data-nas="padding:4px 8px;font-size:7.5px;color:var(--dim)">Daily Budget</td>' +
+    countries.map(function(iso2){ return '<td data-nas="padding:4px 8px;text-align:center;font-size:9px;color:#4ade80">' + budgetCell(iso2) + '</td>'; }).join('') + '</tr>';
 
-  panel.innerHTML = closeBtn + '<div style="padding:6px 10px 4px;font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase;border-bottom:1px solid rgba(201,168,76,0.12)">⚖ COUNTRY COMPARISON</div>' +
-    '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr>' + heads + '</tr></thead><tbody>' +
+  panel.innerHTML = closeBtn + '<div data-nas="padding:6px 10px 4px;font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase;border-bottom:1px solid rgba(201,168,76,0.12)">⚖ COUNTRY COMPARISON</div>' +
+    '<div data-nas="overflow-x:auto"><table data-nas="width:100%;border-collapse:collapse"><thead><tr>' + heads + '</tr></thead><tbody>' +
     verdictRow + verdictInsightRow +
     dataRows + climateRow + budgetRow +
     '</tbody></table></div>' +
-    '<div style="padding:6px 10px 8px;font-size:7.5px;color:var(--dim);border-top:1px solid rgba(201,168,76,0.08);margin-top:4px">💡 Pin countries on the map to compare them. Click a country name to fly there.</div>' +
-    '<div style="padding:4px 10px 8px;text-align:right"><button data-na-act="shareCompareUrl" style="font-size:7px;background:rgba(201,168,76,0.10);border:1px solid rgba(201,168,76,0.25);border-radius:4px;color:var(--gold);cursor:pointer;padding:3px 8px;font-family:var(--fm)">⎘ Copy Comparison URL</button></div>';
+    '<div data-nas="padding:6px 10px 8px;font-size:7.5px;color:var(--dim);border-top:1px solid rgba(201,168,76,0.08);margin-top:4px">💡 Pin countries on the map to compare them. Click a country name to fly there.</div>' +
+    '<div data-nas="padding:4px 10px 8px;text-align:right"><button data-na-act="shareCompareUrl" data-nas="font-size:7px;background:rgba(201,168,76,0.10);border:1px solid rgba(201,168,76,0.25);border-radius:4px;color:var(--gold);cursor:pointer;padding:3px 8px;font-family:var(--fm)">⎘ Copy Comparison URL</button></div>';
 }
 
 
@@ -994,7 +994,7 @@ function _renderNYCCrime() {
       radius: 10, color: '#fff', weight: 1, fillColor: col, fillOpacity: 0.75,
       pane: 'markersPane'
     });
-    m.bindTooltip('<b>Precinct ' + pr.p + '</b>: ' + _esc(pr.b) + '<br><span style="color:' + col + '">' +
+    m.bindTooltip('<b>Precinct ' + pr.p + '</b>: ' + _esc(pr.b) + '<br><span data-nas="color:' + col + '">' +
       ['Low Crime','Moderate Crime','High Crime','Very High Crime'][pr.ci] + '</span><br><small>NYPD crime index · static 2023 data</small>',
       {className: 'tt-sm'});
     m.addTo(map);
@@ -1262,9 +1262,9 @@ function showBootError(msg) {
     'box-shadow:0 16px 48px rgba(0,0,0,.9)',
   ].join(';');
   d.innerHTML = `
-    <div style="font-size:13px;font-weight:700;color:#ef4444;margin-bottom:10px">⚠ Startup Error</div>
-    <div style="font-size:10px;line-height:1.6;color:#c8a0a0;word-break:break-word">${msg}</div>
-    <div style="font-size:9px;color:#7a6060;margin-top:12px">Press <strong>Ctrl+Shift+R</strong> (Win/Linux) or <strong>Cmd+Shift+R</strong> (Mac) for a hard refresh</div>`;
+    <div data-nas="font-size:13px;font-weight:700;color:#ef4444;margin-bottom:10px">⚠ Startup Error</div>
+    <div data-nas="font-size:10px;line-height:1.6;color:#c8a0a0;word-break:break-word">${msg}</div>
+    <div data-nas="font-size:9px;color:#7a6060;margin-top:12px">Press <strong>Ctrl+Shift+R</strong> (Win/Linux) or <strong>Cmd+Shift+R</strong> (Mac) for a hard refresh</div>`;
   document.body.appendChild(d);
   setTimeout(() => { if (d.parentNode) d.remove(); }, 12000);
 }
