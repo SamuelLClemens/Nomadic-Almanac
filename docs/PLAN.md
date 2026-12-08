@@ -106,7 +106,7 @@ Rules for Round 2: new data goes into lazily loaded `data/*.json`, never into th
 - Old-address installs (`samuellclemens.github.io`) may not update; unconfirmed on a device.
 - `wip/lcp-tbt-experiment` was archived to a git bundle and deleted on 2026-12-02 (speed work stopped 2026-11-10).
 - Worktree and branch cleanup lists (46 worktrees, 37 remote branches) for the owner to approve before any deletion.
-- The AI assistant (decision D4: design only) does have code: `app-04-markers.js` line 1037 calls the Anthropic API from the browser with a key the visitor types. Found in the 2026-12-04 audit; the owner decides (see Owner actions).
+- RESOLVED 2026-12-08 (NA-P2): the AI assistant code (decision D4: design only) that called the Anthropic API from the browser with a key the visitor typed was removed, with the CSP host; a stored key is purged on next load.
 
 ### Audit 2026-12-04 follow-ups (report: `docs/audit-2026-12-04.md`)
 Fixed and live: PR 126 (root allowlist, path guard, Leaflet pins), PR 127 (release 90: trip pins, link and stored-state checks, cached copy on server errors), PR 128 (release 91: 44 px touch targets, marker names). Open, each small and stacked on the release chain:
@@ -146,6 +146,7 @@ Owner decisions of 2026-12-05 (from the session form):
 - D10 Hosting: move Nomadic Almanac to Cloudflare Pages first, as a trial, with the old address kept working (GitHub Pages cannot send the 8 security headers). Mekonging and Garden Moves follow only if it goes well.
 - D11 Better Volunteer deploys with its daily run; no manual deploy (other project).
 - D12 be4now: Cloudflare Web Analytics is turned off by the owner in the dashboard; no visitor data collection (other project).
+- AI chat through a server-side proxy (owner removed the browser version on 2026-12-08). Design: `docs/ai-chat-design.md`.
 
 ### Audit 2026-12-08 (report: `reports/audit-2026-12-08/nomadic-almanac.md`, workspace folder, not in the repo)
 Auditor's score: 5.5 of 10 (20 categories; lowest: security headers 2, phone speed 3, code structure 4.5). The findings are an auditor's claims, not yet confirmed here. The report's "Plan to 10" has 16 slices, P1 to P16 (guards on push and bot PRs, remove or move the browser AI call, Cloudflare trial, speed, accessibility, search and sharing, fonts, data accuracy, module split, languages, offline and monitoring, A2 to A8, hygiene, rollback and sign-offs). Read the report for each slice's size, model and score gain.
@@ -160,7 +161,7 @@ Sequencing: NA-P1 (guards on push and bot PRs, JavaScript parse check in CI; wor
 1. Region names: the owner signed off on 2026-12-04 to show them with a visible disclaimer (Claude gives no legal advice). Open: check the GoatCounter Region list with the walkthrough, then a slice adds the disclaimer and the names.
 2. Check that an old-address install (`samuellclemens.github.io`) receives the update (needs a phone).
 3. Approve any further worktree and branch deletion lists when presented (group 1 was approved and deleted on 2026-12-04).
-4. Audit 2026-12-04: decide on the browser call to the Anthropic API (keep, remove, or move behind a server; D4 says design only).
+4. Audit 2026-12-04: browser call to the Anthropic API. DECIDED 2026-12-08: removed (release below).
 5. Audit 2026-12-04: keep or remove the six tracked skill templates under `reports/usage-audit-2026-11-29/archive/skills-before/`.
 6. Audit 2026-12-04: confirm that pins from a shared link are saved into the visitor's own trip (new behaviour, release 90).
 7. Audit 2026-12-04: phone check of the 44 px settings chips and the dossier header (release 91).

@@ -9,7 +9,7 @@ The policy is the `<meta http-equiv="Content-Security-Policy">` tag in `index.ht
 In any browser that enforces CSP:
 
 - **Script runs only from this site.** `script-src` is `'self'` plus one SHA-256 hash (the loading-overlay safety valve, below). Inline event-handler attributes, `javascript:` URLs, `eval()` and scripts from other hosts are refused. An injected script element or `onerror=` attribute does not run.
-- **Data can leave only for listed hosts.** `connect-src` and `img-src` name the providers the app uses and nothing else; there is no bare `https:`. An injected script can no longer send `localStorage` (`na_nationality`, `na_trip_pins`, `na_wishlist`, `na_visited`) or the optional API key in `sessionStorage` (`na_api_key`) to an arbitrary host. Hosts that anyone can publish on (ArcGIS Online, GitHub, jsDelivr) are limited to one organisation or repository path.
+- **Data can leave only for listed hosts.** `connect-src` and `img-src` name the providers the app uses and nothing else; there is no bare `https:`. An injected script can no longer send `localStorage` (`na_nationality`, `na_trip_pins`, `na_wishlist`, `na_visited`) to an arbitrary host. Hosts that anyone can publish on (ArcGIS Online, GitHub, jsDelivr) are limited to one organisation or repository path.
 - **`object-src 'none'`, `base-uri 'self'`, `form-action 'self'`** close the plugin, `<base>` and form-post routes.
 
 ## What it does not guarantee
@@ -57,7 +57,6 @@ Built from the source (`BASEMAP_CONFIGS`, `TRANSPORT_LAYERS`, `CRIME_SOURCES`, e
 | `https://overpass-api.de` | Roads, parks, rail stops, the point layers, the Overpass lookups in the dossier |
 | `https://nominatim.openstreetmap.org` | Place search in the trip planner |
 | `https://api.open-meteo.com` | Live weather in the dossier |
-| `https://api.anthropic.com` | The optional AI brief (a key typed in by hand into `sessionStorage`) |
 | `https://nomadicalmanac.goatcounter.com` | The visit beacon (`NA_ANALYTICS_SITE`) |
 | `https://data.police.uk` | Live crime, England, Wales and Northern Ireland |
 | `https://phl.carto.com` | Live crime, Philadelphia |

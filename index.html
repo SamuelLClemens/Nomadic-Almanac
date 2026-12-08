@@ -11,8 +11,8 @@
          eval() and scripts from other hosts are refused, so an injected script element or onerror= attribute
          does not run (the app keeps its click handlers in app.js and na-boot.js).
        - Requests and images can reach only the hosts named in connect-src and img-src: the map tile
-         and open-data providers the app really uses, the optional Anthropic call, and the visit
-         counter. Injected code can no longer send localStorage or the sessionStorage API key to an
+         and open-data providers the app really uses, and the visit
+         counter. Injected code can no longer send localStorage to an
          arbitrary HTTPS host. Multi-tenant hosts (ArcGIS, GitHub, jsDelivr) are limited to one path.
        - object-src 'none', base-uri 'self' and form-action 'self' close the plugin, <base> and
          form-post routes.
@@ -46,7 +46,6 @@
         https://overpass-api.de
         https://nominatim.openstreetmap.org
         https://api.open-meteo.com
-        https://api.anthropic.com
         https://nomadicalmanac.goatcounter.com
         https://data.police.uk
         https://phl.carto.com
