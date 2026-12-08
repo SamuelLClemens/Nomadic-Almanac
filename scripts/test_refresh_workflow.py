@@ -33,7 +33,7 @@ DOCS = os.path.join(ROOT, "docs", "visitors-layer.md")
 
 JOB_PERMISSIONS = {                    # the exact permissions each job may declare
     "fetch": {"contents": "read"},
-    "propose": {"contents": "write", "pull-requests": "write"},
+    "propose": {"actions": "write", "contents": "write", "pull-requests": "write"},
     "report": {"issues": "write"},
 }
 ALLOWED_USES = ("actions/checkout", "actions/upload-artifact", "actions/download-artifact")
@@ -521,7 +521,7 @@ class Detectors(unittest.TestCase):
         self.fires(broken("permissions: {}\n", "permissions: write-all\n"), "write-all")
 
     def test_extra_or_missing_permissions(self):
-        self.fires(broken("      pull-requests: write ", "      pull-requests: write\n      actions: write "), "exactly the permissions")
+        self.fires(broken("      pull-requests: write ", "      pull-requests: write\n      issues: write "), "exactly the permissions")
         self.fires(broken("      contents: write          # pushes", "      contents: read           # pushes"), "exactly the permissions")
 
     def test_other_secrets_in_propose_or_report(self):

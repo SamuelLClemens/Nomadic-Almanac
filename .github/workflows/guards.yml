@@ -6,9 +6,17 @@
 # Read-only token, no secrets, no request beyond fetching this repository.
 name: Guards
 
+# Triggers: every pull request to main, every push to main (so a merge that went in some other way is
+# still checked), a daily run (so drift in a guard's own data, such as an expiring source, is noticed
+# even when nobody pushes) and a manual or workflow-started run (refresh-visitors.yml starts it for the
+# bot pull request, whose own pull_request runs wait for approval as action_required).
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: '41 5 * * *'     # daily 05:41 UTC, off the tile check (06:17) and the visitor refresh (Mondays 07:23)
   workflow_dispatch:
 
 permissions:
@@ -27,7 +35,7 @@ jobs:
       - name: Run every guard and test
         run: |
           failed=0
-          for f in scripts/test_*.py scripts/check_file_sizes.py; do
+          for f in scripts/test_*.py scripts/check_file_sizes.py scripts/check_js_syntax.py; do
             echo "::group::$f"
             if ! python3 -I "$f"; then
               echo "::error::$f failed"

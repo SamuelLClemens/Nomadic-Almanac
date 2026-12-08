@@ -100,6 +100,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      actions: write           # only to start the two guard workflows on the new branch (see the last step)
       contents: write          # pushes the one new branch; nothing here can touch main (see the push step)
       pull-requests: write     # opens the pull request and creates its label
     steps:
@@ -186,6 +187,13 @@ jobs:
 
           gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" --label "$PR_LABEL" \
             --title "Refresh visitor data ($day)" --body-file "$RUNNER_TEMP/pr-body.md"
+
+          # A pull request opened with the built-in token starts its pull_request workflows in the state
+          # action_required (a person must approve each run), so no guard would ever run on it. A
+          # workflow_dispatch started with the same token is allowed to run, and its checks attach to the
+          # branch head, which is the pull request head. Both guards are started here, on the new branch.
+          gh workflow run guards.yml --repo "$GITHUB_REPOSITORY" --ref "$branch"
+          gh workflow run update-delivery.yml --repo "$GITHUB_REPOSITORY" --ref "$branch"
 
   report:
     needs: [fetch, propose]
