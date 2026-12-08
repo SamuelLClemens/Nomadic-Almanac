@@ -147,6 +147,15 @@ Owner decisions of 2026-12-05 (from the session form):
 - D11 Better Volunteer deploys with its daily run; no manual deploy (other project).
 - D12 be4now: Cloudflare Web Analytics is turned off by the owner in the dashboard; no visitor data collection (other project).
 
+### Audit 2026-12-08 (report: `reports/audit-2026-12-08/nomadic-almanac.md`, workspace folder, not in the repo)
+Auditor's score: 5.5 of 10 (20 categories; lowest: security headers 2, phone speed 3, code structure 4.5). The findings are an auditor's claims, not yet confirmed here. The report's "Plan to 10" has 16 slices, P1 to P16 (guards on push and bot PRs, remove or move the browser AI call, Cloudflare trial, speed, accessibility, search and sharing, fonts, data accuracy, module split, languages, offline and monitoring, A2 to A8, hygiene, rollback and sign-offs). Read the report for each slice's size, model and score gain.
+
+Owner answers of 2026-12-08 (from the owner desk):
+- D13 AI chat with a visitor-typed key: REMOVE (replaces the open question in "Owner actions" 4; D4 stays design only). Built by sub-session NA-P2 (release bump).
+- D14 Pins from a shared link are saved into the visitor's own trip: OK, keep (closes "Owner actions" 6).
+
+Sequencing: NA-P1 (guards on push and bot PRs, JavaScript parse check in CI; workflow and guard scripts only) and NA-P2 (remove the browser AI call, with the version bump) run now. P6 (flag-button name) and P8 (robots, sitemap, share image) wait: they change shipped files and need the same version line as NA-P2, so they are stacked behind it, not parallel. PR 135 (daily visitor refresh) waits for the owner's approval click.
+
 ## Owner actions (not Claude's to do)
 1. Region names: the owner signed off on 2026-12-04 to show them with a visible disclaimer (Claude gives no legal advice). Open: check the GoatCounter Region list with the walkthrough, then a slice adds the disclaimer and the names.
 2. Check that an old-address install (`samuellclemens.github.io`) receives the update (needs a phone).
