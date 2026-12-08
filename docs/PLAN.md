@@ -155,6 +155,8 @@ Owner answers of 2026-12-08 (from the owner desk):
 - D13 AI chat with a visitor-typed key: REMOVE (replaces the open question in "Owner actions" 4; D4 stays design only). Built by sub-session NA-P2 (release bump).
 - D14 Pins from a shared link are saved into the visitor's own trip: OK, keep (closes "Owner actions" 6).
 
+NA-P8 DONE 2026-12-08 (release 96, [PR 141](https://github.com/SamuelLClemens/Nomadic-Almanac/pull/141), merge `f12490e`): `robots.txt`, `sitemap.xml` (apex page), `assets/share-card.png` 1200x630 with og:image size and alt and `summary_large_image`, service worker steps aside for both text files, guard `scripts/test_search_files.py`. Not done: JSON-LD (the CSP guard hashes every inline block, so it needs an owner-visible hash entry; open as NA-P8b if wanted). Next stacked slice: P9 (self-host fonts, drop two Google hosts from the CSP; changes the CSP line, so it stays stacked behind any other CSP or `sw.js` change).
+
 Sequencing: NA-P1 (guards on push and bot PRs, JavaScript parse check in CI; workflow and guard scripts only) and NA-P2 (remove the browser AI call, with the version bump) run now. P6 (flag-button name) and P8 (robots, sitemap, share image) wait: they change shipped files and need the same version line as NA-P2, so they are stacked behind it, not parallel. PR 135 (daily visitor refresh) waits for the owner's approval click.
 
 ## Owner actions (not Claude's to do)
