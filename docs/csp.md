@@ -25,8 +25,8 @@ In any browser that enforces CSP:
 | --- | --- | --- |
 | `default-src` | `'self'` | Everything not named below (frames, media) is same-origin only. |
 | `script-src` | `'self'`, one `'sha256-...'` | All scripts are files on this site; one inline block is allowed by hash. |
-| `style-src` | `'self'`, `https://fonts.googleapis.com` | The style sheets on this site and the Google Fonts stylesheet. No `'unsafe-inline'`: a `style` attribute or `<style>` element in markup is ignored (see "Inline styles" below). |
-| `font-src` | `'self'`, `https://fonts.gstatic.com`, `data:` | The font files the stylesheet names. |
+| `style-src` | `'self'` | The style sheets on this site (`style-fonts.css` holds the `@font-face` rules). No `'unsafe-inline'`: a `style` attribute or `<style>` element in markup is ignored (see "Inline styles" below). |
+| `font-src` | `'self'` | The self-hosted font files in `assets/fonts/` (NA-P9, release 97; pinned by `scripts/test_font_pins.py`). No font host is contacted. |
 | `img-src` | `'self'`, `data:`, tile hosts, the counter host | Map tiles; canvas icons are `data:` URLs; the style sheet has a `data:` SVG. |
 | `connect-src` | `'self'`, the API hosts below | `fetch()` and `sendBeacon()`. |
 | `worker-src` | `'self'` | Only `sw.js`. The old `blob:` was unused and is gone. |
@@ -80,7 +80,7 @@ Links the visitor clicks (Google Flights and Maps, Rome2rio, GetYourGuide, Booki
 
 `index.html` holds one inline script: the loading-overlay safety valve (`window._loTimer`), which hides the "Loading World Data" overlay after 3 s whatever the scripts or network do. It stays inline on purpose. It is the fallback for a page whose scripts or network are broken, so it must run at parse time with no request of its own, exactly where it did before. A file would add a request that can fail in precisely the case the valve exists for. It is allowed by hash instead of `'unsafe-inline'`.
 
-The other inline script (service worker registration) and the inline `onload` of the Google Fonts link moved into `na-boot.js`, loaded with `defer` and first in document order, so it runs after parsing and before `leaflet.js`, `data.js` and `app.js`.
+The other inline script (service worker registration) moved into `na-boot.js`, loaded with `defer` and first in document order, so it runs after parsing and before `leaflet.js`, `data.js` and `app.js`.
 
 ### Changing the inline block
 
@@ -95,7 +95,7 @@ A second inline block needs a reason written here first; the guard test fails un
 
 ## Adding a host
 
-1. Find out what kind of request it is. `fetch()` and `sendBeacon()` are `connect-src`; `<img>`, map tiles and CSS `url()` are `img-src`; the Google Fonts stylesheet and files are `style-src` and `font-src`.
+1. Find out what kind of request it is. `fetch()` and `sendBeacon()` are `connect-src`; `<img>`, map tiles and CSS `url()` are `img-src`; a font file is `font-src` (fonts are self-hosted in `assets/fonts/`; add a pinned file, not a host).
 2. Add the narrowest source that works: a single host, not a wildcard. If anyone can publish on the host (a shared cloud or code host), add the path of the one organisation or repository, with a trailing `/`. A path without a trailing slash matches that exact path only.
 3. Add a wildcard only if the provider rotates subdomains, and then add it to `WILDCARDS` in `scripts/test_csp_policy.py` with the reason, and to the table above.
 4. Run `python3 scripts/test_csp_policy.py`. It fails if the code names a host the policy does not allow, and it fails if the policy names a host no code uses, so a stale entry has to be removed with the code that needed it.

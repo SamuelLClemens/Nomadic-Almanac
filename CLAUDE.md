@@ -10,7 +10,7 @@ Static PWA, vanilla JS, no build step, served by GitHub Pages at https://nomadic
 tiles. Dark retro cartographic look is the brand: new features must match it.
 
 ## Layout
-- `index.html`, `style.css` + `style-shell.css` + `style-panels.css` + `style-touch.css` (one cascade, linked in that order), `app.js` plus `app-02-map.js` .. `app-16-facts.js` (one program in 16 classic scripts, loaded in that order; guards read them through `scripts/app_source.py`), `sw.js`
+- `index.html`, `style-fonts.css` (self-hosted `@font-face`, files in `assets/fonts/`, pinned by `test_font_pins.py`) + `style.css` + `style-shell.css` + `style-panels.css` + `style-touch.css` (one cascade, linked in that order), `app.js` plus `app-02-map.js` .. `app-16-facts.js` (one program in 16 classic scripts, loaded in that order; guards read them through `scripts/app_source.py`), `sw.js`
 - `data.js`, `data-detail.js`, `data-cities.js`, `data-admin2.js`: eager or post-boot tables
 - `na-boot.js`, `na-update.js`, `na-viewport.js`: boot, update check on return, iOS viewport
 - `data/*.json`: countries, admin1, admin2, `visitors.json` (generated, never edit by hand)
