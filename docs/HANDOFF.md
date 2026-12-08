@@ -1,7 +1,7 @@
 # Handoff: 2026-12-08 (NA-P9, self-hosted fonts)
 
 ## Shipped
-- Release 97: the interface fonts are files on this site. `style-fonts.css` (8 `@font-face` rules, latin subset) and `assets/fonts/` (8 woff2 files and 5 OFL licence files). The two Google font hosts are gone from the CSP line (`style-src 'self'`, `font-src 'self'`), `docs/csp.md`, the preconnect hints and `na-boot.js`. Service worker precaches the files. Guard `scripts/test_font_pins.py` pins every file by SHA-256 (style of `test_lib_pins.py`); `test_csp_policy.py` now fails if a font host returns. PR number and merge commit: see the last lines of this file.
+- Release 97: the interface fonts are files on this site. `style-fonts.css` (8 `@font-face` rules, latin subset) and `assets/fonts/` (8 woff2 files and 5 OFL licence files). The two Google font hosts are gone from the CSP line (`style-src 'self'`, `font-src 'self'`), `docs/csp.md`, the preconnect hints and `na-boot.js`. Service worker precaches the files. Guard `scripts/test_font_pins.py` pins every file by SHA-256 (style of `test_lib_pins.py`); `test_csp_policy.py` now fails if a font host returns. [PR 143](https://github.com/SamuelLClemens/Nomadic-Almanac/pull/143).
 - Source of the files: the Google Fonts release of IBM Plex Mono, Cinzel, Cinzel Decorative, IM Fell English and EB Garamond (latin woff2 as served by fonts.googleapis.com/css2), licence text from https://github.com/google/fonts (ofl/<family>/OFL.txt), all SIL OFL 1.1. Cormorant Garamond was loaded by the old link but used nowhere, so it is not hosted. IBM Plex Mono 500 dropped (never requested).
 - The handoff of NA-P8 said 28 test files; the real count was 23 at release 96 and is 24 now (`ls scripts/test_*.py | wc -l`).
 
