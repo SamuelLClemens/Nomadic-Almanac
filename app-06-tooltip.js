@@ -47,7 +47,7 @@ function buildCountryFactsSection(iso2) {
   if (typeof naFactsRows === 'function') grid += naFactsRows(iso2);
   if (!grid) return '';
   return '<div class="na-facts"><div class="na-facts-grid">' + grid + '</div>' +
-    (typeof naFactsRows === 'function' ? '<div class="na-fact-sub" style="margin-top:4px;font-size:7.5px;color:var(--dim)">Area, government and domain: Wikidata (CC0), ESTIMATED.</div>' : '') + '</div>';
+    (typeof naFactsRows === 'function' ? '<div class="na-fact-sub" data-nas="margin-top:4px;font-size:7.5px;color:var(--dim)">Area, government and domain: Wikidata (CC0), ESTIMATED.</div>' : '') + '</div>';
 }
 
 // Prominent emergency-numbers band (safety-critical, visually distinct).
@@ -65,7 +65,7 @@ function buildEmergencySection(iso2) {
   }).join('');
   return '<div class="na-emergency"><span class="na-emg-ico">🆘</span><div class="na-emg-body">' +
     '<div class="na-emg-chips">' + chips + '</div>' +
-    '<div class="na-emg-note" style="font-size:7px;color:rgba(201,168,76,0.55);margin-top:4px;letter-spacing:0.3px">Confirm locally: emergency numbers can change.</div>' +
+    '<div class="na-emg-note" data-nas="font-size:7px;color:rgba(201,168,76,0.55);margin-top:4px;letter-spacing:0.3px">Confirm locally: emergency numbers can change.</div>' +
     '</div></div>';
 }
 
@@ -171,11 +171,11 @@ function buildCountryTooltip(iso2) {
   // COUNTRY_NAMES so the title and Plan/Book links read the real country name.
   const name = countryNames[iso2] || (typeof COUNTRY_NAMES !== 'undefined' && COUNTRY_NAMES[iso2]) || iso2;
   const _cc = (typeof COUNTRY_CENTERS !== 'undefined' && COUNTRY_CENTERS[iso2]) || null;
-  const curr = (typeof CURRENCY !== 'undefined' && CURRENCY[iso2]) ? ` <span style="font-size:9px;color:var(--gold);font-weight:400;letter-spacing:1px">${CURRENCY[iso2]}</span>` : '';
+  const curr = (typeof CURRENCY !== 'undefined' && CURRENCY[iso2]) ? ` <span data-nas="font-size:9px;color:var(--gold);font-weight:400;letter-spacing:1px">${CURRENCY[iso2]}</span>` : '';
   // Per-layer rows only when a layer is active; the enriched facts/history/
   // phrasebook below carry the dossier in clean-open (no-layer) mode.
   const rows = (activeLayers.size > 0)
-    ? (CD[iso2] ? buildLayerRows(CD[iso2], {iso2}) : '<div style="color:#5a4a20;font-size:8px;padding:4px 0">No data available for this territory.</div>')
+    ? (CD[iso2] ? buildLayerRows(CD[iso2], {iso2}) : '<div data-nas="color:#5a4a20;font-size:8px;padding:4px 0">No data available for this territory.</div>')
     : '';
   const costSection    = buildCostDetailsSection(iso2);
   const healthSection  = buildHealthSection(iso2);
@@ -203,7 +203,7 @@ function buildCountryTooltip(iso2) {
   </div>`;
   const pinSection = '';
   const bestTimeLine = (typeof BEST_TRAVEL_RANGE !== 'undefined' && BEST_TRAVEL_RANGE[iso2])
-    ? `<div class="tm" style="color:#43A047;margin-top:2px">&#x2708; Best time: ${BEST_TRAVEL_RANGE[iso2]}</div>`
+    ? `<div class="tm" data-nas="color:#43A047;margin-top:2px">&#x2708; Best time: ${BEST_TRAVEL_RANGE[iso2]}</div>`
     : '';
   const ctx = getActiveContext();
   const ctxLabels = {
@@ -224,12 +224,12 @@ function buildCountryTooltip(iso2) {
     malaria:     '🦟 Disease risk data below',
   };
   const ctxBand = ctxLabels[ctx]
-    ? `<div style="background:rgba(201,168,76,0.08);border-bottom:1px solid rgba(201,168,76,0.12);padding:4px 14px;font-size:7.5px;color:rgba(201,168,76,0.7);letter-spacing:1px">${ctxLabels[ctx]}</div>`
+    ? `<div data-nas="background:rgba(201,168,76,0.08);border-bottom:1px solid rgba(201,168,76,0.12);padding:4px 14px;font-size:7.5px;color:rgba(201,168,76,0.7);letter-spacing:1px">${ctxLabels[ctx]}</div>`
     : '';
   // Reversible visited toggle: tapping marks the country visited; tapping again
   // unmarks it. State and styling are rendered by _renderVisitedControl.
   const _vOn = isVisited(iso2);
-  const visitedBtn = `<button data-na-act="toggleVisited" data-na-arg="${_esc(iso2)}" aria-pressed="${_vOn ? 'true' : 'false'}" style="width:100%;margin-top:8px;padding:5px;background:rgba(34,197,94,${_vOn ? '0.16' : '0.08'});border:1px solid rgba(34,197,94,${_vOn ? '0.45' : '0.25'});border-radius:5px;color:#4ade80;font-size:8px;cursor:pointer;font-family:var(--fm);letter-spacing:1px">${_vOn ? '&#x2713; VISITED: TAP TO UNMARK' : '+ MARK AS VISITED'}</button>`;
+  const visitedBtn = `<button data-na-act="toggleVisited" data-na-arg="${_esc(iso2)}" aria-pressed="${_vOn ? 'true' : 'false'}" data-nas="width:100%;margin-top:8px;padding:5px;background:rgba(34,197,94,${_vOn ? '0.16' : '0.08'});border:1px solid rgba(34,197,94,${_vOn ? '0.45' : '0.25'});border-radius:5px;color:#4ade80;font-size:8px;cursor:pointer;font-family:var(--fm);letter-spacing:1px">${_vOn ? '&#x2713; VISITED: TAP TO UNMARK' : '+ MARK AS VISITED'}</button>`;
   const flag = getFlag(iso2);
   const scoreChip = buildCompositeScore(CD[iso2] || {}, iso2);
   // Similar countries row
@@ -240,9 +240,9 @@ function buildCountryTooltip(iso2) {
       var simItems = simResults.map(function(s) {
         var sf = typeof _countryFlag === 'function' ? _countryFlag(s.iso2) : '';
         var sn = (typeof countryNames !== 'undefined' && countryNames[s.iso2]) || s.iso2;
-        return '<span data-na-act="flyToCountry" data-na-arg="' + _esc(s.iso2) + '" title="' + _esc(sn) + '" style="cursor:pointer;margin-right:6px;white-space:nowrap">' + sf + ' ' + _esc(s.iso2) + '</span>';
+        return '<span data-na-act="flyToCountry" data-na-arg="' + _esc(s.iso2) + '" title="' + _esc(sn) + '" data-nas="cursor:pointer;margin-right:6px;white-space:nowrap">' + sf + ' ' + _esc(s.iso2) + '</span>';
       }).join('');
-      similarSection = '<div style="padding:4px 14px 8px;font-size:8.5px;color:rgba(232,213,163,0.65);border-top:1px solid rgba(201,168,76,0.1);margin-top:4px"><span style="color:rgba(201,168,76,0.5);letter-spacing:1px;font-size:7.5px;display:block;margin-bottom:3px">SIMILAR</span>' + simItems + '</div>';
+      similarSection = '<div data-nas="padding:4px 14px 8px;font-size:8.5px;color:rgba(232,213,163,0.65);border-top:1px solid rgba(201,168,76,0.1);margin-top:4px"><span data-nas="color:rgba(201,168,76,0.5);letter-spacing:1px;font-size:7.5px;display:block;margin-bottom:3px">SIMILAR</span>' + simItems + '</div>';
     }
   } catch(_e) {}
   return `<div class="tth">
@@ -275,8 +275,8 @@ function buildBorderTooltip(bc) {
   const fromName = countryNames[bc.from] || bc.from;
   const toName   = countryNames[bc.to]   || bc.to;
   const scls = `tt-status-${bc.status}`;
-  const hrs = bc.hours ? `<div class="ttdesc" style="margin-top:4px">Hours: ${_esc(bc.hours)}</div>` : '';
-  const note = bc.note ? `<div class="ttdesc" style="margin-top:4px">${_esc(bc.note)}</div>` : '';
+  const hrs = bc.hours ? `<div class="ttdesc" data-nas="margin-top:4px">Hours: ${_esc(bc.hours)}</div>` : '';
+  const note = bc.note ? `<div class="ttdesc" data-nas="margin-top:4px">${_esc(bc.note)}</div>` : '';
   return `<div class="tth">
     <h3 id="tt-name">${_esc(bc.name)}</h3>
     <div class="ts" id="tt-sub">${_esc(fromName)} / ${_esc(toName)}</div>
@@ -284,7 +284,7 @@ function buildBorderTooltip(bc) {
   </div>
   <div class="ttb" id="tt-body">
     <div class="ttr">
-      <div class="ttstrip" style="background:${{open:'#22d3ee',restricted:'#f59e0b',closed:'#ef4444'}[bc.status]}"></div>
+      <div class="ttstrip" data-nas="background:${{open:'#22d3ee',restricted:'#f59e0b',closed:'#ef4444'}[bc.status]}"></div>
       <div class="tti">
         <div class="ttln">Status</div>
         <div class="ttrat ${scls}">${bc.status.toUpperCase()}</div>
@@ -311,7 +311,7 @@ function buildAdmin1Tooltip(iso2, subCode, stateName, countryName) {
   const merged = d1 ? Object.assign({}, d2, d1) : d2;
   const rows = merged
     ? buildLayerRows(merged, {iso2})
-    : '<div style="color:#5a4a20;font-size:8px;padding:4px 0">No travel data available for this region.</div>';
+    : '<div data-nas="color:#5a4a20;font-size:8px;padding:4px 0">No travel data available for this region.</div>';
   const _a1Flag = getFlag(iso2);
   return `<div class="tth">
     <h3 id="tt-name">${_a1Flag ? _a1Flag + ' ' : ''}${stateName || countryName}</h3>
@@ -331,7 +331,7 @@ function buildAdmin2Tooltip(shapeID, parentAdmin1Code, iso2, districtName, state
   const merged = Object.assign({}, d0 || {}, d1 || {}, d2 || {});
   const rows = Object.keys(merged).some(k => Array.isArray(merged[k]))
     ? buildLayerRows(merged, { iso2 })
-    : '<div style="color:#5a4a20;font-size:8px;padding:4px 0">No travel data available for this district.</div>';
+    : '<div data-nas="color:#5a4a20;font-size:8px;padding:4px 0">No travel data available for this district.</div>';
   const sub = [districtName ? (stateName || null) : null, countryName].filter(Boolean).join(' · ');
   const _a2Flag = getFlag(iso2);
   return `<div class="tth">
@@ -382,12 +382,12 @@ function updateLegend() {
   // discoverable, then a decode key mapping each chip's emoji to its layer.
   if (geoLayers.length > 1) {
     const cvdOn = (typeof window !== 'undefined' && window._naPalette === 'cvd');
-    html += `<div class="legend-glyph-hint" style="font-size:8.5px;line-height:1.35;color:var(--na-text-secondary,#a89060);padding:2px 0 6px;letter-spacing:.2px">Each country shows one chip per layer: the chip colour is that layer's score (green → red)${cvdOn ? `, and the corner number is the tier (1 best → 4 worst)` : ``}. Zoom in to reveal them.</div>`;
-    html += `<div class="legend-decode-key" style="display:flex;flex-wrap:wrap;gap:4px 8px;padding:0 0 8px;margin-bottom:6px;border-bottom:1px solid rgba(201,168,76,0.10)">`;
+    html += `<div class="legend-glyph-hint" data-nas="font-size:8.5px;line-height:1.35;color:var(--na-text-secondary,#a89060);padding:2px 0 6px;letter-spacing:.2px">Each country shows one chip per layer: the chip colour is that layer's score (green → red)${cvdOn ? `, and the corner number is the tier (1 best → 4 worst)` : ``}. Zoom in to reveal them.</div>`;
+    html += `<div class="legend-decode-key" data-nas="display:flex;flex-wrap:wrap;gap:4px 8px;padding:0 0 8px;margin-bottom:6px;border-bottom:1px solid rgba(201,168,76,0.10)">`;
     geoLayers.forEach(k => {
       const lyr = LAYERS[k] || {};
       const sym = lyr.emoji || lyr.icon || '•';
-      html += `<span style="display:inline-flex;align-items:center;gap:3px;font-size:8.5px;color:var(--na-text-secondary,#a89060)"><span style="font-size:11px">${sym}</span><span>${_layerName(k)}</span></span>`;
+      html += `<span data-nas="display:inline-flex;align-items:center;gap:3px;font-size:8.5px;color:var(--na-text-secondary,#a89060)"><span data-nas="font-size:11px">${sym}</span><span>${_layerName(k)}</span></span>`;
     });
     html += `</div>`;
   }
@@ -398,11 +398,11 @@ function updateLegend() {
     if (key === 'visa' && geoLayers.length === 1 && selectedNationality) {
       html += `<div class="ll">`;
       VISA_LEGEND_ROWS.forEach(row => {
-        html += `<div class="lr"><div class="lsw" style="background:${VISA_TYPE_COLORS[row.t]}"></div><span class="llabel">${row.label}</span></div>`;
+        html += `<div class="lr"><div class="lsw" data-nas="background:${VISA_TYPE_COLORS[row.t]}"></div><span class="llabel">${row.label}</span></div>`;
       });
-      html += `<div class="lr"><div class="lsw na-hatch" style="background:repeating-linear-gradient(45deg,#B0BEC5 0 2px,transparent 2px 5px);opacity:.75"></div><span class="llabel" style="color:#8a8a8a">No data</span></div>`;
+      html += `<div class="lr"><div class="lsw na-hatch" data-nas="background:repeating-linear-gradient(45deg,#B0BEC5 0 2px,transparent 2px 5px);opacity:.75"></div><span class="llabel" data-nas="color:#8a8a8a">No data</span></div>`;
       const fr = naVisaFreshness(VISA_VERIFIED, Date.now());
-      html += `<div class="lr na-visa-global" data-state="${fr.state}"><span class="llabel" style="color:#c9a84c">Visa data: ${fr.label}${fr.state === 'estimated' ? ' (no source date)' : ''}</span></div>`;
+      html += `<div class="lr na-visa-global" data-state="${fr.state}"><span class="llabel" data-nas="color:#c9a84c">Visa data: ${fr.label}${fr.state === 'estimated' ? ' (no source date)' : ''}</span></div>`;
       html += `</div>`;
       return;
     }
@@ -420,13 +420,13 @@ function updateLegend() {
     html += `<div class="ll">`;
     lyrLabels.forEach((lbl, i) => {
       html += `<div class="lr">
-        <div class="lsw" style="background:${(key === 'safety' && activeLayers.size === 1) ? NA_SAF_RAMP[i] : RC2[i]}"></div>
+        <div class="lsw" data-nas="background:${(key === 'safety' && activeLayers.size === 1) ? NA_SAF_RAMP[i] : RC2[i]}"></div>
         <span class="llabel">${lbl}</span>
       </div>`;
     });
     html += `<div class="lr">
-        <div class="lsw na-hatch" style="background:repeating-linear-gradient(45deg,#B0BEC5 0 2px,transparent 2px 5px);opacity:.75"></div>
-        <span class="llabel" style="color:#8a8a8a">No data</span>
+        <div class="lsw na-hatch" data-nas="background:repeating-linear-gradient(45deg,#B0BEC5 0 2px,transparent 2px 5px);opacity:.75"></div>
+        <span class="llabel" data-nas="color:#8a8a8a">No data</span>
       </div>`;
     html += `</div>`;
   });
@@ -440,7 +440,7 @@ function updateLegend() {
       : '';
     html += '<div class="ll" id="legend-nat-wrap">'
       + '<div class="ll-name">YOUR PASSPORT</div>'
-      + '<select id="legend-passport-sel" style="width:100%;margin-top:4px;background:rgba(201,168,76,0.06);border:1px solid rgba(201,168,76,0.22);border-radius:5px;color:var(--gold);font-family:var(--fm);font-size:9px;padding:4px 6px;cursor:pointer;outline:none">'
+      + '<select id="legend-passport-sel" data-nas="width:100%;margin-top:4px;background:rgba(201,168,76,0.06);border:1px solid rgba(201,168,76,0.22);border-radius:5px;color:var(--gold);font-family:var(--fm);font-size:9px;padding:4px 6px;cursor:pointer;outline:none">'
       + '<option value="">Select nationality…</option>'
       + opts
       + '</select>'
@@ -449,9 +449,9 @@ function updateLegend() {
     const hasBanned = selectedNationality && typeof VISA_DATA !== 'undefined' &&
       Object.values(VISA_DATA).some(d => d[selectedNationality] && d[selectedNationality].t === 'banned');
     if (hasBanned) {
-      html += `<div class="lr" style="margin-top:6px;padding-top:5px;border-top:1px solid rgba(201,168,76,0.08)">
-        <div class="lsw" style="background:${NA_BANNED_FILL};border:1.5px dashed #cc2222;border-radius:2px"></div>
-        <span class="llabel" style="color:#e57373">Entry Denied: passport not accepted</span>
+      html += `<div class="lr" data-nas="margin-top:6px;padding-top:5px;border-top:1px solid rgba(201,168,76,0.08)">
+        <div class="lsw" data-nas="background:${NA_BANNED_FILL};border:1.5px dashed #cc2222;border-radius:2px"></div>
+        <span class="llabel" data-nas="color:#e57373">Entry Denied: passport not accepted</span>
       </div>`;
     }
     html += '</div>';
@@ -463,20 +463,20 @@ function updateLegend() {
       // Live Overpass beach markers: colored by sand/pebble/rock surface
       html += `<div class="ll">
         <div class="ll-name">Beach Locations (Live OSM)</div>
-        <div class="lr"><div class="lsw" style="background:#F4D03F;border-radius:50%"></div><span class="llabel">Sandy beach</span></div>
-        <div class="lr"><div class="lsw" style="background:#A9A9A9;border-radius:50%"></div><span class="llabel">Pebble / Gravel / Shingle</span></div>
-        <div class="lr"><div class="lsw" style="background:#808080;border-radius:50%"></div><span class="llabel">Rock</span></div>
-        <div class="lr"><div class="lsw" style="background:#2EC4B6;border-radius:50%"></div><span class="llabel">Other / Unknown surface</span></div>
+        <div class="lr"><div class="lsw" data-nas="background:#F4D03F;border-radius:50%"></div><span class="llabel">Sandy beach</span></div>
+        <div class="lr"><div class="lsw" data-nas="background:#A9A9A9;border-radius:50%"></div><span class="llabel">Pebble / Gravel / Shingle</span></div>
+        <div class="lr"><div class="lsw" data-nas="background:#808080;border-radius:50%"></div><span class="llabel">Rock</span></div>
+        <div class="lr"><div class="lsw" data-nas="background:#2EC4B6;border-radius:50%"></div><span class="llabel">Other / Unknown surface</span></div>
       </div>`;
     } else if (typeof BEACHES !== 'undefined' && BEACHES.length) {
       // Static curated beach icons for world-zoom overview
       html += `<div class="ll">
         <div class="ll-name">Beach Markers</div>
-        <div class="lr"><div class="lsw" style="background:#06b6d4;border-radius:50%"></div><span class="llabel">Open / Year-round</span></div>
-        <div class="lr"><div class="lsw" style="background:#f59e0b;border-radius:50%"></div><span class="llabel">Seasonal</span></div>
-        <div class="lr"><div class="lsw" style="background:#8b5cf6;border-radius:50%"></div><span class="llabel">Restricted</span></div>
-        <div class="lr"><div class="lsw" style="background:#ef4444;border-radius:50%"></div><span class="llabel">Closed</span></div>
-        <div style="font-size:7px;color:var(--dim);margin-top:4px">Zoom in for live worldwide beach data</div>
+        <div class="lr"><div class="lsw" data-nas="background:#06b6d4;border-radius:50%"></div><span class="llabel">Open / Year-round</span></div>
+        <div class="lr"><div class="lsw" data-nas="background:#f59e0b;border-radius:50%"></div><span class="llabel">Seasonal</span></div>
+        <div class="lr"><div class="lsw" data-nas="background:#8b5cf6;border-radius:50%"></div><span class="llabel">Restricted</span></div>
+        <div class="lr"><div class="lsw" data-nas="background:#ef4444;border-radius:50%"></div><span class="llabel">Closed</span></div>
+        <div data-nas="font-size:7px;color:var(--dim);margin-top:4px">Zoom in for live worldwide beach data</div>
       </div>`;
     }
   }
@@ -484,9 +484,9 @@ function updateLegend() {
   if (showBorders) {
     html += `<div class="ll">
       <div class="ll-name">Border Crossings</div>
-      <div class="lr"><div class="lsw-diamond" style="background:#22d3ee"></div><span class="llabel">Open</span></div>
-      <div class="lr"><div class="lsw-diamond" style="background:#f59e0b"></div><span class="llabel">Restricted</span></div>
-      <div class="lr"><div class="lsw-diamond" style="background:#ef4444"></div><span class="llabel">Closed</span></div>
+      <div class="lr"><div class="lsw-diamond" data-nas="background:#22d3ee"></div><span class="llabel">Open</span></div>
+      <div class="lr"><div class="lsw-diamond" data-nas="background:#f59e0b"></div><span class="llabel">Restricted</span></div>
+      <div class="lr"><div class="lsw-diamond" data-nas="background:#ef4444"></div><span class="llabel">Closed</span></div>
     </div>`;
   }
 
@@ -507,19 +507,19 @@ function updateLegend() {
       if (def.vector) {
         // natparks: show a line swatch (polygon border)
         html += `<div class="lr">
-          <div class="lsw-line" style="background:${s.color}"></div>
+          <div class="lsw-line" data-nas="background:${s.color}"></div>
           <div><span class="llabel">${s.label}</span><span class="llabel-note">${s.note}</span></div>
         </div>`;
       } else {
         html += `<div class="lr">
-          <div class="lsw-line" style="background:${s.color}"></div>
+          <div class="lsw-line" data-nas="background:${s.color}"></div>
           <div><span class="llabel">${s.label}</span><span class="llabel-note">${s.note}</span></div>
         </div>`;
       }
       // Rail: show stop dot legend entry when zoom ≥ 7
       if (key === 'rail' && map && map.getZoom() >= 7) {
         html += `<div class="lr">
-          <div class="lsw" style="background:#3b82f6;border-radius:50%"></div>
+          <div class="lsw" data-nas="background:#3b82f6;border-radius:50%"></div>
           <span class="llabel">Station / stop dots</span>
         </div>`;
       }
@@ -543,14 +543,14 @@ function updateLegend() {
       { color: TZ_PALETTE[8], offsets:  '−4 · +5 · +14' },
     ];
     const swatchItems = TZ_GROUPS.map(g =>
-      `<div style="display:flex;align-items:center;gap:4px;min-width:0">
-        <div style="width:11px;height:11px;border-radius:2px;flex-shrink:0;background:${g.color};box-shadow:0 0 0 1px rgba(255,255,255,0.15)"></div>
-        <span style="font-size:6.5px;color:var(--dim);white-space:nowrap;letter-spacing:0.3px">UTC ${g.offsets}</span>
+      `<div data-nas="display:flex;align-items:center;gap:4px;min-width:0">
+        <div data-nas="width:11px;height:11px;border-radius:2px;flex-shrink:0;background:${g.color};box-shadow:0 0 0 1px rgba(255,255,255,0.15)"></div>
+        <span data-nas="font-size:6.5px;color:var(--dim);white-space:nowrap;letter-spacing:0.3px">UTC ${g.offsets}</span>
       </div>`
     ).join('');
     html += `<div class="ll">
-      <div class="ll-name">Timezones <span style="font-weight:400;opacity:0.55">(9-color cycle · UTC offset)</span></div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px 6px;margin-top:5px">
+      <div class="ll-name">Timezones <span data-nas="font-weight:400;opacity:0.55">(9-color cycle · UTC offset)</span></div>
+      <div data-nas="display:grid;grid-template-columns:repeat(3,1fr);gap:4px 6px;margin-top:5px">
         ${swatchItems}
       </div>
     </div>`;
@@ -575,7 +575,7 @@ function updateLegend() {
     html += `<div class="ll">
       <div class="ll-name">${m.label}</div>
       <div class="lr">
-        <div class="lsw" style="background:${m.color};border-radius:50%"></div>
+        <div class="lsw" data-nas="background:${m.color};border-radius:50%"></div>
         <div><span class="llabel">${m.label}</span><span class="llabel-note">${m.note}</span></div>
       </div>
     </div>`;
@@ -583,7 +583,7 @@ function updateLegend() {
   if (POI_LAYERS.holidays && POI_LAYERS.holidays.active) {
     html += `<div class="ll">
       <div class="ll-name">Holidays</div>
-      <div class="lr"><div class="lsw" style="background:#f59e0b;border-radius:50%"></div><span class="llabel">Holiday markers (active month)</span></div>
+      <div class="lr"><div class="lsw" data-nas="background:#f59e0b;border-radius:50%"></div><span class="llabel">Holiday markers (active month)</span></div>
     </div>`;
   }
 
@@ -591,8 +591,8 @@ function updateLegend() {
 
   if (_visitedSet.size > 0) {
     const vc = _visitedSet.size;
-    html += `<div class="ll" style="text-align:center;padding-top:4px;border-top:1px solid rgba(34,197,94,0.15)">
-      <span style="font-size:7px;color:#4ade80;letter-spacing:1px">&#x2713; ${vc} COUNTR${vc === 1 ? 'Y' : 'IES'} VISITED</span>
+    html += `<div class="ll" data-nas="text-align:center;padding-top:4px;border-top:1px solid rgba(34,197,94,0.15)">
+      <span data-nas="font-size:7px;color:#4ade80;letter-spacing:1px">&#x2713; ${vc} COUNTR${vc === 1 ? 'Y' : 'IES'} VISITED</span>
     </div>`;
   }
 
@@ -733,7 +733,7 @@ function buildTransportWaitTooltip(name, emoji) {
     <h3>${emoji} ${name}</h3>
     <div class="ts">QUERYING NEARBY FEATURES</div>
     <div class="tm">Fetching OpenStreetMap data…</div>
-  </div><div class="ttb"><div style="color:var(--dim);font-size:8px;padding:4px 0">Please wait: this may take a few seconds.</div></div>`;
+  </div><div class="ttb"><div data-nas="color:var(--dim);font-size:8px;padding:4px 0">Please wait: this may take a few seconds.</div></div>`;
 }
 
 async function fetchTrailInfo(lat, lng) {
@@ -750,7 +750,7 @@ async function fetchTrailInfo(lat, lng) {
     if (routes.length === 0 && paths.length === 0) {
       return `<div class="tth"><h3>🥾 No Named Trails Found</h3><div class="ts">HIKING</div>
         <div class="tm">Try clicking directly on a highlighted trail</div></div>
-        <div class="ttb"><div style="color:var(--dim);font-size:8px">No named hiking routes within 5 km. The tile overlay shows all mapped paths; only named OSM routes return data here.</div></div>`;
+        <div class="ttb"><div data-nas="color:var(--dim);font-size:8px">No named hiking routes within 5 km. The tile overlay shows all mapped paths; only named OSM routes return data here.</div></div>`;
     }
 
     const routeRows = routes.slice(0, 4).map(r => {
@@ -769,10 +769,10 @@ async function fetchTrailInfo(lat, lng) {
       const grade = t['trail_visibility'] ? _esc(t['trail_visibility'].replace(/_/g, ' ')) : '';
       const parts = [distStr, diff, grade, elev, net].filter(Boolean).join(' · ');
       return `<div class="ttr">
-        <div class="ttstrip" style="background:#44aa66"></div>
+        <div class="ttstrip" data-nas="background:#44aa66"></div>
         <div class="tti">
           <div class="ttln">HIKING ROUTE</div>
-          <div class="ttrat" style="color:#4ade80">${name}</div>
+          <div class="ttrat" data-nas="color:#4ade80">${name}</div>
           <div class="ttdesc">${parts || 'Named OSM route: zoom in and click directly on the trail for full details.'}</div>
         </div></div>`;
     }).join('');
@@ -784,10 +784,10 @@ async function fetchTrailInfo(lat, lng) {
       const hw   = _esc((t.highway || '').replace(/_/g, ' '));
       const surf = t.surface ? ` · ${_esc(t.surface)}` : '';
       return `<div class="ttr">
-        <div class="ttstrip" style="background:#2d7a4f"></div>
+        <div class="ttstrip" data-nas="background:#2d7a4f"></div>
         <div class="tti">
           <div class="ttln">PATH / TRACK</div>
-          <div class="ttrat" style="color:#4ade80">${name}</div>
+          <div class="ttrat" data-nas="color:#4ade80">${name}</div>
           <div class="ttdesc">${hw}${surf}</div>
         </div></div>`;
     }).filter(Boolean).join('');
@@ -800,7 +800,7 @@ async function fetchTrailInfo(lat, lng) {
 
   } catch (e) {
     return `<div class="tth"><h3>🥾 Hiking Trails</h3><div class="ts">CONNECTION ERROR</div></div>
-      <div class="ttb"><div style="color:var(--dim);font-size:8px">Could not load trail data. Check your connection.</div></div>`;
+      <div class="ttb"><div data-nas="color:var(--dim);font-size:8px">Could not load trail data. Check your connection.</div></div>`;
   }
 }
 
@@ -816,7 +816,7 @@ async function fetchRailInfo(lat, lng) {
     if (stations.length === 0 && lines.length === 0) {
       return `<div class="tth"><h3>🚆 No Rail Features Found</h3><div class="ts">RAIL & TRANSIT</div>
         <div class="tm">Try clicking near a station marker or line</div></div>
-        <div class="ttb"><div style="color:var(--dim);font-size:8px">No rail stations or named lines within 2.5 km.</div></div>`;
+        <div class="ttb"><div data-nas="color:var(--dim);font-size:8px">No rail stations or named lines within 2.5 km.</div></div>`;
     }
 
     const stationRows = stations.slice(0, 3).map(s => {
@@ -825,7 +825,7 @@ async function fetchRailInfo(lat, lng) {
       const rw   = _esc((t.railway || 'station').replace(/_/g, ' '));
       const op   = t.operator ? ` · ${_esc(t.operator)}` : '';
       return `<div class="ttr">
-        <div class="ttstrip" style="background:#3b82f6"></div>
+        <div class="ttstrip" data-nas="background:#3b82f6"></div>
         <div class="tti">
           <div class="ttln">${rw.toUpperCase()}</div>
           <div class="ttrat">${name}</div>
@@ -842,7 +842,7 @@ async function fetchRailInfo(lat, lng) {
       const via   = (from && to) ? `${_esc(from)} → ${_esc(to)}` : '';
       const op    = t.operator ? ` · ${_esc(t.operator)}` : '';
       return `<div class="ttr">
-        <div class="ttstrip" style="background:#2563eb"></div>
+        <div class="ttstrip" data-nas="background:#2563eb"></div>
         <div class="tti">
           <div class="ttln">${route} ROUTE</div>
           <div class="ttrat">${name}</div>
@@ -858,7 +858,7 @@ async function fetchRailInfo(lat, lng) {
 
   } catch (e) {
     return `<div class="tth"><h3>🚆 Rail & Transit</h3><div class="ts">CONNECTION ERROR</div></div>
-      <div class="ttb"><div style="color:var(--dim);font-size:8px">Could not load rail data.</div></div>`;
+      <div class="ttb"><div data-nas="color:var(--dim);font-size:8px">Could not load rail data.</div></div>`;
   }
 }
 
@@ -874,7 +874,7 @@ async function fetchMaritimeInfo(lat, lng) {
     if (ports.length === 0 && ferries.length === 0) {
       return `<div class="tth"><h3>⚓ No Maritime Features Found</h3><div class="ts">MARITIME</div>
         <div class="tm">Try clicking near a port or ferry route</div></div>
-        <div class="ttb"><div style="color:var(--dim);font-size:8px">No ports or ferry routes within 6 km.</div></div>`;
+        <div class="ttb"><div data-nas="color:var(--dim);font-size:8px">No ports or ferry routes within 6 km.</div></div>`;
     }
 
     const portRows = ports.slice(0, 3).map(p => {
@@ -883,7 +883,7 @@ async function fetchMaritimeInfo(lat, lng) {
       const type = (t['seamark:type'] || 'harbour').replace(/_/g, ' ');
       const cat  = _esc(t['seamark:harbour:category'] || t.description || '');
       return `<div class="ttr">
-        <div class="ttstrip" style="background:#0e7490"></div>
+        <div class="ttstrip" data-nas="background:#0e7490"></div>
         <div class="tti">
           <div class="ttln">${_esc(type.toUpperCase())}</div>
           <div class="ttrat">${name}</div>
@@ -899,7 +899,7 @@ async function fetchMaritimeInfo(lat, lng) {
       const via  = (from && to) ? `${_esc(from)} → ${_esc(to)}` : '';
       const op   = t.operator ? ` · ${_esc(t.operator)}` : '';
       return `<div class="ttr">
-        <div class="ttstrip" style="background:#009ab0"></div>
+        <div class="ttstrip" data-nas="background:#009ab0"></div>
         <div class="tti">
           <div class="ttln">FERRY ROUTE</div>
           <div class="ttrat">${name}</div>
@@ -915,7 +915,7 @@ async function fetchMaritimeInfo(lat, lng) {
 
   } catch (e) {
     return `<div class="tth"><h3>⚓ Maritime</h3><div class="ts">CONNECTION ERROR</div></div>
-      <div class="ttb"><div style="color:var(--dim);font-size:8px">Could not load maritime data.</div></div>`;
+      <div class="ttb"><div data-nas="color:var(--dim);font-size:8px">Could not load maritime data.</div></div>`;
   }
 }
 
@@ -1169,7 +1169,7 @@ function naVisaFreshness(verified, now) {
 function _naVisaFreshnessHtml(entry) {
   const f = naVisaFreshness((entry && entry.v) || VISA_VERIFIED, Date.now());
   const col = f.state === 'verified' ? '#43A047' : (f.state === 'stale' ? '#EF6C00' : '#c9a84c');
-  return `<div class="ttdesc na-visa-fresh" data-state="${f.state}" style="margin-top:4px;color:${col}"><strong>${f.label}</strong>${f.note ? ' &middot; ' + f.note : ''}</div>`;
+  return `<div class="ttdesc na-visa-fresh" data-state="${f.state}" data-nas="margin-top:4px;color:${col}"><strong>${f.label}</strong>${f.note ? ' &middot; ' + f.note : ''}</div>`;
 }
 
 function buildVisaSection(iso2) {
@@ -1186,7 +1186,7 @@ function buildVisaSection(iso2) {
 
   if (!selectedNationality) {
     return needsPassport
-      ? `<div style="margin-top:6px;padding-top:7px;border-top:1px solid rgba(201,168,76,0.10);font-size:7.5px;color:rgba(201,168,76,0.6)">
+      ? `<div data-nas="margin-top:6px;padding-top:7px;border-top:1px solid rgba(201,168,76,0.10);font-size:7.5px;color:rgba(201,168,76,0.6)">
            ✈ Select your passport in the menu to see passport strength &amp; visa requirements.
          </div>`
       : '';
@@ -1211,38 +1211,38 @@ function buildVisaSection(iso2) {
   };
 
   if (isSelf) {
-    return `<div style="margin-top:6px;padding-top:7px;border-top:1px solid rgba(201,168,76,0.10)">
-      <div style="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:5px">VISA &middot; ${natName}</div>
-      <div style="font-size:9px;color:#90c070">🏠 You are a citizen or resident of this country.</div>
+    return `<div data-nas="margin-top:6px;padding-top:7px;border-top:1px solid rgba(201,168,76,0.10)">
+      <div data-nas="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:5px">VISA &middot; ${natName}</div>
+      <div data-nas="font-size:9px;color:#90c070">🏠 You are a citizen or resident of this country.</div>
     </div>`;
   }
 
   if (!entry) {
-    return `<div style="margin-top:6px;padding-top:7px;border-top:1px solid rgba(201,168,76,0.10)">
-      <div style="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:5px">VISA &middot; ${natName}</div>
-      <div style="font-size:9px;color:#c89060">📋 Visa likely required: check your country's embassy for current requirements.</div>
+    return `<div data-nas="margin-top:6px;padding-top:7px;border-top:1px solid rgba(201,168,76,0.10)">
+      <div data-nas="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:5px">VISA &middot; ${natName}</div>
+      <div data-nas="font-size:9px;color:#c89060">📋 Visa likely required: check your country's embassy for current requirements.</div>
     </div>`;
   }
 
   const m = TYPE_META[entry.t] || TYPE_META.req;
-  const cost = entry.c > 0 ? `&nbsp;&middot;&nbsp;<span style="color:#c9a84c">~$${entry.c} USD</span>` : `&nbsp;&middot;&nbsp;<span style="color:#43A047">Free</span>`;
+  const cost = entry.c > 0 ? `&nbsp;&middot;&nbsp;<span data-nas="color:#c9a84c">~$${entry.c} USD</span>` : `&nbsp;&middot;&nbsp;<span data-nas="color:#43A047">Free</span>`;
   const days = entry.t === 'banned' ? '' : (entry.d > 0
     ? `&nbsp;&middot;&nbsp;Up to <strong>${entry.d} days</strong>`
-    : `&nbsp;&middot;&nbsp;<span style="color:#c9a84c">stay length varies: verify</span>`);
+    : `&nbsp;&middot;&nbsp;<span data-nas="color:#c9a84c">stay length varies: verify</span>`);
 
   // Passport coverage bar
   const cov = visaCoverage(selectedNationality);
   const covPct = cov.total ? Math.round((cov.free / cov.total) * 100) : 0;
   const coverageHtml = cov.total ? `
-    <div style="margin-top:7px;padding-top:6px;border-top:1px solid rgba(201,168,76,0.10)">
-      <div style="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.6px;text-transform:uppercase;margin-bottom:4px">PASSPORT COVERAGE &middot; ${natName}</div>
-      <div style="display:flex;height:7px;border-radius:3px;overflow:hidden;border:1px solid rgba(201,168,76,0.18)">
-        <div style="flex:${cov.free};background:${VISA_TYPE_COLORS.free}"></div>
-        <div style="flex:${cov.easy};background:${VISA_TYPE_COLORS.voa}"></div>
-        <div style="flex:${cov.req};background:${VISA_TYPE_COLORS.req}"></div>
-        ${cov.banned ? `<div style="flex:${cov.banned};background:${NA_BANNED_FILL}"></div>` : ''}
+    <div data-nas="margin-top:7px;padding-top:6px;border-top:1px solid rgba(201,168,76,0.10)">
+      <div data-nas="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.6px;text-transform:uppercase;margin-bottom:4px">PASSPORT COVERAGE &middot; ${natName}</div>
+      <div data-nas="display:flex;height:7px;border-radius:3px;overflow:hidden;border:1px solid rgba(201,168,76,0.18)">
+        <div data-nas="flex:${cov.free};background:${VISA_TYPE_COLORS.free}"></div>
+        <div data-nas="flex:${cov.easy};background:${VISA_TYPE_COLORS.voa}"></div>
+        <div data-nas="flex:${cov.req};background:${VISA_TYPE_COLORS.req}"></div>
+        ${cov.banned ? `<div data-nas="flex:${cov.banned};background:${NA_BANNED_FILL}"></div>` : ''}
       </div>
-      <div style="font-size:8px;color:#7a8a5a;margin-top:4px">Visa-free to <strong style="color:#43A047">${cov.free}</strong> of ${cov.total} almanac destinations (${covPct}%).</div>
+      <div data-nas="font-size:8px;color:#7a8a5a;margin-top:4px">Visa-free to <strong data-nas="color:#43A047">${cov.free}</strong> of ${cov.total} almanac destinations (${covPct}%).</div>
     </div>` : '';
 
   // Passport Rank widget
@@ -1291,14 +1291,14 @@ function buildVisaSection(iso2) {
       const fillPct = M > 0 ? Math.round((selfCount / M) * 100) : 0;
 
       passportRankHtml = `
-        <div class="tt-passport-rank" style="margin-top:7px;padding:8px;border:1px solid rgba(201,168,76,0.2);border-radius:4px">
-          <div style="font-size:6.5px;color:#c9a84c;letter-spacing:1.6px;text-transform:small-caps;font-variant:small-caps;margin-bottom:5px">YOUR PASSPORT: GLOBAL REACH</div>
-          <div style="font-size:8px;color:#a0b080;margin-bottom:4px">Visa-free access to <strong style="color:#c9a84c">${selfCount}</strong> of <strong>${M}</strong> destinations tracked</div>
-          <div class="tt-passport-rank-bar" style="height:5px;border-radius:2px;background:rgba(255,255,255,0.08);overflow:hidden;margin-bottom:5px">
-            <div class="tt-passport-rank-fill" style="height:100%;width:${fillPct}%;background:#c9a84c;border-radius:2px"></div>
+        <div class="tt-passport-rank" data-nas="margin-top:7px;padding:8px;border:1px solid rgba(201,168,76,0.2);border-radius:4px">
+          <div data-nas="font-size:6.5px;color:#c9a84c;letter-spacing:1.6px;text-transform:small-caps;font-variant:small-caps;margin-bottom:5px">YOUR PASSPORT: GLOBAL REACH</div>
+          <div data-nas="font-size:8px;color:#a0b080;margin-bottom:4px">Visa-free access to <strong data-nas="color:#c9a84c">${selfCount}</strong> of <strong>${M}</strong> destinations tracked</div>
+          <div class="tt-passport-rank-bar" data-nas="height:5px;border-radius:2px;background:rgba(255,255,255,0.08);overflow:hidden;margin-bottom:5px">
+            <div class="tt-passport-rank-fill" data-nas="height:100%;width:${fillPct}%;background:#c9a84c;border-radius:2px"></div>
           </div>
-          <div style="font-size:8px;color:#a0b080;margin-bottom:2px">Rank <strong style="color:#c9a84c">${rankPos}</strong> of ${totalPassports} tracked passports</div>
-          <div style="font-size:7.5px;color:#6a7a5a">Better than <strong>${betterThan}</strong> passport${betterThan !== 1 ? 's' : ''} &nbsp;/&nbsp; Weaker than <strong>${weakerThan}</strong> passport${weakerThan !== 1 ? 's' : ''}</div>
+          <div data-nas="font-size:8px;color:#a0b080;margin-bottom:2px">Rank <strong data-nas="color:#c9a84c">${rankPos}</strong> of ${totalPassports} tracked passports</div>
+          <div data-nas="font-size:7.5px;color:#6a7a5a">Better than <strong>${betterThan}</strong> passport${betterThan !== 1 ? 's' : ''} &nbsp;/&nbsp; Weaker than <strong>${weakerThan}</strong> passport${weakerThan !== 1 ? 's' : ''}</div>
         </div>`;
     }
   }
@@ -1314,23 +1314,23 @@ function buildVisaSection(iso2) {
     VISA_DATA[iso2][ppDoss].t === 'banned'
   ) {
     entryDeniedHtml = `
-      <div class="tt-entry-denied" style="margin-top:7px;padding:8px;border-left:3px solid #C62828;background:rgba(198,40,40,0.08)">
-        <div class="tt-entry-denied-title" style="font-size:8px;color:#C62828;text-transform:uppercase;font-weight:700;letter-spacing:1.4px;margin-bottom:4px">ENTRY DENIED</div>
-        <div style="font-size:8px;color:#c08080;margin-bottom:3px">This destination does not permit entry to holders of this passport.</div>
-        <div style="font-size:7.5px;color:#a06060">Do not attempt travel. Detention risk is real.</div>
+      <div class="tt-entry-denied" data-nas="margin-top:7px;padding:8px;border-left:3px solid #C62828;background:rgba(198,40,40,0.08)">
+        <div class="tt-entry-denied-title" data-nas="font-size:8px;color:#C62828;text-transform:uppercase;font-weight:700;letter-spacing:1.4px;margin-bottom:4px">ENTRY DENIED</div>
+        <div data-nas="font-size:8px;color:#c08080;margin-bottom:3px">This destination does not permit entry to holders of this passport.</div>
+        <div data-nas="font-size:7.5px;color:#a06060">Do not attempt travel. Detention risk is real.</div>
       </div>`;
   }
 
-  return `<div style="margin-top:6px;padding-top:7px;border-top:1px solid rgba(201,168,76,0.10)">
-    <div style="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:6px">VISA &middot; ${natName}</div>
-    <div class="ttr" style="margin-bottom:0">
-      <div class="ttstrip" style="background:${m.col}"></div>
+  return `<div data-nas="margin-top:6px;padding-top:7px;border-top:1px solid rgba(201,168,76,0.10)">
+    <div data-nas="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:6px">VISA &middot; ${natName}</div>
+    <div class="ttr" data-nas="margin-bottom:0">
+      <div class="ttstrip" data-nas="background:${m.col}"></div>
       <div class="tti">
         <div class="ttln">ENTRY REQUIREMENT</div>
-        <div class="ttrat" style="color:${m.col}">${m.icon} ${m.label}</div>
+        <div class="ttrat" data-nas="color:${m.col}">${m.icon} ${m.label}</div>
         <div class="ttdesc">${m.desc}</div>
-        <div class="ttdesc" style="margin-top:3px;color:#7a8a5a">${days ? days.trim() : ''}${cost}</div>
-        <div class="ttdesc" style="margin-top:4px;color:#4a3a18">Always verify with your country's official government travel site before booking.</div>
+        <div class="ttdesc" data-nas="margin-top:3px;color:#7a8a5a">${days ? days.trim() : ''}${cost}</div>
+        <div class="ttdesc" data-nas="margin-top:4px;color:#4a3a18">Always verify with your country's official government travel site before booking.</div>
         ${_naVisaFreshnessHtml(entry)}
       </div>
     </div>${coverageHtml}${entryDeniedHtml}${passportRankHtml}${typeof naPassport2NoteHtml === 'function' ? naPassport2NoteHtml(iso2) : ''}

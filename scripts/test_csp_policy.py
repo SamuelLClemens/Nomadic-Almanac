@@ -219,11 +219,24 @@ class ScriptSrc(unittest.TestCase):
             for bad in ("'unsafe-inline'", "'unsafe-eval'", "'unsafe-hashes'", "'strict-dynamic'"):
                 self.assertNotIn(bad, tokens, "%s must not contain %s" % (name, bad))
 
-    def test_style_src_gap_is_still_documented(self):
-        # style-src keeps 'unsafe-inline' (generated HTML sets many inline styles). If that is ever
-        # removed, update docs/csp.md ("Remaining gap") and the comment in index.html with it.
-        self.assertIn("'unsafe-inline'", POLICY["style-src"])
-        self.assertIn("style-src", read(os.path.join(ROOT, "docs", "csp.md")))
+    def test_style_src_has_no_unsafe_inline(self):
+        # NA-CSP (release 94): inline styles moved to style sheets and CSSOM writes (data-nas bridge in
+        # na-boot.js). Neither the policy nor the docs may bring the loose rule back.
+        for bad in ("'unsafe-inline'", "'unsafe-hashes'"):
+            self.assertNotIn(bad, POLICY["style-src"])
+        doc = read(os.path.join(ROOT, "docs", "csp.md"))
+        self.assertIn("style-src", doc)
+        self.assertNotIn("`'unsafe-inline'`, `https://fonts", doc)
+
+    def test_markup_carries_no_style_attribute_or_style_element(self):
+        idx = read(os.path.join(ROOT, "index.html"))
+        self.assertIsNone(re.search(r"\sstyle=", idx), "index.html has a style attribute")
+        self.assertNotIn("<style", idx)
+        import glob
+        for f in sorted(glob.glob(os.path.join(ROOT, "app*.js"))):
+            src = read(f)
+            self.assertIsNone(re.search(r"[\s'\"`]style=", src), "%s writes style= in markup" % os.path.basename(f))
+            self.assertNotIn("setAttribute('style'", src, os.path.basename(f))
 
     def test_fixed_directives_are_kept(self):
         self.assertEqual(POLICY["default-src"], ["'self'"])

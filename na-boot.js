@@ -30,4 +30,48 @@
     };
     window.addEventListener('load', function () { setTimeout(window._naSwRegister, 20000); });
   }
+
+  // 3. Style bridge. The page policy (docs/csp.md) has no 'unsafe-inline' in style-src, so the browser
+  //    ignores a style="..." attribute that arrives in markup. Generated markup therefore writes
+  //    data-nas="..." instead, and this bridge copies the value into the element through the CSSOM
+  //    (el.style.cssText), which the policy allows. It wraps the HTML setters (innerHTML, outerHTML,
+  //    insertAdjacentHTML), so it runs in the same call, before any layout read and before paint.
+  //    Leaflet writes its popups, tooltips and marker icons through innerHTML, so they are covered too.
+  var NAS = 'data-nas', NAS_SEL = '[data-nas]';
+  function nasOne(el) {
+    var v = el.getAttribute(NAS);
+    if (v !== null && el._nasDone !== v) { el._nasDone = v; el.style.cssText = v; }
+  }
+  function nasApply(root) {
+    if (!root || !root.querySelectorAll) return;
+    if (root.nodeType === 1) nasOne(root);
+    var list = root.querySelectorAll(NAS_SEL);
+    for (var i = 0; i < list.length; i++) nasOne(list[i]);
+  }
+  window.naApplyStyles = nasApply;
+  (function () {
+    var d = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+    if (d && d.set) {
+      Object.defineProperty(Element.prototype, 'innerHTML', {
+        configurable: true, enumerable: d.enumerable, get: d.get,
+        set: function (v) { d.set.call(this, v); if (String(v).indexOf(NAS) > -1) nasApply(this); }
+      });
+    }
+    var o = Object.getOwnPropertyDescriptor(Element.prototype, 'outerHTML');
+    if (o && o.set) {
+      Object.defineProperty(Element.prototype, 'outerHTML', {
+        configurable: true, enumerable: o.enumerable, get: o.get,
+        set: function (v) {
+          var parent = this.parentNode;
+          o.set.call(this, v);
+          if (parent && String(v).indexOf(NAS) > -1) nasApply(parent);
+        }
+      });
+    }
+    var ins = Element.prototype.insertAdjacentHTML;
+    Element.prototype.insertAdjacentHTML = function (pos, html) {
+      ins.call(this, pos, html);
+      if (String(html).indexOf(NAS) > -1) nasApply(/^(beforebegin|afterend)$/i.test(pos) ? (this.parentNode || this) : this);
+    };
+  })();
 })();

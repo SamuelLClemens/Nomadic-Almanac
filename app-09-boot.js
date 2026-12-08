@@ -133,7 +133,7 @@ function _naUpdateThemeBtn() {
   btn.setAttribute('aria-label', label);
   // Emoji glyph reflects the current mode: ☀️ day, 🌙 night, 🌗 sun-aware auto.
   var emoji = _naThemeMode === 'light' ? '☀️' : _naThemeMode === 'dark' ? '🌙' : '🌗';
-  btn.innerHTML = '<span aria-hidden="true" style="font-size:18px;line-height:1">' + emoji + '</span>';
+  btn.innerHTML = '<span aria-hidden="true" data-nas="font-size:18px;line-height:1">' + emoji + '</span>';
 }
 
 // Apply only the effective theme to the document (shared by setMode + auto-tick).

@@ -13,7 +13,7 @@ async function fetchRoadInfo(lat, lng) {
 
     if (ways.length === 0) {
       return `<div class="tth"><h3>🛣 No Road Found</h3><div class="ts">ROADS: OSM</div><div class="tm">Try clicking on a highlighted road</div></div>
-        <div class="ttb"><div style="color:#888;font-size:9px">No named road within 250 m. The overlay shows all road classes: click directly on a coloured road line for data.</div></div>`;
+        <div class="ttb"><div data-nas="color:#888;font-size:9px">No named road within 250 m. The overlay shows all road classes: click directly on a coloured road line for data.</div></div>`;
     }
 
     const HW_COLOR = {
@@ -30,10 +30,10 @@ async function fetchRoadInfo(lat, lng) {
       const surf = t.surface ? ` · ${_esc(t.surface)}` : '';
       const col  = HW_COLOR[hw] || '#9ca3af';
       return `<div class="ttr">
-        <div class="ttstrip" style="background:${col}"></div>
+        <div class="ttstrip" data-nas="background:${col}"></div>
         <div class="tti">
           <div class="ttln">${_esc(hw.replace(/_/g, ' ').toUpperCase())}</div>
-          <div class="ttrat" style="color:#1a1a1a">${name}</div>
+          <div class="ttrat" data-nas="color:#1a1a1a">${name}</div>
           <div class="ttdesc">${ref}${spd}${surf}</div>
         </div></div>`;
     }).join('');
@@ -46,7 +46,7 @@ async function fetchRoadInfo(lat, lng) {
 
   } catch (e) {
     return `<div class="tth"><h3>🛣 Roads</h3><div class="ts">CONNECTION ERROR</div></div>
-      <div class="ttb"><div style="color:#888;font-size:9px">Could not load road data. Check your connection.</div></div>`;
+      <div class="ttb"><div data-nas="color:#888;font-size:9px">Could not load road data. Check your connection.</div></div>`;
   }
 }
 
@@ -106,7 +106,7 @@ function buildClimateZoneTooltip(props) {
       const filtered = {};
       politicalKeys.forEach(lk => { if (parentData[lk]) filtered[lk] = parentData[lk]; });
       if (Object.keys(filtered).length) {
-        politicalRows = `<div style="padding:4px 8px 2px;font-size:7.5px;color:#8a7a50;letter-spacing:0.06em;text-transform:uppercase;border-top:1px solid rgba(201,168,76,0.12);margin-top:4px">Political data: ${countryNames[props.parent] || props.parent}</div>` +
+        politicalRows = `<div data-nas="padding:4px 8px 2px;font-size:7.5px;color:#8a7a50;letter-spacing:0.06em;text-transform:uppercase;border-top:1px solid rgba(201,168,76,0.12);margin-top:4px">Political data: ${countryNames[props.parent] || props.parent}</div>` +
           buildLayerRows(filtered, { iso2: props.parent });
       }
     }
@@ -231,7 +231,7 @@ function _buildHolidayTooltip(iso2, month, holidays, events) {
   const mName = ['January','February','March','April','May','June','July','August','September','October','November','December'][month];
   const cName = (typeof countryNames !== 'undefined' && countryNames[iso2]) || iso2;
   const row = txt =>
-    `<div style="font-size:9px;color:#1a1a1a;padding:3px 0;border-bottom:1px solid rgba(0,0,0,0.06)">${txt}</div>`;
+    `<div data-nas="font-size:9px;color:#1a1a1a;padding:3px 0;border-bottom:1px solid rgba(0,0,0,0.06)">${txt}</div>`;
   let body = '';
   if (events && events.length)   body += `<div class="ttln">FESTIVALS &amp; EVENTS</div>${events.map(row).join('')}`;
   if (holidays && holidays.length) body += `<div class="ttln">PUBLIC HOLIDAYS</div>${holidays.map(row).join('')}`;
@@ -457,7 +457,7 @@ function _naVisitorsRender() {
   rows.forEach(function (r) {
     const d = Math.round(24 + 26 * Math.sqrt(r.count / max));   // 24 to 50 px, area follows the count
     const text = r.count >= 10000 ? Math.round(r.count / 1000) + 'k' : r.count >= 1000 ? (Math.round(r.count / 100) / 10) + 'k' : String(r.count);
-    const html = '<div class="na-visit-pin" style="width:' + d + 'px;height:' + d + 'px;font-size:' + (d >= 38 ? 12 : d >= 30 ? 10 : 9) + 'px">' + text + '</div>';
+    const html = '<div class="na-visit-pin" data-nas="width:' + d + 'px;height:' + d + 'px;font-size:' + (d >= 38 ? 12 : d >= 30 ? 10 : 9) + 'px">' + text + '</div>';
     const icon = L.divIcon({ className: 'na-visit-divicon', html: html, iconSize: [d, d], iconAnchor: [d / 2, d / 2] });
     const name = (typeof countryNames !== 'undefined' && countryNames[r.iso2]) || r.iso2;
     const marker = L.marker([r.lat, r.lng], {
@@ -544,7 +544,7 @@ function _naRegionsRender() {
     if (!c) return;                                // no polygon for this code: nothing is drawn
     const d = Math.round(22 + 24 * Math.sqrt(Math.min(1, r.count / max)));   // 22 to 46 px
     const text = r.count >= 10000 ? Math.round(r.count / 1000) + 'k' : r.count >= 1000 ? (Math.round(r.count / 100) / 10) + 'k' : String(r.count);
-    const html = '<div class="na-visit-pin na-visit-pin-region" style="width:' + d + 'px;height:' + d + 'px;font-size:' + (d >= 36 ? 11 : d >= 28 ? 10 : 9) + 'px">' + text + '</div>';
+    const html = '<div class="na-visit-pin na-visit-pin-region" data-nas="width:' + d + 'px;height:' + d + 'px;font-size:' + (d >= 36 ? 11 : d >= 28 ? 10 : 9) + 'px">' + text + '</div>';
     const icon = L.divIcon({ className: 'na-visit-divicon na-visit-divicon-region', html: html, iconSize: [d, d], iconAnchor: [d / 2, d / 2] });
     const regionName = _admin1NameCache[r.code] || r.code;
     const countryName = (typeof countryNames !== 'undefined' && countryNames[r.iso2]) || r.iso2;
@@ -574,7 +574,7 @@ function _naRegionTooltip(r, regionName, countryName) {
   return '<div class="tth"><h3 id="tt-name">' + _esc(regionName + ', ' + countryName) + '</h3>'
     + '<div class="ts" id="tt-sub">🌍 ' + _esc(_layerName('visitors').toUpperCase() + ' · ' + _t('visitors.region').toUpperCase()) + '</div>'
     + (_naVisitors.updated ? '<div class="tm" id="tt-period">' + _esc(_t('visitors.updated') + ' ' + _naVisitors.updated) + '</div>' : '')
-    + '</div><div class="ttb" id="tt-body"><div class="ttdesc" style="font-size:12px">'
+    + '</div><div class="ttb" id="tt-body"><div class="ttdesc" data-nas="font-size:12px">'
     + _esc(_t('visitors.visits')) + ': <b>' + _esc(n) + '</b></div></div>';
 }
 
@@ -583,7 +583,7 @@ function _naRegionsLegendHtml() {
   if (!NA_VISITORS_REGIONS) return '';
   const v = _naVisitors;
   if (v.state !== 'ready' || !v.regionMarkers.length) return '';
-  return '<div class="lr na-vis-scale"><span class="na-vis-dot na-vis-dot-region" style="width:14px;height:14px"></span>'
+  return '<div class="lr na-vis-scale"><span class="na-vis-dot na-vis-dot-region" data-nas="width:14px;height:14px"></span>'
     + '<span class="llabel-note">' + _esc(_t('visitors.regionKey')) + '</span></div>'
     + '<div class="lr"><span class="llabel-note">' + _esc(_t('visitors.regionsShown') + ': ' + v.regionMarkers.length + ' · '
       + _t('visitors.regionFloor').replace('{n}', String(NA_VISITORS_REGION_FLOOR))) + '</span></div>';
@@ -594,7 +594,7 @@ function _naVisitorsTooltip(r, name) {
   return '<div class="tth"><h3 id="tt-name">' + _esc(name) + '</h3>'
     + '<div class="ts" id="tt-sub">🌍 ' + _esc(_layerName('visitors').toUpperCase()) + '</div>'
     + (_naVisitors.updated ? '<div class="tm" id="tt-period">' + _esc(_t('visitors.updated') + ' ' + _naVisitors.updated) + '</div>' : '')
-    + '</div><div class="ttb" id="tt-body"><div class="ttdesc" style="font-size:12px">'
+    + '</div><div class="ttb" id="tt-body"><div class="ttdesc" data-nas="font-size:12px">'
     + _esc(_t('visitors.visits')) + ': <b>' + _esc(n) + '</b></div></div>';
 }
 
@@ -604,9 +604,9 @@ function _naVisitorsLegendHtml() {
   const v = _naVisitors;
   let h = '<div class="ll" id="legend-visitors"><div class="ll-name">' + _esc(LAYERS.visitors.emoji + ' ' + _layerName('visitors')) + '</div>';
   if (v.state === 'ready') {
-    h += '<div class="lr na-vis-scale"><span class="na-vis-dot" style="width:10px;height:10px"></span>'
+    h += '<div class="lr na-vis-scale"><span class="na-vis-dot" data-nas="width:10px;height:10px"></span>'
       + '<span class="llabel">' + v.rows[v.rows.length - 1].count + '</span>'
-      + '<span class="na-vis-dot" style="width:18px;height:18px"></span>'
+      + '<span class="na-vis-dot" data-nas="width:18px;height:18px"></span>'
       + '<span class="llabel">' + v.rows[0].count + '</span></div>'
       + '<div class="lr"><span class="llabel-note">' + _esc(_t('visitors.size')) + '</span></div>'
       + '<div class="lr"><span class="llabel-note">' + _esc(_t('visitors.shown') + ': ' + v.rows.length + (v.updated ? ' · ' + _t('visitors.updated') + ' ' + v.updated : '')) + '</span></div>'
@@ -812,7 +812,7 @@ function buildSparkline(arr) {
     const h = BAR_H[Math.min(3, Math.max(0, v))];
     const active = selectedMonths.has(i) || yearMode;
     const op = active ? 1 : 0.3;
-    return `<div class="spark-bar" style="height:${h}px;background:${RC[v]};opacity:${op}"></div>`;
+    return `<div class="spark-bar" data-nas="height:${h}px;background:${RC[v]};opacity:${op}"></div>`;
   }).join('');
   return `<div class="spark">${bars}</div>
     <div class="spark-labels">
@@ -839,8 +839,8 @@ function getFlag(iso2) {
 // rating 0 (best) → 4 filled bars; rating 3 (worst) → 1 filled bar.
 function buildRatingBar(rating, color) {
   const count = 4 - Math.round(Math.min(3, Math.max(0, rating)));
-  const seg = (on) => `<span style="display:inline-block;width:9px;height:6px;border-radius:2px;margin-right:3px;background:${on ? color : 'rgba(255,255,255,0.10)'}"></span>`;
-  return `<div style="margin-top:5px;line-height:1">${[0,1,2,3].map(i => seg(i < count)).join('')}</div>`;
+  const seg = (on) => `<span data-nas="display:inline-block;width:9px;height:6px;border-radius:2px;margin-right:3px;background:${on ? color : 'rgba(255,255,255,0.10)'}"></span>`;
+  return `<div data-nas="margin-top:5px;line-height:1">${[0,1,2,3].map(i => seg(i < count)).join('')}</div>`;
 }
 
 // Builds a composite travel-score chip (0–100, higher = better) from all
@@ -862,9 +862,9 @@ function buildCompositeScore(dataObj, iso2) {
   const score = Math.round(100 - (avg / 3) * 100);
   const col   = score >= 75 ? '#22c55e' : score >= 50 ? '#f59e0b' : '#ef4444';
   const lbl   = score >= 75 ? 'Great time to visit' : score >= 50 ? 'Decent conditions' : 'Check advisories';
-  return `<div style="display:inline-flex;align-items:center;gap:7px;margin-top:7px;padding:4px 10px 4px 6px;background:rgba(${score>=75?'34,197,94':score>=50?'245,158,11':'239,68,68'},0.10);border:1px solid rgba(${score>=75?'34,197,94':score>=50?'245,158,11':'239,68,68'},0.30);border-radius:20px">
-    <span style="width:22px;height:22px;border-radius:50%;background:${col};display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;flex-shrink:0">${score}</span>
-    <span style="font-size:8px;color:rgba(232,213,163,0.8);letter-spacing:1px;text-transform:uppercase;font-weight:600">${lbl}</span>
+  return `<div data-nas="display:inline-flex;align-items:center;gap:7px;margin-top:7px;padding:4px 10px 4px 6px;background:rgba(${score>=75?'34,197,94':score>=50?'245,158,11':'239,68,68'},0.10);border:1px solid rgba(${score>=75?'34,197,94':score>=50?'245,158,11':'239,68,68'},0.30);border-radius:20px">
+    <span data-nas="width:22px;height:22px;border-radius:50%;background:${col};display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;flex-shrink:0">${score}</span>
+    <span data-nas="font-size:8px;color:rgba(232,213,163,0.8);letter-spacing:1px;text-transform:uppercase;font-weight:600">${lbl}</span>
   </div>`;
 }
 
@@ -889,7 +889,7 @@ function toggleTempUnit() {
 // Format a rainfall amount (mm) in the active rain unit; the unit suffix is a
 // small styled span matching the climate-card typography.
 function _fmtRainHTML(mm) {
-  const suffix = s => `<span style="font-size:10px;font-weight:400;opacity:0.7">${s}</span>`;
+  const suffix = s => `<span data-nas="font-size:10px;font-weight:400;opacity:0.7">${s}</span>`;
   if (_rainUnit === 'in') {
     const inches = mm / 25.4;
     return (inches >= 10 ? Math.round(inches) : inches.toFixed(1)) + suffix('in');
@@ -1044,10 +1044,10 @@ function _injectWeatherRow(iso2, lat, lng) {
     var temp = (typeof _tempUnit !== 'undefined' && _tempUnit === 'F')
       ? Math.round(w.temperature * 9/5 + 32) + '°F'
       : Math.round(w.temperature) + '°C';
-    el.innerHTML = '<div style="display:flex;align-items:center;gap:6px;padding:4px 0;border-top:1px solid rgba(255,255,255,0.06);margin-top:4px">' +
-      '<span style="font-size:16px">' + emoji + '</span>' +
-      '<span style="font-size:9px;color:var(--sand)">' + temp + ': ' + _esc(desc) + '</span>' +
-      '<span style="font-size:8px;color:var(--dim);margin-left:auto">💨' + Math.round(w.windspeed) + 'km/h</span>' +
+    el.innerHTML = '<div data-nas="display:flex;align-items:center;gap:6px;padding:4px 0;border-top:1px solid rgba(255,255,255,0.06);margin-top:4px">' +
+      '<span data-nas="font-size:16px">' + emoji + '</span>' +
+      '<span data-nas="font-size:9px;color:var(--sand)">' + temp + ': ' + _esc(desc) + '</span>' +
+      '<span data-nas="font-size:8px;color:var(--dim);margin-left:auto">💨' + Math.round(w.windspeed) + 'km/h</span>' +
       '</div>';
   });
 }
@@ -1067,23 +1067,23 @@ function _buildSeasonCalendar(iso2) {
   var _scU = _impSC ? '°F' : '°C';
   var mn = ['J','F','M','A','M','J','J','A','S','O','N','D'];
   var bars = temps.map(function(t,i) {
-    if (t == null) return '<div style="flex:1"></div>';
+    if (t == null) return '<div data-nas="flex:1"></div>';
     var pct = Math.round(((t-minT)/rng)*100);
     var col = t > 25 ? '#ef4444' : t > 15 ? '#fbbf24' : t > 5 ? '#22d3ee' : '#818cf8';
     var h = Math.max(4, Math.round(pct * 0.36));
     var active = (i === activeMonth) ? 'box-shadow:0 0 4px ' + col + ';outline:1px solid ' + col + ';outline-offset:1px;' : '';
-    return '<div style="display:flex;flex-direction:column;align-items:center;flex:1;cursor:default" title="' + mn[i] + ': ' + _scT(t) + _scU + '">' +
-      '<div style="font-size:6.5px;color:var(--dim);margin-bottom:1px">' + _scT(t) + '°</div>' +
-      '<div style="width:8px;height:' + h + 'px;background:' + col + ';border-radius:2px 2px 0 0;' + active + '"></div>' +
-      '<div style="font-size:5.5px;color:var(--dim);margin-top:2px">' + mn[i] + '</div>' +
+    return '<div data-nas="display:flex;flex-direction:column;align-items:center;flex:1;cursor:default" title="' + mn[i] + ': ' + _scT(t) + _scU + '">' +
+      '<div data-nas="font-size:6.5px;color:var(--dim);margin-bottom:1px">' + _scT(t) + '°</div>' +
+      '<div data-nas="width:8px;height:' + h + 'px;background:' + col + ';border-radius:2px 2px 0 0;' + active + '"></div>' +
+      '<div data-nas="font-size:5.5px;color:var(--dim);margin-top:2px">' + mn[i] + '</div>' +
       '</div>';
   }).join('');
-  return '<div style="margin-top:8px;padding:6px;background:rgba(255,255,255,0.03);border-radius:6px;border:1px solid rgba(255,255,255,0.06)">' +
-    '<div style="font-size:7.5px;color:var(--dim);margin-bottom:6px">📅 Temperature year-round (click month bar to filter)</div>' +
-    '<div style="display:flex;align-items:flex-end;height:52px;gap:1px">' + bars + '</div>' +
-    '<div style="display:flex;justify-content:space-between;margin-top:4px">' +
-    '<span style="font-size:7px;color:var(--dim)">❄️ ' + _scT(minT) + _scU + '</span>' +
-    '<span style="font-size:7px;color:var(--dim)">☀️ ' + _scT(maxT) + _scU + '</span></div>' +
+  return '<div data-nas="margin-top:8px;padding:6px;background:rgba(255,255,255,0.03);border-radius:6px;border:1px solid rgba(255,255,255,0.06)">' +
+    '<div data-nas="font-size:7.5px;color:var(--dim);margin-bottom:6px">📅 Temperature year-round (click month bar to filter)</div>' +
+    '<div data-nas="display:flex;align-items:flex-end;height:52px;gap:1px">' + bars + '</div>' +
+    '<div data-nas="display:flex;justify-content:space-between;margin-top:4px">' +
+    '<span data-nas="font-size:7px;color:var(--dim)">❄️ ' + _scT(minT) + _scU + '</span>' +
+    '<span data-nas="font-size:7px;color:var(--dim)">☀️ ' + _scT(maxT) + _scU + '</span></div>' +
     '</div>';
 }
 
@@ -1113,9 +1113,9 @@ function buildWeatherDetails(iso2) {
   const events = (typeof SEASONAL_EVENTS !== 'undefined' ? SEASONAL_EVENTS : [])
     .filter(e => e.country === iso2 && months.includes(e.month));
   const eventHtml = events.map(e =>
-    `<div style="margin-top:6px;padding:5px 8px;background:rgba(201,168,76,0.06);border-left:2px solid rgba(201,168,76,0.35);border-radius:0 4px 4px 0">
-       <div style="font-size:8px;font-weight:700;color:var(--gold);letter-spacing:1.2px;text-transform:uppercase">${e.emoji} ${e.name}</div>
-       <div class="ttdesc" style="margin-top:2px">${e.desc}</div>
+    `<div data-nas="margin-top:6px;padding:5px 8px;background:rgba(201,168,76,0.06);border-left:2px solid rgba(201,168,76,0.35);border-radius:0 4px 4px 0">
+       <div data-nas="font-size:8px;font-weight:700;color:var(--gold);letter-spacing:1.2px;text-transform:uppercase">${e.emoji} ${e.name}</div>
+       <div class="ttdesc" data-nas="margin-top:2px">${e.desc}</div>
      </div>`
   ).join('');
 
@@ -1127,44 +1127,44 @@ function buildWeatherDetails(iso2) {
     const repMonth = yearMode ? 5 : [...selectedMonths].sort((a, b) => a - b)[0]; // June for year mode
     const solar = calcSunriseSunset(center[0], center[1], utcOff, repMonth);
     if (solar.polar === 'night') {
-      solarHtml = `<div style="margin-top:6px;padding:5px 8px;background:rgba(30,20,60,0.35);border:1px solid rgba(100,80,200,0.2);border-radius:6px;font-size:8px;color:#a78bfa;text-align:center">🌑 Polar Night: sun does not rise this month</div>`;
+      solarHtml = `<div data-nas="margin-top:6px;padding:5px 8px;background:rgba(30,20,60,0.35);border:1px solid rgba(100,80,200,0.2);border-radius:6px;font-size:8px;color:#a78bfa;text-align:center">🌑 Polar Night: sun does not rise this month</div>`;
     } else if (solar.polar === 'day') {
-      solarHtml = `<div style="margin-top:6px;padding:5px 8px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.2);border-radius:6px;font-size:8px;color:#fbbf24;text-align:center">☀️ Midnight Sun: sun does not set this month</div>`;
+      solarHtml = `<div data-nas="margin-top:6px;padding:5px 8px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.2);border-radius:6px;font-size:8px;color:#fbbf24;text-align:center">☀️ Midnight Sun: sun does not set this month</div>`;
     } else {
-      solarHtml = `<div style="margin-top:6px;display:flex;align-items:center;justify-content:space-around;padding:5px 8px;background:rgba(251,191,36,0.04);border:1px solid rgba(251,191,36,0.12);border-radius:6px">
-        <div style="text-align:center">
-          <div style="font-size:7px;color:rgba(251,191,36,0.5);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px">SUNRISE</div>
-          <div style="font-size:13px;font-weight:700;color:#fde68a">🌅 ${solar.rise}</div>
+      solarHtml = `<div data-nas="margin-top:6px;display:flex;align-items:center;justify-content:space-around;padding:5px 8px;background:rgba(251,191,36,0.04);border:1px solid rgba(251,191,36,0.12);border-radius:6px">
+        <div data-nas="text-align:center">
+          <div data-nas="font-size:7px;color:rgba(251,191,36,0.5);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px">SUNRISE</div>
+          <div data-nas="font-size:13px;font-weight:700;color:#fde68a">🌅 ${solar.rise}</div>
         </div>
-        <div style="width:1px;height:28px;background:rgba(251,191,36,0.12)"></div>
-        <div style="text-align:center">
-          <div style="font-size:7px;color:rgba(251,191,36,0.5);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px">SUNSET</div>
-          <div style="font-size:13px;font-weight:700;color:#fde68a">🌇 ${solar.set}</div>
+        <div data-nas="width:1px;height:28px;background:rgba(251,191,36,0.12)"></div>
+        <div data-nas="text-align:center">
+          <div data-nas="font-size:7px;color:rgba(251,191,36,0.5);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px">SUNSET</div>
+          <div data-nas="font-size:13px;font-weight:700;color:#fde68a">🌇 ${solar.set}</div>
         </div>
-        <div style="width:1px;height:28px;background:rgba(251,191,36,0.12)"></div>
-        <div style="text-align:center">
-          <div style="font-size:7px;color:rgba(251,191,36,0.5);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px">DAYLIGHT</div>
-          <div style="font-size:11px;font-weight:700;color:#fde68a">⏱ ${solar.daylight}</div>
+        <div data-nas="width:1px;height:28px;background:rgba(251,191,36,0.12)"></div>
+        <div data-nas="text-align:center">
+          <div data-nas="font-size:7px;color:rgba(251,191,36,0.5);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px">DAYLIGHT</div>
+          <div data-nas="font-size:11px;font-weight:700;color:#fde68a">⏱ ${solar.daylight}</div>
         </div>
       </div>`;
     }
   }
 
-  return `<div style="margin-top:10px;padding-top:8px;border-top:1px solid rgba(201,168,76,0.12)">
-    <div id="weather-live-${iso2}" style="min-height:10px"></div>
+  return `<div data-nas="margin-top:10px;padding-top:8px;border-top:1px solid rgba(201,168,76,0.12)">
+    <div id="weather-live-${iso2}" data-nas="min-height:10px"></div>
     <div class="ttln">MONTHLY CLIMATE: ${periodLabel()}</div>
-    <div style="display:flex;gap:10px;margin-top:8px;align-items:flex-start">
-      <div style="flex:1;background:rgba(201,168,76,0.05);border:1px solid rgba(201,168,76,0.12);border-radius:6px;padding:7px 9px;text-align:center">
-        <div style="font-size:7.5px;color:rgba(201,168,76,0.55);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:4px">AVG TEMP</div>
-        <div style="display:flex;align-items:center;justify-content:center;gap:5px">
-          <span class="tt-temp-val" data-celsius="${avgTempC}" style="font-size:19px;font-weight:700;color:var(--sand)">${dispTemp}</span>
+    <div data-nas="display:flex;gap:10px;margin-top:8px;align-items:flex-start">
+      <div data-nas="flex:1;background:rgba(201,168,76,0.05);border:1px solid rgba(201,168,76,0.12);border-radius:6px;padding:7px 9px;text-align:center">
+        <div data-nas="font-size:7.5px;color:rgba(201,168,76,0.55);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:4px">AVG TEMP</div>
+        <div data-nas="display:flex;align-items:center;justify-content:center;gap:5px">
+          <span class="tt-temp-val" data-celsius="${avgTempC}" data-nas="font-size:19px;font-weight:700;color:var(--sand)">${dispTemp}</span>
         </div>
-        <button class="tt-unit-btn" data-na-act="toggleTempUnit" title="${unitTitle}" style="margin-top:5px;font-size:7px;color:var(--gold);background:rgba(201,168,76,0.10);border:1px solid rgba(201,168,76,0.25);border-radius:3px;padding:2px 6px;cursor:pointer;font-family:var(--fm);letter-spacing:0.5px;line-height:1.4">${unitLabel}</button>
+        <button class="tt-unit-btn" data-na-act="toggleTempUnit" title="${unitTitle}" data-nas="margin-top:5px;font-size:7px;color:var(--gold);background:rgba(201,168,76,0.10);border:1px solid rgba(201,168,76,0.25);border-radius:3px;padding:2px 6px;cursor:pointer;font-family:var(--fm);letter-spacing:0.5px;line-height:1.4">${unitLabel}</button>
       </div>
-      <div style="flex:1;background:rgba(96,165,250,0.05);border:1px solid rgba(96,165,250,0.15);border-radius:6px;padding:7px 9px;text-align:center">
-        <div style="font-size:7.5px;color:rgba(96,165,250,0.65);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:4px">AVG RAINFALL</div>
-        <div style="font-size:19px;font-weight:700;color:#93c5fd">${rainEmoji} <span class="tt-rain-val" data-mm="${avgRain}">${_fmtRainHTML(avgRain)}</span></div>
-        <button class="tt-rain-btn" data-na-act="toggleRainUnit" title="${rainTitle}" style="margin-top:5px;font-size:7px;color:#93c5fd;background:rgba(96,165,250,0.10);border:1px solid rgba(96,165,250,0.25);border-radius:3px;padding:2px 6px;cursor:pointer;font-family:var(--fm);letter-spacing:0.5px;line-height:1.4">${rainLabel}</button>
+      <div data-nas="flex:1;background:rgba(96,165,250,0.05);border:1px solid rgba(96,165,250,0.15);border-radius:6px;padding:7px 9px;text-align:center">
+        <div data-nas="font-size:7.5px;color:rgba(96,165,250,0.65);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:4px">AVG RAINFALL</div>
+        <div data-nas="font-size:19px;font-weight:700;color:#93c5fd">${rainEmoji} <span class="tt-rain-val" data-mm="${avgRain}">${_fmtRainHTML(avgRain)}</span></div>
+        <button class="tt-rain-btn" data-na-act="toggleRainUnit" title="${rainTitle}" data-nas="margin-top:5px;font-size:7px;color:#93c5fd;background:rgba(96,165,250,0.10);border:1px solid rgba(96,165,250,0.25);border-radius:3px;padding:2px 6px;cursor:pointer;font-family:var(--fm);letter-spacing:0.5px;line-height:1.4">${rainLabel}</button>
       </div>
     </div>
     ${solarHtml}
@@ -1249,13 +1249,13 @@ function buildLayerRows(dataObj, context) {
     const desc = DESCS[key] ? DESCS[key][vc] : '';
     // Append country-specific crime context when the Safety layer is active.
     const crimeNote = (key === 'safety' && context && context.iso2 && SAFETY_NOTES && SAFETY_NOTES[context.iso2])
-      ? `<div class="ttdesc" style="margin-top:4px;padding-top:4px;border-top:1px solid rgba(201,168,76,0.08);color:#6a5a30">${SAFETY_NOTES[context.iso2]}</div>`
+      ? `<div class="ttdesc" data-nas="margin-top:4px;padding-top:4px;border-top:1px solid rgba(201,168,76,0.08);color:#6a5a30">${SAFETY_NOTES[context.iso2]}</div>`
       : '';
     html += `<div class="ttr">
-      <div class="ttstrip" style="background:${color}"></div>
+      <div class="ttstrip" data-nas="background:${color}"></div>
       <div class="tti">
         <div class="ttln">${_layerName(key)}</div>
-        <div class="ttrat" style="color:${color}">${label}</div>
+        <div class="ttrat" data-nas="color:${color}">${label}</div>
         ${buildRatingBar(vc, color)}
         <div class="ttdesc">${desc}</div>
         ${crimeNote}
