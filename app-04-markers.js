@@ -1023,50 +1023,29 @@ function _buildTippingTooltip(iso2) {
 }
 
 
-// ─── Country Intelligence (AI) ───────────────────────────────────────────────
-
-var _intelCache = {};
-
-async function _getCountryIntelligence(iso2, countryName) {
-  if (_intelCache[iso2]) return _intelCache[iso2];
-  var cached = NA_SS.getItem("na_intel_" + iso2);
-  if (cached) { try { var r = JSON.parse(cached); _intelCache[iso2]=r; return r; } catch(e){} }
-  var apiKey = NA_SS.getItem("na_api_key");
-  if (!apiKey) return null;
-  try {
-    var resp = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "x-api-key": apiKey,
-        "anthropic-version": "2023-06-01",
-        "content-type": "application/json",
-        "anthropic-dangerous-direct-browser-access": "true"
-      },
-      body: JSON.stringify({
-        model: "claude-haiku-4-5",
-        max_tokens: 600,
-        system: "You are a travel intelligence analyst. Be factual, neutral, and apolitical: do not take sides on disputed territories, sovereignty claims, or political conflicts: describe any contested topic in neutral terms. Never invent emergency numbers, visa rules, prices, or safety ratings; if unsure, stay general. Respond ONLY with a JSON object, no markdown fences.",
-        messages: [{ role: "user", content: "Travel intelligence brief for " + countryName + " (ISO: " + iso2 + "). Return JSON with keys: origin (2 sentences on how/when the nation formed and what shapes it today), character (2 sentences on national identity and what surprises visitors), complexity (1 honest sentence about a tension a visitor should know), bestFor (array of 3 strings: what this country is uniquely best for), notKnown (1 sentence on what locals are proud of that outsiders rarely know)." }]
-      })
-    });
-    if (!resp.ok) return null;
-    var data = await resp.json();
-    var text = data.content && data.content[0] && data.content[0].text;
-    if (!text) return null;
-    var json = JSON.parse(text.replace(/^```json\n?/,"").replace(/\n?```$/,""));
-    _intelCache[iso2] = json;
-    NA_SS.setItem("na_intel_" + iso2, JSON.stringify(json));
-    return json;
-  } catch(e) { return null; }
+// ─── Country Intelligence ────────────────────────────────────────────────────
+// The browser call to an AI provider (visitor-typed key) was removed on 2026-12-08 (owner decision).
+// Remove anything an earlier release may have left in the visitor's storage. Keys are never read or shown.
+function _naPurgeLegacyAiStorage() {
+  ['na_api_key'].forEach(function (k) { NA_SS.removeItem(k); NA_LS.removeItem(k); });
+  [window.sessionStorage, window.localStorage].forEach(function (st, i) {
+    try {
+      var del = [];
+      for (var n = 0; n < st.length; n++) {
+        var key = st.key(n);
+        if (key && key.indexOf('na_intel_') === 0) del.push(key);
+      }
+      del.forEach(function (k) { (i === 0 ? NA_SS : NA_LS).removeItem(k); });
+    } catch (_e) {}
+  });
 }
+_naPurgeLegacyAiStorage();
 
-// Render a country intelligence brief. Prefers the static, pre-generated
-// dataset (COUNTRY_INTEL) so it works for everyone: offline, instantly, with no
-// API key. If a personal key is configured, a fresh live brief replaces it.
-function _renderIntelHTML(intel, containerEl, isLive) {
+// Render a country intelligence brief from the static, pre-generated dataset (COUNTRY_INTEL):
+// works offline and instantly. No request leaves the browser for it.
+function _renderIntelHTML(intel, containerEl) {
   if (!intel || !containerEl) return;
   var h = '<div class="intel-panel">';
-  if (isLive) h += '<div class="intel-ai-badge" style="display:inline-block;font-size:6.5px;letter-spacing:0.6px;text-transform:uppercase;color:#c9a84c;border:1px solid rgba(201,168,76,0.4);border-radius:3px;padding:1px 5px;margin-bottom:6px">✨ AI-generated · unverified</div>';
   if (intel.origin)     h += '<div class="intel-sect"><div class="intel-lbl">' + _esc(_t('intel.origin')) + '</div><p>' + _esc(intel.origin) + '</p></div>';
   if (intel.character)  h += '<div class="intel-sect"><div class="intel-lbl">' + _esc(_t('intel.character')) + '</div><p>' + _esc(intel.character) + '</p></div>';
   if (intel.bestFor && intel.bestFor.length) {
@@ -1089,17 +1068,7 @@ function _renderCountryIntel(iso2, countryName, containerEl) {
   } else {
     containerEl.innerHTML = '<div class="intel-loading">' + _esc(_t('common.loading')) + '</div>';
   }
-  // Optional live enhancement when a personal API key is configured in session.
-  var apiKey = null;
-  try { apiKey = NA_SS.getItem('na_api_key'); } catch (_e) {}
-  if (apiKey) {
-    _getCountryIntelligence(iso2, countryName).then(function (live) {
-      if (live) _renderIntelHTML(live, containerEl, true);
-      else if (!stat && !pending) containerEl.innerHTML = '<div class="intel-error">' + _esc(_t('common.noData')) + '</div>';
-    });
-  } else if (!stat && !pending) {
-    containerEl.innerHTML = '<div class="intel-error">' + _esc(_t('common.noData')) + '</div>';
-  }
+  if (!stat && !pending) containerEl.innerHTML = '<div class="intel-error">' + _esc(_t('common.noData')) + '</div>';
 }
 
 // ─── Rail Stop Markers ────────────────────────────────────────────────────────
