@@ -23,6 +23,8 @@ function _naWireHintFlag(card) {
           : (typeof _LANG_META !== 'undefined' ? _LANG_META.en : null);
     if (flagSpan && m) flagSpan.textContent = m.flag;
     if (nameSpan && m) nameSpan.textContent = m.name;
+    // The name starts with the visible text (WCAG 2.5.3): language name, then the word for "Language".
+    if (m && typeof _t === 'function') btn.setAttribute('aria-label', m.name + ', ' + _t('welcome.language'));
   }
   function items() { return Array.prototype.slice.call(menu.querySelectorAll('.na-lang-opt')); }
   function onDoc(e) { if (!pick.contains(e.target)) closeMenu(); }
@@ -102,7 +104,7 @@ function showOnboardingHint() {
       <span class="hint-link-sep" aria-hidden="true">·</span>
       <span class="na-hint-flagpick" id="na-hint-flagpick">
         <div class="na-hint-flag-menu" role="menu" hidden></div>
-        <button type="button" class="na-hint-flag-btn" aria-haspopup="true" aria-expanded="false" data-i18n-aria="welcome.language" data-i18n-title="welcome.language" aria-label="Language" title="Language"><span class="na-lang-current-flag" aria-hidden="true"></span><span class="na-lang-current-name"></span></button>
+        <button type="button" class="na-hint-flag-btn" aria-haspopup="true" aria-expanded="false" data-i18n-title="welcome.language" aria-label="Language" title="Language"><span class="na-lang-current-flag" aria-hidden="true"></span><span class="na-lang-current-name"></span></button>
       </span>
     </div>
     <div class="hint-links hint-links-privacy">

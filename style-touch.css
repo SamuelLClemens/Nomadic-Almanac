@@ -40,3 +40,20 @@
 /* NA1 (2026-12-05): the welcome hint links meet 44 px on every screen, not only on touch or narrow
    ones (Lighthouse target-size on desktop: 31 x 16 and 47 x 16 px). */
 #na-hint-faq, #na-hint-privacy { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
+
+/* NA-P6 (2026-12-08): the remaining targets under 44 px at 375 px (measured with tap_audit.py): dossier
+   section headers 30 px, cost tiers 39, safety tabs 20, home select 14, budget slider 16, release line 30.
+   Same media query as the blocks above. */
+@media (max-width: 767px), (pointer: coarse) {
+  .na-dsec-h { min-height: 44px; box-sizing: border-box; }
+  .na-cost-tier { min-height: 44px; min-width: 44px; }
+  [role="tab"][data-na-act="safetyTab"] { min-height: 44px; min-width: 44px; }
+  .na-cost-home select { min-height: 44px; }
+  .na-cost-home input[type="range"] { min-height: 44px; }
+  .pref-version { min-height: 44px; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+  /* City dots are 12 px and hundreds sit close together. A full 44 px hit area would let each dot
+     take taps meant for its neighbours and for the country under it, so each gets a transparent 24 px
+     area (WCAG 2.5.8 minimum) instead. */
+  .leaflet-marker-icon[role="button"] { overflow: visible; }
+  .leaflet-marker-icon[role="button"]::after { content: ""; position: absolute; top: 50%; left: 50%; width: 24px; height: 24px; margin: -12px 0 0 -12px; }
+}
