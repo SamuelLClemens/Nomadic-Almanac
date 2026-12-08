@@ -812,6 +812,8 @@ function na_setLang(code) {
   na_applyI18n();
   document.querySelectorAll('.na-lang-current-flag').forEach(function (el) { el.textContent = meta.flag; });
   document.querySelectorAll('.na-lang-current-name').forEach(function (el) { el.textContent = meta.name; });
+  // The accessible name must start with the visible text (WCAG 2.5.3): language name first, then the word for "Language".
+  document.querySelectorAll('.na-hint-flag-btn').forEach(function (el) { el.setAttribute('aria-label', meta.name + ', ' + _t('welcome.language')); });
   document.querySelectorAll('.na-lang-opt').forEach(function (b) { b.classList.toggle('active', b.dataset.lang === code); });
   if (typeof _rerenderActiveDossier === 'function') { try { _rerenderActiveDossier(); } catch (_e) {} }
 }

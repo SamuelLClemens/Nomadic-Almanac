@@ -1012,9 +1012,9 @@
       <div class="pref-row">
         <span class="pref-label">🌗 <span data-i18n="prefs.theme">Theme</span></span>
         <div class="pref-toggle-group" id="pref-theme">
-          <button class="pref-opt" data-val="auto"  aria-label="Automatic day/night theme" data-i18n="prefs.auto">Auto</button>
-          <button class="pref-opt" data-val="light" aria-label="Day theme" data-i18n="prefs.light">Light</button>
-          <button class="pref-opt" data-val="dark"  aria-label="Night theme" data-i18n="prefs.dark">Dark</button>
+          <button class="pref-opt" data-val="auto"  data-i18n="prefs.auto">Auto</button>
+          <button class="pref-opt" data-val="light" data-i18n="prefs.light">Light</button>
+          <button class="pref-opt" data-val="dark"  data-i18n="prefs.dark">Dark</button>
         </div>
       </div>
 
@@ -1029,7 +1029,7 @@
       <div class="pref-row">
         <span class="pref-label">📏 <span data-i18n="prefs.dist">Distance</span></span>
         <div class="pref-toggle-group" id="pref-dist">
-          <button class="pref-opt" data-val="km" aria-label="Kilometres">km</button>
+          <button class="pref-opt" data-val="km" aria-label="km, kilometres">km</button>
           <button class="pref-opt" data-val="mi" aria-label="Miles">mi</button>
         </div>
       </div>
@@ -1045,50 +1045,50 @@
       </div>
 
       <div class="pref-row">
-        <span class="pref-label">🏷 <span data-i18n="prefs.labels">Place Labels</span></span>
-        <div class="pref-toggle-group" id="pref-labels">
-          <button class="pref-opt" data-val="on"  aria-label="Show place labels">On</button>
-          <button class="pref-opt" data-val="off" aria-label="Hide place labels">Off</button>
+        <span class="pref-label" id="pref-labels-lbl">🏷 <span data-i18n="prefs.labels">Place Labels</span></span>
+        <div class="pref-toggle-group" id="pref-labels" role="group" aria-labelledby="pref-labels-lbl">
+          <button class="pref-opt" data-val="on"  aria-label="On, show place labels">On</button>
+          <button class="pref-opt" data-val="off" aria-label="Off, hide place labels">Off</button>
         </div>
       </div>
 
       <div class="pref-row">
-        <span class="pref-label">♿ <span data-i18n="prefs.palette">Colour-Blind Palette</span></span>
-        <div class="pref-toggle-group" id="pref-palette">
-          <button class="pref-opt" data-val="classic" aria-label="Standard rating colours" data-i18n="prefs.off">Off</button>
-          <button class="pref-opt" data-val="cvd"     aria-label="Colour-blind-safe rating colours" data-i18n="prefs.on">On</button>
+        <span class="pref-label" id="pref-palette-lbl">♿ <span data-i18n="prefs.palette">Colour-Blind Palette</span></span>
+        <div class="pref-toggle-group" id="pref-palette" role="group" aria-labelledby="pref-palette-lbl">
+          <button class="pref-opt" data-val="classic" data-i18n="prefs.off">Off</button>
+          <button class="pref-opt" data-val="cvd"     data-i18n="prefs.on">On</button>
         </div>
       </div>
 
       <div class="pref-row">
         <span class="pref-label">📅 <span data-i18n="prefs.dateFormat">Date Format</span></span>
         <div class="pref-toggle-group" id="pref-dateformat">
-          <button class="pref-opt" data-val="DMY" aria-label="Day Month Year">DD/MM</button>
-          <button class="pref-opt" data-val="MDY" aria-label="Month Day Year">MM/DD</button>
+          <button class="pref-opt" data-val="DMY" aria-label="DD/MM, day month year">DD/MM</button>
+          <button class="pref-opt" data-val="MDY" aria-label="MM/DD, month day year">MM/DD</button>
         </div>
       </div>
 
       <div class="pref-row">
         <span class="pref-label">🕐 <span data-i18n="prefs.clock">Clock</span></span>
         <div class="pref-toggle-group" id="pref-clock">
-          <button class="pref-opt" data-val="24h" aria-label="24-hour clock">24 h</button>
-          <button class="pref-opt" data-val="12h" aria-label="12-hour clock">12 h</button>
+          <button class="pref-opt" data-val="24h" aria-label="24 h, 24-hour clock">24 h</button>
+          <button class="pref-opt" data-val="12h" aria-label="12 h, 12-hour clock">12 h</button>
         </div>
       </div>
 
       <div class="pref-row">
         <span class="pref-label">🧭 <span data-i18n="prefs.tour">Replay guided tour</span></span>
-        <button class="pref-opt" id="na-prefs-tour" data-val="tour" aria-label="Start the guided walkthrough" data-i18n="welcome.tour">Take the guided tour</button>
+        <button class="pref-opt" id="na-prefs-tour" data-val="tour" data-i18n="welcome.tour">Take the guided tour</button>
       </div>
 
       <div class="pref-row">
         <span class="pref-label">📖 <span data-i18n="prefs.tutorial">Written tutorial</span></span>
-        <button class="pref-opt" id="na-prefs-tutorial" data-val="tutorial" aria-label="Open the written tutorial" data-i18n="welcome.tutorial">How it works</button>
+        <button class="pref-opt" id="na-prefs-tutorial" data-val="tutorial" data-i18n="welcome.tutorial">How it works</button>
       </div>
 
       <div class="pref-row">
         <span class="pref-label">❓ <span data-i18n="prefs.faq">FAQ</span></span>
-        <button class="pref-opt" id="na-prefs-faq" data-val="faq" aria-label="Open frequently asked questions" data-i18n="welcome.faq">FAQ</button>
+        <button class="pref-opt" id="na-prefs-faq" data-val="faq" data-i18n="welcome.faq">FAQ</button>
       </div>
 
       <!-- Privacy: the notice for visit counting, for every visitor (it does not depend on any layer),
