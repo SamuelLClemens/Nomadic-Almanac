@@ -80,6 +80,8 @@ Links the visitor clicks (Google Flights and Maps, Rome2rio, GetYourGuide, Booki
 
 `index.html` holds one inline script: the loading-overlay safety valve (`window._loTimer`), which hides the "Loading World Data" overlay after 3 s whatever the scripts or network do. It stays inline on purpose. It is the fallback for a page whose scripts or network are broken, so it must run at parse time with no request of its own, exactly where it did before. A file would add a request that can fail in precisely the case the valve exists for. It is allowed by hash instead of `'unsafe-inline'`.
 
+`index.html` also holds one `<script type="application/ld+json">` block (schema.org `WebApplication`, for search engines). It is a data block: the browser never runs it, so `script-src` does not govern it and it needs no hash. `test_csp_policy.py` keeps it apart from the script blocks and checks that it parses as JSON.
+
 The other inline script (service worker registration) moved into `na-boot.js`, loaded with `defer` and first in document order, so it runs after parsing and before `leaflet.js`, `data.js` and `app.js`.
 
 ### Changing the inline block

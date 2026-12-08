@@ -104,6 +104,8 @@ class PageScan(HTMLParser):
         self.inline_scripts = []
         self.handler_attrs = []
         self.js_urls = []
+        self.data_blocks = []
+        self._data_type = None
         self._buf = None
 
     def handle_starttag(self, tag, attrs):
@@ -115,7 +117,17 @@ class PageScan(HTMLParser):
                     re.match(r"^\s*javascript:", value or "", re.I):
                 self.js_urls.append("<%s %s=%r>" % (tag, name, (value or "")[:40]))
         if tag == "script":
-            self._buf = None if "src" in names else []
+            # A data block (type other than JavaScript, such as JSON-LD) is never executed, so the
+            # CSP does not govern it; it is collected apart in data_blocks.
+            stype = (names.get("type") or "").strip().lower()
+            if "src" in names:
+                self._buf = None
+            elif stype and stype not in ("text/javascript", "module"):
+                self._data_type = stype
+                self._buf = []
+            else:
+                self._data_type = None
+                self._buf = []
 
     def handle_data(self, data):
         if self._buf is not None:
@@ -123,8 +135,12 @@ class PageScan(HTMLParser):
 
     def handle_endtag(self, tag):
         if tag == "script" and self._buf is not None:
-            self.inline_scripts.append("".join(self._buf))
+            if self._data_type:
+                self.data_blocks.append((self._data_type, "".join(self._buf)))
+            else:
+                self.inline_scripts.append("".join(self._buf))
             self._buf = None
+            self._data_type = None
 
 
 def sha256_source(body):
@@ -269,6 +285,16 @@ class InlineScriptHashes(unittest.TestCase):
     def test_hash_would_catch_a_one_character_edit(self):
         body = self.scan.inline_scripts[0]
         self.assertNotEqual(sha256_source(body), sha256_source(body + " "))
+
+
+    def test_json_ld_is_valid_data_not_a_script(self):
+        import json
+        blocks = [b for t, b in self.scan.data_blocks if t == "application/ld+json"]
+        self.assertEqual(len(blocks), 1)
+        data = json.loads(blocks[0])
+        self.assertEqual(data["@type"], "WebApplication")
+        self.assertEqual(data["url"], "https://nomadicalmanac.com/")
+        self.assertEqual([t for t, _ in self.scan.data_blocks if t != "application/ld+json"], [])
 
 
 class NoInlineHandlers(unittest.TestCase):
