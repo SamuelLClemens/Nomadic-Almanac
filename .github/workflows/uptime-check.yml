@@ -1,0 +1,84 @@
+# Scheduled uptime and release check of the live site.
+#
+# Why: GitHub Pages deploys can stall, and a stalled deploy leaves visitors on an old release with no
+# visible error. This workflow fetches only https://nomadicalmanac.com/version.json (a static file; it
+# loads no page and runs no script, so GoatCounter records no visit) and compares the release number
+# with version.json on the default branch. A different number, an HTTP error, or a body that is not
+# {"version": N} turns the run red. The comparison is retried for about 10 minutes so a deploy that is
+# merely in progress does not raise a false alarm. No secrets are used.
+#
+# Run it by hand at any time: Actions tab, "Uptime check", "Run workflow".
+#
+# On failure one issue is opened (never a second while one with the label is open), same pattern and
+# same reasoning as tile-check.yml: the label cannot be forged from outside, and the report job runs no
+# repository code. GitHub pauses scheduled workflows after 60 days without repository activity;
+# running the workflow once by hand switches it back on.
+name: Uptime check
+
+on:
+  schedule:
+    - cron: '23 */6 * * *'   # every 6 hours, minute 23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  uptime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Compare live version.json with the repository
+        env:
+          LIVE_URL: https://nomadicalmanac.com/version.json
+        run: |
+          set -euo pipefail
+          expected="$(python3 -I -c 'import json; print(int(json.load(open("version.json"))["version"]))')"
+          echo "Expected release (repository): $expected"
+          for attempt in 1 2 3 4 5; do
+            live=""
+            body="$(curl --silent --show-error --fail --max-time 20 --location --max-redirs 3 \
+              --header 'Cache-Control: no-cache' "$LIVE_URL?uptime=$(date +%s)" || true)"
+            if [ -n "$body" ]; then
+              live="$(printf '%s' "$body" | python3 -I -c 'import json,sys; print(int(json.load(sys.stdin)["version"]))' 2>/dev/null || true)"
+            fi
+            echo "Attempt $attempt: live release = ${live:-unreadable}"
+            if [ "$live" = "$expected" ]; then
+              echo "OK: live release matches."
+              exit 0
+            fi
+            [ "$attempt" -lt 5 ] && sleep 150
+          done
+          echo "::error::Live version.json (${live:-unreadable}) does not match the repository ($expected)."
+          exit 1
+
+  report:
+    needs: uptime
+    if: ${{ always() && needs.uptime.result == 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write            # the only write permission in this workflow; no contents access
+    steps:
+      - name: Open an issue when the check fails
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ALERT_LABEL: uptime-check
+        run: |
+          set -euo pipefail
+          gh label create "$ALERT_LABEL" --repo "$GITHUB_REPOSITORY" --color D93F0B \
+            --description "Opened by the scheduled uptime check" --force
+          open="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label "$ALERT_LABEL" --json number --jq '.[0].number // empty')"
+          if [ -z "$open" ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --label "$ALERT_LABEL" \
+              --title "Uptime check failed" \
+              --body "The live site did not report the release that main expects, or version.json could not be read: $RUN_URL. Open the run for both numbers. A stalled Pages deploy needs a new commit to redeploy; see docs/ops.md for rollback steps."
+          else
+            echo "Issue #$open is already open; not creating another."
+          fi
