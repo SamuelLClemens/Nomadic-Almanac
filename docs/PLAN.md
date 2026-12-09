@@ -4,8 +4,10 @@ Written 2026-11-30 from: `docs/HANDOFF.md`, `nomadic-almanac-master-build-prompt
 
 ## Where the project stands (facts)
 
-- Live at nomadicalmanac.com, static PWA on GitHub Pages, release 67 (`version.json`). Leaflet map with keyless Esri tiles (the spec assumes Mapbox GL; see decision D1).
-- `app.js` is 12,240 lines, `style.css` 3,137, `index.html` 1,200. The global rule is 1,500 lines per source file with a guard; this project predates it.
+Header refreshed 2026-12-09 (slice NA-02): the release and line-count bullets carry their measurement source. Bullets without a 2026-12-09 date are the 2026-11-30 snapshot and are historical (for example the worktree and branch counts).
+
+- Live at nomadicalmanac.com, static PWA on GitHub Pages, release 99 (`version.json`, 2026-12-09). Leaflet map with keyless Esri tiles (the spec assumes Mapbox GL; see decision D1).
+- Line counts (`wc -l`, `main` at 1c33859, 2026-12-09): `app.js` 895 (the program is `app.js` plus `app-02-map.js` to `app-16-facts.js`, largest 1,464), `style.css` 1,181 (split into five style files), `index.html` 1,191; data tables `data*.js` 4,520, 5,319, 24,234 and 41,144 are over the 1,500 rule and carry ceilings in `scripts/check_file_sizes.py`. Smoke 16 of 16 at 1440 and 375 on release 99: `docs/NA-01-proof-release-99.md`. LCP and TBT on release 99: UNKNOWN, no measurement file.
 - Built and shipped: layers `cost`, `elevation` (altitude data only), `english`, `health`, `nomad`, `safety`, `tipping`, `weather`; visa data and nationality selector; visitors layer (country level; region on, list blank); update delivery (version line, return-to-app update check, `/Nomadic-Almanac/` redirect); CSP without inline scripts; three CI workflows (`refresh-visitors`, `tile-check`, `update-delivery`).
 - Keyword hits suggest partial work on: trip planner/dossier (67 hits), compare (81), phrasebook (23), vaccines (28), malaria (29), advisories (7). Not verified that any of these meets its gate.
 - No hits at all for: hillshade, contours, hypsometric tint, ocean trenches, `ESTIMATED` labelling, data-age banner, a history/timeline layer (2 hits), barometer or animated compass loader.

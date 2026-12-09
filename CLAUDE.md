@@ -46,12 +46,12 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
   They need the tool sandbox off and `--no-sandbox`.
 - Smoke suite: serve the folder (`python3 -m http.server PORT --bind 127.0.0.1`), then
   `python3 ~/Library/Caches/nomadic-audit/interact.py http://127.0.0.1:PORT/ 1440|375 TAG`.
-  Expected 16 of 16 at both widths (measured on release 91, 2026-12-04).
+  Expected 16 of 16 at both widths (measured on release 99, 2026-12-09: `docs/NA-01-proof-release-99.md`).
 - Live: `live_check.py nomadicalmanac.com RELEASE`. Layout with iPhone insets: `safe_area_check.py`.
 - Parse-check edited JS: `jsc -m FILE` (no Node here; full path
   `/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc`). A runtime `document` error is expected.
 - Guards and tests: `python3 -I scripts/test_*.py`, `python3 -I scripts/check_update_delivery.py`.
-  All 20 tests pass on `main` (2026-12-04). The full run takes over 2 minutes: run it in the background.
+  `scripts/` holds 25 `test_*.py` files (counted 2026-12-09); all 20 then present passed on `main` (2026-12-04), not re-run on release 99. The full run takes over 2 minutes: run it in the background.
 - The drivers do NOT block the GoatCounter hosts on a live URL: a run against production would
   count a visit. Local runs are safe. Wrap live runs with `--host-resolver-rules`.
 - Timing: single TBT readings are noise (A/A sd about 0.55 s). Use 4+ interleaved runs, medians,
@@ -59,8 +59,13 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
 - DevTools throttling is blind to the service worker; use server-side shaping for link tests.
 
 ## Known facts worth keeping
-- Live figures (lab): 375 px LCP about 2.0 s, TBT 666 ms, slow link LCP 4.6 s. Speed work is
-  stopped (2026-11-10); reopen only on real user reports. The unfinished `wip/lcp-tbt-experiment` was archived and its branch deleted (2026-12-02).
+- Release 99 (`version.json`, 2026-12-09). Line counts, `wc -l` on `main` at 1c33859 (2026-12-09):
+  `app.js` 895, largest `app-NN-*.js` 1,464 (`app-09-boot.js`), `style.css` 1,181, `index.html` 1,191,
+  `sw.js` 97; data tables 4,520, 5,319, 24,234, 41,144 (ceilings in `scripts/check_file_sizes.py`).
+- Speed, UNKNOWN on release 99: no measurement file exists for LCP or TBT. The older lab figures
+  (375 px LCP about 2.0 s, TBT 666 ms, slow link LCP 4.6 s) predate release 99 and have no file in
+  the repo; do not quote them. Measure again before any speed claim (4+ interleaved runs).
+  Speed work is stopped (2026-11-10); reopen only on real user reports. The unfinished `wip/lcp-tbt-experiment` was archived and its branch deleted (2026-12-02).
 - iOS Home Screen: `viewport-fit=cover` with `black-translucent`, so every fixed bar needs
   `env(safe-area-inset-*)`. Desktop Chrome has no insets; test with
   `Emulation.setSafeAreaInsetsOverride` (47/34).
