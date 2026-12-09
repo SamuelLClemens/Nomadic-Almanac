@@ -879,6 +879,7 @@
   <h4 id="legend-title">FIELD GUIDE</h4>
   <div id="legend-zoom-note"></div>
   <div id="legend-body"></div>
+  <p id="legend-region-note" data-i18n="legend.regionNote">Region names and borders come from open map data. Showing one is not a statement about any territory's status.</p>
   <!-- Best This Month: collapsed by default, expands on click -->
   <div id="best-toggle">
     <span id="best-toggle-label">Best This Month</span>
@@ -1097,6 +1098,7 @@
       <div class="pref-row pref-row-stack" id="pref-privacy-row">
         <span class="pref-label">🔒 <span data-i18n="prefs.privacy">Privacy</span></span>
         <p class="pref-privacy-note" id="pref-privacy-note" data-i18n="prefs.privacyNote">This site counts visits by country and by state or province with GoatCounter, a privacy-friendly analytics service. No IP address is stored or shown. The counting script is hosted on this site. Browsers that send Do Not Track or Global Privacy Control are not counted. Countries with fewer than 10 visits and states or provinces with fewer than 25 visits are never shown, and counts are rounded down to a multiple of 5. You can switch counting off for your browser below; this covers the count by state or province as well.</p>
+        <p class="pref-privacy-note" id="pref-optout-note" data-i18n="prefs.optoutNote">Switching this on stops further counting from this browser. Totals already counted contain no name or address, so one visit cannot be picked out of them.</p>
         <div class="pref-privacy-opt">
           <span class="pref-label" id="pref-optout-label" data-i18n="prefs.optout">Do not count my visits</span>
           <div class="pref-toggle-group" id="pref-optout" role="group" aria-labelledby="pref-optout-label">
@@ -1105,6 +1107,12 @@
           </div>
         </div>
         <p class="pref-privacy-note" id="pref-optout-signal" data-i18n="prefs.optoutSignal" hidden>Your browser already sends Do Not Track or Global Privacy Control, so your visits are not counted.</p>
+      </div>
+
+      <!-- Region names and borders: the full disclaimer (the legend carries the short line). -->
+      <div class="pref-row pref-row-stack" id="pref-region-row">
+        <span class="pref-label">🗺 <span data-i18n="prefs.regionTitle">Region names and borders</span></span>
+        <p class="pref-privacy-note" id="pref-region-note" data-i18n="prefs.regionNote">Region names, borders and labels on this map come from open map data and are shown as those sources give them. Showing a name or a line is not a statement about who governs a place or about any disputed territory. Some places are named or bordered differently by different people. If you see an error, tell us.</p>
       </div>
 
       <!-- The release this copy is running, written by na-update.js ("v65 · nomadicalmanac.com"). Language-neutral

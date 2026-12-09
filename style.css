@@ -16,6 +16,7 @@
 #loading-overlay svg { width: 64px; height: 64px; animation: lo-spin 8s linear infinite; }
 #loading-overlay .lo-title { font-family: 'Cinzel','Cinzel Decorative',Georgia,serif; font-size: 13px; font-weight: 700; color: #E8D8A0; letter-spacing: 5px; margin-top: 18px; text-transform: uppercase; }
 #loading-overlay .lo-sub { font-family: 'Cinzel',Georgia,serif; font-size: 8px; color: #A89060; letter-spacing: 3px; margin-top: 6px; text-transform: uppercase; }
+#legend-region-note { margin: 3px 0 0; padding-top: 2px; border-top: 1px solid rgba(201,168,76,0.08); font-size: 8px; line-height: 1.3; color: rgba(201,168,76,0.5); }
 #legend-zoom-note { display: none; font-size: 7px; color: rgba(201,168,76,0.5); letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid rgba(201,168,76,0.08); }
 #na-prefs-tour, #na-prefs-tutorial, #na-prefs-faq { flex: 0 0 auto; padding-left: 14px; padding-right: 14px; }
 /* Logo SVG rules (were an inline style element inside the logo). */
