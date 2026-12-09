@@ -502,6 +502,8 @@ html[dir="rtl"] .na-hint-flag-menu .na-lang-opt { justify-content: flex-end; }
 .hint-link-sep { color: var(--na-text-dim); }
 /* The Privacy link sits on its own line under How it works / FAQ / language, so a long translation can never push the first row wider than the card. */
 .hint-links-privacy { margin-top: 2px; }
+/* The visit-count notice on the welcome card: small, readable, above the Privacy link. */
+.hint-count-note { margin: 8px 0 2px; font-size: 11px; line-height: 1.45; color: var(--na-text-dim); }
 
 /* ─── Preferences picker rows ───────────────────────────────────────────────── */
 .pref-row-stack { flex-direction: column; align-items: stretch; gap: 6px; }

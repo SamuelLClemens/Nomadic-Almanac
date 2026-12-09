@@ -162,7 +162,7 @@ NA-P9 DONE 2026-12-08 (release 97): fonts self-hosted. `style-fonts.css` (8 `@fo
 Sequencing: NA-P1 (guards on push and bot PRs, JavaScript parse check in CI; workflow and guard scripts only) and NA-P2 (remove the browser AI call, with the version bump) run now. P6 (flag-button name) and P8 (robots, sitemap, share image) wait: they change shipped files and need the same version line as NA-P2, so they are stacked behind it, not parallel. PR 135 (daily visitor refresh) waits for the owner's approval click.
 
 ## Owner actions (not Claude's to do)
-1. Region names: the owner signed off on 2026-12-04 to show them with a visible disclaimer (Claude gives no legal advice). Open: check the GoatCounter Region list with the walkthrough, then a slice adds the disclaimer and the names.
+1. Region names: the owner signed off on 2026-12-04 to show them with a visible disclaimer (Claude gives no legal advice). Disclaimer DONE 2026-12-09 (NA-L, release 99): short line in the legend, full note in Preferences (DRAFT wording, owner approval owed). Open: check the GoatCounter Region list with the walkthrough, then a slice adds the names.
 2. Check that an old-address install (`samuellclemens.github.io`) receives the update (needs a phone).
 3. Approve any further worktree and branch deletion lists when presented (group 1 was approved and deleted on 2026-12-04).
 4. Audit 2026-12-04: browser call to the Anthropic API. DECIDED 2026-12-08: removed (release below).
@@ -180,3 +180,5 @@ Sequencing: NA-P1 (guards on push and bot PRs, JavaScript parse check in CI; wor
 - D6 `style.css`: split by feature, not a raised ceiling. DECIDED 2026-12-03.
 - D7 `#month=` stays 0 to 11 so old links keep working. DECIDED 2026-12-03.
 - D8 Colour clean-up: map ramps only, plus a colour-blind-safe replacement for `RC`. DECIDED 2026-12-03.
+
+NA-L DONE 2026-12-09 (release 99): region-name disclaimer (legend line, Preferences note), plain visit-count notice on the welcome card, short note under the Privacy text that opting out stops further counting. Wording is DRAFT for the owner (Form 18, not reviewed by a lawyer). What "remove their info" means after opt-out is OPEN (owner desk).

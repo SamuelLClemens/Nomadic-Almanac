@@ -107,9 +107,16 @@ function showOnboardingHint() {
         <button type="button" class="na-hint-flag-btn" aria-haspopup="true" aria-expanded="false" data-i18n-title="welcome.language" aria-label="Language" title="Language"><span class="na-lang-current-flag" aria-hidden="true"></span><span class="na-lang-current-name"></span></button>
       </span>
     </div>
+    <p class="hint-count-note" id="na-hint-count-note" data-i18n="welcome.countNotice">This visit was counted by country and by state or province. No IP address is kept. To stop the count, open Privacy and switch on "Do not count my visits".</p>
     <div class="hint-links hint-links-privacy">
       <button type="button" class="hint-link" id="na-hint-privacy" data-i18n="prefs.privacy">Privacy</button>
     </div>`;
+  // Say only what is true: when the browser sends Do Not Track or the visitor opted out, nothing was counted.
+  try {
+    if ((typeof _naDoNotTrack === 'function' && _naDoNotTrack()) || (typeof _naOptedOut === 'function' && _naOptedOut())) {
+      el.querySelector('#na-hint-count-note').setAttribute('data-i18n', 'welcome.countNoticeOff');
+    }
+  } catch (_e) {}
   document.body.appendChild(el);
 
   // Single-flag language picker, inline with the How-it-works / FAQ links:
