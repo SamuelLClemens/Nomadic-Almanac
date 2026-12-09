@@ -161,6 +161,9 @@ NA-P9 DONE 2026-12-08 (release 97): fonts self-hosted. `style-fonts.css` (8 `@fo
 
 Sequencing: NA-P1 (guards on push and bot PRs, JavaScript parse check in CI; workflow and guard scripts only) and NA-P2 (remove the browser AI call, with the version bump) run now. P6 (flag-button name) and P8 (robots, sitemap, share image) wait: they change shipped files and need the same version line as NA-P2, so they are stacked behind it, not parallel. PR 135 (daily visitor refresh) waits for the owner's approval click.
 
+### Audit 2026-12-09 (file: `docs/AUDIT-2026-12-09.md`)
+Score 1 is 5.93 (18 slices, NA-01 to NA-18, plan inside the file). Status of the 2026-12-08 slices: P1 merged (#136), P2 merged (release 93 and 94, #139), P6 merged (release 95), P8 merged (releases 96 and 98, #141 and #144), P9 merged (release 97, #143), notices merged (release 99, #145). Still open: P3 (Cloudflare, owner), P4, P5, P7, P10 to P16, now re-cut as NA-01 to NA-18. Ideas and undone items harvested into `docs/IDEAS.md`.
+
 ## Owner actions (not Claude's to do)
 1. Region names: the owner signed off on 2026-12-04 to show them with a visible disclaimer (Claude gives no legal advice). Disclaimer DONE 2026-12-09 (NA-L, release 99): short line in the legend, full note in Preferences (DRAFT wording, owner approval owed). Open: check the GoatCounter Region list with the walkthrough, then a slice adds the names.
 2. Check that an old-address install (`samuellclemens.github.io`) receives the update (needs a phone).
