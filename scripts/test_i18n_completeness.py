@@ -42,7 +42,7 @@ class Compare(unittest.TestCase):
         for lang in m.LANGS[1:]:
             self.assertIn("(`%s`)" % lang, text)
         self.assertIn("| `a.three` |", text)
-        self.assertNotIn("—", text)
+        self.assertNotIn(chr(0x2014), text)
 
 
 class CommittedReport(unittest.TestCase):
