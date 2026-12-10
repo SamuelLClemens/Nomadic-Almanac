@@ -385,3 +385,76 @@ Decisions for the owner (also on the OWNER DESK, 2026-12-10):
   modules now, You decide.
 - D3 Keep a replaced file deployed for one release so open old pages do not break: yes
   (Recommended), no, You decide.
+
+## Appendix A: every `data.js` name and its trigger
+
+MEASURED: names and readers from `python3 -I scripts/list_cross_globals.py --json`; bytes are the
+source text from the declaration to the next top-level declaration (so they include any code in
+between), gzip level 6. `RC2` is declared on the same line as `RC`. Code names stay JavaScript;
+every other name becomes JSON. The `CD_*` score tables are small, so they may share one file per
+layer group; NA-16f decides the grouping from a measurement.
+
+| Name | Raw bytes | Gzip bytes | Read by | Trigger |
+|---|---:|---:|---|---|
+| `CD_A1` | 63,940 | 16,127 | 03-style | first region shading (`initAdmin1Choropleth`) |
+| `CD` | 46,932 | 4,175 | 03-style, 04-markers, 05-layers, 06-tooltip, 07-sections | core: `data/core.json` (boot) |
+| `BEACHES` | 42,352 | 13,385 | 04-markers, 06-tooltip | layer: beaches |
+| `VISA_DATA_ADDITIONS` | 37,083 | 2,460 | none outside `data.js` | merged into `VISA_DATA` by the converter |
+| `CLIMATE_ZONES` | 34,859 | 8,458 | 05-layers | layer: climate zones |
+| `BORDERS` | 32,816 | 10,312 | 04-markers | layer: borders |
+| `COUNTRY_HOLIDAYS` | 27,950 | 6,595 | 05-layers, 07-sections | layer: events and holidays, or first dossier open |
+| `VISA_DATA` | 27,454 | 2,606 | 03-style, 06-tooltip | layer: visa, or a nationality set (the tooltip reads it) |
+| `COST_DETAILS_ADDITIONS` | 27,419 | 6,772 | none outside `data.js` | merged into `COST_DETAILS` by the converter |
+| `ADMIN1_SEARCH` | 19,852 | 7,430 | 09-boot | first search focus |
+| `CD_CLIMATE_ADDITIONS` | 17,093 | 5,442 | none outside `data.js` | merged into `CD_CLIMATE` by the converter |
+| `SEASONAL_EVENTS` | 14,272 | 5,746 | 04-markers, 05-layers | layer: events and holidays, or first dossier open |
+| `DESCS` | 11,012 | 4,412 | 05-layers | first use: layer panel or layer description |
+| `CD_A1_ALIAS` | 10,705 | 2,051 | 03-style | first region shading (`initAdmin1Choropleth`) |
+| `ALTITUDE_DATA` | 9,898 | 3,353 | 07-sections | first dossier open |
+| `COUNTRY_EVENTS` | 6,525 | 2,918 | 05-layers | layer: events and holidays, or first dossier open |
+| `COST_DETAILS` | 6,480 | 2,089 | app, 02-map, 05-layers, 07-sections, 08-ui, 13-cost | core: `data/core.json` (boot) |
+| `CD_CLIMATE` | 6,182 | 2,106 | 02-map, 05-layers, 07-sections, 08-ui | core: `data/core.json` (boot) |
+| `CD_CANNABIS` | 6,120 | 2,223 | 03-style, 07-sections | layer: the matching score layer (and dossier rows in `app-07`) |
+| `NYPD_PRECINCTS` | 4,648 | 922 | 08-ui | first use: live crime panel |
+| `LAYERS` | 4,639 | 1,871 | app, 02-map, 04-markers, 05-layers, 06-tooltip, 07-sections, 09-boot, 12-hover | core: `data/core.json` (boot) |
+| `SAFETY_NOTES` | 4,530 | 2,046 | 05-layers, 07-sections | layer: safety, or first dossier open |
+| `COUNTRY_CAPITALS` | 2,577 | 1,483 | 04-markers, 06-tooltip | core: `data/core.json` (boot) |
+| `COUNTRY_TIMEZONES` | 2,288 | 917 | 07-sections | first dossier open |
+| `CD_TIMEZONE` | 2,233 | 1,088 | 03-style, 05-layers | layer: the matching score layer (and dossier rows in `app-07`) |
+| `CD_FEMALE_SAFETY` | 2,095 | 1,096 | 03-style, 07-sections | layer: the matching score layer (and dossier rows in `app-07`) |
+| `CD_KIDS` | 1,645 | 861 | 03-style, 05-layers | layer: the matching score layer (and dossier rows in `app-07`) |
+| `CD_COST` | 1,585 | 806 | 03-style, 05-layers, 08-ui | layer: the matching score layer (and dossier rows in `app-07`) |
+| `LAYER_LABELS` | 1,533 | 719 | 05-layers, 06-tooltip, 08-ui, 12-hover | core: `data/core.json` (boot) |
+| `CD_SAFETY` | 1,449 | 735 | 03-style, 05-layers, 07-sections, 08-ui | layer: the matching score layer (and dossier rows in `app-07`) |
+| `CD_INTERNET` | 1,408 | 694 | 03-style, 05-layers, 07-sections, 08-ui | layer: the matching score layer (and dossier rows in `app-07`) |
+| `TERRITORIES` | 1,386 | 633 | 03-style | core: `data/core.json` (boot) |
+| `CD_PARKS` | 1,292 | 641 | 03-style | layer: the matching score layer (and dossier rows in `app-07`) |
+| `PASSPORT_NATIONALITIES` | 1,084 | 630 | app, 05-layers, 06-tooltip, 07-sections, 09-boot, 15-passport2 | core: `data/core.json` (boot) |
+| `CD_MALARIA` | 944 | 544 | 03-style, 07-sections, 08-ui | layer: the matching score layer (and dossier rows in `app-07`) |
+| `CD_ENGLISH` | 825 | 442 | 03-style, 07-sections | layer: the matching score layer (and dossier rows in `app-07`) |
+| `BEST_TRAVEL_RANGE` | 809 | 366 | 06-tooltip | core: `data/core.json` (boot) |
+| `CD_HEALTHCARE` | 749 | 411 | 02-map, 03-style, 07-sections, 08-ui | layer: the matching score layer (and dossier rows in `app-07`) |
+| `CD_TAPWATER` | 727 | 410 | 02-map, 03-style, 07-sections | layer: the matching score layer (and dossier rows in `app-07`) |
+| `CD_NOMAD` | 707 | 389 | 03-style, 07-sections | layer: the matching score layer (and dossier rows in `app-07`) |
+| `CURRENCY` | 704 | 443 | 04-markers, 06-tooltip, 07-sections | core: `data/core.json` (boot) |
+| `CD_TIPPING` | 694 | 348 | 03-style, 04-markers | layer: the matching score layer (and dossier rows in `app-07`) |
+| `CD_NIGHTLIFE` | 584 | 338 | 03-style | layer: the matching score layer (and dossier rows in `app-07`) |
+| `CD_SCAM` | 553 | 319 | 03-style, 07-sections, 08-ui | layer: the matching score layer (and dossier rows in `app-07`) |
+| `CD_AIRQUALITY` | 534 | 332 | 03-style, 07-sections | layer: the matching score layer (and dossier rows in `app-07`) |
+| `MONTHS_F` | 495 | 287 | 02-map, 04-markers, 05-layers, 07-sections, 08-ui | core: `data/core.json` (boot) |
+| `bch` | 468 | 301 | none outside `data.js` | code: `data-code.js` (boot) |
+| `ISO2_TO_ISO3` | 453 | 302 | 03-style | core: `data/core.json` (boot) |
+| `BEST_TRAVEL_MONTH` | 393 | 279 | none outside `data.js` | delete candidate: no reader in any file (checked in NA-16f) |
+| `RC_NODATA` | 389 | 223 | 03-style, 04-markers, 12-hover | code: `data-code.js` (boot) |
+| `CITIES` | 222 | 70 | 03-style, 04-markers, 09-boot, data-cities | core: empty array at boot, filled by `data/cities.json` (post-boot) |
+| `RC_PALETTES` | 200 | 166 | 02-map | code: `data-code.js` (boot) |
+| `NA_TOKEN` | 151 | 146 | none outside `data.js` | code: `data-code.js` (boot) |
+| `bc` | 116 | 90 | 03-style, 04-markers, 06-tooltip, 09-boot | code: `data-code.js` (boot) |
+| `BEST_MONTH_LABEL` | 100 | 101 | none outside `data.js` | delete candidate: no reader in any file (checked in NA-16f) |
+| `RC` | 98 | 111 | 02-map, 03-style, 04-markers, 05-layers, 07-sections, 08-ui, 12-hover | code: `data-code.js` (boot) |
+| `MONTHS` | 92 | 93 | 02-map, 05-layers | core: `data/core.json` (boot) |
+| `mk` | 83 | 75 | data-cities | code: `data-code.js` (boot) |
+| `NA_TOKEN_RAMP` | 75 | 81 | 03-style | code: `data-code.js` (boot) |
+| `rep` | 36 | 56 | data-cities, data-admin2 | code: `data-code.js` (boot) |
+| `s12` | 25 | 45 | data-cities, data-admin2 | code: `data-code.js` (boot) |
+| `RC2` | with `RC` |  | 06-tooltip | code: `data-code.js` (boot) |

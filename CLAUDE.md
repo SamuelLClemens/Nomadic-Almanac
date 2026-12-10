@@ -76,6 +76,7 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
 - Values from the link (`#nat`, `#layer`, `#zoom`, `#center`, `#pins`) and from storage are checked before use
   (`_naKnownNationality`, `_validLatLng`, `_validatePin`). New link or stored fields need the same.
 - The worker answers a server error (500 and up) with the cached copy; a 404 passes through.
+- Cross-file globals: `python3 -I scripts/list_cross_globals.py` (upper bound). 122 names are read behind `typeof`; such a guard turns silently false if its provider stops being a global (ES module). Plan: `docs/module-design.md`.
 
 ## Debt (tracked in `docs/PLAN.md`)
 - The data tables (`data*.js`) are over the limit, listed with ceilings in `scripts/check_file_sizes.py`. `style.css` was split in R1 (2026-12-03).
