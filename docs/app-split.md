@@ -27,3 +27,5 @@ so semantics are unchanged. This is deliberately NOT lazy loading: lazy loading 
 - The order of the script tags in `index.html` and of `CORE` in `sw.js` must not change.
 - A new top-level statement must not call a function defined in a LATER file at load time. Function bodies are fine.
 - Guards that inspect the program read all files via `scripts/app_source.py`.
+
+Next step: the design for lazy modules, lazy data and minify is `docs/module-design.md` (NA-08).
