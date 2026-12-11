@@ -1173,3 +1173,24 @@ button.na-nav-group-label[aria-expanded="true"] .na-accordion-arrow {
     animation: none !important;
   }
 }
+
+/* Export / Import of pins and notes (app-17-data.js). 44 px targets; the panel scrolls on a short phone. */
+#na-data-box { margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(201,168,76,0.12); }
+.na-data-title { font-size: 8px; color: rgba(201,168,76,0.55); letter-spacing: 0.5px; margin-bottom: 4px; }
+.na-data-row { display: flex; gap: 6px; }
+.na-data-btn {
+  min-height: 44px; min-width: 44px;
+  background: rgba(201,168,76,0.06); border: 1px solid rgba(201,168,76,0.25); color: var(--gold);
+}
+.na-data-btn:hover { background: rgba(201,168,76,0.12); }
+#na-data-msg, #na-data-ask { display: none; font-size: 8.5px; line-height: 1.45; color: var(--sand); margin-top: 6px; }
+#na-data-msg.on, #na-data-ask.on { display: block; }
+#na-data-ask.on { display: flex; flex-wrap: wrap; gap: 6px; }
+#na-data-ask > div { flex: 1 0 100%; }
+/* With the data box added the panel can be taller than a short phone: keep it on screen and scrolling. */
+#trip-panel {
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  max-height: calc(100vh - 60px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  max-height: calc(100dvh - 60px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+}

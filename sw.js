@@ -1,11 +1,12 @@
 // Bump CACHE whenever a shipped file changes: python3 scripts/bump_version.py raises it here, in
 // version.json and in na-update.js together, and scripts/check_update_delivery.py fails the pull
 // request when they differ or when shipped files change without a new number. The activate handler
-// deletes every cache whose name is not CACHE, so returning visitors drop stale copies on their next
+// deletes every older cache that starts with CACHE_PREFIX (and never any other name), so returning visitors drop stale copies on their next
 // visit; na-update.js uses the same number to tell an open app that a newer release exists.
-const CACHE = 'nomadic-v99';
+const CACHE_PREFIX = 'nomadic-v';
+const CACHE = 'nomadic-v100';
 const CORE = [
-  './', './index.html', './app.js', './app-02-map.js', './app-03-style.js', './app-04-markers.js', './app-05-layers.js', './app-06-tooltip.js', './app-07-sections.js', './app-08-ui.js', './app-09-boot.js', './app-10-i18n.js', './app-11-terrain.js', './app-12-hover.js', './app-13-cost.js', './app-14-tipping.js', './app-15-passport2.js', './app-16-facts.js', './na-boot.js', './na-update.js', './na-viewport.js', './data.js', './data-cities.js', './data-detail.js', './data-admin2.js', './style.css', './style-shell.css', './style-panels.css', './style-touch.css',
+  './', './index.html', './app.js', './app-02-map.js', './app-03-style.js', './app-04-markers.js', './app-05-layers.js', './app-06-tooltip.js', './app-07-sections.js', './app-08-ui.js', './app-09-boot.js', './app-10-i18n.js', './app-11-terrain.js', './app-12-hover.js', './app-13-cost.js', './app-14-tipping.js', './app-15-passport2.js', './app-16-facts.js', './app-17-data.js', './na-boot.js', './na-update.js', './na-viewport.js', './data.js', './data-cities.js', './data-detail.js', './data-admin2.js', './style.css', './style-shell.css', './style-panels.css', './style-touch.css',
   './lib/leaflet.js', './lib/leaflet.css',
   './style-fonts.css',
   './assets/fonts/Cinzel-latin-variable.woff2', './assets/fonts/CinzelDecorative-700-latin.woff2', './assets/fonts/EBGaramond-latin-variable.woff2', './assets/fonts/EBGaramond-italic-400-latin.woff2',
@@ -27,7 +28,9 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+      // Only this app's own older caches: a name that does not start with CACHE_PREFIX belongs to
+      // something else on this origin and is left alone.
+      Promise.all(keys.filter(k => k.startsWith(CACHE_PREFIX) && k !== CACHE).map(k => caches.delete(k)))
     )
   );
   self.clients.claim();

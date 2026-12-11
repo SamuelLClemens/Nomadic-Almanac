@@ -82,6 +82,7 @@ function _loadTripPins() {
 function _saveTripPins() {
   try {
     NA_LS.setItem('na_trip_pins', JSON.stringify(_tripPins));
+    if (_tripPins.length && typeof naPersistOnce === 'function') naPersistOnce();   // after the save, once (app-17-data.js)
   } catch (_) { /* quota or private mode */ }
 }
 
@@ -93,7 +94,7 @@ function _getJournal() {
   } catch(_) { return {}; }
 }
 function _saveJournal(j) {
-  try { NA_LS.setItem(_JOURNAL_KEY, JSON.stringify(j)); } catch(_) {}
+  try { NA_LS.setItem(_JOURNAL_KEY, JSON.stringify(j)); if (Object.keys(j).length && typeof naPersistOnce === 'function') naPersistOnce(); } catch(_) {}
 }
 function _getNote(iso2) { return _getJournal()[iso2] || ''; }
 function _saveNote(iso2, text) {
@@ -490,6 +491,7 @@ function initTripPlanner() {
   // Render existing pins
   _renderAllTripPins();
   _updateTripPlannerPanel();
+  if (typeof naDataMountUI === 'function') naDataMountUI();   // Export / Import (app-17-data.js)
 
   // Float button toggles the panel
   floatBtn.addEventListener('click', e => {

@@ -76,6 +76,19 @@ only; the rest of the interface has languages, the banner does not yet.
   (search boxes, number fields such as the tip calculator, anything marked `data-na-ephemeral`), and a
   field still holding its original value. A new field that keeps what the user writes is protected by
   default; mark it `data-na-ephemeral` only if its text is throwaway.
+- Persistent storage (NA-UPD1): after the first successful save of a pin or a journal note,
+  `naPersistOnce()` (`app-17-data.js`) asks the browser once to keep this site's storage
+  (`navigator.storage.persist`), feature-checked, off the save path, answer in `na_persist`
+  (`granted`, `denied`, `asked`, `unsupported`). Never at page load, never a prompt at boot. A browser may
+  still decline; export is the second line of defence.
+- Export and import (NA-UPD1): the Trip Planner panel has "Export my data" (one JSON file made on the
+  device: `{app, format, release, exported, pins, journal}`, nothing sent anywhere) and "Import". Import
+  accepts only this format (at most 512 KB, 200 pins, 300 notes), checks every field with `_validatePin`
+  and `_validLatLng`, gives new pins fresh ids, and merges: nothing already on the device is removed. A
+  note that exists on both sides with different text keeps the device's text unless the person taps
+  "Use the file". Text from a file is only ever shown as text.
+- The worker's activate step deletes only older caches whose name starts with `nomadic-v`; a cache of
+  anything else on the same address is left alone (`scripts/test_data_export.py`).
 - `na-update.js` reads and writes no `localStorage` or `sessionStorage`. Journal notes, wishlist, visited
   countries, trip pins and preferences are written only by `app.js` and are untouched by an update. The
   worker's caches hold code only (`nomadic-v<N>`), never user data.
@@ -164,6 +177,11 @@ Version N live, icon already on the Home Screen:
 
 ## Tests
 
+- `python3 -I scripts/test_data_export.py` (node, or jsc on a Mac) runs the real export, parse and merge code
+  against hostile files, the persist-once rule, and the worker's activate step against a foreign cache.
+- Scenario `pins` of the real-Chrome harness seeds pins, notes and a foreign cache, types unsaved text,
+  publishes the next release, and checks: no reload while text is unsaved, then the update, pins and journal
+  byte-identical, foreign cache still present.
 - `python3 -I scripts/test_update_delivery.py` covers the guard and the bump script with temporary trees and
   repositories.
 - The real-Chrome harness is `~/Library/Caches/nomadic-audit/update_flow.py` (outside the repository, with the

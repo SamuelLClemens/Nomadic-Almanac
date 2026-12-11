@@ -6,102 +6,302 @@ Each language is counted against the English dictionary (the reference). The cou
 merged `_I18N` table: the base block in `app.js` plus every additive block in `app-10-i18n.js`, as the
 page builds it at run time. A key missing here falls back to English on screen.
 
-Reference (English): **216 keys**.
+Reference (English): **235 keys**.
 
 ## Summary
 
 | Language | Keys present | Missing | Coverage |
 |---|---:|---:|---:|
-| English (reference) (`en`) | 216 | 0 | 100.0% |
-| Spanish (`es`) | 216 | 0 | 100.0% |
-| French (`fr`) | 216 | 0 | 100.0% |
-| German (`de`) | 216 | 0 | 100.0% |
-| Portuguese (`pt`) | 216 | 0 | 100.0% |
-| Arabic (`ar`) | 216 | 0 | 100.0% |
-| Chinese (`zh`) | 216 | 0 | 100.0% |
-| Hindi (`hi`) | 216 | 0 | 100.0% |
-| Japanese (`ja`) | 216 | 0 | 100.0% |
-| Russian (`ru`) | 216 | 0 | 100.0% |
-| Hebrew (`he`) | 216 | 0 | 100.0% |
+| English (reference) (`en`) | 235 | 0 | 100.0% |
+| Spanish (`es`) | 216 | 19 | 91.9% |
+| French (`fr`) | 216 | 19 | 91.9% |
+| German (`de`) | 216 | 19 | 91.9% |
+| Portuguese (`pt`) | 216 | 19 | 91.9% |
+| Arabic (`ar`) | 216 | 19 | 91.9% |
+| Chinese (`zh`) | 216 | 19 | 91.9% |
+| Hindi (`hi`) | 216 | 19 | 91.9% |
+| Japanese (`ja`) | 216 | 19 | 91.9% |
+| Russian (`ru`) | 216 | 19 | 91.9% |
+| Hebrew (`he`) | 216 | 19 | 91.9% |
 
-UK English (`en-GB`, a spelling variant, not counted among the 11): 1 keys present, 215 missing.
+UK English (`en-GB`, a spelling variant, not counted among the 11): 1 keys present, 234 missing.
 
 ## Spanish (`es`)
 
-- Keys present: 216 of 216
-- Missing keys: 0
+- Keys present: 216 of 235
+- Missing keys: 19
 - Keys not in English: 0
 
-No missing keys.
+| Missing key |
+|---|
+| `data.already` |
+| `data.capped` |
+| `data.differ` |
+| `data.err.newer` |
+| `data.err.notJson` |
+| `data.err.notOurs` |
+| `data.err.nothing` |
+| `data.err.tooBig` |
+| `data.err.tooMany` |
+| `data.export` |
+| `data.exportFail` |
+| `data.exported` |
+| `data.import` |
+| `data.imported` |
+| `data.keepMine` |
+| `data.nothing` |
+| `data.replaced` |
+| `data.title` |
+| `data.useFile` |
 
 ## French (`fr`)
 
-- Keys present: 216 of 216
-- Missing keys: 0
+- Keys present: 216 of 235
+- Missing keys: 19
 - Keys not in English: 0
 
-No missing keys.
+| Missing key |
+|---|
+| `data.already` |
+| `data.capped` |
+| `data.differ` |
+| `data.err.newer` |
+| `data.err.notJson` |
+| `data.err.notOurs` |
+| `data.err.nothing` |
+| `data.err.tooBig` |
+| `data.err.tooMany` |
+| `data.export` |
+| `data.exportFail` |
+| `data.exported` |
+| `data.import` |
+| `data.imported` |
+| `data.keepMine` |
+| `data.nothing` |
+| `data.replaced` |
+| `data.title` |
+| `data.useFile` |
 
 ## German (`de`)
 
-- Keys present: 216 of 216
-- Missing keys: 0
+- Keys present: 216 of 235
+- Missing keys: 19
 - Keys not in English: 0
 
-No missing keys.
+| Missing key |
+|---|
+| `data.already` |
+| `data.capped` |
+| `data.differ` |
+| `data.err.newer` |
+| `data.err.notJson` |
+| `data.err.notOurs` |
+| `data.err.nothing` |
+| `data.err.tooBig` |
+| `data.err.tooMany` |
+| `data.export` |
+| `data.exportFail` |
+| `data.exported` |
+| `data.import` |
+| `data.imported` |
+| `data.keepMine` |
+| `data.nothing` |
+| `data.replaced` |
+| `data.title` |
+| `data.useFile` |
 
 ## Portuguese (`pt`)
 
-- Keys present: 216 of 216
-- Missing keys: 0
+- Keys present: 216 of 235
+- Missing keys: 19
 - Keys not in English: 0
 
-No missing keys.
+| Missing key |
+|---|
+| `data.already` |
+| `data.capped` |
+| `data.differ` |
+| `data.err.newer` |
+| `data.err.notJson` |
+| `data.err.notOurs` |
+| `data.err.nothing` |
+| `data.err.tooBig` |
+| `data.err.tooMany` |
+| `data.export` |
+| `data.exportFail` |
+| `data.exported` |
+| `data.import` |
+| `data.imported` |
+| `data.keepMine` |
+| `data.nothing` |
+| `data.replaced` |
+| `data.title` |
+| `data.useFile` |
 
 ## Arabic (`ar`)
 
-- Keys present: 216 of 216
-- Missing keys: 0
+- Keys present: 216 of 235
+- Missing keys: 19
 - Keys not in English: 0
 
-No missing keys.
+| Missing key |
+|---|
+| `data.already` |
+| `data.capped` |
+| `data.differ` |
+| `data.err.newer` |
+| `data.err.notJson` |
+| `data.err.notOurs` |
+| `data.err.nothing` |
+| `data.err.tooBig` |
+| `data.err.tooMany` |
+| `data.export` |
+| `data.exportFail` |
+| `data.exported` |
+| `data.import` |
+| `data.imported` |
+| `data.keepMine` |
+| `data.nothing` |
+| `data.replaced` |
+| `data.title` |
+| `data.useFile` |
 
 ## Chinese (`zh`)
 
-- Keys present: 216 of 216
-- Missing keys: 0
+- Keys present: 216 of 235
+- Missing keys: 19
 - Keys not in English: 0
 
-No missing keys.
+| Missing key |
+|---|
+| `data.already` |
+| `data.capped` |
+| `data.differ` |
+| `data.err.newer` |
+| `data.err.notJson` |
+| `data.err.notOurs` |
+| `data.err.nothing` |
+| `data.err.tooBig` |
+| `data.err.tooMany` |
+| `data.export` |
+| `data.exportFail` |
+| `data.exported` |
+| `data.import` |
+| `data.imported` |
+| `data.keepMine` |
+| `data.nothing` |
+| `data.replaced` |
+| `data.title` |
+| `data.useFile` |
 
 ## Hindi (`hi`)
 
-- Keys present: 216 of 216
-- Missing keys: 0
+- Keys present: 216 of 235
+- Missing keys: 19
 - Keys not in English: 0
 
-No missing keys.
+| Missing key |
+|---|
+| `data.already` |
+| `data.capped` |
+| `data.differ` |
+| `data.err.newer` |
+| `data.err.notJson` |
+| `data.err.notOurs` |
+| `data.err.nothing` |
+| `data.err.tooBig` |
+| `data.err.tooMany` |
+| `data.export` |
+| `data.exportFail` |
+| `data.exported` |
+| `data.import` |
+| `data.imported` |
+| `data.keepMine` |
+| `data.nothing` |
+| `data.replaced` |
+| `data.title` |
+| `data.useFile` |
 
 ## Japanese (`ja`)
 
-- Keys present: 216 of 216
-- Missing keys: 0
+- Keys present: 216 of 235
+- Missing keys: 19
 - Keys not in English: 0
 
-No missing keys.
+| Missing key |
+|---|
+| `data.already` |
+| `data.capped` |
+| `data.differ` |
+| `data.err.newer` |
+| `data.err.notJson` |
+| `data.err.notOurs` |
+| `data.err.nothing` |
+| `data.err.tooBig` |
+| `data.err.tooMany` |
+| `data.export` |
+| `data.exportFail` |
+| `data.exported` |
+| `data.import` |
+| `data.imported` |
+| `data.keepMine` |
+| `data.nothing` |
+| `data.replaced` |
+| `data.title` |
+| `data.useFile` |
 
 ## Russian (`ru`)
 
-- Keys present: 216 of 216
-- Missing keys: 0
+- Keys present: 216 of 235
+- Missing keys: 19
 - Keys not in English: 0
 
-No missing keys.
+| Missing key |
+|---|
+| `data.already` |
+| `data.capped` |
+| `data.differ` |
+| `data.err.newer` |
+| `data.err.notJson` |
+| `data.err.notOurs` |
+| `data.err.nothing` |
+| `data.err.tooBig` |
+| `data.err.tooMany` |
+| `data.export` |
+| `data.exportFail` |
+| `data.exported` |
+| `data.import` |
+| `data.imported` |
+| `data.keepMine` |
+| `data.nothing` |
+| `data.replaced` |
+| `data.title` |
+| `data.useFile` |
 
 ## Hebrew (`he`)
 
-- Keys present: 216 of 216
-- Missing keys: 0
+- Keys present: 216 of 235
+- Missing keys: 19
 - Keys not in English: 0
 
-No missing keys.
+| Missing key |
+|---|
+| `data.already` |
+| `data.capped` |
+| `data.differ` |
+| `data.err.newer` |
+| `data.err.notJson` |
+| `data.err.notOurs` |
+| `data.err.nothing` |
+| `data.err.tooBig` |
+| `data.err.tooMany` |
+| `data.export` |
+| `data.exportFail` |
+| `data.exported` |
+| `data.import` |
+| `data.imported` |
+| `data.keepMine` |
+| `data.nothing` |
+| `data.replaced` |
+| `data.title` |
+| `data.useFile` |
