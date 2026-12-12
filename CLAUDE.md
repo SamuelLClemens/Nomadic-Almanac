@@ -15,7 +15,7 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
 - `na-boot.js`, `na-update.js`, `na-viewport.js`: boot, update check on return, iOS viewport
 - `data/*.json`: countries, admin1, admin2, `visitors.json` (generated, never edit by hand)
 - `lib/`: self-hosted Leaflet 1.9.4 and GoatCounter `count.js` (both SHA-256 pinned: `test_lib_pins.py`, `test_count_js_pin.py`)
-- `scripts/`: guards, tests, updaters. `.github/workflows/`: guards, refresh-visitors, tile-check, update-delivery
+- `scripts/`: guards, tests, updaters. `.github/workflows/`: guards, secret-scan, smoke, refresh-visitors, tile-check, update-delivery, uptime-check
 - `docs/`: `csp.md`, `update-delivery.md`, `visitors-layer.md`, `ai-chat-design.md` (design only), `audit-2026-12-04.md`
 
 ## Hard rules
@@ -44,6 +44,7 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
 - Real Chrome, not the Browser pane (it is always `document.hidden`). Headless Chrome over CDP
   with the stdlib drivers in `~/Library/Caches/nomadic-audit/` (outside the repo, survives wipes).
   They need the tool sandbox off and `--no-sandbox`.
+- Smoke suite in CI (NA-P1, 2026-12-12): `scripts/smoke/interact.py URL 1440|375` runs in `smoke.yml` on every PR and push to main (third-party tile checks are WARN in CI, strict locally). Secret scan: `python3 -I scripts/check_secrets.py --history`.
 - Smoke suite: serve the folder (`python3 -m http.server PORT --bind 127.0.0.1`), then
   `python3 ~/Library/Caches/nomadic-audit/interact.py http://127.0.0.1:PORT/ 1440|375 TAG`.
   Expected 16 of 16 at both widths (measured on release 99, 2026-12-09: `docs/NA-01-proof-release-99.md`).

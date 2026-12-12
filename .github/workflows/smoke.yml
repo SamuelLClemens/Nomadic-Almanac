@@ -1,0 +1,46 @@
+# Browser smoke suite (NA-P1, council plan 2026-12-12): the 16 end-to-end checks that used to run only on
+# the owner's Mac now run in CI at 1440 px and at 375 px, in real headless Chrome with real mouse events
+# (scripts/smoke/interact.py). The page is served from this repository on 127.0.0.1; the visit-count hosts
+# are blocked, so a run never counts a visit. Checks that need third-party map tile servers are reported
+# as WARN in CI and do not fail it (the servers are outside our control; locally they are strict).
+# Chrome is preinstalled on ubuntu-latest. Read-only token, no secrets. Public repository: free minutes.
+name: Smoke suite
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Serve the site
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/server.log 2>&1 &
+          for i in $(seq 1 20); do
+            curl -fsS -o /dev/null http://127.0.0.1:8080/version.json && exit 0
+            sleep 1
+          done
+          echo "::error::the local server did not start"; cat /tmp/server.log; exit 1
+
+      - name: Smoke at 1440 px
+        run: python3 -I scripts/smoke/interact.py http://127.0.0.1:8080/ 1440 ci
+
+      - name: Smoke at 375 px
+        run: python3 -I scripts/smoke/interact.py http://127.0.0.1:8080/ 375 ci
