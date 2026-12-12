@@ -169,6 +169,17 @@ Score 1 is 5.93 (18 slices, NA-01 to NA-18, plan inside the file). Status of the
 ### NA-UPD1 Your pins and journal can never be lost (2026-12-11, release 100)
 Owner words 2026-12-11: updates must reach phones that already have the site, and nobody may lose any data. Read-only audit found three gaps: no `navigator.storage.persist`, no export or import of pins and journal, and the worker's activate step deleted every cache but its own. Built in `app-17-data.js` (new, loaded after `app-16-facts.js`): persist asked once after the first successful save of a pin or note (answer kept in `na_persist`); "Export my data" and "Import" in the Trip Planner panel (merge only, a note that differs is replaced only on the person's choice); `sw.js` now deletes only older caches starting `nomadic-v`. Tests: `scripts/test_data_export.py`; real-Chrome proof: scenario `pins` in `update_flow.py`. Open: a real-phone check (OWNER DESK), strings exist in English only (10 other languages and Hebrew fall back to English through `_t`), a note open in a dossier does not redraw after an import until the dossier is reopened.
 
+### Council 2026-12-12 plan, NA-P0 backlog check (2026-12-12, checked against `origin/main` at `40d5348`)
+The council plan (private report, workspace folder) lists slices NA-P0 to NA-P10. Wishlist lines it found without an entry, each checked against the code before writing:
+- Borders for Gaza, West Bank and Golan: OPEN, needs a check. The names appear in `app-03-style.js` and `data.js`, but whether the borders are drawn as the owner wants is not verified. Legal and framing questions go to Omer Hanegbi or Omri Siri.
+- Border crossing status: PARTLY BUILT. `app-04-markers.js` shows a curated list of 206 crossings and, when zoomed in, crossings from OpenStreetMap with a status (open, closed, restricted) inferred from OSM tags. A maintained, dated status per crossing is not built; it needs an open source (D2) or the label ESTIMATED.
+- Timezone colours: BUILT. `timezoneChoroLayer` in `app-03-style.js` colours countries by their offset (`CD_TIMEZONE`). Nothing to add.
+- Logo redesign: covered by SS5 in `docs/SUBSESSIONS.md` (logo and navigation overhaul). The current header mark is a compass icon plus word mark; no further work is recorded here until the owner names a design.
+- Kept remote branches: none remain. `git branch -r` on 2026-12-12 lists only `main` and the daily visitor-refresh branch of PR 135. The four older branch names in the harvest (navigation rebuild, gates v2.1, design overhaul, plan and CLAUDE.md docs) are gone from `origin`; nothing to keep or delete. Local worktrees still wait for the owner's deletion list (NA-P10).
+- Old state notes of November (a blocked PR 61, a stuck run, an old refresh worktree, a fast-forward of main): closed, no action.
+
+NA-P1 (2026-12-12): a secret scan (`scripts/check_secrets.py`, workflow `secret-scan.yml`) and the browser smoke suite in CI (`scripts/smoke/`, workflow `smoke.yml`), both with `timeout-minutes` and a `concurrency` block.
+
 ## Owner actions (not Claude's to do)
 1. Region names: the owner signed off on 2026-12-04 to show them with a visible disclaimer (Claude gives no legal advice). Disclaimer DONE 2026-12-09 (NA-L, release 99): short line in the legend, full note in Preferences (DRAFT wording, owner approval owed). Open: check the GoatCounter Region list with the walkthrough, then a slice adds the names.
 2. Check that an old-address install (`samuellclemens.github.io`) receives the update (needs a phone).
