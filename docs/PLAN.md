@@ -180,6 +180,26 @@ The council plan (private report, workspace folder) lists slices NA-P0 to NA-P10
 
 NA-P1 (2026-12-12): a secret scan (`scripts/check_secrets.py`, workflow `secret-scan.yml`) and the browser smoke suite in CI (`scripts/smoke/`, workflow `smoke.yml`), both with `timeout-minutes` and a `concurrency` block.
 
+## Plan to 9 (written 2026-12-14, score: `docs/SCORE-2026-12-14.md`)
+
+Slices in order of score gain for the effort. Projected scores are ESTIMATED until a slice ships and is re-measured. Every code slice bumps the release (`scripts/bump_version.py`), is stacked, and ships by one PR.
+
+| Order | Slice | What | Raises | Needs first |
+|---|---|---|---|---|
+| 1 | NA-R1 | Restore the three rescue backups (`rescue/ab27da55`, `fbbf48f0`, `fc9f1fd2`, private workspace folder) to a branch, check against `main`, keep what is still needed. Then add the harvest items of 2026-12-12 and 2026-12-14 not yet listed here or in `docs/IDEAS.md`. | Keeps work; no score | Nothing |
+| 2 | NA-11 | Audit the 63 `innerHTML` sinks, route each through the escape helper, add a guard that counts them | C4 6 to 8, C14 5 to 7, C13 5 to 6 | Nothing |
+| 3 | NA-10 / NA-P4 | A2 Overpass `res.ok`, A5 compare button edge, A6 city dot hit area 24 px, second cue on the red to green ramp; measure at 375 px on the current release | C6 7 to 9, C2 8 to 10 | Nothing |
+| 4 | NA-M1 to NA-M4 | Measure the UNKNOWN criteria: task flow (taps and seconds, wrong input, deep link), side-by-side with Google Maps and Nomad List (10 points), engagement (first 60 seconds, return reason), trust (network log against the privacy text, 30 sampled claims) | C11, C12, C15, C16 from UNKNOWN to a number | Nothing (NA-M2 is NA-17) |
+| 5 | NA-17 | Fix the top three first-visit problems found by NA-M1 and NA-M2 | C11, C12, C15 up to 9 | NA-M1, NA-M2 |
+| 6 | NA-12, NA-13 | A1 centres count and fix, A7 sample of 30 claims with three sources, history batch 2, data gaps, lazy JSON only | C7 5 to 8, C16 up | NA-M4 |
+| 7 | NA-16 | Module split with real boundaries, lazy data by layer, minify, delete `_STRINGS`; four or more interleaved runs with the noise quoted. Design in `docs/module-design.md`. | C1 5 to 9, C13 6 to 9 | Owner reopens speed work (stopped 2026-11-10) |
+| 8 | NA-15 | A4 offline JSON, small error log without personal data, old-address update proof | C5 7 to 9 | Owner: a phone in hand |
+| 9 | NA-09 / NA-P5 | Cloudflare Pages, steps 1 to 6 of `docs/cloudflare-pages-move.md`, then curl the 8 headers | C3 2 to 9, C14 up | Owner: account and DNS steps |
+| 10 | NA-14 | Fill 19 missing keys per language, native review of each | C8 2 to 9 | Owner names native readers |
+| 11 | NA-18 | Counsel and sign-off pack: font, visit count, region note, opt-out meaning, key rotation G1, D5 crime framing | C10 4 to 9, C4 up | Owner and the legal contacts (Omer Hanegbi or Omri Siri) |
+
+Where a 9 depends on people (C3, C8, C10, part of C1 and C5), no code can raise it alone: those need the owner's answer, recorded with its date.
+
 ## Owner actions (not Claude's to do)
 1. Region names: the owner signed off on 2026-12-04 to show them with a visible disclaimer (Claude gives no legal advice). Disclaimer DONE 2026-12-09 (NA-L, release 99): short line in the legend, full note in Preferences (DRAFT wording, owner approval owed). Open: check the GoatCounter Region list with the walkthrough, then a slice adds the names.
 2. Check that an old-address install (`samuellclemens.github.io`) receives the update (needs a phone).
