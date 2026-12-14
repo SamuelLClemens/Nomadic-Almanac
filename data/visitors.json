@@ -1,8 +1,8 @@
 {
-  "updated": "2026-11-30",
+  "updated": "2026-12-07",
   "minVisits": 10,
   "countries": {
-    "IL": 15
+    "IL": 20
   },
   "minRegionVisits": 25,
   "regions": {}
