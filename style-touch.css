@@ -57,3 +57,9 @@
   .leaflet-marker-icon[role="button"] { overflow: visible; }
   .leaflet-marker-icon[role="button"]::after { content: ""; position: absolute; top: 50%; left: 50%; width: 24px; height: 24px; margin: -12px 0 0 -12px; }
 }
+
+/* NA-10 (A5): the three dossier header buttons share one top edge and are 44 px on touch screens. */
+.tt-head-actions { align-items: flex-start; }
+@media (max-width: 767px), (pointer: coarse) {
+  .tt-hact { min-width: 44px; min-height: 44px; }
+}

@@ -680,6 +680,12 @@ function makeMarkerIcon(city, zoom) {
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.fillStyle = RC[Math.min(3, ratings[0])]; ctx.fill();
     ctx.strokeStyle = 'rgba(201,168,76,0.75)'; ctx.lineWidth = lw; ctx.stroke();
+    // Second cue besides colour (NA-10): a dark centre that shrinks as the rating rises, none at the top.
+    const pip = [0.55, 0.38, 0.2, 0][Math.min(3, ratings[0])];
+    if (pip > 0 && SZ >= 4) {
+      ctx.beginPath(); ctx.arc(cx, cy, Math.max(1, r * pip), 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(14,11,6,0.62)'; ctx.fill();
+    }
   } else {
     const slice = (Math.PI * 2) / n;
     ratings.forEach((v, i) => {
