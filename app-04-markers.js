@@ -459,6 +459,7 @@ async function _fetchAndRenderBeaches() {
 
   try {
     const res      = await fetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(query));
+    if (!res.ok) throw new Error('HTTP ' + res.status);
     if (res.status === 429) throw new Error('Rate limit');
     const data     = await res.json();
     const elements = (data.elements || []).filter(el =>
@@ -591,6 +592,7 @@ async function _fetchAndRenderPOI(key, forceRender) {
 
   try {
     const res  = await fetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(query));
+    if (!res.ok) throw new Error('HTTP ' + res.status);
     if (res.status === 429) throw new Error('Rate limit');
     const data = await res.json();
     const elements = (data.elements || []).filter(el =>

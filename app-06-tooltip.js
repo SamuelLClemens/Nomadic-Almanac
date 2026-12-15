@@ -742,6 +742,7 @@ async function fetchTrailInfo(lat, lng) {
     const bbox = `${lat - d},${lng - d},${lat + d},${lng + d}`;
     const query = `[out:json][timeout:12];(relation["route"~"hiking|foot|mtb"](${bbox});way["highway"~"path|footway|track"]["name"](around:400,${lat},${lng}););out body;`;
     const res = await fetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(query));
+    if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
 
     const routes = (data.elements || []).filter(e => e.type === 'relation');
@@ -808,6 +809,7 @@ async function fetchRailInfo(lat, lng) {
   try {
     const query = `[out:json][timeout:12];(node["railway"~"station|halt|stop"]["name"](around:2500,${lat},${lng});relation["route"~"train|railway|subway|tram|light_rail"]["name"](around:2000,${lat},${lng}););out body;`;
     const res = await fetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(query));
+    if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
 
     const stations = (data.elements || []).filter(e => e.type === 'node');
@@ -866,6 +868,7 @@ async function fetchMaritimeInfo(lat, lng) {
   try {
     const query = `[out:json][timeout:12];(node["seamark:type"~"harbour|ferry_terminal|port"]["name"](around:4000,${lat},${lng});relation["route"="ferry"]["name"](around:6000,${lat},${lng}););out body;`;
     const res = await fetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(query));
+    if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
 
     const ports   = (data.elements || []).filter(e => e.type === 'node');

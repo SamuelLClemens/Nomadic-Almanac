@@ -681,6 +681,7 @@ html[dir="rtl"] .na-hint-flag-menu .na-lang-opt { justify-content: flex-end; }
   border-radius: 7px; color: var(--na-text-secondary);
   transition: background .14s, border-color .14s, color .14s, transform .14s;
 }
+.tt-head-actions .tt-hact { margin-top: 0; }  /* NA-10 (A5): .tt-pin-btn adds 8 px on top; the three buttons share one top edge */
 .tt-hact:hover { background: rgba(200,168,75,0.18); border-color: var(--na-gold-mid); color: var(--na-gold-bright); transform: translateY(-1px); }
 .tt-hact:focus-visible { outline: 2px solid var(--na-gold-mid); outline-offset: 2px; }
 .tt-hact.tt-pin-btn.pinned { color: var(--na-gold-bright); border-color: var(--na-gold-bright); background: rgba(200,168,75,0.22); }

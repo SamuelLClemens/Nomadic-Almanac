@@ -217,7 +217,7 @@ Model: Sonnet medium unless the row says otherwise. Every slice is proven at 375
 |---|---|---|---|---|---|---|
 | 1 | NA-R1 | Restore the 3 rescue backups to a branch; write the harvest items into the plan | no idea lost | Branch exists; items listed in `docs/PLAN.md` | S | no |
 | 2 | NA-11 | Audit the 63 `innerHTML` sinks, one escape helper, a guard that counts them | C4 6 to 8, C14 5 to 7, C13 5 to 6 | Guard: 0 unreviewed sinks; a test string with a tag renders as text | M | no |
-| 3 | NA-10 (NA-P4) | Overpass `res.ok` check (A2), compare button (A5), 24 px hit area on city dots (A6), a second cue on the red-green ramp | C6 7 to 9, C2 8 to 10 | Tap audit at 375 px: 0 targets under 24 px; ramp readable in grey | M | no |
+| 3 | NA-10 (NA-P4) DONE 2026-12-15, release 102 (A6 hit area was already 24 px on touch since release 91; measured 375 px: 3 header buttons share top edge 277.4 px, 44 px each; 126 city dots with 24 px hit area) | Overpass `res.ok` check (A2), compare button (A5), 24 px hit area on city dots (A6), a second cue on the red-green ramp | C6 7 to 9, C2 8 to 10 | Tap audit at 375 px: 0 targets under 24 px; ramp readable in grey | M | no |
 | 4 | NA-M1 to NA-M4 | Measure taps and seconds, leader pairs, reason to return, a 30-claim source sample | C11, C12, C15, C16 get numbers | `docs/MEASURE-<date>.md` | M (one session) | no |
 | 5 | NA-17 | Fix the top 3 first-visit problems found in step 4 | C11, C12 to 8 | First useful answer in 3 taps at 375 px | M | no |
 | 6 | NA-RETURN (new) | "Your trips" start card from saved pins; "what changed since your last visit" line from release notes | C15 to 8 | Reopen with saved pins shows the card; no data leaves the device | M | no |
