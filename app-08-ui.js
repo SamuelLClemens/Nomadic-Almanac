@@ -203,6 +203,72 @@ function showOnboardingHint() {
   }, 450);
 }
 
+// ─── Returning visitor: "Your trips" card and "what changed" line (NA-RETURN) ─
+// Shown only when the welcome card was already answered and pins are saved on this device.
+// Reads local storage only; nothing leaves the device. Pin names are set with textContent.
+var _NA_RELEASE_NOTES = {
+  103: 'When you come back, your saved trip is waiting on the first screen.'
+};
+function showReturnCard() {
+  var seen = false;
+  try { seen = !!NA_LS.getItem('na_hint_seen'); } catch (_) {}
+  if (!seen || document.getElementById('onboarding-hint')) return;
+  var pins = (typeof _tripPins !== 'undefined' && Array.isArray(_tripPins)) ? _tripPins : [];
+  var rel = (typeof window.NA_RELEASE === 'number') ? window.NA_RELEASE : 0;
+  var last = 0;
+  try { last = parseInt(NA_LS.getItem('na_seen_release') || '0', 10) || 0; } catch (_) {}
+  try { if (rel) NA_LS.setItem('na_seen_release', String(rel)); } catch (_) {}
+  if (!pins.length) return;
+  var note = (last && rel > last && _NA_RELEASE_NOTES[rel]) ? _NA_RELEASE_NOTES[rel] : '';
+  var el = document.createElement('div');
+  el.id = 'onboarding-hint';
+  el.className = 'na-return-card';
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-label', 'Your trips');
+  el.setAttribute('tabindex', '-1');
+  var title = document.createElement('p');
+  title.className = 'hint-title';
+  title.textContent = 'Your trips';
+  var body = document.createElement('p');
+  var n = pins.length;
+  body.textContent = n + (n === 1 ? ' saved pin' : ' saved pins') + ' on this device: ' +
+    pins.slice(0, 3).map(function (q) { return q.name; }).join(', ') + (n > 3 ? ' and ' + (n - 3) + ' more.' : '.');
+  el.appendChild(title);
+  el.appendChild(body);
+  if (note) {
+    var ch = document.createElement('p');
+    ch.className = 'hint-sub';
+    ch.textContent = 'New since your last visit: ' + note;
+    el.appendChild(ch);
+  }
+  var acts = document.createElement('div');
+  acts.className = 'hint-actions';
+  var open = document.createElement('button');
+  open.type = 'button'; open.className = 'hint-btn primary'; open.textContent = 'Open my trip';
+  var close = document.createElement('button');
+  close.type = 'button'; close.className = 'hint-btn'; close.textContent = 'Explore the map';
+  acts.appendChild(open); acts.appendChild(close);
+  el.appendChild(acts);
+  document.body.appendChild(el);
+  function dismiss() { el.classList.add('na-hint-out'); setTimeout(function () { if (el.parentNode) el.remove(); }, 320); }
+  close.addEventListener('click', function (e) { e.stopPropagation(); dismiss(); });
+  open.addEventListener('click', function (e) {
+    e.stopPropagation();
+    dismiss();
+    try {
+      var panel = document.getElementById('trip-panel');
+      if (panel) panel.classList.add('open');
+      if (map && map.fitBounds && pins.length) {
+        var b = pins.map(function (q) { return [q.lat, q.lng]; });
+        if (b.length === 1) map.flyTo(b[0], Math.max(map.getZoom(), 6), { duration: 0.8 });
+        else map.fitBounds(b, { padding: [60, 60], maxZoom: 8 });
+      }
+    } catch (_e) {}
+  });
+  el.addEventListener('keydown', function (e) { if (e.key === 'Escape') dismiss(); });
+  setTimeout(function () { try { open.focus(); } catch (_e) {} }, 60);
+}
+
 // ─── Written tutorial + FAQ (help modal) ────────────────────────────────────
 // A self-hosted, accessible modal. The interactive guided tour (startTour) is
 // the "video" counterpart; this is the written reference and FAQ.
