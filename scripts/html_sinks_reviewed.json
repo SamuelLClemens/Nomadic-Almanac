@@ -1,0 +1,280 @@
+{
+ "note": "Reviewed HTML sinks. Edit a sink and this guard fails until it is read again. Audit 2026-12-15, NA-11.",
+ "sinks": [
+  {
+   "file": "app.js",
+   "line": "btn.innerHTML = on",
+   "reason": "reviewed 2026-12-15 (NA-11): literal only"
+  },
+  {
+   "file": "app-02-map.js",
+   "line": "el.innerHTML = _buildPackingList();",
+   "reason": "reviewed 2026-12-15 (NA-11): pin names and items through _esc; iso2 checked by _validatePin; rest literals/constants"
+  },
+  {
+   "file": "app-02-map.js",
+   "line": "el.innerHTML = html;",
+   "reason": "reviewed 2026-12-15 (NA-11): pin names and items through _esc; iso2 checked by _validatePin; rest literals/constants"
+  },
+  {
+   "file": "app-02-map.js",
+   "line": "list.innerHTML = '<li data-nas=\"font-size:8px;color:rgba(201,168,76,0.35);text-align:center;padding:8px 0\">No pins placed yet.</li>';",
+   "reason": "reviewed 2026-12-15 (NA-11): pin names and items through _esc; iso2 checked by _validatePin; rest literals/constants"
+  },
+  {
+   "file": "app-02-map.js",
+   "line": "floatBtn.innerHTML = '📍 Trip Planner';",
+   "reason": "reviewed 2026-12-15 (NA-11): pin names and items through _esc; iso2 checked by _validatePin; rest literals/constants"
+  },
+  {
+   "file": "app-02-map.js",
+   "line": "panel.innerHTML = `",
+   "reason": "reviewed 2026-12-15 (NA-11): pin names and items through _esc; iso2 checked by _validatePin; rest literals/constants"
+  },
+  {
+   "file": "app-02-map.js",
+   "line": "panel.insertAdjacentHTML('beforeend', '<div id=\"trip-route-panel\" data-nas=\"display:none;margin-top:8px;padding:6px 8px;background:rgba(201,168,76,0.04);border:1px solid rgba(201,168,76,0.10);border-radius:6px\"></div>');",
+   "reason": "reviewed 2026-12-15 (NA-11): pin names and items through _esc; iso2 checked by _validatePin; rest literals/constants"
+  },
+  {
+   "file": "app-02-map.js",
+   "line": "catBtn.innerHTML = `<span>${group.emoji}</span><span data-i18n=\"cat.${group.id}\">${_catLabel(group.id)}</span><span data-nas=\"font-size:7px;opacity:0.6\">▾</span>`;",
+   "reason": "reviewed 2026-12-15 (NA-11): pin names and items through _esc; iso2 checked by _validatePin; rest literals/constants"
+  },
+  {
+   "file": "app-02-map.js",
+   "line": "borderBtn.innerHTML = '<span class=\"lb-emoji\">🛂</span><span class=\"lb-name\">Borders</span>';",
+   "reason": "reviewed 2026-12-15 (NA-11): pin names and items through _esc; iso2 checked by _validatePin; rest literals/constants"
+  },
+  {
+   "file": "app-02-map.js",
+   "line": "politicalBtn.innerHTML = '<span class=\"lb-emoji\">🗺</span><span class=\"lb-name\">Political</span>';",
+   "reason": "reviewed 2026-12-15 (NA-11): pin names and items through _esc; iso2 checked by _validatePin; rest literals/constants"
+  },
+  {
+   "file": "app-03-style.js",
+   "line": "transpBtn.innerHTML = '<span>🚗</span><span>Transport</span><span data-nas=\"font-size:7px;opacity:0.6\">▾</span>';",
+   "reason": "reviewed 2026-12-15 (NA-11): constant layer labels"
+  },
+  {
+   "file": "app-03-style.js",
+   "line": "btn.innerHTML = `<span class=\"lb-emoji\">${def.label.match(/^./u)[0]}</span><span class=\"lb-name\">${def.label.replace(/^.\\s*/u,'')}</span>`;",
+   "reason": "reviewed 2026-12-15 (NA-11): constant layer labels"
+  },
+  {
+   "file": "app-03-style.js",
+   "line": "tzBtn.innerHTML = '<span class=\"lb-emoji\">🕐</span><span class=\"lb-name\">Timezones</span>';",
+   "reason": "reviewed 2026-12-15 (NA-11): constant layer labels"
+  },
+  {
+   "file": "app-03-style.js",
+   "line": "exploreBtn.innerHTML = '<span>🔍</span><span>Explore</span><span data-nas=\"font-size:7px;opacity:0.6\">▾</span>';",
+   "reason": "reviewed 2026-12-15 (NA-11): constant layer labels"
+  },
+  {
+   "file": "app-03-style.js",
+   "line": "pbtn.innerHTML = `<span class=\"lb-emoji\">${[...def.label][0]}</span><span class=\"lb-name\">${def.label.replace(/^\\S+\\s*/u, '')}</span>`;",
+   "reason": "reviewed 2026-12-15 (NA-11): constant layer labels"
+  },
+  {
+   "file": "app-04-markers.js",
+   "line": "containerEl.innerHTML = h + '</div>';",
+   "reason": "reviewed 2026-12-15 (NA-11): shipped intel data, _esc on values"
+  },
+  {
+   "file": "app-04-markers.js",
+   "line": "containerEl.innerHTML = '<div class=\"intel-loading\">' + _esc(_t('common.loading')) + '</div>';",
+   "reason": "reviewed 2026-12-15 (NA-11): shipped intel data, _esc on values"
+  },
+  {
+   "file": "app-04-markers.js",
+   "line": "if (!stat && !pending) containerEl.innerHTML = '<div class=\"intel-error\">' + _esc(_t('common.noData')) + '</div>';",
+   "reason": "reviewed 2026-12-15 (NA-11): shipped intel data, _esc on values"
+  },
+  {
+   "file": "app-05-layers.js",
+   "line": "tt.innerHTML = closeBtn + html;",
+   "reason": "reviewed 2026-12-15 (NA-11): journal note _esc; nationality, cost prefs, currency validated against lists; weather numbers via Math.round, text _esc"
+  },
+  {
+   "file": "app-05-layers.js",
+   "line": "if (bd && typeof COST_DETAILS !== 'undefined' && COST_DETAILS[iso2]) bd.innerHTML = naCostBreakdownHtml(COST_DETAILS[iso2], tier);",
+   "reason": "reviewed 2026-12-15 (NA-11): journal note _esc; nationality, cost prefs, currency validated against lists; weather numbers via Math.round, text _esc"
+  },
+  {
+   "file": "app-05-layers.js",
+   "line": "if (!isNaN(mm)) el.innerHTML = _fmtRainHTML(mm);",
+   "reason": "reviewed 2026-12-15 (NA-11): journal note _esc; nationality, cost prefs, currency validated against lists; weather numbers via Math.round, text _esc"
+  },
+  {
+   "file": "app-05-layers.js",
+   "line": "el.innerHTML = '<div data-nas=\"display:flex;align-items:center;gap:6px;padding:4px 0;border-top:1px solid rgba(255,255,255,0.06);margin-top:4px\">' +",
+   "reason": "reviewed 2026-12-15 (NA-11): journal note _esc; nationality, cost prefs, currency validated against lists; weather numbers via Math.round, text _esc"
+  },
+  {
+   "file": "app-06-tooltip.js",
+   "line": "body.innerHTML = html;",
+   "reason": "reviewed 2026-12-15 (NA-11): legend built from constants and validated storage values"
+  },
+  {
+   "file": "app-07-sections.js",
+   "line": "document.querySelectorAll('.na-conn-val').forEach(function (el) { el.innerHTML = naConnText(el.getAttribute('data-na-iso')); });",
+   "reason": "reviewed 2026-12-15 (NA-11): journal note _esc, iso validated by regex or from shipped geojson, shipped JSON, constants"
+  },
+  {
+   "file": "app-07-sections.js",
+   "line": "if (html) box.outerHTML = html;",
+   "reason": "reviewed 2026-12-15 (NA-11): journal note _esc, iso validated by regex or from shipped geojson, shipped JSON, constants"
+  },
+  {
+   "file": "app-07-sections.js",
+   "line": "el.innerHTML = naSafInner(iso, el.getAttribute('data-tab') || 'ov');",
+   "reason": "reviewed 2026-12-15 (NA-11): journal note _esc, iso validated by regex or from shipped geojson, shipped JSON, constants"
+  },
+  {
+   "file": "app-07-sections.js",
+   "line": "document.querySelectorAll('.na-hist').forEach(function (el) { el.innerHTML = naHistInner(el.getAttribute('data-na-iso')); });",
+   "reason": "reviewed 2026-12-15 (NA-11): journal note _esc, iso validated by regex or from shipped geojson, shipped JSON, constants"
+  },
+  {
+   "file": "app-07-sections.js",
+   "line": "if (noteEl) noteEl.innerHTML = note",
+   "reason": "reviewed 2026-12-15 (NA-11): journal note _esc, iso validated by regex or from shipped geojson, shipped JSON, constants"
+  },
+  {
+   "file": "app-07-sections.js",
+   "line": "panel.innerHTML = html;",
+   "reason": "reviewed 2026-12-15 (NA-11): journal note _esc, iso validated by regex or from shipped geojson, shipped JSON, constants"
+  },
+  {
+   "file": "app-07-sections.js",
+   "line": "if (matches.length === 0) { results.innerHTML = '<div data-nas=\"font-size:8px;color:var(--dim)\">No countries match all criteria.</div>'; return; }",
+   "reason": "reviewed 2026-12-15 (NA-11): journal note _esc, iso validated by regex or from shipped geojson, shipped JSON, constants"
+  },
+  {
+   "file": "app-07-sections.js",
+   "line": "results.innerHTML = '<div data-nas=\"font-size:8px;color:var(--dim);margin-bottom:4px\">' + matches.length + ' matches:</div>' +",
+   "reason": "reviewed 2026-12-15 (NA-11): journal note _esc, iso validated by regex or from shipped geojson, shipped JSON, constants"
+  },
+  {
+   "file": "app-07-sections.js",
+   "line": "item.innerHTML = `<span data-nas=\"font-size:13px\">${layer.emoji}</span><span>${_layerName(key)}</span>`;",
+   "reason": "reviewed 2026-12-15 (NA-11): journal note _esc, iso validated by regex or from shipped geojson, shipped JSON, constants"
+  },
+  {
+   "file": "app-08-ui.js",
+   "line": "menu.innerHTML = _LANG_KEYS.map(function (c) {",
+   "reason": "reviewed 2026-12-15 (NA-11): constants and i18n; compare iso codes match /^[A-Z]{2}$/, names _esc; boot error message _esc"
+  },
+  {
+   "file": "app-08-ui.js",
+   "line": "el.innerHTML = `",
+   "reason": "reviewed 2026-12-15 (NA-11): constants and i18n; compare iso codes match /^[A-Z]{2}$/, names _esc; boot error message _esc"
+  },
+  {
+   "file": "app-08-ui.js",
+   "line": "overlay.innerHTML =",
+   "reason": "reviewed 2026-12-15 (NA-11): constants and i18n; compare iso codes match /^[A-Z]{2}$/, names _esc; boot error message _esc"
+  },
+  {
+   "file": "app-08-ui.js",
+   "line": "overlay.innerHTML = '<div id=\"na-tour-spotlight\"></div><div id=\"na-tour-pop\"></div>';",
+   "reason": "reviewed 2026-12-15 (NA-11): constants and i18n; compare iso codes match /^[A-Z]{2}$/, names _esc; boot error message _esc"
+  },
+  {
+   "file": "app-08-ui.js",
+   "line": "pop.innerHTML = `",
+   "reason": "reviewed 2026-12-15 (NA-11): constants and i18n; compare iso codes match /^[A-Z]{2}$/, names _esc; boot error message _esc"
+  },
+  {
+   "file": "app-08-ui.js",
+   "line": "panel.innerHTML = closeBtn + '<div class=\"compare-empty-state\">' +",
+   "reason": "reviewed 2026-12-15 (NA-11): constants and i18n; compare iso codes match /^[A-Z]{2}$/, names _esc; boot error message _esc"
+  },
+  {
+   "file": "app-08-ui.js",
+   "line": "panel.innerHTML = closeBtn + '<div class=\"compare-empty-state\">' +",
+   "reason": "reviewed 2026-12-15 (NA-11): constants and i18n; compare iso codes match /^[A-Z]{2}$/, names _esc; boot error message _esc"
+  },
+  {
+   "file": "app-08-ui.js",
+   "line": "panel.innerHTML = closeBtn + '<div data-nas=\"padding:6px 10px 4px;font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase;border-bottom:1px solid rgba(201,168,76,0.12)\">⚖ COUNTRY COMPARISON</div>' +",
+   "reason": "reviewed 2026-12-15 (NA-11): constants and i18n; compare iso codes match /^[A-Z]{2}$/, names _esc; boot error message _esc"
+  },
+  {
+   "file": "app-08-ui.js",
+   "line": "btn.innerHTML = expanded ? '&#x2715;' : '&#9776;';",
+   "reason": "reviewed 2026-12-15 (NA-11): constants and i18n; compare iso codes match /^[A-Z]{2}$/, names _esc; boot error message _esc"
+  },
+  {
+   "file": "app-08-ui.js",
+   "line": "btn.innerHTML = '&#9776;';",
+   "reason": "reviewed 2026-12-15 (NA-11): constants and i18n; compare iso codes match /^[A-Z]{2}$/, names _esc; boot error message _esc"
+  },
+  {
+   "file": "app-08-ui.js",
+   "line": "d.innerHTML = `",
+   "reason": "reviewed 2026-12-15 (NA-11): constants and i18n; compare iso codes match /^[A-Z]{2}$/, names _esc; boot error message _esc"
+  },
+  {
+   "file": "app-09-boot.js",
+   "line": "btn.innerHTML = '<span aria-hidden=\"true\" data-nas=\"font-size:18px;line-height:1\">' + emoji + '</span>';",
+   "reason": "reviewed 2026-12-15 (NA-11): constant tables and buttons"
+  },
+  {
+   "file": "app-09-boot.js",
+   "line": "b.innerHTML = '<span class=\"na-persona-emoji\" aria-hidden=\"true\">' + p.emoji + '</span>' + p.label;",
+   "reason": "reviewed 2026-12-15 (NA-11): constant tables and buttons"
+  },
+  {
+   "file": "app-09-boot.js",
+   "line": "map.attributionControl.getContainer().innerHTML = parts.join(' &nbsp;|&nbsp; ');",
+   "reason": "reviewed 2026-12-15 (NA-11): constant tables and buttons"
+  },
+  {
+   "file": "app-09-boot.js",
+   "line": "if (langWrap) { langWrap.innerHTML = na_buildLangPicker(); na_wireLangPicker(langWrap); }",
+   "reason": "reviewed 2026-12-15 (NA-11): constant tables and buttons"
+  },
+  {
+   "file": "app-09-boot.js",
+   "line": "if (currWrap) { currWrap.innerHTML = na_buildCurrencyPicker(); na_wireCurrencyPicker(currWrap); }",
+   "reason": "reviewed 2026-12-15 (NA-11): constant tables and buttons"
+  },
+  {
+   "file": "app-09-boot.js",
+   "line": "if (q.length < 2) { results.innerHTML = ''; input.setAttribute('aria-expanded', 'false'); return; }",
+   "reason": "reviewed 2026-12-15 (NA-11): constant tables and buttons"
+  },
+  {
+   "file": "app-09-boot.js",
+   "line": "results.innerHTML = '<div class=\"terra-incognita\">Terra Incognita</div>';",
+   "reason": "reviewed 2026-12-15 (NA-11): constant tables and buttons"
+  },
+  {
+   "file": "app-11-terrain.js",
+   "line": "p.innerHTML = h;",
+   "reason": "reviewed 2026-12-15 (NA-11): numbers only (typeof filter, toFixed), peak names _esc"
+  },
+  {
+   "file": "app-11-terrain.js",
+   "line": "o.innerHTML = html;",
+   "reason": "reviewed 2026-12-15 (NA-11): numbers only (typeof filter, toFixed), peak names _esc"
+  },
+  {
+   "file": "app-13-cost.js",
+   "line": "if (cmp) cmp.innerHTML = naCostCompareHtml(iso2);",
+   "reason": "reviewed 2026-12-15 (NA-11): home country regex and list check, tier _esc, budget clamped"
+  },
+  {
+   "file": "app-13-cost.js",
+   "line": "if (fit) fit.innerHTML = naCostFitHtml(iso2, naCostBudgetPref());",
+   "reason": "reviewed 2026-12-15 (NA-11): home country regex and list check, tier _esc, budget clamped"
+  },
+  {
+   "file": "app-16-facts.js",
+   "line": "el.innerHTML = naFactsValue(el.getAttribute('data-na-iso'), el.getAttribute('data-na-key'));",
+   "reason": "reviewed 2026-12-15 (NA-11): shipped facts.json, _esc plus numeric area"
+  }
+ ]
+}

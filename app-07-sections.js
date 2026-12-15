@@ -662,11 +662,11 @@ function buildJournalSection(iso2) {
   const btnLabel = note ? 'Edit' : '+ Add Note';
   return '<div>' +
     '<div data-nas="display:flex;align-items:center;justify-content:flex-end;margin-bottom:5px">' +
-    '<button id="jbtn-' + iso2 + '" data-na-act="journalOpen" data-na-arg="' + _esc(iso2) + '" data-nas="font-size:7px;color:var(--gold);background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.2);border-radius:3px;padding:2px 7px;cursor:pointer;font-family:var(--fm)">' + btnLabel + '</button>' +
+    '<button id="jbtn-' + _esc(iso2) + '" data-na-act="journalOpen" data-na-arg="' + _esc(iso2) + '" data-nas="font-size:7px;color:var(--gold);background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.2);border-radius:3px;padding:2px 7px;cursor:pointer;font-family:var(--fm)">' + btnLabel + '</button>' +
     '</div>' +
-    '<div id="jnote-' + iso2 + '">' + noteHtml + '</div>' +
-    '<div id="jed-' + iso2 + '" data-nas="display:none;margin-top:5px">' +
-    '<textarea id="jta-' + iso2 + '" maxlength="2000" placeholder="Your thoughts, tips, memories..." data-nas="width:100%;min-height:70px;background:rgba(14,11,6,0.85);border:1px solid rgba(201,168,76,0.25);border-radius:5px;color:var(--sand);font-family:var(--fm);font-size:8.5px;padding:6px 8px;resize:vertical;outline:none;box-sizing:border-box">' + _esc(note) + '</textarea>' +
+    '<div id="jnote-' + _esc(iso2) + '">' + noteHtml + '</div>' +
+    '<div id="jed-' + _esc(iso2) + '" data-nas="display:none;margin-top:5px">' +
+    '<textarea id="jta-' + _esc(iso2) + '" maxlength="2000" placeholder="Your thoughts, tips, memories..." data-nas="width:100%;min-height:70px;background:rgba(14,11,6,0.85);border:1px solid rgba(201,168,76,0.25);border-radius:5px;color:var(--sand);font-family:var(--fm);font-size:8.5px;padding:6px 8px;resize:vertical;outline:none;box-sizing:border-box">' + _esc(note) + '</textarea>' +
     '<div data-nas="display:flex;gap:5px;margin-top:4px">' +
     '<button data-na-act="journalSave" data-na-arg="' + _esc(iso2) + '" data-nas="flex:1;padding:4px;font-family:var(--fm);font-size:8px;background:rgba(201,168,76,0.12);border:1px solid var(--b2);border-radius:4px;color:var(--gold);cursor:pointer">Save</button>' +
     '<button data-na-act="journalCancel" data-na-arg="' + _esc(iso2) + '" data-nas="padding:4px 8px;font-family:var(--fm);font-size:8px;background:none;border:1px solid rgba(201,168,76,0.15);border-radius:4px;color:var(--dim);cursor:pointer">Cancel</button>' +
