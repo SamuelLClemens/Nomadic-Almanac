@@ -27,7 +27,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 102;
+  var VERSION = 103;
   window.NA_RELEASE = VERSION;   // read by app-17-data.js for the export file
 
   var AWAY_MS = 30000;          // away at least this long: coming back counts as a "return"

@@ -52,6 +52,7 @@
   initBestPanelToggle();
   updateBestPanel();
   showOnboardingHint();
+  if (typeof showReturnCard === 'function') showReturnCard();
   renderComparePanel();
   _naApplyPendingCountry();   // #country=XX[&panel=open] deep link, now that the map and tables exist
   updateZoomAnnotation();
