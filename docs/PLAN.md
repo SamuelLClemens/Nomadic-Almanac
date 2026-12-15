@@ -180,25 +180,91 @@ The council plan (private report, workspace folder) lists slices NA-P0 to NA-P10
 
 NA-P1 (2026-12-12): a secret scan (`scripts/check_secrets.py`, workflow `secret-scan.yml`) and the browser smoke suite in CI (`scripts/smoke/`, workflow `smoke.yml`), both with `timeout-minutes` and a `concurrency` block.
 
-## Plan to 9 (written 2026-12-14, score: `docs/SCORE-2026-12-14.md`)
+## Plan to 9 on all 16 criteria (Fable, 2026-12-14; replaces the phase 1 table; status: NA-R1 shipped 2026-12-15)
 
-Slices in order of score gain for the effort. Projected scores are ESTIMATED until a slice ships and is re-measured. Every code slice bumps the release (`scripts/bump_version.py`), is stacked, and ships by one PR.
+Written by Fable, 2026-12-14. Sources: `docs/SCORE-2026-12-14.md`, a Sonnet digest of `docs/PLAN.md` and `docs/IDEAS.md` on `origin/main`, the project `CLAUDE.md`, `status/Nomadic-Almanac.md`, `OWNER-PLAN.md`.
+Every "to" value is ESTIMATED until measured on the real screen. Nothing from the current plan is removed: this file reorders and adds.
+Legal, consent and border-framing points are not answered here: they go to Omer Hanegbi or Omri Siri.
+Already merged this week (not planned again): phase 1 (PR 156). Release 100 (NA-UPD1) is live.
+The dark retro cartographic look is the brand: every design slice keeps it.
 
-| Order | Slice | What | Raises | Needs first |
-|---|---|---|---|---|
-| 1 | NA-R1 | Restore the three rescue backups (`rescue/ab27da55`, `fbbf48f0`, `fc9f1fd2`, private workspace folder) to a branch, check against `main`, keep what is still needed. Then add the harvest items of 2026-12-12 and 2026-12-14 not yet listed here or in `docs/IDEAS.md`. | Keeps work; no score | Nothing |
-| 2 | NA-11 | Audit the 63 `innerHTML` sinks, route each through the escape helper, add a guard that counts them | C4 6 to 8, C14 5 to 7, C13 5 to 6 | Nothing |
-| 3 | NA-10 / NA-P4 | A2 Overpass `res.ok`, A5 compare button edge, A6 city dot hit area 24 px, second cue on the red to green ramp; measure at 375 px on the current release | C6 7 to 9, C2 8 to 10 | Nothing |
-| 4 | NA-M1 to NA-M4 | Measure the UNKNOWN criteria: task flow (taps and seconds, wrong input, deep link), side-by-side with Google Maps and Nomad List (10 points), engagement (first 60 seconds, return reason), trust (network log against the privacy text, 30 sampled claims) | C11, C12, C15, C16 from UNKNOWN to a number | Nothing (NA-M2 is NA-17) |
-| 5 | NA-17 | Fix the top three first-visit problems found by NA-M1 and NA-M2 | C11, C12, C15 up to 9 | NA-M1, NA-M2 |
-| 6 | NA-12, NA-13 | A1 centres count and fix, A7 sample of 30 claims with three sources, history batch 2, data gaps, lazy JSON only | C7 5 to 8, C16 up | NA-M4 |
-| 7 | NA-16 | Module split with real boundaries, lazy data by layer, minify, delete `_STRINGS`; four or more interleaved runs with the noise quoted. Design in `docs/module-design.md`. | C1 5 to 9, C13 6 to 9 | Owner reopens speed work (stopped 2026-11-10) |
-| 8 | NA-15 | A4 offline JSON, small error log without personal data, old-address update proof | C5 7 to 9 | Owner: a phone in hand |
-| 9 | NA-09 / NA-P5 | Cloudflare Pages, steps 1 to 6 of `docs/cloudflare-pages-move.md`, then curl the 8 headers | C3 2 to 9, C14 up | Owner: account and DNS steps |
-| 10 | NA-14 | Fill 19 missing keys per language, native review of each | C8 2 to 9 | Owner names native readers |
-| 11 | NA-18 | Counsel and sign-off pack: font, visit count, region note, opt-out meaning, key rotation G1, D5 crime framing | C10 4 to 9, C4 up | Owner and the legal contacts (Omer Hanegbi or Omri Siri) |
+## 1. The 16 criteria
 
-Where a 9 depends on people (C3, C8, C10, part of C1 and C5), no code can raise it alone: those need the owner's answer, recorded with its date.
+| C | Today | Target | The one cause of the gap |
+|---|---|---|---|
+| C1 Speed | 5 | 9 | Lighthouse 54, 5.4 MB, 17 scripts loaded eagerly; the owner stopped speed work on 2026-11-10 |
+| C2 Accessibility | 8 | 10 | 12 px city dots; the red-green ramp has no second cue |
+| C3 Headers | 2 | 9 | GitHub Pages sends 0 of 8 headers |
+| C4 Privacy and secrets | 6 | 9 | 63 `innerHTML` sinks unaudited; notice is a DRAFT; key rotation G1 open |
+| C5 Updates, no data loss | 7 | 9 | No phone proof, no rollback rehearsal |
+| C6 Layout 375 px | 7 | 9 | Compare button (A5) and city dots (A6) |
+| C7 Content | 5 | 9 | Data gaps, history batch 2, crime layer waits for sign-off |
+| C8 Translations | 2 | 9 | 0 of 10 languages reviewed; 19 keys missing per language |
+| C9 Tests and guards | 8 | 9 | The data tables are over the size limit |
+| C10 Owner and legal | 4 | 9 | 14 open items: 11 owner, 3 legal |
+| C11 Task flow | UNKNOWN | 9 | Never measured (NA-M1) |
+| C12 Design vs leader | UNKNOWN | 9 | Never compared (NA-M2, the same work as NA-17) |
+| C13 Code quality | 5 | 9 | 17 eager scripts sharing globals, 122 `typeof` guards |
+| C14 Security in depth | 5 | 9 | `innerHTML` audit open, no dependency audit, 0 of 8 headers |
+| C15 Engagement | UNKNOWN | 9 | Never measured (NA-M3) |
+| C16 Trust and honesty | UNKNOWN | 9 | Never measured (NA-M4); 30-claim sample (A7) not done |
+
+## 2. Slices in build order
+
+Model: Sonnet medium unless the row says otherwise. Every slice is proven at 375 px and 1440 px with the smoke suite (16 of 16). Every shipped change carries a new release (`bump_version.py`); releasing slices are stacked, never parallel.
+
+| # | Id | What it does | Moves (ESTIMATED) | Done when | Size | Owner |
+|---|---|---|---|---|---|---|
+| 1 | NA-R1 | Restore the 3 rescue backups to a branch; write the harvest items into the plan | no idea lost | Branch exists; items listed in `docs/PLAN.md` | S | no |
+| 2 | NA-11 | Audit the 63 `innerHTML` sinks, one escape helper, a guard that counts them | C4 6 to 8, C14 5 to 7, C13 5 to 6 | Guard: 0 unreviewed sinks; a test string with a tag renders as text | M | no |
+| 3 | NA-10 (NA-P4) | Overpass `res.ok` check (A2), compare button (A5), 24 px hit area on city dots (A6), a second cue on the red-green ramp | C6 7 to 9, C2 8 to 10 | Tap audit at 375 px: 0 targets under 24 px; ramp readable in grey | M | no |
+| 4 | NA-M1 to NA-M4 | Measure taps and seconds, leader pairs, reason to return, a 30-claim source sample | C11, C12, C15, C16 get numbers | `docs/MEASURE-<date>.md` | M (one session) | no |
+| 5 | NA-17 | Fix the top 3 first-visit problems found in step 4 | C11, C12 to 8 | First useful answer in 3 taps at 375 px | M | no |
+| 6 | NA-RETURN (new) | "Your trips" start card from saved pins; "what changed since your last visit" line from release notes | C15 to 8 | Reopen with saved pins shows the card; no data leaves the device | M | no |
+| 7 | NA-12, NA-13 | A1 centres, A7 30 claims with 3 sources each, history batch 2 (R9), data gaps (R10), lazy JSON | C7 5 to 8, C16 to 9 | Guard: every claim has 3 sources or ESTIMATED | L (Haiku low for source checks) | no |
+| 8 | NA-DEP (new) | Dependency note for Leaflet and `count.js` (pinned by hash): age and known issues | C14 7 to 8 | Dated note in `docs/`; pins still pass | S | no |
+| 9 | NA-14 part 1 | Fill the 19 missing keys per language (Haiku low); key parity guard | C8 2 to 4 | Guard: 0 missing keys in 10 languages | S | no |
+| 10 | NA-16D (new id), then NA-16 | Opus high design from `docs/module-design.md`, then module split, lazy data, minify, delete `_STRINGS` (A3) | C1 5 to 9, C13 6 to 9, C9 8 to 9 | 4 interleaved runs with the noise figure: median Lighthouse 90 or more; 16 of 16 smoke | L | yes: reopen speed work |
+| 11 | NA-15 | Offline JSON (A4), small on-device error log, old-address update proof | C5 7 to 8 | Old address install reaches the new release | M | yes: phone |
+| 12 | NA-RB (new) | Rollback rehearsal on a test copy | C5 8 to 9 | Dated drill log | S | no |
+| 13 | NA-09 (NA-P5) | Cloudflare Pages steps 1 to 6 as a trial first (D10); 8 headers; old address kept working | C3 2 to 9, C14 8 to 9 | `curl -I` shows 8 of 8 | M | yes |
+| 14 | NA-14 part 2 | Native review of 10 languages, or fewer languages shown | C8 4 to 9 | Signed one-page brief per language | S | yes: readers or choice |
+| 15 | NA-18 | One pack for sign-off and counsel: font, visit count, region note, opt-out meaning, key rotation G1, crime framing D5 | C10 4 to 9, C4 8 to 9 | Each item answered with a date | S | yes; counsel |
+| 16 | Crime layer (D5) | Build after the owner signs the framing; never red-dominant | C7 8 to 9 | 375 px: layer shows with its sources | M | yes: sign-off |
+| 17 | R8 remainder, A8, NA1, NA3, NA-P8b, S4 to S7 remainders, NA-UPD1 open items, region names, border crossing status | Kept in the plan's order | C7, C13 | Per slice | varies | A8: decision |
+| 18 | NA-P10, owner actions 2, 5, 7, 8 | Worktree list, account steps | C10 | Owner approved each | S | yes |
+| 19 | Ideas kept | France tap point at 375 px, fonts latin-ext, font privacy line, logo redesign SS5, disputed-border framing | C6, C12, C16 | Per idea | S | logo: owner; framing: counsel |
+
+## 3. Design leaders
+
+- Google Maps for the map. Take: one search field that answers first, a bottom sheet for a place, layers behind one button.
+- Nomad List for the travel layers. Take: one score per place with its source, filters as chips, compare side by side.
+- Kept from the brand: dark paper, engraved lines, serif labels.
+
+## 4. Owner list
+
+1. Decide: reopen speed work (NA-16). Without it C1 stays at 5 and C13 at about 6.
+2. Do the Cloudflare Pages trial steps (one at a time, walkthrough ready).
+3. Do the phone update check from the old address.
+4. Choose for languages: name readers, or show fewer languages.
+5. Sign the crime layer framing (D5), or drop the layer in words.
+6. Rotate the credential noted as G1: name the service only, never paste the value.
+7. Decide on `unsafe-inline` styles (A8) and the logo redesign.
+8. Approve the worktree list.
+9. For Omer Hanegbi or Omri Siri: the notice text, the font and visit-count lines, the opt-out meaning, disputed-border framing.
+
+## 5. What cannot reach 9 without people
+
+- C1, C13: need item 1. C3, C14: need item 2. C5: needs item 3. C8: needs item 4.
+- C7 last point: needs item 5. C4, C10: need items 6 and 9.
+
+## 6. Build first (nothing needed from the owner)
+
+1. NA-R1 with NA-11
+2. NA-10
+3. NA-M1 to NA-M4 (then NA-17)
+
+Expected average (ESTIMATED): today 5.4 over the first ten criteria (5.3 over the 12 scored); code only: about 7.2; with every owner and counsel item done: 9.1.
 
 ## Owner actions (not Claude's to do)
 1. Region names: the owner signed off on 2026-12-04 to show them with a visible disclaimer (Claude gives no legal advice). Disclaimer DONE 2026-12-09 (NA-L, release 99): short line in the legend, full note in Preferences (DRAFT wording, owner approval owed). Open: check the GoatCounter Region list with the walkthrough, then a slice adds the names.

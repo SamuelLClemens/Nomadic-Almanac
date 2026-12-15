@@ -1272,7 +1272,7 @@ function showBootError(msg) {
   ].join(';');
   d.innerHTML = `
     <div data-nas="font-size:13px;font-weight:700;color:#ef4444;margin-bottom:10px">⚠ Startup Error</div>
-    <div data-nas="font-size:10px;line-height:1.6;color:#c8a0a0;word-break:break-word">${msg}</div>
+    <div data-nas="font-size:10px;line-height:1.6;color:#c8a0a0;word-break:break-word">${_esc(msg)}</div>
     <div data-nas="font-size:9px;color:#7a6060;margin-top:12px">Press <strong>Ctrl+Shift+R</strong> (Win/Linux) or <strong>Cmd+Shift+R</strong> (Mac) for a hard refresh</div>`;
   document.body.appendChild(d);
   setTimeout(() => { if (d.parentNode) d.remove(); }, 12000);
