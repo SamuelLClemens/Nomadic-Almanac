@@ -10,3 +10,13 @@ Entries leave only when shipped (note the pull request) or when the owner drops 
 - Privacy line about the font change (visitors no longer contact a font host): wording waits for the owner and counsel (Omer Hanegbi or Omri Siri).
 - G1: a credential-like string was pasted into a chat on 2026-06-07. The owner names the service, never the value; rotation happens in that service's own dashboard.
 - First-visit clarity: compare the first screen with Nomad List (travel layers) and Google Maps (map); 30-plus layers risk overload. Planned as NA-17.
+
+## Harvest 2026-12-15 (NA-R1, reader labels checked against `origin/main`; not all verified)
+- iPhone Home Screen: top and bottom bars sit too high or under the clock (full-height test, step 5 of the old release 68 check). Needs a phone; check with `safe_area_check.py` first.
+- Dossier note does not redraw after an import (NA-UPD1 follow-up). Check in the browser, fix if true.
+- Export and import strings are English only; ten languages fall back (rides with NA-14 part 1).
+- Start the `uptime-check` workflow once by hand and rehearse rollback and backup (rides with NA-RB).
+- First real region row: one visit from Israel, then the read-only probe in `docs/visitors-layer.md`. Owner action.
+- Owner request, unmet: show the app's countries in the GoatCounter Region list (the list was set blank on purpose by PR 77). Owner decides.
+- Port Nomadic Almanac items to be4now when the owner names which. Nothing ported.
+- Rescue backups of 2026-12-14 (`ab27da55`, `fbbf48f0`, `fc9f1fd2`): checked 2026-12-15 against `main` a80bee0. The `uncommitted.patch` (identical in all three) only replaced em dashes in `app-10-i18n.js` and in the archived skill templates: `main` now holds no em dash (guard `test_no_em_dashes.py`). The one commit of `fc9f1fd2` (stale branch references) is already in `CLAUDE.md` and `docs/HANDOFF.md`. Nothing left to ship.
