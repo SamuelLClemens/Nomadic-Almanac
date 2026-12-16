@@ -287,3 +287,17 @@ Expected average (ESTIMATED): today 5.4 over the first ten criteria (5.3 over th
 - D8 Colour clean-up: map ramps only, plus a colour-blind-safe replacement for `RC`. DECIDED 2026-12-03.
 
 NA-L DONE 2026-12-09 (release 99): region-name disclaimer (legend line, Preferences note), plain visit-count notice on the welcome card, short note under the Privacy text that opting out stops further counting. Wording is DRAFT for the owner (Form 18, not reviewed by a lawyer). What "remove their info" means after opt-out is OPEN (owner desk).
+
+## Progress and backlog, 2026-12-16 (nothing here was removed from the plan above)
+DONE: NA-R1 and NA-11 (PR 157, release 101), NA-10 (PR 158, release 102), NA-M1 first pass (PR 159), NA-RETURN (PR 161, release 103), NA-M2 first pass (PR 162), NA-DEP (PR 163).
+Open items added or confirmed this week:
+- NA-17, fix 1: raise the smallest text to 12 px, panel by panel (measured 2026-12-15: 71 percent of text under 12 px at 1440 px against 4 percent at Nomad List). Needs the owner's yes on the look.
+- NA-17, fix 2: privacy text names only the visit count; add the direct Esri tile calls and the Overpass, Open-Meteo and Nominatim calls. Wording for Omer Hanegbi or Omri Siri.
+- NA-17, fix 3 and NA-M1b: confirm the search "no match" message on screen; timed runs and the back button.
+- NA-M2 finish: Google Maps comparison (empty page in the pane; needs a normal browser) and the 6 unmeasured checklist points (screenshots).
+- NA-M3 (engagement) and NA-M4b (30-claim sample, A7): not started.
+- Chore each release: add one line to `_NA_RELEASE_NOTES` in `app-08-ui.js` so the "new since your last visit" note has text.
+- Leaflet 1.9.4 CVE-2025-69993: watch for a patched release, then upgrade (see `docs/dependencies.md`). Rule: any popup content goes through `_esc()`.
+- Visitor refresh PR 160 (bot, no CI run): close and re-run `refresh-visitors`, or the owner approves a merge without a run.
+- Unshipped local file on the main checkout branch `docs/design-checklist` (commit 98f416f): `docs/DESIGN-CHECKLIST.md`. Ship it or drop it: owner decides.
+- Unshipped local logo work on the detached worktree `design-logo-options-8eb413` (12 commits, Zimpost and Almanac logo options, PR 101 was closed): ties to "logo redesign SS5"; owner decides.
