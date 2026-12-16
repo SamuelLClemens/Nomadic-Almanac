@@ -57,19 +57,21 @@ def base_block(app_text):
     return app_text[start:end]
 
 
-def build_program(app_text, i18n_text):
+def build_program(app_text, i18n_text, placeholders=False):
+    body = ("  __out[l] = Object.keys(d).reduce(function (a, k) { a[k] = (String(d[k]).match(/\\{[a-zA-Z]+\\}/g) || []).sort(); return a; }, {});\n"
+            if placeholders else "  __out[l] = Object.keys(d);\n")
     dump = (
         "var __out = {};\n"
         "%s.forEach(function (l) {\n"
         "  var d = _I18N[l] || {};\n"
-        "  __out[l] = Object.keys(d);\n"
+        + body +
         "});\n"
         "print(JSON.stringify(__out));\n"
     ) % json.dumps(LANGS + [VARIANT])
     return base_block(app_text) + "\n" + i18n_text + "\n" + dump
 
 
-def load_keys():
+def load_keys(placeholders=False):
     jsc = find_jsc()
     if not jsc:
         raise SystemExit("i18n: JavaScriptCore (jsc) not found; set NA_JSC to its path")
@@ -80,7 +82,7 @@ def load_keys():
     workdir = tempfile.mkdtemp(prefix="na-i18n-")
     path = os.path.join(workdir, "merged.js")
     with open(path, "w", encoding="utf-8") as fh:
-        fh.write(build_program(app_text, i18n_text))
+        fh.write(build_program(app_text, i18n_text, placeholders))
     try:
         proc = subprocess.run([jsc, path], stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
     finally:

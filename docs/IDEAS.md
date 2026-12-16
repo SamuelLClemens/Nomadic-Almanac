@@ -20,3 +20,4 @@ Entries leave only when shipped (note the pull request) or when the owner drops 
 - Owner request, unmet: show the app's countries in the GoatCounter Region list (the list was set blank on purpose by PR 77). Owner decides.
 - Port Nomadic Almanac items to be4now when the owner names which. Nothing ported.
 - Rescue backups of 2026-12-14 (`ab27da55`, `fbbf48f0`, `fc9f1fd2`): checked 2026-12-15 against `main` a80bee0. The `uncommitted.patch` (identical in all three) only replaced em dashes in `app-10-i18n.js` and in the archived skill templates: `main` now holds no em dash (guard `test_no_em_dashes.py`). The one commit of `fc9f1fd2` (stale branch references) is already in `CLAUDE.md` and `docs/HANDOFF.md`. Nothing left to ship.
+- Export and import panel text is built once at start-up, so a language switch while the planner exists leaves it in the old language until reload (found 2026-12-16, NA-14 part 1). Redraw it on language change.
