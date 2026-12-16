@@ -301,3 +301,19 @@ Open items added or confirmed this week:
 - Visitor refresh PR 160 (bot, no CI run): close and re-run `refresh-visitors`, or the owner approves a merge without a run.
 - Unshipped local file on the main checkout branch `docs/design-checklist` (commit 98f416f): `docs/DESIGN-CHECKLIST.md`. Ship it or drop it: owner decides.
 - Unshipped local logo work on the detached worktree `design-logo-options-8eb413` (12 commits, Zimpost and Almanac logo options, PR 101 was closed): ties to "logo redesign SS5"; owner decides.
+
+## NA-AUDIT-1 findings, 2026-12-16 (report: `docs/DESIGN-AUDIT-2026-12-16.md`, 12 of 20, release 103)
+Entered here so nothing is lost. Each leaves only when shipped (note the PR) or dropped by the owner. Each shipped fix needs a release bump.
+- A-F1: phone month strip opens at January; scroll the active month into view at load and add a scroll hint (P2, hides the core control's state).
+- A-F2 and A-F14: smallest text 6.5 to 9 px (bottom nav 8 px, ALL YEAR 8 px, VISA & PASSPORT 7 px); same work as NA-17 fix 1, now with the 148-of-191 declaration count (P2).
+- A-F3: dark-theme contrast fails: Health & Safety 3.6:1, Rates as of June 2026 2.7:1, DECEMBER 3.13:1, emergency pills 4.42:1 (P1).
+- A-F4: light-theme country panel contrast: 16 failing text elements at 375, worst DECEMBER 1.4:1 (P1; ratios approximate, see the report's limits).
+- A-F5: 12 px city dots (already open as A6), 361 on the France view.
+- A-F6: font sizes are `px` only; a root text-size change does nothing (P2, large; after the council).
+- A-F7: no `h1`, no `main`, no skip link, two navs named "Main navigation" (P2).
+- A-F8: sheets have no visible close button (P2).
+- A-F9 and A-F10: country panel 4,485 px long at 375; landscape Layers sheet shows two rows (P2).
+- A-F11: first load 18.2 MB raw (about 4.8 MB gzip for the six largest files); speed work stays stopped by the owner (2026-11-10).
+- A-F12, A-F13: emoji as icons; light theme leaves the header dark (P3).
+- NA-M2 finish: Google Maps comparison is now measured (4 controls at 375 px, 14 px smallest text); Atlas Obscura blocked headless Chrome (Cloudflare challenge), text read only.
+- Next: design, gamer and psychology council reads section 6 of the report; then mock-ups and reworks.

@@ -2,9 +2,9 @@
 
 Docs only. Measured on release 103 (`version.json`), main at 9ea7ebe, served locally from this
 checkout. Method: the five dimensions of `docs/DESIGN-CHECKLIST.md` (branch `docs/design-checklist`,
-commit 98f416f), each scored 0 to 4, total out of 20. Findings are tagged P0 (blocks a task),
-P1 (WCAG AA failure or a core control unreadable), P2 (annoyance, next pass), P3 (polish), each
-with a measured value. Screenshots are in `docs/audit-shots/` (JPEG, 375 px wide unless named).
+commit 98f416f), each scored 0 to 4, total out of 20. Findings are tagged with the checklist's own
+words: P0 blocks a task, P1 WCAG AA failure, P2 annoyance, P3 polish. None is P0. Each has a measured
+value. Screenshots are in `docs/audit-shots/` (JPEG, 375 px wide unless named).
 
 ## 1. Score
 
@@ -49,8 +49,6 @@ which Lighthouse does not test. The two scores do not contradict each other.
 
 | Id | Finding | Measured value | User impact |
 |---|---|---|---|
-| F1 | On a phone the active month is off screen at load. | The month strip is 135 px wide for 671 px of content; `scrollLeft` is 0; DEC sits at x 603 to 648; the viewport shows JAN, FEB and half of MAR; ALL YEAR is also off screen. There is no visible scroll hint. | The app's main control hides its own state. A first-time visitor sees "JAN FEB MA" and cannot tell which month the map shows. Screenshot `na-375-main.jpg`. |
-| F2 | Text is too small to read comfortably. | At 375 px main, 55 of 59 visible text elements are under 12 px. Bottom-nav labels 8 px, "ALL YEAR" 8 px, "VISA & PASSPORT" 7 px, emergency pill labels 6.5 px. In CSS, 148 of 191 `px` font-size declarations (77%) are under 12 px. | Hard to read for many users and for anyone outdoors. WCAG sets no minimum pixel size, so this is a legibility P1 against the checklist, not a formal fail. |
 | F3 | Contrast failures, dark theme. | "Health & Safety" 3.6:1 at 10 px (needs 4.5), "Rates as of June 2026" 2.7:1 at 9 px, "DECEMBER" 3.13:1 at 8 px, "Confirm locally: emergency numbers" 3.17:1 at 7 px (1440), General, Police, Ambulance, Fire pills 4.42:1 at 6.5 px. Counts: 1 to 5 failing text elements per state. | WCAG 1.4.3 AA fail on small text. Small size makes each of these harder to read than the ratio alone suggests. |
 | F4 | Contrast failures, light theme, country panel. | 16 failing text elements at 375 and 27 at 1440. Worst: "DECEMBER" 1.4:1, "At a Glance" 1.96:1, "EUR" 1.88:1, "°C · km" 1.76:1, "Best time: May-Jul" 2.72:1. Screenshot `na-375-dossier-light.jpg`. | Gold on cream is nearly invisible. Light theme is user-selectable (Auto, Light, Dark), so this reaches real users. |
 
@@ -58,6 +56,8 @@ which Lighthouse does not test. The two scores do not contradict each other.
 
 | Id | Finding | Measured value | User impact |
 |---|---|---|---|
+| F1 | On a phone the active month is off screen at load. (Not a WCAG failure, so P2 on the checklist's scale, kept at the top because it hides the core control's state.) | The month strip is 135 px wide for 671 px of content; `scrollLeft` is 0; DEC sits at x 603 to 648; the viewport shows JAN, FEB and half of MAR; ALL YEAR is also off screen. There is no visible scroll hint. | The app's main control hides its own state. A first-time visitor sees "JAN FEB MA" and cannot tell which month the map shows. Screenshot `na-375-main.jpg`. |
+| F2 | Text is too small to read comfortably. | At 375 px main, 55 of 59 visible text elements are under 12 px. Bottom-nav labels 8 px, "ALL YEAR" 8 px, "VISA & PASSPORT" 7 px, emergency pill labels 6.5 px. In CSS, 148 of 191 `px` font-size declarations (77%) are under 12 px. | Hard to read for many users and for anyone outdoors. WCAG sets no minimum pixel size, so this is not a formal fail: P2. |
 | F5 | City dots are 12 x 12 px. | 361 labelled markers at 375 on the France view, all 12 x 12 (below the 24 px WCAG 2.5.8 floor and the 44 px touch size). Already tracked as open item A6 in `docs/SCORE-2026-12-14.md`. | Hard to hit with a thumb and hard to hit by mouse. Country taps and search are the working paths. |
 | F6 | Text does not scale with the text-size setting. | Setting `html { font-size: 200% }` changed nothing: the Layers sheet stayed 568 px tall, the page 375 px wide. CSS has 0 `rem` or `em` font sizes against 191 `px` (17 `var` or `clamp`). | Users who raise the browser's default font size, or use large-text settings, get no change. Page zoom still works and reflows without overflow (tested at 320 px). Strict reading of WCAG 1.4.4 is arguable, so tagged P2, not P1. |
 | F7 | No `h1`, no `main` landmark, no skip link. | 0 `h1`, 0 `main`, 3 `h2` (the sheet titles). The map container has no role or label. Two `nav` elements share the label "Main navigation" (sidebar and bottom bar); at 1440 both are shown. | Screen-reader users lose page orientation and a quick way past the header. Not testable here with a real screen reader (see limits). |
@@ -111,18 +111,28 @@ the welcome card is dismissed), F9.
 
 ## 5. Leader comparison
 
-Opened on 2026-12-16 in the built-in browser. The browser pane was hidden, so no leader was
-seen as a picture: structure and text were read from the page, visual points are ESTIMATED.
+Opened on 2026-12-16. Two ways were used: headless Chrome with the same counters as for our app
+(`leaders.py` in the session notes; screenshots kept in the notes folder, not in this repo), and a
+read of the pages in the built-in browser (pane hidden, so nothing seen as a picture). Counters:
+visible controls on the first screen (buttons, links, inputs), smallest text size, body text size.
 
-| Product | Opened | What it does at the first view | What to take |
+| Product | 375 px | 1440 px | Notes |
 |---|---|---|---|
-| Atlas Obscura (atlasobscura.com) | Yes, text read | One hero line ("The World's Hidden Wonders"), one action ("Search the Atlas"), then "Place of the Day", editor picks by city with counts (London: 580 places, 114 stories), and member tiles showing "places been to" counts. | One dominant action. A visible "been to" collection loop (see section 6). Base text on the page is a normal reading size (ESTIMATED 16 px, not measured). |
-| Wikivoyage (en.wikivoyage.org/wiki/France) | Yes, measured | Fixed outline: Regions, Cities, Understand, Get in, Get around, See, Do, Eat. Base and paragraph text 16 px (measured). Table of contents on the left. Page text 143,000 characters. | Predictable section order a traveller can scan; 16 px body text. Our country panel has the same job in 7.4 screens and 7 to 11 px text. |
-| Google Maps (google.com/maps) | Yes, but UI in Hebrew and drawn on a canvas; nothing readable | 3 visible primary buttons by DOM (menu, search, directions). Everything else is ESTIMATED from public practice: one search box as the only entry, layers behind one button. | Few first-screen controls (about 3 against our 26). Layers behind one control, as ours are in the sheet. |
+| Nomadic Almanac (this audit, welcome dismissed) | 26 controls; smallest text 7 px; 55 of 59 text elements under 12 px; body 16 px | not counted the same way; smallest text 7 px | Counted by `t3.py`. |
+| Google Maps (`?hl=en`, headless, no sign-in) | 4 controls (menu, search box, search, directions); smallest text 14 px (1 text element) | 7 controls; smallest text 12 px | Measured. Real map view at load, no consent page. |
+| Wikivoyage, France (headless, desktop skin) | 104 controls; smallest text 11.2 px; 32 of 131 text elements under 12 px; body 16 px | 92 controls; same text sizes | Measured. The page sets `viewport=width=1120`, so the 375 run rendered at 1120 px. A text page, not a map app. |
+| Atlas Obscura | Not measurable headless: Cloudflare returned an "Attention Required" challenge page. It was not bypassed. | same | Text read in the built-in browser: one hero line ("The World's Hidden Wonders"), one action ("Search the Atlas"), "Place of the Day", editor picks by city with place counts (London 580), member tiles showing "places been to". Visual and size points ESTIMATED. |
+
+What to take: a dominant first action and few controls (Google Maps 4 against our 26, measured
+the same way at the same width); text that starts at 11 to 16 px (Wikivoyage 11.2 px smallest, Google
+Maps 14 px at 375) against our 7 to 8 px labels; a predictable section order (Wikivoyage's
+Understand, Get in, See, Do, Eat) like our country panel's job; and the "been to" loop (Atlas Obscura,
+ESTIMATED from text only).
 
 Where we differ on purpose: a month control that recolours the whole map by season is something none
 of the three has. It is the product's core idea, which is why F1 (the month hidden at load) matters
-more than its tag suggests.
+more than its tag suggests. Our app also shows far more data per screen than a base map does, so a higher
+control count is not a defect by itself; F9 and the 26 controls are about order and size, not a target of 4.
 
 ## 6. Emotional and engagement read (for the later gamer and psychology council)
 
@@ -148,8 +158,8 @@ Observed
 Inferred (to test, not facts)
 - The hidden active month (F1) and 7 to 8 px labels may cost the first "aha" for a new phone user, who
   can't see what the control is doing.
-- Dense first screen (26 controls) points toward overload for a visitor with no task yet; Atlas Obscura
-  and Google Maps both lead with one action.
+- Dense first screen (26 controls, against 4 measured on Google Maps at 375 px) points toward overload for
+  a visitor with no task yet; Atlas Obscura (read as text, ESTIMATED) and Google Maps both lead with one action.
 - A "been to" collection (Atlas Obscura shows this on its home page) could turn pins into a progress
   loop. Our pins already persist, so the data exists.
 - The guided tour is an existing onboarding path; whether people take it, finish it or skip it is not
@@ -182,7 +192,9 @@ port from this checkout.
 Limits:
 - Emulated phone in desktop Chrome, not a real iPhone or Android. No real device was used.
 - Contrast is computed from CSS colours composed against the nearest opaque background. Text over
-  imagery or translucent panels over the map is not fully resolved: 4 elements at 375 (13 at 1440)
+  imagery or translucent panels over the map is not fully resolved (a panel's own translucent fill is
+  composed over the page's opaque background, not over the map beneath it, so the exact ratios, the
+  light-theme ones in F4 above all, are approximate; the screenshot shows the same weakness): 4 elements at 375 (13 at 1440)
   had an unresolved background and are counted as "unknown", not as passes or fails. Emoji
   glyphs were excluded. Only text visible in the seven sampled states was tested, not every screen.
 - Light theme was sampled on the country panel only. Languages other than English and right-to-left
@@ -190,8 +202,10 @@ Limits:
 - No screen reader, no switch control, no voice control.
 - All timing is unusable (load average 709, standard deviation about 3.4 s); byte counts are exact,
   gzip sizes are computed with level 6 on this machine, GitHub Pages' own compression may differ.
-- Leader sites were read, not seen (hidden pane): their visual points are ESTIMATED. Google Maps was
-  shown in Hebrew and as a canvas, so its structure is ESTIMATED beyond three buttons.
+- Leader counts come from one headless load each, from this machine's location, with a desktop
+  Chrome user agent and no sign-in; they are single readings of the first view. Atlas Obscura blocked the
+  headless browser, so only the text read in the built-in browser exists for it (ESTIMATED). Leaders'
+  pages change; these are readings of 2026-12-16.
 - One control under 24 px at 1440 (and 3 on the country panel) was counted but not identified.
   Desktop month buttons are 28 px tall, above the 24 px floor.
 - Tile rendering was not judged beyond "tiles appear" (tiles loaded; no check of tile alignment).
@@ -206,4 +220,4 @@ Listed for the council and the owner to rank; no app code was changed by this au
 4. F7, F8: add an `h1`, a `main` landmark, a skip link and a visible close button on sheets. Small.
 5. F6: move font sizes to `rem` through tokens. Large; do after the council.
 
-Each needs a release bump (`scripts/bump_version.py`) because shipped files change.
+Open items F1 to F14 are also entered in `docs/PLAN.md` (backlog). Each fix needs a release bump (`scripts/bump_version.py`) because shipped files change.
