@@ -55,5 +55,20 @@ class CommittedReport(unittest.TestCase):
                          "docs/i18n-completeness.md is stale: run python3 scripts/i18n_completeness.py --write")
 
 
+class Parity(unittest.TestCase):
+    """NA-14 part 1: every one of the ten languages holds every English key, with the same {tokens}."""
+
+    def test_no_language_misses_a_key_and_tokens_match_english(self):
+        if not m.find_jsc():
+            self.skipTest("JavaScriptCore (jsc) not available here; run the script on macOS to check")
+        table = m.load_keys(placeholders=True)
+        en = table["en"]
+        for lang in m.LANGS[1:]:
+            missing = sorted(set(en) - set(table[lang]))
+            self.assertEqual(missing, [], "%s misses %d keys, first: %s" % (lang, len(missing), missing[:3]))
+            bad = [k for k in en if table[lang].get(k) != en[k]]
+            self.assertEqual(bad, [], "%s has different {tokens} in: %s" % (lang, bad[:3]))
+
+
 if __name__ == "__main__":
     unittest.main()
