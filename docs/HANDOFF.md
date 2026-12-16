@@ -1,3 +1,21 @@
+# Handoff: 2026-12-16 (NA-AUDIT-1, design and UX audit, docs only)
+
+## Shipped
+- `docs/DESIGN-AUDIT-2026-12-16.md` (score 12 of 20, 14 findings F1 to F14, leader comparison, engagement read for the council) and 11 small JPEGs in `docs/audit-shots/`. No shipped file changed, so no release bump (`check_update_delivery.py`: ok, release 103).
+
+## Verified
+- Headless Chrome over CDP at 375, 375 with insets 47/34, 1440, 320, 375 x 667 and 812 x 375; smoke 16 of 16 at 1440 and 375; layout shift 0.000; all guards run locally.
+- Not usable: timing (machine load average 709, standard deviation about 3.4 s). Byte counts are exact.
+
+## Not done
+- No real device, no screen reader, no languages other than English, light theme only on the country panel. Atlas Obscura blocked headless Chrome (Cloudflare), text read only.
+- Findings are entered in `docs/PLAN.md` (NA-AUDIT-1 section); no app code was changed.
+
+## Next
+- Council on section 6 of the report, then the small fixes (A-F1, A-F3, A-F4, A-F7, A-F8) as one release.
+
+---
+
 # Handoff: 2026-12-12 (NA-P0 and NA-P1, council plan)
 
 ## Shipped
