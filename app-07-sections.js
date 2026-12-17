@@ -28,6 +28,7 @@ function initNationalitySelector() {
     refresh();
     updateURLState();
     saveState();
+    naPassportChanged();
   });
 
   // Restore persisted nationality selection
@@ -123,9 +124,7 @@ function naCostBreakdownHtml(d, tier) {
 // Appended to the country tooltip when the Cost layer is active.
 function buildCostDetailsSection(iso2) {
   if (typeof COST_DETAILS === 'undefined' || !COST_DETAILS[iso2]) {
-    // No-data state: say so when the cost layer is on, stay silent otherwise.
-    return (typeof activeLayers !== 'undefined' && activeLayers.has('cost'))
-      ? '<div class="na-cost-nodata" data-nas="margin-top:8px;font-size:8.5px;color:var(--tx-soft)">No cost data for this country yet.</div>' : '';
+    return naMissing([_t('doss.cost')]);
   }
   const d    = COST_DETAILS[iso2];
   const curr = (typeof CURRENCY !== 'undefined' && CURRENCY[iso2]) ? CURRENCY[iso2] : '';
@@ -208,11 +207,10 @@ function naHealthEntryText(iso2) {
 
 // ─── Health & Safety Section ─────────────────────────────────────────────────
 function buildHealthSection(iso2) {
-  // Always rendered (Gate 9): a panel with no figures says "Data not available" instead of vanishing.
+  // Always rendered (Gate 9). What has no record is named in one sentence before the sources (NA-E3).
   const NA_ROW = (label, txt) => `<div data-nas="display:flex;align-items:flex-start;gap:6px;margin-bottom:5px;flex-wrap:wrap"><div data-nas="font-size:7.5px;color:var(--tx-sand);flex-shrink:0;padding-top:2px">${label}</div><div data-nas="flex:1;font-size:7.5px;color:var(--tx-soft);padding-top:2px">${txt}</div></div>`;
 
   const HC_COLORS = ['#43A047', '#7CB342', '#EF6C00', '#C62828'];
-  const MAL_COLORS = ['#43A047', '#FDD835', '#EF6C00', '#C62828'];
 
   const hcRaw  = (typeof CD_HEALTHCARE !== 'undefined' && CD_HEALTHCARE[iso2] != null) ? CD_HEALTHCARE[iso2] : null;
   const twRaw  = (typeof CD_TAPWATER   !== 'undefined' && CD_TAPWATER[iso2]   != null) ? CD_TAPWATER[iso2]   : null;
@@ -220,7 +218,6 @@ function buildHealthSection(iso2) {
   const malRaw = (typeof CD_MALARIA    !== 'undefined' && CD_MALARIA[iso2]     != null) ? CD_MALARIA[iso2]     : null;
 
   const hcLabels  = ['Very good', 'Good quality', 'Basic/variable', 'Limited'];
-  const twLabels  = ['Drinkable', 'Generally safe', 'Treat or buy bottled', 'Unsafe: bottled only'];
   const aqLabels  = ['Good', 'Moderate', 'Unhealthy for sensitive', 'Very unhealthy'];
   const malLabels = ['No risk', 'Very low or local', 'Some areas', 'Most areas'];
 
@@ -236,10 +233,11 @@ function buildHealthSection(iso2) {
     </div>`;
   }
 
+  // Tap water and malaria each have one block with the rating in its heading: no second row for them.
+  const tapWater = naTapWaterHtml(iso2);
   const rows = metricRow('Healthcare', hcRaw, hcLabels, HC_COLORS) +
-               metricRow('Tap Water',  twRaw, twLabels,  HC_COLORS) +
+               (tapWater ? '' : metricRow('Tap Water', twRaw, NA_TW_LABELS, HC_COLORS)) +
                metricRow('Air Quality', aqRaw, aqLabels, HC_COLORS) +
-               metricRow('Malaria Risk', malRaw, malLabels, MAL_COLORS) +
                (NA_OVERSEAS[iso2] ? `<div class="na-health-note na-health-overseas">These ratings are for the mainland. ${NA_OVERSEAS[iso2].map(o => o[2]).join(' and ')} have no rating of their own yet, except for malaria.</div>` : '');
 
   // One source (NA-T1b): CD_MALARIA and MALARIA_BASIS, both built from docs/malaria-sources.json.
@@ -253,10 +251,10 @@ function buildHealthSection(iso2) {
   ][malRaw];
   const malAbroad = NA_OVERSEAS[iso2] ? ' ' + naOverseasMalariaText(iso2) + ' Ask a travel clinic.' : '';
   const malariaNote = malText
-    ? `<div class="na-health-note na-health-malaria"><strong>Malaria${malIs('estimated') ? ' (ESTIMATED)' : ''}</strong><br>${malText}${malAbroad}</div>`
+    ? `<div class="na-health-note na-health-malaria"><strong>Malaria: ${malLabels[malRaw]}${malIs('estimated') ? ' (ESTIMATED)' : ''}</strong><br>${malText}${malAbroad}</div>`
     : '';
 
-  const waterWarn = (twRaw != null && twRaw >= 2)
+  const waterWarn = (!tapWater && twRaw != null && twRaw >= 2)
     ? `<div data-nas="margin-top:5px;padding:4px 6px;background:rgba(56,189,248,0.07);border:1px solid rgba(56,189,248,0.20);border-radius:4px;font-size:7px;color:var(--tx-info);line-height:1.5">💧 Drink bottled or purified water only.</div>`
     : '';
 
@@ -281,19 +279,17 @@ function buildHealthSection(iso2) {
       ${healthRow('Yellow fever certificate', `<div class="na-health-note na-health-entry">${_esc(entry)}</div>`)}${chips}${note}</div>`;
   } else {
     vaccineBlock = `<div class="na-health-nodata" data-nas="margin-top:8px;padding-top:6px;border-top:1px solid rgba(201,168,76,0.08)">${vaccineHead}
-      ${NA_ROW('Required / recommended', 'Data not available. Check official travel health advice before departure.')}
+      ${NA_ROW('Required / recommended', 'Not loaded yet. Check official travel health advice before departure.')}
     </div>`;
   }
 
-  // ── Disease zones: the malaria level of the map layer (one source), yellow fever and dengue ──
-  const malLabel = malRaw === null ? null : LAYER_LABELS.malaria[malRaw];
-  const malTxt = malLabel && (/malaria/i.test(malLabel) ? malLabel : 'Malaria: ' + malLabel);
+  // ── Disease zones: yellow fever and dengue. Malaria has its own note above. ──
   const yf = HF && naHealthGroup(HF.YF_AREA, iso2), dengue = HF && naHealthGroup(HF.DENGUE, iso2);
   const yfTxt = yf && { all: 'Yellow fever risk in the country', part: 'Yellow fever risk in some areas', low: 'Low potential for yellow fever' }[yf];
   const denTxt = dengue && { yes: 'Dengue risk', sporadic: 'Dengue occurs, at least one list calls it sporadic', region: 'Dengue risk differs by region' }[dengue]
     + '. These mosquitoes also bite by day';
-  const zoneTxt = [malTxt, yfTxt, denTxt, HF ? 'Other diseases can occur' : null].filter(Boolean).map(_esc).join('. ');
-  const zoneBlock = `<div class="na-health-zones" data-nas="margin-top:6px">${healthRow('Disease zones', `<div class="na-health-note">${zoneTxt ? zoneTxt + '.' : 'Data not available'}</div>`)}</div>`;
+  const zoneTxt = [yfTxt, denTxt, HF ? 'Other diseases can occur' : null].filter(Boolean).map(_esc).join('. ');
+  const zoneBlock = !zoneTxt ? '' : `<div class="na-health-zones" data-nas="margin-top:6px">${healthRow('Disease zones', `<div class="na-health-note">${zoneTxt}.</div>`)}</div>`;
 
   // ── Altitude: places with three agreeing sources. The limit of 2,500 m is the one the UK, Canada and the US use. ──
   const places = (HF && HF.HEIGHTS[iso2]) || [];
@@ -306,8 +302,10 @@ function buildHealthSection(iso2) {
       <div data-nas="font-size:7.5px;font-weight:700;color:var(--tx-bad);letter-spacing:0.8px;text-transform:uppercase">High altitude</div>
       <div class="na-health-note"><strong>${_esc(high.map(metres).join(', '))}.</strong> ${_esc(restTxt)}Altitude sickness is possible. Climb slowly and rest on the first days.${high.some(p => p[1] >= 3500) ? ' Ask a doctor about acetazolamide before you travel.' : ''}</div>
     </div>`
-    : `<div class="na-health-alt" data-nas="margin-top:6px">${healthRow('Altitude', `<div class="na-health-note">${_esc(places.length ? restTxt + limitTxt : 'No heights recorded for this country yet. ' + limitTxt)}</div>`)}</div>`;
+    : `<div class="na-health-alt" data-nas="margin-top:6px">${healthRow('Altitude', `<div class="na-health-note">${_esc(restTxt + limitTxt)}</div>`)}</div>`;
 
+  const missing = naMissing([hcRaw === null && 'healthcare rating', !tapWater && twRaw === null && 'tap water', aqRaw === null && 'air quality',
+    malRaw === null && 'malaria', HF && !places.length && 'heights of places'], true);
   const link = (url, name) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${name}</a>`;
   const sourceLine = HF && (entryText || places.length || yf || dengue)
     ? `<div class="na-health-note na-health-src">Sources, read ${_esc(HF.READ)}: ${link('https://travelhealthpro.org.uk/countries', 'UK TravelHealthPro')}, ${link('https://travel.gc.ca/travelling/advisories', 'Government of Canada')}, ${link('https://wwwnc.cdc.gov/travel/destinations/list', 'US CDC')}${places.length ? '. Heights: ' + link('https://www.openstreetmap.org/copyright', 'OpenStreetMap') + ', Wikidata, Copernicus elevation model' : ''}. Rules change: confirm before you travel.</div>`
@@ -317,7 +315,7 @@ function buildHealthSection(iso2) {
 
   return `<div data-nas="margin-top:8px;padding-top:8px;border-top:1px solid rgba(201,168,76,0.10)">
     <div data-nas="font-size:6.5px;color:var(--tx-goldq);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:6px">🏥 HEALTH &amp; SAFETY ESSENTIALS</div>
-    ${rows}${malariaNote}${waterWarn}${advisory}${vaccineBlock}${zoneBlock}${altitudeBlock}${sourceLine}
+    ${rows}${tapWater}${malariaNote}${waterWarn}${advisory}${vaccineBlock}${zoneBlock}${altitudeBlock}${missing}${sourceLine}
   </div>`;
 }
 
@@ -328,7 +326,14 @@ let naConnState = 'idle', naConnData = null;
 function naConnText(iso2) {
   if (naConnState === 'loading' || naConnState === 'idle') return 'loading';
   const r = naConnData && naConnData[iso2];
-  return r ? (r[0] + '% of people <span data-nas="color:var(--tx-quiet);font-weight:400">' + r[1] + ', World Bank</span>') : 'Data not available';
+  return r ? (r[0] + '% of people <span data-nas="color:var(--tx-quiet);font-weight:400">' + r[1] + ', World Bank</span>') : null;
+}
+// What the section has no record of. Empty while the file loads.
+function naConnMissing(iso2) {
+  if (naConnState !== 'ready') return '';
+  const no = function (t) { return !t || t[iso2] == null; };
+  return naMissing([no(typeof CD_ENGLISH !== 'undefined' && CD_ENGLISH) && 'English Proficiency', no(typeof CD_INTERNET !== 'undefined' && CD_INTERNET) && 'Internet Quality',
+    no(typeof CD_NOMAD !== 'undefined' && CD_NOMAD) && 'Nomad Score', naConnText(iso2) === null && 'Internet users']);
 }
 function naConnLoad() {
   if (naConnState !== 'idle') return;
@@ -338,7 +343,11 @@ function naConnLoad() {
     .then(function (j) { naConnData = (j && j.data) || {}; naConnState = 'ready'; })
     .catch(function () { naConnData = {}; naConnState = 'ready'; })
     .then(function () {
-      document.querySelectorAll('.na-conn-val').forEach(function (el) { el.innerHTML = naConnText(el.getAttribute('data-na-iso')); });
+      document.querySelectorAll('.na-conn-val').forEach(function (el) {
+        const v = naConnText(el.getAttribute('data-na-iso'));
+        if (v === null) el.closest('.na-conn-row').remove(); else el.innerHTML = v;
+      });
+      document.querySelectorAll('.na-conn-miss').forEach(function (el) { el.innerHTML = naConnMissing(el.getAttribute('data-na-iso')); });
     });
 }
 
@@ -372,14 +381,10 @@ function buildLanguageSection(iso2) {
              + metricRow('Internet Quality', netRaw, netLabels)
              + metricRow('Nomad Score', nomadRaw, nomadLabels);
 
-  // Connectivity figure (World Bank internet users, lazy JSON) and plug types, each or "Data not available".
-  const F = (typeof COUNTRY_FACTS !== 'undefined') ? COUNTRY_FACTS[iso2] : null;
-  const plugTxt = (F && F.plugs && F.plugs.length)
-    ? 'Type ' + F.plugs.map(_esc).join(' / ') + (F.volt ? ' (' + _esc(F.volt) + (F.freq ? ' ' + _esc(F.freq) : '') + ')' : '')
-    : 'Data not available';
-  const plain = (label, html) => `<div data-nas="display:flex;align-items:center;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(201,168,76,0.06)"><span data-nas="font-size:6.5px;color:var(--tx-soft);letter-spacing:0.8px;text-transform:uppercase">${label}</span><span data-nas="font-size:8px;color:var(--tx-sand);font-weight:600;text-align:right">${html}</span></div>`;
-  const connRows = plain('Internet users', `<span class="na-conn-val" data-na-iso="${_esc(iso2)}">${naConnText(iso2)}</span>`)
-                 + plain('Plug types', plugTxt);
+  // Connectivity figure (World Bank internet users, lazy JSON). Plug types and currency are in "At a glance".
+  const users = naConnText(iso2);
+  const plain = (label, html) => `<div class="na-conn-row" data-nas="display:flex;align-items:center;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(201,168,76,0.06)"><span data-nas="font-size:6.5px;color:var(--tx-soft);letter-spacing:0.8px;text-transform:uppercase">${label}</span><span data-nas="font-size:8px;color:var(--tx-sand);font-weight:600;text-align:right">${html}</span></div>`;
+  const connRows = users === null ? '' : plain('Internet users', `<span class="na-conn-val" data-na-iso="${_esc(iso2)}">${users}</span>`);
   if (naConnState === 'idle') naConnLoad();
 
   // Practical notes
@@ -392,11 +397,6 @@ function buildLanguageSection(iso2) {
   if (nomadRaw === 0) {
     notes.push('Rated well for remote work on this map');
   }
-  const currCode = (typeof CURRENCY !== 'undefined' && CURRENCY[iso2]) ? CURRENCY[iso2] : null;
-  if (currCode) {
-    notes.push('Local currency: ' + currCode);
-  }
-
   const notesHtml = notes.length
     ? `<div data-nas="margin-top:5px;padding-top:5px;border-top:1px solid rgba(201,168,76,0.08)">${
         notes.map(function(n) {
@@ -410,7 +410,7 @@ function buildLanguageSection(iso2) {
 
   return `<div data-nas="margin-top:8px;padding:8px 10px;background:rgba(201,168,76,0.04);border:1px solid rgba(201,168,76,0.10);border-radius:7px">
     <div data-nas="font-size:6.5px;color:var(--tx-goldq);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:6px;font-weight:700">&#x1F5E3; LANGUAGE &amp; CONNECTIVITY</div>
-    <div>${rows}${connRows}</div>
+    <div>${rows}${connRows}</div><div class="na-conn-miss" data-na-iso="${_esc(iso2)}">${naConnMissing(iso2)}</div>
     ${notesHtml}
   </div>`;
 }
@@ -465,7 +465,8 @@ function _naWheelSeg(i, cx, cy, ro, ri) {
 
 function buildClimateWheelSection(iso2) {
   const m = naClimateModel(iso2);
-  if (!m) return '';
+  if (!m) return naMissing([_t('doss.climate')]);
+  const hand = typeof BEST_TRAVEL_RANGE !== 'undefined' && BEST_TRAVEL_RANGE[iso2];
   const sel = (typeof activeMonth === 'number') ? activeMonth : new Date().getMonth();
   const imp = (typeof _tempUnit !== 'undefined' && _tempUnit === 'F');
   const dT = c => imp ? Math.round(c * 9 / 5 + 32) + '&deg;F' : c + '&deg;C';
@@ -495,7 +496,8 @@ function buildClimateWheelSection(iso2) {
   return '<div id="na-cw-' + iso2 + '" class="na-cw" data-nas="margin-top:8px;padding-top:8px;border-top:1px solid rgba(201,168,76,0.10)">' +
     '<div data-nas="font-size:6.5px;color:var(--tx-goldq);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:4px">CLIMATE WHEEL &middot; TAP A MONTH TO RECOLOUR THE MAP</div>' +
     '<svg viewBox="0 0 200 200" width="100%" data-nas="max-width:220px;display:block;margin:0 auto" role="group" aria-label="Climate by month">' + segs + lbls + centre + '</svg>' +
-    '<div data-nas="display:flex;gap:8px;margin-top:6px">' + mini('BEST MONTH', m.best) + mini('WORST MONTH', m.worst) + '</div>' + al +
+    '<div data-nas="display:flex;gap:8px;margin-top:6px">' + mini('BEST MONTH', m.best) + mini('WORST MONTH', m.worst) + '</div>' +
+    (hand ? '<div class="na-best-hand">Best time (ESTIMATED), from a separate list: ' + _esc(hand) + '. It can differ from the wheel, which counts only heat and rain.</div>' : '') + al +
     '<div data-nas="margin-top:5px;font-size:7px;color:var(--tx-quiet)">' + key + '</div>' +
     '<div data-nas="margin-top:3px;font-size:6.5px;color:var(--tx-soft)">ESTIMATED: comfort rating derived from monthly mean temperature and rainfall (comfort band 18 to 26 C, rain penalty). Not an official index.</div>' +
     '</div>';
@@ -551,7 +553,7 @@ function naSafPaint(el) {
   el.innerHTML = naSafInner(iso, el.getAttribute('data-tab') || 'ov');
 }
 function naSafBar(label, v, labels) {
-  if (v == null) return naSafRow(label, '<span data-nas="color:var(--tx-quiet)">Data not available</span>');
+  if (v == null) return '';
   const c = NA_SAF_RAMP[Math.min(3, Math.max(0, v))], pct = Math.round(((v + 1) / 4) * 100);
   return '<div data-nas="margin-bottom:5px"><div data-nas="display:flex;justify-content:space-between;margin-bottom:2px">' +
     '<span data-nas="font-size:7px;color:var(--tx-soft);letter-spacing:0.8px;text-transform:uppercase">' + _esc(label) + '</span>' +
@@ -563,8 +565,11 @@ function naSafInner(iso2, tab) {
   const idx = (typeof CD_SAFETY !== 'undefined' && CD_SAFETY[iso2] != null) ? CD_SAFETY[iso2] : null;
   const fem = (typeof CD_FEMALE_SAFETY !== 'undefined' && CD_FEMALE_SAFETY[iso2] != null) ? CD_FEMALE_SAFETY[iso2] : null;
   const scam = (typeof CD_SCAM !== 'undefined' && CD_SCAM[iso2] != null) ? CD_SCAM[iso2] : null;
-  const na = '<span data-nas="color:var(--tx-quiet)">Data not available</span>';
   const loading = naSafState !== 'ready';
+  // A row without a figure does not appear. Its name joins one sentence at the end of the tab.
+  const gone = [];
+  const row = function (label, txt) { if (txt) return naSafRow(label, txt); if (loading) return naSafRow(label, 'Loading'); gone.push(label); return ''; };
+  const bar = function (label, v, labels) { if (v == null) gone.push(label.replace(' (estimated)', '')); return naSafBar(label, v, labels); };
   let h = '<div role="tablist" aria-label="Safety brief" data-nas="display:flex;gap:3px;margin-bottom:7px;flex-wrap:wrap">';
   NA_SAF_TABS.forEach(function (t) {
     const on = t[0] === tab;
@@ -576,43 +581,40 @@ function naSafInner(iso2, tab) {
   if (tab === 'ov') {
     const rel = naSafReliability(iso2);
     const relC = { High: NA_SAF_RAMP[0], Moderate: NA_SAF_RAMP[2], Low: NA_SAF_RAMP[3] }[rel[0]];
-    h += naSafBar('Overall safety index (estimated)', idx, ['Lower concern', 'Some concern', 'Elevated concern', 'High concern']);
-    h += '<div data-nas="font-size:7px;color:var(--tx-soft);line-height:1.45;margin:3px 0 7px;font-style:italic">A broad estimate on a four-step scale compiled for this almanac. It is not the Global Peace Index (licence restricted), and it is a snapshot, not a ranking of countries.</div>';
+    h += bar('Overall safety index (estimated)', idx, ['Lower concern', 'Some concern', 'Elevated concern', 'High concern']);
+    if (idx !== null) h += '<div data-nas="font-size:7px;color:var(--tx-soft);line-height:1.45;margin:3px 0 7px;font-style:italic">A broad estimate on a four-step scale compiled for this almanac. It is not the Global Peace Index (licence restricted), and it is a snapshot, not a ranking of countries.</div>';
     h += '<div data-nas="font-size:6.5px;color:var(--tx-goldq);letter-spacing:1.6px;text-transform:uppercase;margin-bottom:3px">Government advisories (side by side)</div>';
-    h += naSafRow('US State Dept', d.us ? _esc(NA_US_LVL[d.us[0]]) + ' <span data-nas="color:var(--tx-quiet)">issued ' + _esc(d.us[1]) + '</span>' : (loading ? 'Loading' : na));
-    h += naSafRow('UK FCDO', d.uk ? _esc(NA_UK_LVL[d.uk[0]]) + ' <span data-nas="color:var(--tx-quiet)">updated ' + _esc(d.uk[1]) + '</span>' : (loading ? 'Loading' : na));
+    h += row('US State Dept', d.us ? _esc(NA_US_LVL[d.us[0]]) + ' <span data-nas="color:var(--tx-quiet)">issued ' + _esc(d.us[1]) + '</span>' : '');
+    h += row('UK FCDO', d.uk ? _esc(NA_UK_LVL[d.uk[0]]) + ' <span data-nas="color:var(--tx-quiet)">updated ' + _esc(d.uk[1]) + '</span>' : '');
     h += naSafRow('Australia DFAT', '<span data-nas="color:var(--tx-quiet)">Not collected here. Read it at smartraveller.gov.au</span>');
     h += '<div data-nas="margin-top:7px;padding:6px 8px;border-left:3px solid ' + relC + ';background:var(--tx-well);border-radius:0 3px 3px 0">' +
       '<div data-nas="font-size:7.5px;color:' + naInk(relC) + ';font-weight:700;margin-bottom:2px">Data reliability: ' + rel[0].toUpperCase() + ' (estimated)</div>' +
       '<div data-nas="font-size:7.5px;color:var(--tx-soft);line-height:1.45">' + _esc(rel[1]) + '</div></div>';
     h += '<div data-nas="font-size:7.5px;color:var(--tx-soft);line-height:1.45;margin-top:6px">Before relying on any figure here, read the Context tab. Always check your own government advisory before you travel.</div>';
   } else if (tab === 'cr') {
-    h += naSafRow('Homicide rate', d.hom ? d.hom[0] + ' per 100,000 people <span data-nas="color:var(--tx-quiet)">' + d.hom[1] + ', UNODC via World Bank, CC BY 4.0</span>' : (loading ? 'Loading' : na));
+    h += row('Homicide rate', d.hom ? d.hom[0] + ' per 100,000 people <span data-nas="color:var(--tx-quiet)">' + d.hom[1] + ', UNODC via World Bank, CC BY 4.0</span>' : '');
     h += naSafRow('Trend', '<span data-nas="color:var(--tx-quiet)">Not shown: one year per country is bundled</span>');
-    h += naSafRow('Assault and robbery', na);
-    h += naSafRow('Property crime and theft', na);
-    h += naSafRow('Fraud and cybercrime', na);
+    gone.push('Assault and robbery', 'Property crime and theft', 'Fraud and cybercrime');
     h += '<div data-nas="font-size:7px;color:var(--tx-soft);line-height:1.45;margin-top:6px;font-style:italic">Reported crime only. Reporting rates differ between countries, so a higher figure can mean more reporting, not more crime. Perceived safety is a separate measure and is not mixed in.</div>';
   } else if (tab === 'tg') {
-    h += naSafBar('Scam risk (estimated)', scam, ['Minimal', 'Low', 'Moderate', 'High']);
-    h += naSafBar('Solo female travel (estimated)', fem, ['Very safe', 'Safe', 'Take care', 'High caution']);
+    h += bar('Scam risk (estimated)', scam, ['Minimal', 'Low', 'Moderate', 'High']);
+    h += bar('Solo female travel (estimated)', fem, ['Very safe', 'Safe', 'Take care', 'High caution']);
     const lg = (typeof CD !== 'undefined' && CD[iso2] && CD[iso2].lgbtq != null) ? getRating(CD[iso2].lgbtq) : null;
-    h += naSafBar('LGBTQ+ legal climate (estimated)', lg, ['Welcoming', 'Accepted', 'Restrictive', 'Hostile']);
-    h += '<div data-nas="font-size:7px;color:var(--tx-soft);margin:-2px 0 5px;font-style:italic">Estimated from public sources, not the ILGA World index.</div>';
-    h += naSafRow('Common tourist scams', na);
-    h += naSafRow('Areas of tourist incidents', na);
-    h += naSafRow('Night safety and ATMs', na);
-    h += naSafRow('Drug laws', (typeof CD_CANNABIS !== 'undefined' && CD_CANNABIS[iso2] != null) ? 'Cannabis (estimated, verify before travel): ' + _esc(['legal for adults', 'decriminalised or medical', 'minor penalties', 'severe or zero tolerance'][Math.min(3, CD_CANNABIS[iso2])]) + '. Other drugs: ' + na : na);
+    h += bar('LGBTQ+ legal climate (estimated)', lg, ['Welcoming', 'Accepted', 'Restrictive', 'Hostile']);
+    if (lg !== null) h += '<div data-nas="font-size:7px;color:var(--tx-soft);margin:-2px 0 5px;font-style:italic">Estimated from public sources, not the ILGA World index.</div>';
+    const weed = typeof CD_CANNABIS !== 'undefined' && CD_CANNABIS[iso2] != null;
+    if (weed) h += naSafRow('Drug laws', 'Cannabis (estimated, verify before travel): ' + _esc(['legal for adults', 'decriminalised or medical', 'minor penalties', 'severe or zero tolerance'][Math.min(3, CD_CANNABIS[iso2])]) + '.');
+    gone.push('Common tourist scams', 'Areas of tourist incidents', 'Night safety and ATMs', weed ? 'laws on other drugs' : 'Drug laws');
   } else {
     const gini = d.gini, note = (typeof SAFETY_NOTES !== 'undefined' && SAFETY_NOTES[iso2]) || '';
     h += '<div data-nas="font-size:8px;color:var(--tx-sand);line-height:1.55">' +
       '<p data-nas="margin:0 0 6px">A safety figure describes reported events in a place and a year. It does not describe the people who live there. Most visits to any country pass without incident.</p>' +
       '<p data-nas="margin:0 0 6px">Numbers are shaped by how crime is defined and recorded, by whether people trust the authorities enough to report, and by conflict or restricted press, which can hide events. Differences in income, opportunity and history across regions explain a great deal of the pattern.</p></div>';
-    h += naSafRow('Income inequality (Gini)', gini ? gini[0] + ' <span data-nas="color:var(--tx-quiet)">' + gini[1] + ', World Bank, CC BY 4.0. Higher means a wider gap, scale 0 to 100.</span>' : (loading ? 'Loading' : na));
+    h += row('Income inequality (Gini)', gini ? gini[0] + ' <span data-nas="color:var(--tx-quiet)">' + gini[1] + ', World Bank, CC BY 4.0. Higher means a wider gap, scale 0 to 100.</span>' : '');
     if (note) h += '<div data-nas="margin-top:6px;font-size:7.5px;color:var(--tx-soft);line-height:1.45;font-style:italic"><span data-nas="color:var(--tx-goldq);font-style:normal">Local context (estimated): </span>' + _esc(note) + '</div>';
     h += '<div data-nas="margin-top:6px;font-size:7.5px;color:var(--tx-soft);line-height:1.45"><b>What these numbers cannot show:</b> your own route, neighbourhood, time of day and preparation, or events after the date shown.</div>';
   }
-  return h + '</div>';
+  return h + naMissing(gone, true) + '</div>';
 }
 function buildSafetySection(iso2) {
   if (naSafState === 'idle') naSafLoad();
@@ -658,7 +660,7 @@ function naHistInner(iso2) {
       H.facts.map(function (f) { return '<li>' + _esc(f) + '</li>'; }).join('') + '</ul>';
   }
   if (H.identity) h += '<div data-nas="' + lab + '">Cultural identity</div><div data-nas="' + body + '">' + _esc(H.identity) + '</div>';
-  if (H.complexity) h += '<div data-nas="' + lab + '">Honest complexity</div><div data-nas="' + body + '">' + _esc(H.complexity) + '</div>';
+  if (H.complexity) h += '<div data-nas="' + lab + '">The difficult parts</div><div data-nas="' + body + '">' + _esc(H.complexity) + '</div>';
   return h;
 }
 function buildHistorySection(iso2) {

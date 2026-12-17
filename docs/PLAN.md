@@ -348,7 +348,7 @@ Each line leaves only when shipped (note the PR) or dropped by the owner. Each s
 - Altitude all-clear: shipped in release 109 (found in NA-T3). "No altitude warning" was derived from one city per country (Nepal: Kathmandu, 1,300 m). The line now gives that height and says mountain areas can be much higher. Heights of 69 places, three sources each: release 110 (NA-T1c).
 - Time zones: 147 of 195 countries have none stored (`COUNTRY_TIMEZONES`), so the section is missing there (found in NA-T3).
 - Press feedback: no `:active` rule exists in any stylesheet.
-- Country file: duplicate tap water, languages and currency rows; "Honest Complexity" twice; empty "Data not available" rows; a stray "VA" entry in the cost comparison list.
+- Country file: duplicate rows, empty "Data not available" rows and the stray "VA" entry in the cost list: shipped in release 112 (NA-E3).
 - Hard-coded English: return card (`app-08-ui.js:213`), health section, emergency labels, compare text, Trip planner. Owner decision 2026-12-17: seven core languages, machine translation flagged "reviewed by AI", safety and legal text stays English until a person signs.
 - Arabic: wrong punctuation order in mixed text; about 5 percent of the country file is translated.
 - Return card appears only for people with pins; add a reason to return for everybody.
@@ -362,7 +362,10 @@ Build order. One slice at a time, each with a release, proven at 375 and 1440 px
 
 1. **NA-E1, suggestions that are true. SHIPPED in release 111 (2026-12-17).** One file, `app-19-suggest.js`, holds the rule for "Surprise me", "Similar countries", "Best This Month" and "Best countries for": a missing rating is unknown, never good. Guards: `scripts/test_suggestions.py` and `scripts/smoke/suggestions.py` (the second fails on release 110).
 2. **NA-E2, the export holds everything. SHIPPED in release 111 (2026-12-17).** The file also holds visited countries and the wish list. Import joins both sides and removes nothing; files from older releases still import.
-3. **NA-E3, the traveller's answer first.** Five lines on top of the country: when, cost, entry, safety, health, each with its label and a jump. Empty rows become one sentence; doubled rows go. The safety line is only a jump until the owner signs its wording (D5). Covers the open line "Country file: duplicate rows".
+3. **NA-E3, the traveller's answer first. SHIPPED in release 112 (2026-12-17).** Five lines on top of every country: when, cost, entry, safety, health, each with a jump to its section. What has no record is named in one sentence per section. The safety line is only a jump until the owner signs its wording (D5). Guards: `scripts/smoke/answer_first.py` (all 195 countries, and eight hard cases on the screen) and `scripts/test_answer_first.py`.
+   - Kept for later: two sources of "best time" disagree for 23 of 48 countries (the weather model and the hand list `BEST_TRAVEL_RANGE`). The line uses the weather model, like the wheel; the hand list is shown with the wheel and says that it can differ. Three sources per country would settle it.
+   - Kept for later: tap water differs between the map level and the health note for Malta, Mexico and Nicaragua. The panel shows both and says that they differ.
+   - Kept for later: the month and the country name in the panel header stay English in every language.
 4. **NA-E4, my countries.** Visited countries outlined on the map, a message after each mark, a list with undo, kept on the device. Press feedback (`:active`) on every button rides along. Covers the open line "Press feedback".
 5. **NA-E5, a shorter welcome and a reason to return.** One sentence, one main button that gives a first result (needs NA-E1), the tour second, shown once. On return everybody sees one line for the current month. The visit-count notice keeps its exact words. Covers the open line "Return card appears only for people with pins".
 6. **NA-E6, measure what is unknown.** axe-core, Lighthouse (4 or more runs), seconds for three tasks, the other loading states.

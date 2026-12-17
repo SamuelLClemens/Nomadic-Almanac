@@ -5,7 +5,7 @@ Serves the repository on 127.0.0.1, builds the health section of every country w
 page's own code, inside the country panel at 375 px, and checks in both themes: the stored note, the yellow fever
 certificate rule, the dengue and yellow fever areas and the heights are there in full with a source line, a country
 without three sources says ESTIMATED, the text is 12 px or more, and no panel says "None required" (a missing
-record is not an all-clear). It also checks that the malaria note, the zones row and the map level agree,
+record is not an all-clear). It also checks that the malaria note and the map level agree and malaria is named once,
 that every country the map colours for a layer has that reading in its panel (NA-T3), and that no altitude line
 reads as an all-clear. The visit-count hosts are blocked. Exit code 1 when a check fails.
 """
@@ -50,12 +50,12 @@ PROBE = r"""(() => {
       if (px < 12) out.small.push(iso);
     });
   }
-  // NA-T1b: one malaria level everywhere. The note, the figure row and the zones row must agree with CD_MALARIA.
+  // NA-T1b: one malaria level everywhere. The note must agree with CD_MALARIA; NA-E3: the zones row does not name malaria again.
   for (const [iso, level] of Object.entries(CD_MALARIA)) {
     box.innerHTML = buildHealthSection(iso);
     const zone = (box.querySelector('.na-health-zones') || {}).textContent || '';
     const note = box.querySelector('.na-health-malaria');
-    if (!note || !zone.includes(LAYER_LABELS.malaria[level]) || countryLayerRating(iso, 'malaria') !== level
+    if (!note || /malaria/i.test(zone) || !note.textContent.startsWith('Malaria: ' + ['No risk', 'Very low or local', 'Some areas', 'Most areas'][level]) || countryLayerRating(iso, 'malaria') !== level
         || (iso === 'FR' && !note.textContent.includes('French Guiana: ' + LAYER_LABELS.malaria[CD_MALARIA.GF]))
         || (level === 0 && /tablets/i.test(note.textContent))) out.malaria.push(iso);
   }

@@ -2,11 +2,6 @@
  "note": "Reviewed HTML sinks. Edit a sink and this guard fails until it is read again. Audit 2026-12-15, NA-11.",
  "sinks": [
   {
-   "file": "app.js",
-   "line": "btn.innerHTML = on",
-   "reason": "reviewed 2026-12-15 (NA-11): literal only"
-  },
-  {
    "file": "app-02-map.js",
    "line": "el.innerHTML = _buildPackingList();",
    "reason": "reviewed 2026-12-15 (NA-11): pin names and items through _esc; iso2 checked by _validatePin; rest literals/constants"
@@ -118,11 +113,6 @@
   },
   {
    "file": "app-07-sections.js",
-   "line": "document.querySelectorAll('.na-conn-val').forEach(function (el) { el.innerHTML = naConnText(el.getAttribute('data-na-iso')); });",
-   "reason": "reviewed 2026-12-15 (NA-11): journal note _esc, iso validated by regex or from shipped geojson, shipped JSON, constants"
-  },
-  {
-   "file": "app-07-sections.js",
    "line": "if (html) box.outerHTML = html;",
    "reason": "reviewed 2026-12-15 (NA-11): journal note _esc, iso validated by regex or from shipped geojson, shipped JSON, constants"
   },
@@ -145,6 +135,16 @@
    "file": "app-07-sections.js",
    "line": "item.innerHTML = `<span data-nas=\"font-size:13px\">${layer.emoji}</span><span>${_layerName(key)}</span>`;",
    "reason": "reviewed 2026-12-15 (NA-11): journal note _esc, iso validated by regex or from shipped geojson, shipped JSON, constants"
+  },
+  {
+   "file": "app-07-sections.js",
+   "line": "if (v === null) el.closest('.na-conn-row').remove(); else el.innerHTML = v;",
+   "reason": "reviewed 2026-12-17 (NA-E3): shipped connectivity.json, numbers and year; a missing value removes the row"
+  },
+  {
+   "file": "app-07-sections.js",
+   "line": "document.querySelectorAll('.na-conn-miss').forEach(function (el) { el.innerHTML = naConnMissing(el.getAttribute('data-na-iso')); });",
+   "reason": "reviewed 2026-12-17 (NA-E3): naMissing escapes its whole text; names are constants"
   },
   {
    "file": "app-08-ui.js",
@@ -232,6 +232,16 @@
    "reason": "reviewed 2026-12-15 (NA-11): constant tables and buttons"
   },
   {
+   "file": "app-09-boot.js",
+   "line": "b1.innerHTML = '🎯 <span data-i18n=\"bfx.title\">' + _esc(_t('bfx.title')) + '</span>';",
+   "reason": "reviewed 2026-12-17 (NA-E1): constant markup and our own label text through _esc"
+  },
+  {
+   "file": "app-09-boot.js",
+   "line": "b2.innerHTML = '🎲 <span data-i18n=\"sug.surprise\">' + _esc(_t('sug.surprise')) + '</span>';",
+   "reason": "reviewed 2026-12-17 (NA-E1): constant markup and our own label text through _esc"
+  },
+  {
    "file": "app-11-terrain.js",
    "line": "p.innerHTML = h;",
    "reason": "reviewed 2026-12-15 (NA-11): numbers only (typeof filter, toFixed), peak names _esc"
@@ -258,23 +268,33 @@
   },
   {
    "file": "app-16-facts.js",
-   "line": "el.innerHTML = naFactsValue(el.getAttribute('data-na-iso'), el.getAttribute('data-na-key'));",
-   "reason": "reviewed 2026-12-15 (NA-11): shipped facts.json, _esc plus numeric area"
+   "line": "if (v === null) el.closest('.na-fact').remove(); else el.innerHTML = v;",
+   "reason": "reviewed 2026-12-17 (NA-E3): shipped facts.json, _esc plus numeric area; a missing value removes the row"
   },
   {
-   "file": "app-09-boot.js",
-   "line": "b1.innerHTML = '🎯 <span data-i18n=\"bfx.title\">' + _esc(_t('bfx.title')) + '</span>';",
-   "reason": "reviewed 2026-12-17 (NA-E1): constant markup and our own label text through _esc"
+   "file": "app-16-facts.js",
+   "line": "document.querySelectorAll('.na-facts-miss').forEach(function (el) { el.innerHTML = naFactsMissing(el.getAttribute('data-na-iso')); });",
+   "reason": "reviewed 2026-12-17 (NA-E3): naMissing escapes its whole text; names are constants"
   },
   {
-   "file": "app-09-boot.js",
-   "line": "b2.innerHTML = '🎲 <span data-i18n=\"sug.surprise\">' + _esc(_t('sug.surprise')) + '</span>';",
-   "reason": "reviewed 2026-12-17 (NA-E1): constant markup and our own label text through _esc"
+   "file": "app-16-facts.js",
+   "line": "box.outerHTML = naAnswerHtml(box.getAttribute('data-na-iso'));",
+   "reason": "reviewed 2026-12-17 (NA-E3): all values and labels pass _esc; the country code comes from the panel itself and passes _esc"
+  },
+  {
+   "file": "app-16-facts.js",
+   "line": "b.innerHTML = buildVisaSection(box.getAttribute('data-na-iso'));",
+   "reason": "reviewed 2026-12-17 (NA-E3): same builder as the panel: shipped visa table, passport names from the shipped list, option values _esc"
   },
   {
    "file": "app-19-suggest.js",
    "line": "panel.innerHTML = html;",
    "reason": "reviewed 2026-12-17 (NA-E1): layer keys and levels are constants, every label goes through _esc, no visitor value"
+  },
+  {
+   "file": "app.js",
+   "line": "btn.innerHTML = on",
+   "reason": "reviewed 2026-12-15 (NA-11): literal only"
   }
  ]
 }

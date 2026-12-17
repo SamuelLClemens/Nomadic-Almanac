@@ -724,6 +724,8 @@ var _I18N = {
     'bfx.hint':'Choose up to three things. A country without a rating for one of them, or for safety or cost, is left out.','bfx.pick':'Choice {n}','bfx.level':'how strict','bfx.lim0':'Best level','bfx.lim1':'Best two levels',
     'bfx.lim2':'Best three levels','bfx.lim3':'Any level','bfx.run':'Find countries','bfx.need':'Choose at least one thing first.','bfx.none':'No country matches. Allow more levels or choose fewer things.',
     'bfx.count':'Countries that match: {n}','best.for':'Best: {m}','best.all':'all year','best.avg':'year average','best.top':'Top group: {n}','best.next':'Next group: {n}','best.same':'equally good, A to Z',
+    // The traveller's answer first (app-16-facts.js).
+    'ans.when':'When to go','ans.cost':'Cost','ans.entry':'Entry','ans.pickPass':'Choose your passport','ans.noIdeal':'No ideal month, closest: {m}','ans.none':'Not recorded yet','ans.missing':'Not recorded yet: {l}',
   },
   es:{}, fr:{}, de:{}, pt:{}, ar:{}, zh:{}, hi:{}, ja:{}, ru:{},
   // Single 'English' entry. The 'en' base above is American spelling; the 'en-GB'

@@ -43,10 +43,11 @@ function buildCountryFactsSection(iso2) {
     + fact('📞', _esc(_t('doss.calling')), callStr)
     + fact('🚗', _esc(_t('doss.driving')), driveStr)
     + fact('🧭', _esc(_t('doss.region')), F.region ? _esc(F.region) : null);
-  // R8: area, government, domain, national day, UNESCO count from open data (app-16-facts.js).
+  // R8: area, government and domain from open data (app-16-facts.js). What is not recorded is one sentence below.
   if (typeof naFactsRows === 'function') grid += naFactsRows(iso2);
   if (!grid) return '';
   return '<div class="na-facts"><div class="na-facts-grid">' + grid + '</div>' +
+    '<div class="na-facts-miss" data-na-iso="' + _esc(iso2) + '">' + naFactsMissing(iso2) + '</div>' +
     '<div class="na-fact-sub" data-nas="margin-top:4px;font-size:7.5px;color:var(--tx-quiet)">All figures here are ESTIMATED: not yet checked against three sources. Area, government and domain: Wikidata (CC0).</div></div>';
 }
 
@@ -75,15 +76,7 @@ function buildExtraSection(iso2) {
   if (typeof COUNTRY_EXTRA === 'undefined' || !COUNTRY_EXTRA[iso2]) return '';
   var E = COUNTRY_EXTRA[iso2];
   var h = '';
-  if (E.tapWater && E.tapWater.status) {
-    var st = E.tapWater.status;
-    var cls = st === 'safe' ? 'tw-safe' : (st === 'caution' ? 'tw-caution' : 'tw-unsafe');
-    var ico = st === 'safe' ? '✓' : (st === 'caution' ? '!' : '✕');
-    h += '<div class="na-extra-tap ' + cls + '"><span class="na-extra-ico" aria-hidden="true">🚰</span>' +
-         '<div class="na-extra-tc"><div class="na-extra-h">' + _esc(_t('doss.tapwater')) +
-         ' <span class="tw-badge">' + ico + ' ' + _esc(st) + '</span></div>' +
-         '<div class="na-extra-p">' + _esc(E.tapWater.note || '') + '</div></div></div>';
-  }
+  // Tap water is told once, in the health section (naTapWaterHtml, app-16-facts.js).
   function block(key, icon, inner) {
     return '<div class="na-extra-block"><div class="na-extra-h">' + icon + ' ' + _esc(_t(key)) + '</div>' +
            '<div class="na-extra-p">' + inner + '</div></div>';
@@ -124,7 +117,7 @@ function _phraseLangFor(iso2) {
 function buildPhrasebookSection(iso2) {
   var lang = _phraseLangFor(iso2);
   var P = lang ? PHRASES_BY_LANG[lang] : null;
-  if (!P || !P.phrases || !P.phrases.length) return '<div class="na-phrasebook na-ph-nodata">Data not available: no phrasebook for this territory yet.</div>';
+  if (!P || !P.phrases || !P.phrases.length) return '<div class="na-phrasebook na-ph-nodata">' + naMissing([_t('doss.phrasebook')]) + '</div>';
   function row(p) {
     return '<tr><td class="na-ph-en">' + _esc(p.en || '') + '</td><td class="na-ph-loc">' +
       _esc(p.loc || '') + (p.pron ? ' <span class="na-ph-pron">' + _esc(p.pron) + '</span>' : '') + '</td></tr>';
@@ -156,7 +149,7 @@ function _dsec(titleKey, inner, opts) {
   opts = opts || {};
   var open = (opts.open === false) ? '' : ' open';
   var cls = 'na-dsec' + (opts.cls ? ' ' + opts.cls : '');
-  return '<details class="' + cls + '"' + open + '>' +
+  return '<details class="' + cls + '" data-na-sec="' + titleKey + '"' + open + '>' +
     '<summary class="na-dsec-h"><span class="na-dsec-t">' + _esc(_t(titleKey)) + '</span>' + (opts.est ? NA_EST_CHIP : '') +
     '<svg class="na-dsec-x" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6,9 12,15 18,9" fill="none" stroke="currentColor" stroke-width="2"/></svg>' +
     '</summary><div class="na-dsec-b">' + inner + '</div></details>';
@@ -177,7 +170,7 @@ function buildCountryTooltip(iso2) {
   // phrasebook below carry the dossier in clean-open (no-layer) mode.
   const layerRows = (activeLayers.size > 0) ? buildLayerRows(CD[iso2] || {}, {iso2}) : '';
   const rows = (activeLayers.size > 0)
-    ? (CD[iso2] || layerRows.indexOf('class="ttr"') >= 0 ? layerRows : '<div data-nas="color:var(--tx-soft);font-size:8px;padding:4px 0">No data available for this territory.</div>')
+    ? (CD[iso2] || layerRows.indexOf('class="ttr"') >= 0 ? layerRows : naMissing([_t('doss.layers')]))
     : '';
   const costSection    = buildCostDetailsSection(iso2);
   const healthSection  = buildHealthSection(iso2);
@@ -204,9 +197,6 @@ function buildCountryTooltip(iso2) {
     <button class="tt-hact" title="${_esc(_t('act.addPin'))}" aria-label="${_esc(_t('act.addPin'))}" data-na-act="addTripPin" data-na-arg="${_esc(iso2)}" data-na-name="${_esc(name || '')}">📍</button>
   </div>`;
   const pinSection = '';
-  const bestTimeLine = (typeof BEST_TRAVEL_RANGE !== 'undefined' && BEST_TRAVEL_RANGE[iso2])
-    ? `<div class="tm" data-nas="color:var(--tx-good);margin-top:2px">&#x2708; Best time (ESTIMATED): ${BEST_TRAVEL_RANGE[iso2]}</div>`
-    : '';
   const ctx = getActiveContext();
   const ctxLabels = {
     roads:    '🛣 Roads Active: click roads for details',
@@ -242,9 +232,8 @@ function buildCountryTooltip(iso2) {
     <div class="ts" id="tt-sub">${iso2}</div>
     <div class="tm" id="tt-period">${periodLabel()}</div>
     ${scoreChip}
-    ${bestTimeLine}
     ${headerActions}
-  </div>${ctxBand}
+  </div>${naAnswerHtml(iso2)}${ctxBand}
   <div class="ttb" id="tt-body">${_dsec('doss.glance', factsSection, {est: true})}${_dsec('doss.emergency', emergencySection, {cls:'na-dsec-emg', est: true})}${rows ? _dsec('doss.layers', rows, {est: true}) : ''}${_dsec('doss.cost', costSection)}${_dsec('doss.health', healthSection, {est: true})}${_dsec('doss.language', languageSection, {est: true})}${_dsec('doss.climate', climateSection)}${_dsec('doss.safety', safetySection)}${_dsec('doss.tipping', tippingSection)}${_dsec('doss.visa', visaSection)}${_dsec('doss.timezone', tzSection, {est: true})}${_dsec('doss.holidays', holSection, {est: true})}${_dsec('doss.history', historySection)}${_dsec('doss.goodToKnow', extraSection, {est: true})}${_dsec('doss.phrasebook', phrasebookSection, {est: phrasebookSection.indexOf('na-ph-nodata') < 0})}${_dsec('doss.journal', journalSection)}${visitedBtn}
   ${_dsec('intel.title', '<div id="intel-' + _esc(iso2) + '" class="intel-container"></div>', {cls:'na-dsec-intel', est: typeof COUNTRY_INTEL === 'undefined' || !!COUNTRY_INTEL[iso2]})}
   ${_buildPlanBook(name, _cc && _cc[0], _cc && _cc[1])}
@@ -594,7 +583,7 @@ function updateLegend() {
   if (legendSel2) {
     legendSel2.addEventListener('change', () => {
       selectedNationality2 = naPassport2Valid(legendSel2.value) ? legendSel2.value : null;
-      refresh(); updateURLState(); saveState();
+      refresh(); updateURLState(); saveState(); naPassportChanged();
     });
   }
   const legendSel = document.getElementById('legend-passport-sel');
@@ -609,7 +598,7 @@ function updateLegend() {
       }
       const topSel = document.getElementById('passport-select');
       if (topSel) topSel.value = selectedNationality || '';
-      refresh(); updateURLState(); saveState();
+      refresh(); updateURLState(); saveState(); naPassportChanged();
     });
   }
 }
@@ -1167,43 +1156,40 @@ function _naVisaFreshnessHtml(entry) {
   return `<div class="ttdesc na-visa-fresh" data-state="${f.state}" data-nas="margin-top:4px;color:${naInk(col)}"><strong>${f.label}</strong>${f.note ? ' &middot; ' + f.note : ''}</div>`;
 }
 
+const NA_VISA_TYPES = {
+  free:   { col:'#43A047', icon:'✅', label:'Visa-free',       desc:'No visa required. Present your passport on arrival.' },
+  eta:    { col:'#8BC34A', icon:'📱', label:'ETA / Pre-reg.',  desc:'Quick online registration required before travel. Usually approved in minutes.' },
+  evisa:  { col:'#FDD835', icon:'💻', label:'E-Visa',          desc:'Online visa application. Processing typically 3–10 business days.' },
+  voa:    { col:'#FDD835', icon:'🏛', label:'Visa on Arrival', desc:'Obtain a visa stamp at the airport on arrival. Have cash and photos ready.' },
+  req:    { col:'#EF6C00', icon:'📋', label:'Visa Required',   desc:'Apply at the embassy or consulate before departure. Allow 2–6 weeks.' },
+  banned: { col:'#C62828', icon:'🚫', label:'Entry Denied',    desc:'This country does not permit entry to holders of this passport. Do not attempt to travel.' },
+};
+// The traveller's own country, or a Schengen country for an EU passport.
+function naVisaIsSelf(iso2, passport) {
+  return iso2 === passport || (EU_PASSPORTS.has(passport) && SCHENGEN_AREA.indexOf(iso2) !== -1);
+}
+
 function buildVisaSection(iso2) {
-  const needsPassport = activeLayers.has('visa') || activeLayers.has('strength');
-  if (!needsPassport && !selectedNationality) return '';
-  const sel = document.getElementById('passport-select');
-  let natName = sel && sel.value
-    ? (sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : sel.value)
-    : null;
+  let natName = PASSPORT_NATIONALITIES[selectedNationality] || selectedNationality;
   if (selectedNationality && selectedNationality2 && typeof naEffectivePassport === 'function') {
     const used = naEffectivePassport(iso2);
-    if (used !== selectedNationality && typeof PASSPORT_NATIONALITIES !== 'undefined') natName = PASSPORT_NATIONALITIES[used] || used;
+    if (used !== selectedNationality) natName = PASSPORT_NATIONALITIES[used] || used;
   }
 
+  // No passport yet: the section asks for it here (NA-E3). The menu holds the same choice.
   if (!selectedNationality) {
-    return needsPassport
-      ? `<div data-nas="margin-top:6px;padding-top:7px;border-top:1px solid rgba(201,168,76,0.10);font-size:7.5px;color:var(--tx-goldq)">
-           ✈ Select your passport in the menu to see passport strength &amp; visa requirements.
-         </div>`
-      : '';
+    const list = Object.keys(PASSPORT_NATIONALITIES).sort((a, b) => PASSPORT_NATIONALITIES[a].localeCompare(PASSPORT_NATIONALITIES[b]));
+    return `<label class="na-doss-pass"><span>${_esc(_t('ans.pickPass'))}</span><select data-na-input="dosspass"><option value=""></option>${
+      list.map(k => `<option value="${_esc(k)}">${_esc(PASSPORT_NATIONALITIES[k])}</option>`).join('')}</select></label>`;
   }
 
   const dest = typeof VISA_DATA !== 'undefined' ? VISA_DATA[iso2] : null;
-  if (!dest) return '';
+  if (!dest) return naMissing([_t('doss.visa')]);
 
   // R7: with a second passport set, this destination is shown for whichever passport gives the better entry.
   const ppDoss = naEffectivePassport(iso2);
   const entry = _resolveVisaEntry(iso2, ppDoss);
-  const isSelf = iso2 === ppDoss ||
-    (EU_PASSPORTS.has(ppDoss) && SCHENGEN_AREA.indexOf(iso2) !== -1);
-
-  const TYPE_META = {
-    free:   { col:'#43A047', icon:'✅', label:'Visa-free',       desc:'No visa required. Present your passport on arrival.' },
-    eta:    { col:'#8BC34A', icon:'📱', label:'ETA / Pre-reg.',  desc:'Quick online registration required before travel. Usually approved in minutes.' },
-    evisa:  { col:'#FDD835', icon:'💻', label:'E-Visa',          desc:'Online visa application. Processing typically 3–10 business days.' },
-    voa:    { col:'#FDD835', icon:'🏛', label:'Visa on Arrival', desc:'Obtain a visa stamp at the airport on arrival. Have cash and photos ready.' },
-    req:    { col:'#EF6C00', icon:'📋', label:'Visa Required',   desc:'Apply at the embassy or consulate before departure. Allow 2–6 weeks.' },
-    banned: { col:'#C62828', icon:'🚫', label:'Entry Denied',    desc:'This country does not permit entry to holders of this passport. Do not attempt to travel.' },
-  };
+  const isSelf = naVisaIsSelf(iso2, ppDoss);
 
   if (isSelf) {
     return `<div data-nas="margin-top:6px;padding-top:7px;border-top:1px solid rgba(201,168,76,0.10)">
@@ -1219,7 +1205,7 @@ function buildVisaSection(iso2) {
     </div>`;
   }
 
-  const m = TYPE_META[entry.t] || TYPE_META.req;
+  const m = NA_VISA_TYPES[entry.t] || NA_VISA_TYPES.req;
   const cost = entry.c > 0 ? `&nbsp;&middot;&nbsp;<span data-nas="color:var(--tx-gold)">~$${entry.c} USD</span>` : `&nbsp;&middot;&nbsp;<span data-nas="color:var(--tx-good)">Free</span>`;
   const days = entry.t === 'banned' ? '' : (entry.d > 0
     ? `&nbsp;&middot;&nbsp;Up to <strong>${entry.d} days</strong>`
