@@ -1,3 +1,40 @@
+# Handoff: 2026-12-17 (audit round two, docs only, release stays 110)
+
+## Shipped
+- `docs/AUDIT-2026-12-17-round-two.md`: all 16 criteria scored again on release 110 (4.7, was 4.4 on release 105), fun and delight 3, psychology 4, position against the leaders 4 (ESTIMATED), answers to the four council questions, and a lift plan of six slices.
+- The six slices NA-E1 to NA-E6 and every new finding are at the end of `docs/PLAN.md`.
+- Pictures: `docs/audit-shots/2026-12-17-r2/`.
+
+## Verified
+- Headless Chrome on this Mac, release 110, 375 and 1440 px. The suggestion findings were measured in the running page and then traced in the code.
+- The missing visited marks and wish list in the export were read in the code, not run.
+
+## Not done
+- No shipped file changed, so none of the findings is fixed yet.
+- C1, C3, C10 and C14 were not measured again. No real person, no real phone, no screen reader, no axe-core, no Lighthouse.
+- Waiting for the owner: text size (NA-T3b). Waiting for the legal contacts: privacy wording.
+
+## Next
+- NA-E1, suggestions that are true: "Surprise me" can draw 32 places and 31 of them have no rating. NA-E2 (export) may share the release.
+
+Prompt for the next session:
+
+```text
+/slice NA-E1 in The Nomadic Almanac. Sonnet, medium. Read CLAUDE.md, the top entry of docs/HANDOFF.md, the last section of docs/PLAN.md and sections 3 and 6 of docs/AUDIT-2026-12-17-round-two.md. Code: app-07-sections.js lines 854 to 1400. Build NA-E1, then NA-E2 in the same release if it stays small.
+
+Rules for this session:
+- Model and effort: Sonnet, medium. One slice only: NA-E1 (with NA-E2 if small). Done when: 200 draws of "Surprise me" give 0 places with a missing rating and 0 uninhabited places, and the country opens with its reason at 375 and 1440 px.
+- Work in your own worktree on a branch. Never commit to main. Stage named files only.
+- When CI is green and the PR is mergeable: merge it yourself (squash), pull main, report the merge commit. Never bypass a check. Merge without `--delete-branch`, because it also removes the linked worktree; list what would go, then delete the merged branch by hand.
+- GitHub Actions budget (section 5b): run every guard locally first, push once when the slice is finished, no push to test CI, no rerun without a reason.
+- Start no other sessions. No questions in prose: write anything needed from the owner to the OWNER DESK file (the newest `reports/owner-desk-*.md` in the workspace), then keep working.
+- No write to a live database, DNS or account without the owner's yes in this session.
+- No secrets, tokens or personal data in code, logs or replies. No em dashes.
+- Verify on the real screen (375 px too). Run /handoff when the slice ships or at 150k context.
+```
+
+---
+
 # Handoff: 2026-12-17 (NA-T1c, sourced health facts, release 110)
 
 ## Shipped
