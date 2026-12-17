@@ -1,21 +1,25 @@
-// Your own data stays yours (NA-UPD1): persistent storage, export and import of trip pins and journal.
+// Your own data stays yours (NA-UPD1): persistent storage, export and import of trip pins, journal,
+// visited countries and the wish list (the last two since NA-E2).
 //
 // Loaded after app-16-facts.js as part of the one shared-global program. Three parts:
 //  1. naPersistOnce(): after the first successful save of a pin or a note, ask the browser once not to
 //     evict this site's storage (navigator.storage.persist). Never at load, never blocks the save, and
 //     the answer is remembered through NA_LS under 'na_persist'.
 //  2. Pure functions naDataBuild / naDataParse / naDataMerge: no DOM, no storage, so they can be run
-//     by scripts/test_data_export.py. The file format is {app, format, release, exported, pins, journal}.
+//     by scripts/test_data_export.py. The file format is {app, format, release, exported, pins, journal,
+//     visited, wishlist}. The last two are optional: a file from an older release has none, and an older
+//     release ignores them, so the format number stays 1.
 //  3. naDataMountUI(): two buttons in the Trip Planner panel. Export builds a file on the device and
 //     sends nothing anywhere. Import reads a file, checks every field and MERGES: nothing existing is
 //     deleted, and a note that differs is replaced only when the person chooses so.
-// Relies on _validatePin and _validLatLng (app-02-map.js), NA_LS (app.js), _t and na_toast.
+// Relies on _validatePin and _validLatLng (app-02-map.js), NA_LS and the marks (app.js), _t.
 
 var NA_DATA_APP = 'nomadic-almanac';
 var NA_DATA_FORMAT = 1;
 var NA_DATA_MAX_BYTES = 512 * 1024;   // an export of 50 pins and 250 notes is far below this
 var NA_DATA_MAX_PINS_IN_FILE = 200;
 var NA_DATA_MAX_NOTES_IN_FILE = 300;
+var NA_DATA_MAX_MARKS_IN_FILE = 300;  // per list; there are fewer than 250 country codes
 var NA_DATA_MAX_PINS = 50;            // same cap as _mergeLinkPins
 var NA_DATA_NOTE_MAX = 2000;          // same cap as _saveNote
 
@@ -46,7 +50,12 @@ function _naDataClean(s, max) {
   return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').slice(0, max);
 }
 
-function naDataBuild(pins, journal, release) {
+// Country codes out of a list, each once. Anything else in the list is left out.
+function _naDataCodes(list) {
+  return Array.from(new Set((Array.isArray(list) ? list : []).filter(function (c) { return typeof c === 'string' && /^[A-Z]{2}$/.test(c); })));
+}
+
+function naDataBuild(pins, journal, release, visited, wishlist) {
   const outPins = [];
   (Array.isArray(pins) ? pins : []).forEach(function (p) { const v = _validatePin(p); if (v) outPins.push(v); });
   const outJournal = {};
@@ -56,10 +65,11 @@ function naDataBuild(pins, journal, release) {
   return {
     app: NA_DATA_APP, format: NA_DATA_FORMAT, release: typeof release === 'number' ? release : 0,
     exported: new Date().toISOString().slice(0, 10), pins: outPins, journal: outJournal,
+    visited: _naDataCodes(visited), wishlist: _naDataCodes(wishlist),
   };
 }
 
-// Returns {ok:true, pins, journal, skipped} or {ok:false, code}. Codes: tooBig, notJson, notOurs,
+// Returns {ok:true, pins, journal, visited, wishlist, skipped} or {ok:false, code}. Codes: tooBig, notJson, notOurs,
 // newer, tooMany, nothing. Never throws.
 function naDataParse(text) {
   try {
@@ -74,8 +84,12 @@ function naDataParse(text) {
     const rawPins = o.pins === undefined ? [] : o.pins;
     const rawJournal = o.journal === undefined ? {} : o.journal;
     if (!Array.isArray(rawPins) || !rawJournal || typeof rawJournal !== 'object' || Array.isArray(rawJournal)) return { ok: false, code: 'notOurs' };
+    const rawVisited = o.visited === undefined ? [] : o.visited;
+    const rawWish = o.wishlist === undefined ? [] : o.wishlist;
+    if (!Array.isArray(rawVisited) || !Array.isArray(rawWish)) return { ok: false, code: 'notOurs' };
     const keys = Object.keys(rawJournal);
-    if (rawPins.length > NA_DATA_MAX_PINS_IN_FILE || keys.length > NA_DATA_MAX_NOTES_IN_FILE) return { ok: false, code: 'tooMany' };
+    if (rawPins.length > NA_DATA_MAX_PINS_IN_FILE || keys.length > NA_DATA_MAX_NOTES_IN_FILE ||
+        rawVisited.length > NA_DATA_MAX_MARKS_IN_FILE || rawWish.length > NA_DATA_MAX_MARKS_IN_FILE) return { ok: false, code: 'tooMany' };
     let skipped = 0;
     const pins = [];
     rawPins.forEach(function (p) {
@@ -89,8 +103,10 @@ function naDataParse(text) {
       const t = (typeof rawJournal[k] === 'string') ? _naDataClean(rawJournal[k], NA_DATA_NOTE_MAX).trim() : '';
       if (/^[A-Z]{2}$/.test(k) && t) journal[k] = t; else skipped++;
     });
-    if (!pins.length && !Object.keys(journal).length) return { ok: false, code: 'nothing' };
-    return { ok: true, pins: pins, journal: journal, skipped: skipped };
+    const visited = _naDataCodes(rawVisited), wishlist = _naDataCodes(rawWish);
+    skipped += rawVisited.length - visited.length + rawWish.length - wishlist.length;
+    if (!pins.length && !Object.keys(journal).length && !visited.length && !wishlist.length) return { ok: false, code: 'nothing' };
+    return { ok: true, pins: pins, journal: journal, visited: visited, wishlist: wishlist, skipped: skipped };
   } catch (_e) { return { ok: false, code: 'notJson' }; }
 }
 
@@ -127,23 +143,35 @@ function naDataMerge(curPins, curJournal, parsed, nowMs) {
   return { pins: pins, journal: journal, addedPins: addedPins, dupPins: dupPins, cappedPins: cappedPins, addedNotes: addedNotes, sameNotes: sameNotes, conflicts: conflicts };
 }
 
+// Marks: the union of both sides. Nothing is taken away and the given list is not changed.
+function naDataMergeMarks(current, fromFile) {
+  const have = new Set(current);
+  const added = fromFile.filter(function (c) { return !have.has(c); });
+  return { list: Array.from(current).concat(added), added: added, same: fromFile.length - added.length };
+}
+
 // ── 3. The panel ─────────────────────────────────────────────────────────────────────────────────
 function _naDataSay(msg) {
   const el = document.getElementById('na-data-msg');
   if (el) { el.textContent = msg; el.classList.toggle('on', !!msg); }
 }
 
+function _naDataMarks(key, visited, wishlist) {
+  return visited + wishlist ? ' ' + _t(key).replace('{v}', visited).replace('{w}', wishlist) : '';
+}
+
 function naDataExport() {
   try {
-    const data = naDataBuild(_tripPins, _getJournal(), typeof window.NA_RELEASE === 'number' ? window.NA_RELEASE : 0);
-    if (!data.pins.length && !Object.keys(data.journal).length) { _naDataSay(_t('data.nothing')); return; }
+    const data = naDataBuild(_tripPins, _getJournal(), typeof window.NA_RELEASE === 'number' ? window.NA_RELEASE : 0, Array.from(_visitedSet), Array.from(_wishlist));
+    if (!data.pins.length && !Object.keys(data.journal).length && !data.visited.length && !data.wishlist.length) { _naDataSay(_t('data.nothing')); return; }
     const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url; a.download = 'nomadic-almanac-data-' + data.exported + '.json';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { try { URL.revokeObjectURL(url); } catch (_e) {} }, 4000);
-    _naDataSay(_t('data.exported').replace('{p}', data.pins.length).replace('{n}', Object.keys(data.journal).length));
+    _naDataSay(_t('data.exported').replace('{p}', data.pins.length).replace('{n}', Object.keys(data.journal).length) +
+      _naDataMarks('data.marksSaved', data.visited.length, data.wishlist.length));
   } catch (_e) { _naDataSay(_t('data.exportFail')); }
 }
 
@@ -156,8 +184,22 @@ function naDataApply(parsed) {
     if (typeof _updateTripPlannerPanel === 'function') _updateTripPlannerPanel();
   }
   if (m.addedNotes) _saveJournal(m.journal);
+  const seen = naDataMergeMarks(_visitedSet, parsed.visited), wish = naDataMergeMarks(_wishlist, parsed.wishlist);
+  if (seen.added.length) {
+    _visitedSet = new Set(seen.list);
+    _persistVisited();
+    updateLegend();
+    document.querySelectorAll('[data-na-act="toggleVisited"]').forEach(function (b) { _renderVisitedControl(b.dataset.naArg, b); });
+  }
+  if (wish.added.length) {
+    _wishlist = new Set(wish.list);
+    _saveWishlist();
+    wish.added.forEach(_updateWishlistUI);
+  }
+  const already = m.dupPins + m.sameNotes + seen.same + wish.same;
   const base = _t('data.imported').replace('{p}', m.addedPins).replace('{n}', m.addedNotes) +
-    (m.dupPins + m.sameNotes ? ' ' + _t('data.already').replace('{d}', m.dupPins + m.sameNotes) : '') +
+    _naDataMarks('data.marksAdded', seen.added.length, wish.added.length) +
+    (already ? ' ' + _t('data.already').replace('{d}', already) : '') +
     (m.cappedPins ? ' ' + _t('data.capped').replace('{c}', m.cappedPins).replace('{max}', NA_DATA_MAX_PINS) : '');
   _naDataSay(base);
   if (m.conflicts.length) _naDataAsk(m.conflicts, parsed);

@@ -59,3 +59,7 @@ jobs:
       # NA-T3: every text on the main screen, in the country panel (also with layers active), on the sheets, the legend and the filled comparison, dark and light.
       - name: Text contrast (WCAG 2.2 AA, both themes)
         run: python3 -I scripts/smoke/contrast.py 375 --list
+
+      # NA-E1: "Surprise me", "Similar", the finder and the monthly list name only countries with known ratings. NA-E2: export and import.
+      - name: Suggestions that are true, and the export file
+        run: python3 -I scripts/smoke/suggestions.py 375 1440

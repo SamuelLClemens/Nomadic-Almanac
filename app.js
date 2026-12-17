@@ -708,7 +708,7 @@ var _I18N = {
     'doss.journal':'Journal','doss.goodToKnow':'Good to Know','doss.layers':'Layer Readings','doss.expand':'Expand all','doss.collapse':'Collapse all',
     'act.compare':'Compare','act.wishlist':'Wishlist','act.addPin':'Add to trip',
     'data.title':'Your data stays on this device','data.export':'Export my data','data.import':'Import',
-    'data.nothing':'Nothing to export yet: add a pin or a note first.','data.exported':'Saved a file with {p} pins and {n} notes. It was made on this device and sent nowhere.',
+    'data.nothing':'Nothing to export yet: add a pin, a note or a country mark first.','data.exported':'Saved a file with {p} pins and {n} notes. It was made on this device and sent nowhere.',
     'data.exportFail':'The file could not be made on this browser.',
     'data.imported':'Added {p} pins and {n} notes. Nothing you had was removed.','data.already':'{d} were already here and were skipped.',
     'data.capped':'{c} pins were not added: the planner holds {max} pins.',
@@ -716,7 +716,14 @@ var _I18N = {
     'data.replaced':'Replaced {c} notes with the ones from the file.',
     'data.err.tooBig':'That file is too large to be an export from this app. Nothing was changed.','data.err.notJson':'That file could not be read as an export from this app. Nothing was changed.',
     'data.err.notOurs':'That is not an export from this app. Nothing was changed.','data.err.newer':'That file comes from a newer version of this app. Update the app and try again. Nothing was changed.',
-    'data.err.tooMany':'That file holds more pins or notes than this app allows. Nothing was changed.','data.err.nothing':'That file holds no valid pins or notes. Nothing was changed.',
+    'data.err.tooMany':'That file holds more pins or notes than this app allows. Nothing was changed.','data.err.nothing':'That file holds no valid pins, notes or country marks. Nothing was changed.',
+    'data.marksSaved':'It also holds your country marks: visited {v}, wish list {w}.','data.marksAdded':'Country marks added: visited {v}, wish list {w}.',
+    // Suggestions (app-19-suggest.js): here, not in app-10-i18n.js, so a late or missing text file shows English and never a code name.
+    'sug.surprise':'Surprise me','sug.loading':'The map is still loading. Try again in a moment.','sug.none':'No country scores well on every layer that is switched on. Switch one off and try again.',
+    'sug.needPass':'Choose your passport to use: {l}','sug.similar':'Similar countries','sug.simNote':'Compares only ratings that both countries have.','bfx.title':'Best countries for…',
+    'bfx.hint':'Choose up to three things. A country without a rating for one of them, or for safety or cost, is left out.','bfx.pick':'Choice {n}','bfx.level':'how strict','bfx.lim0':'Best level','bfx.lim1':'Best two levels',
+    'bfx.lim2':'Best three levels','bfx.lim3':'Any level','bfx.run':'Find countries','bfx.need':'Choose at least one thing first.','bfx.none':'No country matches. Allow more levels or choose fewer things.',
+    'bfx.count':'Countries that match: {n}','best.for':'Best: {m}','best.all':'all year','best.avg':'year average','best.top':'Top group: {n}','best.next':'Next group: {n}','best.same':'equally good, A to Z',
   },
   es:{}, fr:{}, de:{}, pt:{}, ar:{}, zh:{}, hi:{}, ja:{}, ru:{},
   // Single 'English' entry. The 'en' base above is American spelling; the 'en-GB'
@@ -826,6 +833,7 @@ function na_setLang(code) {
     document.documentElement.setAttribute('dir', meta.dir || 'ltr');
   } catch (_e) {}
   na_applyI18n();
+  if (typeof naSugLanguage === 'function') naSugLanguage();   // suggestion lists are built, not marked up
   document.querySelectorAll('.na-lang-current-flag').forEach(function (el) { el.textContent = meta.flag; });
   document.querySelectorAll('.na-lang-current-name').forEach(function (el) { el.textContent = meta.name; });
   // The accessible name must start with the visible text (WCAG 2.5.3): language name first, then the word for "Language".

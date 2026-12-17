@@ -356,3 +356,22 @@ Each line leaves only when shipped (note the PR) or dropped by the owner. Each s
 - Code: dead `_STRINGS` table (`app.js:662`); duplicate window `app-05-layers.js:469` and `:556`; 87 empty `catch` blocks; 6 names declared twice; stale "ETHICS-SIGN-OFF: PENDING" comment (D5 is signed, PR 102); `CLAUDE.md` still says release 100 and 25 tests.
 - Automatic pull requests (for example PR 160) are held by GitHub until a person approves their runs.
 - Not yet measured: axe-core, Lighthouse on release 105, seconds to finish a task, a real phone, a screen reader.
+
+## NA-AUDIT round two: lift plan, 2026-12-17 (report: `docs/AUDIT-2026-12-17-round-two.md`, 4.7 of 10, release 110)
+Build order. One slice at a time, each with a release, proven at 375 and 1440 px. Model: Sonnet, medium. The full "Done when" of each slice is in section 6 of the report. Nothing above was removed.
+
+1. **NA-E1, suggestions that are true. SHIPPED in release 111 (2026-12-17).** One file, `app-19-suggest.js`, holds the rule for "Surprise me", "Similar countries", "Best This Month" and "Best countries for": a missing rating is unknown, never good. Guards: `scripts/test_suggestions.py` and `scripts/smoke/suggestions.py` (the second fails on release 110).
+2. **NA-E2, the export holds everything. SHIPPED in release 111 (2026-12-17).** The file also holds visited countries and the wish list. Import joins both sides and removes nothing; files from older releases still import.
+3. **NA-E3, the traveller's answer first.** Five lines on top of the country: when, cost, entry, safety, health, each with its label and a jump. Empty rows become one sentence; doubled rows go. The safety line is only a jump until the owner signs its wording (D5). Covers the open line "Country file: duplicate rows".
+4. **NA-E4, my countries.** Visited countries outlined on the map, a message after each mark, a list with undo, kept on the device. Press feedback (`:active`) on every button rides along. Covers the open line "Press feedback".
+5. **NA-E5, a shorter welcome and a reason to return.** One sentence, one main button that gives a first result (needs NA-E1), the tour second, shown once. On return everybody sees one line for the current month. The visit-count notice keeps its exact words. Covers the open line "Return card appears only for people with pins".
+6. **NA-E6, measure what is unknown.** axe-core, Lighthouse (4 or more runs), seconds for three tasks, the other loading states.
+
+**Also found in round two, no slice yet:**
+- SHIPPED with NA-E1: the header covered the title of the "Best countries for" list at 375 px, and about 9 of its 76 names were visible.
+- At 1440 px the country panel covers the country it describes after a deep link, and the right part of the bottom menu.
+- At 1440 px the close button of the comparison sits close to the name of the third country.
+- The visited button is 23 px high and 3,943 px down the panel (NA-E4).
+- The fact samples pass only through the ESTIMATED label: 26 of 26, none through three sources. A future sample should count sourced facts separately.
+
+**Ideas, unscheduled:** streaks and points (a traveller without a signal would be punished; not recommended), a shareable picture of the visited map (needs a privacy look first).

@@ -713,10 +713,7 @@ const NA_ACTIONS = {
     const p = document.getElementById('best-for-x-panel');
     if (p) p.style.display = 'none';
   },
-  flyToCountry: (el) => {
-    const c = (typeof COUNTRY_CENTERS !== 'undefined') && COUNTRY_CENTERS[el.dataset.naArg];
-    if (c && map) map.flyTo(c, 5, { duration: 1.2 });
-  },
+  openSuggested: (el) => naSugOpen(el.dataset.naArg),
   costtier: (el) => {
     const tier = el.dataset.naTier, iso2 = el.dataset.naIso;
     if (tier !== 'budget' && tier !== 'mid' && tier !== 'lux') return;

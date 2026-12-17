@@ -883,10 +883,10 @@
   <div id="legend-body"></div>
   <p id="legend-region-note" data-i18n="legend.regionNote">Region names and borders come from open map data. Showing one is not a statement about any territory's status.</p>
   <!-- Best This Month: collapsed by default, expands on click -->
-  <div id="best-toggle">
+  <button type="button" id="best-toggle" aria-expanded="false" aria-controls="best-panel-list">
     <span id="best-toggle-label">Best This Month</span>
-    <span id="best-toggle-arrow">▾</span>
-  </div>
+    <span id="best-toggle-arrow" aria-hidden="true">▾</span>
+  </button>
   <ol id="best-panel-list"></ol>
 </div>
 
@@ -1177,6 +1177,7 @@
 <script defer src="app-16-facts.js"></script>
 <script defer src="app-17-data.js"></script>
 <script defer src="app-18-nav.js"></script>
+<script defer src="app-19-suggest.js"></script>
 <!-- Heavy split-out data tables are NOT script tags here, so that nothing but the
      files above (na-boot.js is a few hundred bytes) competes with them on a slow first visit:
      - data-cities.js (the city table, 0.12 MB gz) is injected by app.js
