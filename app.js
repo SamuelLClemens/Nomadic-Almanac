@@ -798,13 +798,20 @@ function _catLabel(id) {
   return (t !== 'cat.' + id) ? t : id;
 }
 
-// Translate every static element carrying a data-i18n* attribute.
+// Translate every static element carrying a data-i18n* attribute. A key with no text keeps what the page
+// already shows: a visitor never sees a code name.
 function na_applyI18n(root) {
   var r = root || document;
-  r.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = _t(el.getAttribute('data-i18n')); });
-  r.querySelectorAll('[data-i18n-title]').forEach(function (el) { el.setAttribute('title', _t(el.getAttribute('data-i18n-title'))); });
-  r.querySelectorAll('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', _t(el.getAttribute('data-i18n-aria'))); });
-  r.querySelectorAll('[data-i18n-ph]').forEach(function (el) { el.setAttribute('placeholder', _t(el.getAttribute('data-i18n-ph'))); });
+  function each(attr, write) {
+    r.querySelectorAll('[' + attr + ']').forEach(function (el) {
+      var key = el.getAttribute(attr), text = _t(key);
+      if (text !== key) write(el, text);
+    });
+  }
+  each('data-i18n', function (el, text) { el.textContent = text; });
+  each('data-i18n-title', function (el, text) { el.setAttribute('title', text); });
+  each('data-i18n-aria', function (el, text) { el.setAttribute('aria-label', text); });
+  each('data-i18n-ph', function (el, text) { el.setAttribute('placeholder', text); });
 }
 
 function na_setLang(code) {

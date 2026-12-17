@@ -44,3 +44,10 @@ jobs:
 
       - name: Smoke at 375 px
         run: python3 -I scripts/smoke/interact.py http://127.0.0.1:8080/ 375 ci
+
+      # NA-T1: both scripts serve the repository themselves on a free local port.
+      - name: Labels on a slow link (no code names)
+        run: python3 -I scripts/smoke/slow_labels.py 375 1440
+
+      - name: Every stored health note is shown
+        run: python3 -I scripts/smoke/health_notes.py

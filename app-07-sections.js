@@ -243,13 +243,18 @@ function buildHealthSection(iso2) {
 
     const requiredList = (Array.isArray(vEntry.required) && vEntry.required.length > 0)
       ? vEntry.required.map(v => `<span class="tt-vaccine-required" data-nas="display:inline-block;padding:1px 5px;margin:1px 2px 1px 0;border-radius:3px;background:rgba(198,40,40,0.18);border:1px solid rgba(198,40,40,0.40);font-size:7px;color:#ef9a9a;font-weight:600">${_esc(v)}</span>`).join(' ')
-      : `<span class="tt-vaccine-required" data-nas="display:inline-block;padding:1px 5px;border-radius:3px;background:rgba(67,160,71,0.12);border:1px solid rgba(67,160,71,0.30);font-size:7px;color:#a5d6a7">None required for entry</span>`;
+      : `<div class="na-health-note">No entry requirement recorded (ESTIMATED). A yellow fever certificate may be needed if you arrive from a risk country. Check with a travel clinic.</div>`;
 
     const recommendedList = (Array.isArray(vEntry.recommended) && vEntry.recommended.length > 0)
       ? `<div data-nas="display:flex;align-items:flex-start;gap:6px;margin-bottom:5px;flex-wrap:wrap">
           <div data-nas="font-size:7.5px;color:rgba(232,213,163,0.7);flex-shrink:0;padding-top:2px">Recommended</div>
           <div data-nas="flex:1">${vEntry.recommended.map(v => `<span class="tt-vaccine-recommended" data-nas="display:inline-block;padding:1px 5px;margin:1px 2px 1px 0;border-radius:3px;background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.30);font-size:7px;color:#e8d5a3">${_esc(v)}</span>`).join(' ')}</div>
         </div>`
+      : '';
+
+    // Every stored note is shown (NA-T1). The notes carry no source yet, so they are labelled ESTIMATED.
+    const noteBlock = vEntry.notes
+      ? `<div class="na-health-note na-health-stored"><strong>Health notes (ESTIMATED)</strong><br>${_esc(vEntry.notes)}</div>`
       : '';
 
     vaccineBlock = `<div data-nas="margin-top:8px;padding-top:6px;border-top:1px solid rgba(201,168,76,0.08)">
@@ -259,6 +264,7 @@ function buildHealthSection(iso2) {
         <div data-nas="flex:1">${requiredList}</div>
       </div>
       ${recommendedList}
+      ${noteBlock}
       <div data-nas="margin-top:4px;font-size:7px;color:rgba(201,168,76,0.50);line-height:1.5">Consult a travel health clinic 4-6 weeks before departure.</div>
     </div>`;
   } else {

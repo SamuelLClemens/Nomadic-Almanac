@@ -1,3 +1,25 @@
+# Handoff: 2026-12-17 (NA-T1, health and first-screen truth, release 106)
+
+## Shipped
+- Country panel: the green "None required for entry" is gone from 145 of 173 countries. A neutral text replaces it, and the 64 stored health notes are shown at 12 px, labelled ESTIMATED.
+- Data: North Korea has its yellow fever condition. The outdated malaria sentence is removed for Sri Lanka, China, Argentina, Egypt and Azerbaijan (WHO, UK and Canada agree; links in `docs/PLAN.md`, NA-T1b). Sri Lanka's "National Heroes Day" on 15 August is removed, no replacement date.
+- Labels: `navInit` waits for `DOMContentLoaded`, which comes after the last deferred script; `na_applyI18n` keeps the existing text when a key has no translation.
+- Two new CI checks in `smoke.yml`: `scripts/smoke/health_notes.py` and `scripts/smoke/slow_labels.py`.
+
+## Verified
+- `slow_labels.py`, texts 3 s late and texts missing (404): before 46 code names (11 visible at 375 px, 35 at 1440 px), after 0 in all four runs.
+- `health_notes.py`: the old panel fails (64 notes missing, 145 false all-clears), the new one passes in both themes.
+- Pictures of Kenya, Brazil and North Korea at 375 px: `docs/audit-shots/na-t1/`.
+
+## Not done
+- Malaria levels are still wrong for at least twelve countries: NA-T1b in `docs/PLAN.md` (P1).
+- No real phone and no screen reader. Health text is English only until a person signs translations.
+
+## Next
+- NA-T1b, then NA-T2 and NA-T3.
+
+---
+
 # Handoff: 2026-12-17 (NA-AUDIT-1217, design, UX and code audit, docs only)
 
 ## Shipped
