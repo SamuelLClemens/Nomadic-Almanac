@@ -215,7 +215,7 @@ const VACCINE_DATA = {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
       malaria: 'low',
-      notes: 'Malaria risk confined to El Faiyum area.'
+      notes: null
     },
     LY: {
       required: [],
@@ -415,7 +415,7 @@ const VACCINE_DATA = {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'],
       malaria: 'low',
-      notes: 'Dengue prevalent. Malaria risk in northern and eastern rural areas.'
+      notes: 'Dengue prevalent.'
     },
     BD: {
       required: [],
@@ -452,7 +452,7 @@ const VACCINE_DATA = {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'],
       malaria: 'low',
-      notes: 'Malaria risk in Yunnan and Hainan. Japanese Encephalitis risk in rural areas. Altitude sickness risk on Tibetan Plateau.'
+      notes: 'Japanese Encephalitis risk in rural areas. Altitude sickness risk on Tibetan Plateau.'
     },
     JP: {
       required: [],
@@ -470,7 +470,7 @@ const VACCINE_DATA = {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
       malaria: 'low',
-      notes: null
+      notes: 'Yellow Fever certificate required if arriving from endemic country.'
     },
     MN: {
       required: [],
@@ -617,7 +617,7 @@ const VACCINE_DATA = {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
       malaria: 'low',
-      notes: 'Malaria risk in rural lowland areas near the Azerbaijani-Armenian border.'
+      notes: null
     },
     UA: {
       required: [],
@@ -798,7 +798,7 @@ const VACCINE_DATA = {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
       malaria: 'low',
-      notes: 'Malaria risk in northern border provinces (Salta, Jujuy). Dengue in north-eastern provinces.'
+      notes: 'Dengue in north-eastern provinces.'
     },
     CL: {
       required: [],

@@ -321,11 +321,15 @@ Entered here so nothing is lost. Each leaves only when shipped (note the PR) or 
 ## NA-AUDIT-1217 findings and next three slices, 2026-12-17 (report: `docs/AUDIT-2026-12-17.md`, 4.4 of 10, release 105)
 Each line leaves only when shipped (note the PR) or dropped by the owner. Each shipped fix needs a release bump.
 
-**Slice 1, NA-T1: health and first-screen truth (Sonnet, medium).**
-- Replace the green "None required for entry" (`app-07-sections.js:246`) by neutral text, and show `notes` (65 rows) in text of 12 px or more. Neutral wording: "No entry requirement recorded (ESTIMATED). A yellow fever certificate may be needed if you arrive from a risk country. Check with a travel clinic."
-- North Korea: add the certificate condition (three sources in the report). Sri Lanka: remove "National Heroes Day" on 15 August; any replacement date needs three sources (22 May has one so far).
-- Labels: start `navInit` only after every deferred script has run (`app-09-boot.js:1457`), and never write a raw key.
-- Done when: a guard fails if a table row holds a note that the panel does not show; a smoke check with `app-10-i18n.js` delayed by 3 s finds 0 raw keys at 375 and 1440; Kenya, Brazil and North Korea are photographed at 375.
+**Slice 1, NA-T1: shipped in release 106 (2026-12-17).** Neutral entry text, 64 stored health notes shown at 12 px, North Korea condition added, five outdated malaria notes corrected, Sri Lanka 15 August removed, no code names on a slow link. Proof: `scripts/smoke/health_notes.py`, `scripts/smoke/slow_labels.py`, `docs/audit-shots/na-t1/`.
+
+**NA-T1b: malaria levels that contradict the official lists (P1, found during NA-T1; Sonnet, medium).**
+- The `malaria` word in `data-detail.js` and `CD_MALARIA` in `data.js` disagree with each other and with three official lists that agree: [WHO certified countries](https://www.who.int/teams/global-malaria-programme/elimination/countries-and-territories-certified-malaria-free-by-who), [UK guidance 2026](https://www.gov.uk/government/publications/malaria-prevention-guidelines-for-travellers-from-the-uk-2026/country-recommendations), [Canada CATMAT appendix 1](https://www.canada.ca/en/public-health/services/catmat/appendix-1-malaria-risk-recommended-chemoprophylaxis-geographic-area.html).
+- All three say no risk: Sri Lanka, China, Argentina, Egypt, Azerbaijan, Tajikistan, Belize, Cabo Verde, Georgia, Suriname, El Salvador, Uzbekistan. Worst rows today: Sri Lanka prints "Antimalarial prophylaxis recommended" (`CD_MALARIA` 2), Suriname is "high", Tajikistan is "moderate".
+- Two lists only (WHO and Canada; the UK table has no entry): Algeria, Paraguay, Kyrgyzstan, Turkmenistan, Morocco, United Arab Emirates, Armenia, Maldives. A third source is needed. Timor-Leste: Canada differs from WHO and the UK.
+- `CD_MALARIA` also drives the map layer, the legend and the compare tool: check all of them on the screen.
+- Done when: one source of malaria levels feeds the panel, the map and the compare tool; the twelve countries show no risk; a guard fails if a certified country has a risk level.
+- Also: the other 63 stored notes carry no source (shown as ESTIMATED). Give each one three sources or leave it out. Yemen's cholera note needs a date.
 
 **Slice 2, NA-T2: no dead ends (Sonnet, medium).**
 - Wrong search offers the nearest names in plain words; reopening search clears the old text; Back closes the open panel first; each sheet has a visible close button (A-F8); focus returns to the opener; `h1`, `main` and skip link (A-F7); the theme message wraps; the active month is in view (A-F1); the compare text names the real button.

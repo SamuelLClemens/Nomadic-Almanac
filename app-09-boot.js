@@ -1455,11 +1455,8 @@ function navInit() {
   _naBootstrapping = false;
 }
 
-// Call navInit after the DOM is ready and the map has initialised.
-// Use a short defer to let app.js finish its own DOMContentLoaded handlers.
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', function() { setTimeout(navInit, 200); });
-} else {
-  setTimeout(navInit, 200);
-}
-
+// Call navInit only after every deferred script has run. While deferred scripts run, readyState is already
+// 'interactive', so a plain timer here fired before app-10-i18n.js arrived on a slow link and the menus showed
+// code names such as "layer.weather". DOMContentLoaded fires after the last deferred script.
+if (document.readyState === 'complete') setTimeout(navInit, 200);
+else document.addEventListener('DOMContentLoaded', function() { setTimeout(navInit, 200); });

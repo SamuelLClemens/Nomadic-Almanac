@@ -44,7 +44,7 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
 - Real Chrome, not the Browser pane (it is always `document.hidden`). Headless Chrome over CDP
   with the stdlib drivers in `~/Library/Caches/nomadic-audit/` (outside the repo, survives wipes).
   They need the tool sandbox off and `--no-sandbox`.
-- Smoke suite in CI (NA-P1, 2026-12-12): `scripts/smoke/interact.py URL 1440|375` runs in `smoke.yml` on every PR and push to main (third-party tile checks are WARN in CI, strict locally). Secret scan: `python3 -I scripts/check_secrets.py --history`.
+- Smoke suite in CI (NA-P1, 2026-12-12): `scripts/smoke/interact.py URL 1440|375` runs in `smoke.yml` on every PR and push to main (third-party tile checks are WARN in CI, strict locally). Same workflow, NA-T1: `slow_labels.py` (label texts 3 s late or missing: no code names) and `health_notes.py` (every stored health note is shown). Secret scan: `python3 -I scripts/check_secrets.py --history`.
 - Smoke suite: serve the folder (`python3 -m http.server PORT --bind 127.0.0.1`), then
   `python3 ~/Library/Caches/nomadic-audit/interact.py http://127.0.0.1:PORT/ 1440|375 TAG`.
   Expected 16 of 16 at both widths (measured on release 99, 2026-12-09: `docs/NA-01-proof-release-99.md`).
@@ -60,7 +60,7 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
 - DevTools throttling is blind to the service worker; use server-side shaping for link tests.
 
 ## Known facts worth keeping
-- Release 100 (`version.json`, 2026-12-11, NA-UPD1: `app-17-data.js` persist, export and import; worker deletes only `nomadic-v*` caches). Counts below are from release 99 (2026-12-09). Line counts, `wc -l` on `main` at 1c33859 (2026-12-09):
+- Release number: read `version.json` (106 on 2026-12-17). Release 100 (NA-UPD1: `app-17-data.js` persist, export and import; worker deletes only `nomadic-v*` caches). Counts below are from release 99 (2026-12-09). Line counts, `wc -l` on `main` at 1c33859 (2026-12-09):
   `app.js` 895, largest `app-NN-*.js` 1,464 (`app-09-boot.js`), `style.css` 1,181, `index.html` 1,191,
   `sw.js` 97; data tables 4,520, 5,319, 24,234, 41,144 (ceilings in `scripts/check_file_sizes.py`).
 - Speed, UNKNOWN on release 99: no measurement file exists for LCP or TBT. The older lab figures
