@@ -360,15 +360,15 @@ Each line leaves only when shipped (note the PR) or dropped by the owner. Each s
 ## NA-AUDIT round two: lift plan, 2026-12-17 (report: `docs/AUDIT-2026-12-17-round-two.md`, 4.7 of 10, release 110)
 Build order. One slice at a time, each with a release, proven at 375 and 1440 px. Model: Sonnet, medium. The full "Done when" of each slice is in section 6 of the report. Nothing above was removed.
 
-1. **NA-E1, suggestions that are true.** "Surprise me", "Similar countries", "Best This Month" and "Best countries for" share one rule: a missing rating is unknown, never good. Today 31 of the 32 places "Surprise me" can draw have no rating (`app-07-sections.js:930`), "Similar" fills a gap with 1.5 (`:966`), and "Best This Month" shows the same seven countries every month for safety or cost. Uninhabited places are never suggested. "Surprise me" opens the country and gives the reason in words. A CI check fails on release 110.
-2. **NA-E2, the export holds everything.** `naDataBuild` (`app-17-data.js`) leaves out `na_visited` and `na_wishlist`; a new phone loses them. Additive file format; old files still import. May share a release with NA-E1.
+1. **NA-E1, suggestions that are true. SHIPPED in release 111 (2026-12-17).** One file, `app-19-suggest.js`, holds the rule for "Surprise me", "Similar countries", "Best This Month" and "Best countries for": a missing rating is unknown, never good. Guards: `scripts/test_suggestions.py` and `scripts/smoke/suggestions.py` (the second fails on release 110).
+2. **NA-E2, the export holds everything. SHIPPED in release 111 (2026-12-17).** The file also holds visited countries and the wish list. Import joins both sides and removes nothing; files from older releases still import.
 3. **NA-E3, the traveller's answer first.** Five lines on top of the country: when, cost, entry, safety, health, each with its label and a jump. Empty rows become one sentence; doubled rows go. The safety line is only a jump until the owner signs its wording (D5). Covers the open line "Country file: duplicate rows".
 4. **NA-E4, my countries.** Visited countries outlined on the map, a message after each mark, a list with undo, kept on the device. Press feedback (`:active`) on every button rides along. Covers the open line "Press feedback".
 5. **NA-E5, a shorter welcome and a reason to return.** One sentence, one main button that gives a first result (needs NA-E1), the tour second, shown once. On return everybody sees one line for the current month. The visit-count notice keeps its exact words. Covers the open line "Return card appears only for people with pins".
 6. **NA-E6, measure what is unknown.** axe-core, Lighthouse (4 or more runs), seconds for three tasks, the other loading states.
 
 **Also found in round two, no slice yet:**
-- The header covers the title of the "Best countries for" list at 375 px, and about 9 of its 76 names are visible (may ride along with NA-E1).
+- SHIPPED with NA-E1: the header covered the title of the "Best countries for" list at 375 px, and about 9 of its 76 names were visible.
 - At 1440 px the country panel covers the country it describes after a deep link, and the right part of the bottom menu.
 - At 1440 px the close button of the comparison sits close to the name of the third country.
 - The visited button is 23 px high and 3,943 px down the panel (NA-E4).

@@ -84,7 +84,7 @@ class RoundTrip(unittest.TestCase):
 
     def test_export_carries_format_and_release_and_nothing_else(self):
         got = pure(['naDataBuild([%s],{FR:"x"},100)' % PIN])[0]
-        self.assertEqual(sorted(got), ["app", "exported", "format", "journal", "pins", "release"])
+        self.assertEqual(sorted(got), ["app", "exported", "format", "journal", "pins", "release", "visited", "wishlist"])
         self.assertEqual((got["app"], got["format"], got["release"]), ("nomadic-almanac", 1, 100))
 
     def test_merge_into_empty_adds_all_with_fresh_ids(self):
@@ -93,6 +93,19 @@ class RoundTrip(unittest.TestCase):
         self.assertEqual((got["addedPins"], got["addedNotes"], got["conflicts"]), (1, 1, []))
         self.assertEqual(got["pins"][0]["id"], "tp_1700000000001_0")
         self.assertEqual(got["journal"], {"FR": "a"})
+
+    def test_marks_come_back_and_a_file_with_only_marks_is_enough(self):
+        got = pure(['naDataParse(JSON.stringify(naDataBuild([],{},111,["FR","JP","FR"],["IS"])))'])[0]
+        self.assertTrue(got["ok"])
+        self.assertEqual((got["visited"], got["wishlist"], got["skipped"]), (["FR", "JP"], ["IS"], 0))
+
+    def test_a_file_from_an_older_release_has_no_marks_and_still_imports(self):
+        got = pure(["naDataParse(%s)" % lit(file_text("[]", '{"FR":"a"}'))])[0]
+        self.assertEqual((got["ok"], got["visited"], got["wishlist"]), (True, [], []))
+
+    def test_marks_are_joined_and_never_taken_away(self):
+        got = pure(['(function(){var mine=new Set(["FR","DE"]);var m=naDataMergeMarks(mine,["DE","JP"]);return [m,Array.from(mine)];})()'])[0]
+        self.assertEqual(got, [{"list": ["FR", "DE", "JP"], "added": ["JP"], "same": 1}, ["FR", "DE"]])
 
     def test_second_import_of_same_file_adds_nothing(self):
         got = pure(['(function(){var p=naDataParse(JSON.stringify(naDataBuild([%s],{FR:"a"},100)));'
@@ -182,6 +195,14 @@ class HostileFiles(unittest.TestCase):
         r = self.parse(file_text("[]", json.dumps({"FR": note, "DE": "z" * 5000})))
         self.assertEqual(r["journal"]["FR"], '<script>alert(1)</script><img src=x onerror=alert(2)>ok')
         self.assertEqual(len(r["journal"]["DE"]), 2000)
+
+    def test_bad_marks_are_dropped_or_refused(self):
+        r = self.parse(file_text(visited=["FR", "fr", "<b>", 5, None, "-99", "FRA", "FR"], wishlist=["IS"]))
+        self.assertEqual((r["visited"], r["wishlist"], r["skipped"]), (["FR"], ["IS"], 7))
+        self.assertEqual(self.code(file_text(visited="FR")), "notOurs")
+        self.assertEqual(self.code(file_text(wishlist={"FR": 1})), "notOurs")
+        self.assertEqual(self.code(file_text(visited=["FR"] * 301)), "tooMany")
+        self.assertEqual(self.code(file_text(visited=["x"])), "nothing")
 
     def test_bad_note_keys_and_values_are_dropped(self):
         j = {"__proto__": "x", "fr": "x", "FRA": "x", "FR": 5, "DE": "", "JP": "   ", "IT": "ok"}

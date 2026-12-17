@@ -33,11 +33,15 @@ OTHERS = (("layers", "#na-layers-sheet", "na_openLayersSheet()", "na_closeLayers
           ("search", "#na-search-overlay", "na_openSearch()", "na_closeSearch()"),
           ("help", "#na-help-overlay", "na_openHelp('faq')", "na_closeHelp()"),
           ("compare", "#compare-panel", "openComparePanel()", "closeComparePanel()"),
+          ("finder", "#best-for-x-panel", "_toggleBestForXPanel(); document.getElementById('bfx-layer-0').value = 'safety'; _runBestForX()", "_toggleBestForXPanel()"),
           ("trip", "#trip-panel", "_tripPins = [{id: 'a', lat: 38.7, lng: -9.1, name: 'Lisbon'}, {id: 'b', lat: 13.7, lng: 100.5, name: 'Bangkok'}]; "
            "_updateTripPlannerPanel(); document.getElementById('trip-panel').classList.add('open')",
            "document.getElementById('trip-panel').classList.remove('open'); _tripPins = []"),
           # From here on two layers are active: legend, hover card, and the panel and the comparison with readings in them.
-          ("legend", "#legend", "toggleLayer('tapwater'); toggleLayer('cost'); updateLegend()", "0"),
+          ("legend", "#legend", "toggleLayer('tapwater'); toggleLayer('cost'); updateLegend(); "
+           # The country list closes by itself after 5 s unless somebody uses it: open it and press in it, so that it is read too.
+           "const l = document.getElementById('best-panel-list'); l.classList.contains('open') || document.getElementById('best-toggle').click(); "
+           "l.dispatchEvent(new Event('pointerdown'))", "0"),
           ("hover", "#na-hover-card", "naHoverShow('PT', {clientX: 500, clientY: 300})", "naHoverHide()"),
           ("panel with layers", "#tt", "location.hash = 'country=" + COUNTRY + "&panel=open'", "hideTooltip()"),
           ("comparison", "#compare-panel", "pinnedCountries = ['PT', 'TH', 'KE']; openComparePanel()", "closeComparePanel()"))
@@ -170,13 +174,21 @@ class Screen:
             self.measure_once(where, scope)
 
     def measure_once(self, where, scope):
+        """The places of the texts are read before and after the picture. A panel that moved in between (the key sinks when its
+        list closes by itself) would be compared with whatever lies beside it, so the picture is taken again."""
         items = self.cdp.value(COLLECT + "(" + repr(scope) + ")")
-        self.sheet("clear", "*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;"
-                   "text-shadow:none!important;transition:none!important;animation:none!important}svg text,svg tspan{fill:transparent!important}")
-        if not self.cdp.value("getComputedStyle(document.body).color === 'rgba(0, 0, 0, 0)'"):
-            raise SystemExit("FAIL the text could not be hidden for the picture")
-        rows, size = decode(base64.b64decode(self.cdp.call("Page.captureScreenshot", format="png")["data"]))
-        self.sheet("clear", "")
+        for attempt in range(5):
+            rows, size = self.without_text()
+            after = self.cdp.value(COLLECT + "(" + repr(scope) + ")")
+            moved = [(i["s"], i["box"], j["box"]) for i, j in zip(items, after) if i["box"] != j["box"]]
+            if not moved and len(items) == len(after):
+                break
+            print(f"   again | {self.width} {where}: {len(moved)} of {len(items)} texts moved, now {len(after)}, for example {moved[:1]}", flush=True)
+            if scope and len(after) < len(items):   # on the whole page a toast may leave
+                raise SystemExit(f"FAIL {self.width} {where}: {len(items) - len(after)} texts went away while the panel was read, so they were not measured")
+            items = after
+        else:
+            raise SystemExit(f"FAIL {self.width} {where}: the texts never stood still for a picture")
         for item in items:
             x0, y0, x1, y1 = (int(v) for v in item["box"])
             dots = [tuple(rows[y][x * size:x * size + 3]) for y in range(y0, max(y0 + 1, y1), 2)
@@ -191,6 +203,15 @@ class Screen:
             rows_of = self.parts if item["cut"] else self.seen
             if key not in rows_of or got < rows_of[key][0]:
                 rows_of[key] = (got, need, item["px"], tuple(round(v) for v in item["rgb"]), round(item["a"], 2), ground)
+
+    def without_text(self):
+        self.sheet("clear", "*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;"
+                   "text-shadow:none!important;transition:none!important;animation:none!important}svg text,svg tspan{fill:transparent!important}")
+        if not self.cdp.value("getComputedStyle(document.body).color === 'rgba(0, 0, 0, 0)'"):
+            raise SystemExit("FAIL the text could not be hidden for the picture")
+        rows, size = decode(base64.b64decode(self.cdp.call("Page.captureScreenshot", format="png")["data"]))
+        self.sheet("clear", "")
+        return rows, size
 
     def close_welcome(self):
         """A press outside the welcome card closes it, as for a visitor. Then the screen behind it can be read too."""

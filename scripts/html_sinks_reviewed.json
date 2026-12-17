@@ -143,21 +143,6 @@
   },
   {
    "file": "app-07-sections.js",
-   "line": "panel.innerHTML = html;",
-   "reason": "reviewed 2026-12-15 (NA-11): journal note _esc, iso validated by regex or from shipped geojson, shipped JSON, constants"
-  },
-  {
-   "file": "app-07-sections.js",
-   "line": "if (matches.length === 0) { results.innerHTML = '<div data-nas=\"font-size:8px;color:var(--tx-quiet)\">No countries match all criteria.</div>'; return; }",
-   "reason": "reviewed 2026-12-15 (NA-11): journal note _esc, iso validated by regex or from shipped geojson, shipped JSON, constants"
-  },
-  {
-   "file": "app-07-sections.js",
-   "line": "results.innerHTML = '<div data-nas=\"font-size:8px;color:var(--tx-quiet);margin-bottom:4px\">' + matches.length + ' matches (ESTIMATED):</div>' +",
-   "reason": "reviewed 2026-12-15 (NA-11): journal note _esc, iso validated by regex or from shipped geojson, shipped JSON, constants"
-  },
-  {
-   "file": "app-07-sections.js",
    "line": "item.innerHTML = `<span data-nas=\"font-size:13px\">${layer.emoji}</span><span>${_layerName(key)}</span>`;",
    "reason": "reviewed 2026-12-15 (NA-11): journal note _esc, iso validated by regex or from shipped geojson, shipped JSON, constants"
   },
@@ -275,6 +260,21 @@
    "file": "app-16-facts.js",
    "line": "el.innerHTML = naFactsValue(el.getAttribute('data-na-iso'), el.getAttribute('data-na-key'));",
    "reason": "reviewed 2026-12-15 (NA-11): shipped facts.json, _esc plus numeric area"
+  },
+  {
+   "file": "app-09-boot.js",
+   "line": "b1.innerHTML = '🎯 <span data-i18n=\"bfx.title\">' + _esc(_t('bfx.title')) + '</span>';",
+   "reason": "reviewed 2026-12-17 (NA-E1): constant markup and our own label text through _esc"
+  },
+  {
+   "file": "app-09-boot.js",
+   "line": "b2.innerHTML = '🎲 <span data-i18n=\"sug.surprise\">' + _esc(_t('sug.surprise')) + '</span>';",
+   "reason": "reviewed 2026-12-17 (NA-E1): constant markup and our own label text through _esc"
+  },
+  {
+   "file": "app-19-suggest.js",
+   "line": "panel.innerHTML = html;",
+   "reason": "reviewed 2026-12-17 (NA-E1): layer keys and levels are constants, every label goes through _esc, no visitor value"
   }
  ]
 }

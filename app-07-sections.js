@@ -896,7 +896,7 @@ const COUNTRY_CENTERS = {
 
 // ─── Discovery Features ───────────────────────────────────────────────────────
 
-function showToast(msg) {
+function showToast(msg, ms) {
   var t = document.getElementById('_toast');
   if (!t) {
     t = document.createElement('div');
@@ -911,7 +911,7 @@ function showToast(msg) {
   t.textContent = msg;
   t.style.opacity = '1';
   clearTimeout(t._timer);
-  t._timer = setTimeout(function(){t.style.opacity='0';}, 3200);
+  t._timer = setTimeout(function(){t.style.opacity='0';}, ms || 3200);
 }
 
 // Visible + spoken feedback when a layer is switched on or off, so the change is
@@ -925,64 +925,6 @@ function _announceLayerToggle(key) {
   if (typeof showToast === 'function') {
     showToast((emoji ? emoji + ' ' : '') + name + ': ' + (on ? 'layer on' : 'layer off'));
   }
-}
-
-function _surpriseMe() {
-  if (!_geoData || !_geoData.features) { alert('Map data not loaded yet.'); return; }
-  var geoLayers = Array.from(activeLayers).filter(function(k){ return GEOGRAPHIC_LAYERS.has(k); });
-  if (geoLayers.length === 0) geoLayers = ['safety','cost','weather'];
-  var prev = new Set(activeLayers);
-  var candidates = [];
-  _geoData.features.forEach(function(f) {
-    var iso2 = getIso2(f.properties);
-    if (!iso2 || iso2 === '-99') return;
-    var totalScore = 0;
-    geoLayers.forEach(function(lk) {
-      activeLayers.clear(); activeLayers.add(lk);
-      var r = getCountryRating(iso2);
-      if (r != null) totalScore += r;
-    });
-    activeLayers.clear(); prev.forEach(function(k){activeLayers.add(k);});
-    if (totalScore <= geoLayers.length) candidates.push({iso2:iso2, score:totalScore});
-  });
-  if (candidates.length === 0) { alert('No great matches found: try fewer layers active.'); return; }
-  candidates.sort(function(a,b){return a.score-b.score;});
-  var top = candidates.slice(0, Math.max(5, Math.floor(candidates.length * 0.2)));
-  var pick = top[Math.floor(Math.random() * top.length)];
-  var center = (typeof COUNTRY_CENTERS !== 'undefined' && COUNTRY_CENTERS[pick.iso2]);
-  if (center) {
-    map.flyTo(center, 5, {duration:1.5});
-  }
-  var name = (typeof countryNames !== 'undefined' && countryNames[pick.iso2]) || pick.iso2;
-  var flag = typeof _countryFlag === 'function' ? _countryFlag(pick.iso2) : '';
-  setTimeout(function() {
-    showToast(flag + ' Surprise: ' + name + '! Score: ' + pick.score + '/' + geoLayers.length);
-  }, 800);
-}
-
-function _findSimilarCountries(iso2) {
-  var keys = ['safety','cost','weather','internet','english','healthcare','tapwater','airquality','scam'];
-  var prev = new Set(activeLayers);
-  function getProfile(code) {
-    return keys.map(function(lk) {
-      activeLayers.clear(); activeLayers.add(lk);
-      var r = getCountryRating(code);
-      activeLayers.clear(); prev.forEach(function(k){activeLayers.add(k);});
-      return r != null ? r : 1.5;
-    });
-  }
-  var target = getProfile(iso2);
-  var results = [];
-  if (!_geoData) return [];
-  _geoData.features.forEach(function(f) {
-    var code = getIso2(f.properties);
-    if (!code || code === '-99' || code === iso2) return;
-    var prof = getProfile(code);
-    var dist = Math.sqrt(target.reduce(function(sum,v,i){return sum+Math.pow(v-prof[i],2);},0));
-    results.push({iso2:code, dist:dist});
-  });
-  results.sort(function(a,b){return a.dist-b.dist;});
-  return results.slice(0,5);
 }
 
 function initSearch() {
@@ -1037,10 +979,12 @@ function initSearch() {
   if (wrap && !document.getElementById('btn-surprise')) {
     var surpriseBtn = document.createElement('button');
     surpriseBtn.id = 'btn-surprise';
-    surpriseBtn.title = 'Surprise Me: find a great match!';
+    surpriseBtn.dataset.i18nTitle = surpriseBtn.dataset.i18nAria = 'sug.surprise';
+    surpriseBtn.title = _t('sug.surprise');
+    surpriseBtn.setAttribute('aria-label', surpriseBtn.title);
     surpriseBtn.textContent = '🎲';
     surpriseBtn.style.cssText = 'background:rgba(14,11,6,0.85);border:1px solid var(--gold);color:var(--tx-gold);border-radius:6px;padding:3px 7px;font-size:13px;cursor:pointer;margin-left:4px;vertical-align:middle;line-height:1;flex-shrink:0';
-    surpriseBtn.addEventListener('click', _surpriseMe);
+    surpriseBtn.addEventListener('click', function () { if (typeof _surpriseMe === 'function') _surpriseMe(); });
     wrap.appendChild(surpriseBtn);
   }
 
@@ -1048,92 +992,14 @@ function initSearch() {
   if (wrap && !document.getElementById('btn-best-for-x')) {
     var bfxBtn = document.createElement('button');
     bfxBtn.id = 'btn-best-for-x';
-    bfxBtn.title = 'Best Countries For…';
+    bfxBtn.dataset.i18nTitle = bfxBtn.dataset.i18nAria = 'bfx.title';
+    bfxBtn.title = _t('bfx.title');
+    bfxBtn.setAttribute('aria-label', bfxBtn.title);
     bfxBtn.textContent = '🎯';
     bfxBtn.style.cssText = 'background:rgba(14,11,6,0.85);border:1px solid var(--gold);color:var(--tx-gold);border-radius:6px;padding:3px 7px;font-size:13px;cursor:pointer;margin-left:4px;vertical-align:middle;line-height:1;flex-shrink:0';
-    bfxBtn.addEventListener('click', _toggleBestForXPanel);
+    bfxBtn.addEventListener('click', function () { if (typeof _toggleBestForXPanel === 'function') _toggleBestForXPanel(); });
     wrap.appendChild(bfxBtn);
   }
-}
-
-function _initBestForXPanel() {
-  var panel = document.getElementById('best-for-x-panel');
-  if (panel) return;
-  panel = document.createElement('div');
-  panel.id = 'best-for-x-panel';
-  panel.style.cssText = 'position:fixed;right:12px;top:96px;width:240px;max-height:70vh;overflow-y:auto;background:rgba(14,11,6,0.97);border:1px solid rgba(201,168,76,0.3);border-radius:10px;padding:12px;z-index:1100;display:none;font-family:var(--fm)';
-  var layerKeys = ['weather','safety','cost','internet','english','healthcare','tapwater','airquality','femalesafety','nightlife','scam','malaria','lgbtq','nomad','cannabis','kids','beaches'];
-  var html = '<div data-nas="font-size:9px;letter-spacing:1.5px;color:var(--tx-gold);text-transform:uppercase;margin-bottom:10px">🎯 Best Countries For...</div>';
-  html += '<div data-nas="font-size:8px;color:var(--tx-quiet);margin-bottom:8px">Pick up to 3 criteria (best = 0, worst = 3):</div>';
-  for (var i = 0; i < 3; i++) {
-    html += '<div data-nas="margin-bottom:6px;display:flex;gap:6px;align-items:center">';
-    html += '<select id="bfx-layer-' + i + '" data-nas="flex:1;background:rgba(255,255,255,0.06);color:var(--tx-sand);border:1px solid rgba(201,168,76,0.2);border-radius:4px;padding:3px;font-size:8px">';
-    html += '<option value="">Choose layer ' + (i+1) + '</option>';
-    layerKeys.forEach(function(k){html += '<option value="' + k + '">' + (typeof LAYERS!=='undefined'&&LAYERS[k]?LAYERS[k].emoji+' '+_layerName(k):k) + '</option>';});
-    html += '</select>';
-    html += '<select id="bfx-max-' + i + '" data-nas="width:50px;background:rgba(255,255,255,0.06);color:var(--tx-sand);border:1px solid rgba(201,168,76,0.2);border-radius:4px;padding:3px;font-size:8px">';
-    html += '<option value="1">Best</option><option value="2">Good</option><option value="3">Any</option>';
-    html += '</select></div>';
-  }
-  html += '<button id="bfx-run" data-nas="width:100%;padding:6px;background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.4);border-radius:6px;color:var(--tx-gold);font-size:9px;cursor:pointer;margin-top:4px">🔍 Find Matching Countries</button>';
-  html += '<div id="bfx-results" data-nas="margin-top:8px;max-height:200px;overflow-y:auto"></div>';
-  html += '<button data-na-act="closeBestForX" aria-label="' + _esc(_t('common.close')) + '" data-nas="position:absolute;top:8px;right:10px;background:none;border:none;color:var(--tx-quiet);cursor:pointer;font-size:12px">✕</button>';
-  panel.innerHTML = html;
-  document.body.appendChild(panel);
-  var runBtn = document.getElementById('bfx-run');
-  if (runBtn) runBtn.addEventListener('click', _runBestForX);
-}
-
-function _runBestForX() {
-  var criteria = [];
-  for (var i = 0; i < 3; i++) {
-    var lEl = document.getElementById('bfx-layer-' + i);
-    var mEl = document.getElementById('bfx-max-' + i);
-    if (lEl && lEl.value && mEl) criteria.push({layer: lEl.value, max: parseInt(mEl.value)});
-  }
-  if (criteria.length === 0) return;
-  var prev = new Set(activeLayers);
-  var matches = [];
-  if (!_geoData || !_geoData.features) return;
-  _geoData.features.forEach(function(f) {
-    var iso2 = getIso2(f.properties);
-    if (!iso2 || iso2 === '-99') return;
-    var ok = criteria.every(function(c) {
-      activeLayers.clear(); activeLayers.add(c.layer);
-      var r = getCountryRating(iso2);
-      activeLayers.clear(); prev.forEach(function(k){activeLayers.add(k);});
-      return r != null && r <= c.max;
-    });
-    if (ok) {
-      activeLayers.clear(); activeLayers.add(criteria[0].layer);
-      var score = getCountryRating(iso2) || 0;
-      activeLayers.clear(); prev.forEach(function(k){activeLayers.add(k);});
-      matches.push({iso2: iso2, score: score});
-    }
-  });
-  matches.sort(function(a,b){return a.score-b.score;});
-  var results = document.getElementById('bfx-results');
-  if (!results) return;
-  if (matches.length === 0) { results.innerHTML = '<div data-nas="font-size:8px;color:var(--tx-quiet)">No countries match all criteria.</div>'; return; }
-  results.innerHTML = '<div data-nas="font-size:8px;color:var(--tx-quiet);margin-bottom:4px">' + matches.length + ' matches (ESTIMATED):</div>' +
-    matches.slice(0, 30).map(function(m) {
-      var flag = typeof _countryFlag==='function' ? _countryFlag(m.iso2) : '';
-      var name = (typeof countryNames!=='undefined'&&countryNames[m.iso2]) || m.iso2;
-      return '<div data-nas="font-size:8.5px;color:var(--tx-sand);padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.04);cursor:pointer" data-iso="' + m.iso2 + '">' + flag + ' ' + _esc(name) + '</div>';
-    }).join('');
-  results.querySelectorAll('[data-iso]').forEach(function(el) {
-    el.addEventListener('click', function() {
-      var iso = this.getAttribute('data-iso');
-      var ctr = typeof COUNTRY_CENTERS!=='undefined' && COUNTRY_CENTERS[iso];
-      if (ctr) map.flyTo(ctr, 5, {duration:1.2});
-    });
-  });
-}
-
-function _toggleBestForXPanel() {
-  _initBestForXPanel();
-  var p = document.getElementById('best-for-x-panel');
-  if (p) p.style.display = p.style.display === 'none' || p.style.display === '' ? 'block' : 'none';
 }
 
 var _nominatimDebounce = null;
@@ -1316,25 +1182,29 @@ function _clearBestAutoMinimize() { if (_bestAutoTimer) { clearTimeout(_bestAuto
 function _armBestAutoMinimize() {
   _clearBestAutoMinimize();
   _bestAutoTimer = setTimeout(function () {
-    var t = document.getElementById('best-toggle'), l = document.getElementById('best-panel-list');
-    if (l) l.classList.remove('open');
-    if (t) t.classList.remove('open');
+    _setBestOpen(false);
     if (typeof _syncNavActive === 'function') _syncNavActive('bestmonth');
   }, 5000);
+}
+function _setBestOpen(open) {
+  const t = document.getElementById('best-toggle'), l = document.getElementById('best-panel-list');
+  if (l) l.classList.toggle('open', open);
+  if (t) { t.classList.toggle('open', open); t.setAttribute('aria-expanded', String(open)); }
 }
 function initBestPanelToggle() {
   const toggle = document.getElementById('best-toggle');
   const list   = document.getElementById('best-panel-list');
   if (!toggle || !list) return;
   toggle.addEventListener('click', () => {
-    const isOpen = list.classList.contains('open');
-    list.classList.toggle('open', !isOpen);
-    toggle.classList.toggle('open', !isOpen);
+    _setBestOpen(!list.classList.contains('open'));
     // Explicit user action: never auto-minimize. Only the automatic first-load
     // expand (autoExpandBestPanel) arms the 5s timer; a deliberate open stays open.
     _clearBestAutoMinimize();
     if (typeof _syncNavActive === 'function') _syncNavActive('bestmonth');
   });
+  // Somebody who touches, scrolls or tabs into the list is using it: the 5 s timer must not close it then.
+  // Not pointerenter: that also fires when the list opens under a mouse at rest, and the map stayed covered.
+  ['pointermove', 'pointerdown', 'focusin', 'wheel'].forEach(e => list.addEventListener(e, _clearBestAutoMinimize, { passive: true }));
 }
 // Expand Best This Month by default on first data load (then auto-minimise).
 let _bestPanelDefaultExpanded = false;
@@ -1343,60 +1213,7 @@ function autoExpandBestPanel() {
   const toggle = document.getElementById('best-toggle');
   const list   = document.getElementById('best-panel-list');
   if (!toggle || !list || toggle.style.display === 'none') return;
-  list.classList.add('open');
-  toggle.classList.add('open');
+  _setBestOpen(true);
   _bestPanelDefaultExpanded = true;
   _armBestAutoMinimize();
 }
-
-function updateBestPanel() {
-  const toggle = document.getElementById('best-toggle');
-  const ol     = document.getElementById('best-panel-list');
-  if (!toggle || !ol) return;
-
-  // Show the toggle only when a geographic layer is active
-  const hasGeo = [...activeLayers].some(lk => GEOGRAPHIC_LAYERS.has(lk));
-  toggle.style.display = (hasGeo && activeLayers.size > 0) ? 'flex' : 'none';
-
-  if (!hasGeo || activeLayers.size === 0) {
-    ol.innerHTML = '';
-    ol.classList.remove('open');
-    toggle.classList.remove('open');
-    return;
-  }
-
-  // Rank the 28 countries we have complete data for
-  const ranked = Object.keys(COUNTRY_NAMES)
-    .map(iso2 => ({ iso2, r: getCountryRating(iso2) }))
-    .filter(x => x.r !== null)
-    .sort((a, b) => a.r - b.r)
-    .slice(0, 7);
-
-  // Update count badge in the toggle label
-  const lbl = document.getElementById('best-toggle-label');
-  if (lbl) lbl.textContent = `Best This Month (${ranked.length})`;
-
-  ol.innerHTML = '';
-  ranked.forEach(({ iso2, r }) => {
-    const li = document.createElement('li');
-    const swatch = document.createElement('span');
-    swatch.className = 'best-swatch';
-    swatch.style.background = RC[Math.min(3, Math.max(0, r))];
-    const name = document.createTextNode(
-      (typeof COUNTRY_NAMES !== 'undefined' && COUNTRY_NAMES[iso2]) || iso2
-    );
-    li.appendChild(swatch);
-    li.appendChild(name);
-    li.addEventListener('mouseenter', () => highlightCountry(iso2));
-    li.addEventListener('mouseleave', () => unhighlightCountry(iso2));
-    li.addEventListener('click', () => {
-      const c = typeof COUNTRY_CENTERS !== 'undefined' ? COUNTRY_CENTERS[iso2] : null;
-      if (c && map) map.flyTo(c, 5, { duration: 1.2 });
-    });
-    ol.appendChild(li);
-  });
-
-  // Expand automatically on first load so users discover the feature
-  autoExpandBestPanel();
-}
-

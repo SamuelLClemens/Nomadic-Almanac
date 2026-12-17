@@ -34,7 +34,9 @@ WINDOWS = [
     ("app-06-tooltip.js", "Best time (ESTIMATED)"),
     ("app-06-tooltip.js", "BORDER CROSSING, ESTIMATED"),
     ("app-06-tooltip.js", "naEst('these levels"),
-    ("app-07-sections.js", "matches (ESTIMATED)"),
+    ("app-19-suggest.js", "rows.length) + ' (ESTIMATED)'"),
+    ("app-19-suggest.js", "naSugReason(pick.r, keys) + ' (ESTIMATED)'"),
+    ("app-19-suggest.js", "NA_EST_CHIP"),
     ("app-08-ui.js", "naEst() +"),
     ("app-12-hover.js", "naEst()"),
 ]

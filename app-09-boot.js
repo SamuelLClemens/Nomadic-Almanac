@@ -50,7 +50,7 @@
   initVisaPassportGroup();
   initLegendCollapsible();
   initBestPanelToggle();
-  updateBestPanel();
+  if (typeof updateBestPanel === 'function') updateBestPanel();
   showOnboardingHint();
   if (typeof showReturnCard === 'function') showReturnCard();
   renderComparePanel();
@@ -1055,11 +1055,11 @@ function na_initSearch() {
     qa.id = 'na-search-quick';
     var b1 = document.createElement('button');
     b1.type = 'button'; b1.className = 'na-search-quick-btn';
-    b1.textContent = '🎯 Best countries for…';
+    b1.innerHTML = '🎯 <span data-i18n="bfx.title">' + _esc(_t('bfx.title')) + '</span>';
     b1.addEventListener('click', function () { na_closeSearch(); if (typeof _toggleBestForXPanel === 'function') _toggleBestForXPanel(); });
     var b2 = document.createElement('button');
     b2.type = 'button'; b2.className = 'na-search-quick-btn';
-    b2.textContent = '🎲 Surprise me';
+    b2.innerHTML = '🎲 <span data-i18n="sug.surprise">' + _esc(_t('sug.surprise')) + '</span>';
     b2.addEventListener('click', function () { na_closeSearch(); if (typeof _surpriseMe === 'function') _surpriseMe(); });
     qa.appendChild(b1); qa.appendChild(b2);
     sPanel.insertBefore(qa, document.getElementById('na-search-note'));   // the message stays right above its answers

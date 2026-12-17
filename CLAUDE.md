@@ -10,7 +10,7 @@ Static PWA, vanilla JS, no build step, served by GitHub Pages at https://nomadic
 tiles. Dark retro cartographic look is the brand: new features must match it.
 
 ## Layout
-- `index.html`, `style-fonts.css` (self-hosted `@font-face`, files in `assets/fonts/`, pinned by `test_font_pins.py`) + `style.css` + `style-shell.css` + `style-panels.css` + `style-touch.css` (one cascade, linked in that order), `app.js` plus `app-02-map.js` .. `app-18-nav.js` (one program in 18 classic scripts, loaded in that order; guards read them through `scripts/app_source.py`), `sw.js`
+- `index.html`, `style-fonts.css` (self-hosted `@font-face`, files in `assets/fonts/`, pinned by `test_font_pins.py`) + `style.css` + `style-shell.css` + `style-panels.css` + `style-touch.css` (one cascade, linked in that order), `app.js` plus `app-02-map.js` .. `app-19-suggest.js` (one program in 19 classic scripts, loaded in that order; guards read them through `scripts/app_source.py`), `sw.js`
 - `data.js`, `data-detail.js`, `data-cities.js`, `data-admin2.js`: eager or post-boot tables
 - `na-boot.js`, `na-update.js`, `na-viewport.js`: boot, update check on return, iOS viewport
 - `data/*.json`: countries, admin1, admin2, `visitors.json` (generated, never edit by hand)
@@ -56,7 +56,7 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
 - Parse-check edited JS: `jsc -m FILE` (no Node here; full path
   `/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc`). A runtime `document` error is expected.
 - Guards and tests: `python3 -I scripts/test_*.py`, `python3 -I scripts/check_update_delivery.py`.
-  `scripts/` holds 32 `test_*.py` files (counted 2026-12-17). The full run takes over 2 minutes: run it in the background.
+  `scripts/` holds 33 `test_*.py` files (counted 2026-12-17). The full run takes over 2 minutes: run it in the background.
 - The drivers do NOT block the GoatCounter hosts on a live URL: a run against production would
   count a visit. Local runs are safe. Wrap live runs with `--host-resolver-rules`.
 - Timing: single TBT readings are noise (A/A sd about 0.55 s). Use 4+ interleaved runs, medians,
@@ -64,7 +64,7 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
 - DevTools throttling is blind to the service worker; use server-side shaping for link tests.
 
 ## Known facts worth keeping
-- Release number: read `version.json` (110 on 2026-12-17). Release 100 (NA-UPD1: `app-17-data.js` persist, export and import; worker deletes only `nomadic-v*` caches). Counts below are from release 99 (2026-12-09). Line counts, `wc -l` on `main` at 1c33859 (2026-12-09):
+- Release number: read `version.json` (111 on 2026-12-17). Release 100 (NA-UPD1: `app-17-data.js` persist, export and import; worker deletes only `nomadic-v*` caches). Counts below are from release 99 (2026-12-09). Line counts, `wc -l` on `main` at 1c33859 (2026-12-09):
   `app.js` 895, largest `app-NN-*.js` 1,464 (`app-09-boot.js`), `style.css` 1,181, `index.html` 1,191,
   `sw.js` 97; data tables 4,520, 5,319, 24,234, 41,144 (ceilings in `scripts/check_file_sizes.py`).
 - Speed, UNKNOWN on release 99: no measurement file exists for LCP or TBT. The older lab figures
@@ -81,6 +81,7 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
 - Values from the link (`#nat`, `#layer`, `#zoom`, `#center`, `#pins`) and from storage are checked before use
   (`_naKnownNationality`, `_validLatLng`, `_validatePin`). New link or stored fields need the same.
 - The worker answers a server error (500 and up) with the cached copy; a 404 passes through.
+- Suggestions: `app-19-suggest.js` alone picks or ranks countries. A missing rating is unknown, never good, and is left out (`test_suggestions.py`, `smoke/suggestions.py`). A new thing the person makes goes into `naDataBuild` (`app-17-data.js`), or a new phone loses it.
 - Panels: `app-18-nav.js` alone owns Escape, Back and focus return. A new panel needs a row in `NA_PANELS`; no other file calls `pushState`, and `updateURLState` keeps `history.state`.
 - Cross-file globals: `python3 -I scripts/list_cross_globals.py` (upper bound). 122 names are read behind `typeof`; such a guard turns silently false if its provider stops being a global (ES module). Plan: `docs/module-design.md`.
 

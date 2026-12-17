@@ -867,7 +867,9 @@ html, body {
   cursor: pointer; user-select: none;
   border-radius: 4px; padding: 6px 4px;
   transition: background .12s;
+  width: 100%; background: none; border-width: 1px 0 0; font-family: inherit;   /* it is a button */
 }
+#best-toggle:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 #best-toggle:hover { background: rgba(201,168,76,0.06); }
 #best-toggle-label {
   font-size: 12px; font-weight: 700;
@@ -882,28 +884,19 @@ html, body {
 
 #best-panel-list {
   margin: 4px 0 0; padding: 0; list-style: none;
-  counter-reset: best-counter;
-  max-height: 0; overflow: hidden;
+  max-height: 0; overflow: hidden; visibility: hidden;   /* closed: its buttons take no focus */
   transition: max-height .25s ease, opacity .2s ease;
   opacity: 0;
 }
 #best-panel-list.open {
-  max-height: 240px;   /* enough for 7 items */
+  max-height: 240px; overflow-y: auto; visibility: visible;
   opacity: 1;
 }
 #best-panel-list li {
-  counter-increment: best-counter;
-  display: flex; align-items: center; gap: 7px;
-  padding: 4px 4px; font-size: 10px; color: var(--tx-sand);
+  font-size: 12px; color: var(--tx-sand);
   border-bottom: 1px solid rgba(232,213,163,0.07);
-  cursor: pointer; transition: background .1s; border-radius: 3px;
 }
 #best-panel-list li:last-child { border-bottom: none; }
-#best-panel-list li:hover { background: rgba(232,213,163,0.05); }
-#best-panel-list li::before {
-  content: counter(best-counter);
-  font-size: 8px; color: var(--tx-soft); min-width: 10px;
-}
 .best-swatch { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
 
 /* ── Category dropdown buttons (replace single More ▾) ── */

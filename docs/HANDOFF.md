@@ -1,3 +1,49 @@
+# Handoff: 2026-12-17 (NA-E1 and NA-E2, suggestions that are true, full export, release 111)
+
+## Shipped
+- `app-19-suggest.js` (new): one rule for "Surprise me", "Similar countries", "Best This Month" and "Best countries for". A missing rating is unknown, never good, and the country is left out. Uninhabited places are never suggested.
+- "Surprise me" opens the country and says why in words. "Similar" compares only ratings that both countries have. "Best This Month" says "Best: all year" when the active layers do not change by month, and shows equal countries as one group from A to Z.
+- The finder opens below the layer bar at 375 px, and the monthly list no longer closes by itself while somebody uses it.
+- The export file also holds visited countries and the wish list. Import joins both sides and removes nothing. Files from older releases still import. The format number stays 1.
+- 24 new texts and 4 changed or new export texts in 11 languages, machine translated.
+- The round-two audit report travels in the same pull request.
+
+## Verified
+- Headless Chrome on this Mac, release 111, 375 and 1440 px: `interact.py` 16 of 16 at both widths; `slow_labels.py`, `health_notes.py`, `no_dead_ends.py`, `suggestions.py` and `contrast.py` (both themes) 0 failed; all guards and the secret scan with history ok. `fact_sample.py 20261220`: 26 of 26 (run before the last small fixes, all ESTIMATED).
+- Found by the full run and fixed before the push: the monthly list stayed open under a mouse at rest and covered France at 375 px; suggestion labels showed code names when the text file was late (the English words are now in `app.js`).
+- `contrast.py` read text places before the picture. The key sinks when its list closes by itself, so it sometimes compared text with the bare map. It now takes the picture again when a text moved, fails when texts of a panel went away meanwhile, and reads the finder and the open country list too.
+- If the France click at 375 px ever flakes: look first at the `pointermove` listener on the country list (`app-07-sections.js`); a synthetic mouse move would keep the list open.
+- `scripts/smoke/suggestions.py` fails 33 checks on release 110 (31 places without a rating in 200 draws) and is a new step in `smoke.yml`.
+- Arabic and the light theme were looked at in pictures. Pictures: `docs/audit-shots/na-e1/`.
+
+## Not done
+- The ratings themselves are still ESTIMATED: the tools now rank honestly, the data is not better than before.
+- The level names ("Some concern", "Excellent") stay English in every language. Safety text waits for a person's signature.
+- No native speaker read the translations. No real phone, no screen reader.
+- The answer to "Is my data private?" does not name visited countries and the wish list. They stay on the device like the pins; the wording waits for the contacts who own privacy text.
+- Waiting for the owner: text size (NA-T3b), wording of the safety line (D5).
+
+## Next
+- NA-E3, the traveller's answer first (`docs/PLAN.md`, last section).
+
+Prompt for the next session:
+
+```text
+/slice NA-E3 in The Nomadic Almanac. Sonnet, medium. Read CLAUDE.md, the top entry of docs/HANDOFF.md, the last section of docs/PLAN.md and section 6 of docs/AUDIT-2026-12-17-round-two.md. Build NA-E3 only.
+
+Rules for this session:
+- Model and effort: Sonnet, medium. One slice only: NA-E3. Done when: five lines (when, cost, entry, safety, health) stand on top of every country, each with its label and a jump, with no empty or doubled row below, at 375 and 1440 px. The safety line is only a jump until the owner signs its wording.
+- Work in your own worktree on a branch. Never commit to main. Stage named files only.
+- When CI is green and the PR is mergeable: merge it yourself (squash), pull main, report the merge commit. Never bypass a check. Merge without `--delete-branch`, because it also removes the linked worktree; list what would go, then delete the merged branch by hand.
+- GitHub Actions budget (section 5b): run every guard locally first, push once when the slice is finished, no push to test CI, no rerun without a reason.
+- Start no other sessions. No questions in prose: write anything needed from the owner to the OWNER DESK file (the newest `reports/owner-desk-*.md` in the workspace), then keep working.
+- No write to a live database, DNS or account without the owner's yes in this session.
+- No secrets, tokens or personal data in code, logs or replies. No em dashes.
+- Verify on the real screen (375 px too). Run /handoff when the slice ships or at 150k context.
+```
+
+---
+
 # Handoff: 2026-12-17 (audit round two, docs only, release stays 110)
 
 ## Shipped
@@ -16,22 +62,6 @@
 
 ## Next
 - NA-E1, suggestions that are true: "Surprise me" can draw 32 places and 31 of them have no rating. NA-E2 (export) may share the release.
-
-Prompt for the next session:
-
-```text
-/slice NA-E1 in The Nomadic Almanac. Sonnet, medium. Read CLAUDE.md, the top entry of docs/HANDOFF.md, the last section of docs/PLAN.md and sections 3 and 6 of docs/AUDIT-2026-12-17-round-two.md. Code: app-07-sections.js lines 854 to 1400. Build NA-E1, then NA-E2 in the same release if it stays small.
-
-Rules for this session:
-- Model and effort: Sonnet, medium. One slice only: NA-E1 (with NA-E2 if small). Done when: 200 draws of "Surprise me" give 0 places with a missing rating and 0 uninhabited places, and the country opens with its reason at 375 and 1440 px.
-- Work in your own worktree on a branch. Never commit to main. Stage named files only.
-- When CI is green and the PR is mergeable: merge it yourself (squash), pull main, report the merge commit. Never bypass a check. Merge without `--delete-branch`, because it also removes the linked worktree; list what would go, then delete the merged branch by hand.
-- GitHub Actions budget (section 5b): run every guard locally first, push once when the slice is finished, no push to test CI, no rerun without a reason.
-- Start no other sessions. No questions in prose: write anything needed from the owner to the OWNER DESK file (the newest `reports/owner-desk-*.md` in the workspace), then keep working.
-- No write to a live database, DNS or account without the owner's yes in this session.
-- No secrets, tokens or personal data in code, logs or replies. No em dashes.
-- Verify on the real screen (375 px too). Run /handoff when the slice ships or at 150k context.
-```
 
 ---
 

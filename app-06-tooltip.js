@@ -235,18 +235,7 @@ function buildCountryTooltip(iso2) {
   const flag = getFlag(iso2);
   const scoreChip = buildCompositeScore(CD[iso2] || {}, iso2);
   // Similar countries row
-  var similarSection = '';
-  try {
-    var simResults = _findSimilarCountries(iso2);
-    if (simResults && simResults.length) {
-      var simItems = simResults.map(function(s) {
-        var sf = typeof _countryFlag === 'function' ? _countryFlag(s.iso2) : '';
-        var sn = (typeof countryNames !== 'undefined' && countryNames[s.iso2]) || s.iso2;
-        return '<span data-na-act="flyToCountry" data-na-arg="' + _esc(s.iso2) + '" title="' + _esc(sn) + '" data-nas="cursor:pointer;margin-right:6px;white-space:nowrap">' + sf + ' ' + _esc(s.iso2) + '</span>';
-      }).join('');
-      similarSection = '<div data-nas="padding:4px 14px 8px;font-size:8.5px;color:var(--tx-soft);border-top:1px solid rgba(201,168,76,0.1);margin-top:4px"><span data-nas="color:var(--tx-goldq);letter-spacing:1px;font-size:7.5px;display:block;margin-bottom:3px">SIMILAR (ESTIMATED)</span>' + simItems + '</div>';
-    }
-  } catch(_e) {}
+  const similarSection = typeof naSimilarHtml === 'function' ? naSimilarHtml(iso2) : '';   // app-19-suggest.js
   return `<div class="tth">
     ${unitToggle}
     <h3 id="tt-name">${_countryFlag(iso2) ? _countryFlag(iso2) + ' ' : ''}${_esc(name)}${curr}</h3>
@@ -659,7 +648,7 @@ function refresh() {
   renderBorderMarkers();
   renderBeachMarkers();
   renderPoliticalLayers();
-  updateBestPanel();
+  if (typeof updateBestPanel === 'function') updateBestPanel();
   renderEventMarkers();
   _naVisitorsRender();
   // Keep the sidebar/sheet layer-item active states in sync without idle polling.
