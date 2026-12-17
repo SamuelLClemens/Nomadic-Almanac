@@ -63,3 +63,21 @@
 @media (max-width: 767px), (pointer: coarse) {
   .tt-hact { min-width: 44px; min-height: 44px; }
 }
+
+/* NA-T2 (2026-12-17): no dead ends. Every sheet has a close button that stays in its corner while the sheet
+   scrolls, the first Tab stop is a skip link, and the page has a heading for screen readers. */
+.na-sheet-close { width: 44px; height: 44px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  padding: 0; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--na-text-secondary); font-size: 16px; line-height: 1; cursor: pointer; }
+.na-sheet-close:hover, .na-sheet-close:focus-visible { color: var(--na-gold-mid); border-color: var(--na-gold-mid); }
+#na-more-panel > .na-sheet-close, #na-sheet-panel > .na-sheet-close, #na-prefs-panel > .na-sheet-close {
+  position: sticky; top: 0; z-index: 3; float: right; margin: -4px 0 0; background: var(--na-glass-navy); }
+#na-search-input-wrap { padding-inline-end: 4px; }
+#na-search-input::-webkit-search-cancel-button { display: none; }   /* one cross, not two */
+#na-search-note { padding: var(--sp-3) var(--sp-4) 0; font-family: var(--font-data); font-size: 13px; line-height: 1.5; color: var(--na-text-primary); overflow-wrap: anywhere; }
+#na-search-quick { padding: 8px 12px 0; }
+@media (max-width: 480px) { #na-search-quick .na-search-quick-btn { padding-inline: 6px; } }
+#na-search-note:empty { display: none; }
+.na-vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+#na-skip { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 8px); inset-inline-start: 8px; z-index: 10000; padding: 12px 16px; border-radius: 10px;
+  background: var(--na-gold-mid); color: #0b1628; font-family: var(--font-label); font-size: 14px; text-decoration: none; }
+#na-skip:not(:focus) { transform: translateY(-200%); }

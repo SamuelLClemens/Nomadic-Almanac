@@ -409,7 +409,7 @@ function _renameTripPin(id) {
     if (tt) tt.style.display = 'none';
   };
   saveBtn.addEventListener('click', doSave);
-  input.addEventListener('keydown', e => { if (e.key === 'Enter') doSave(); if (e.key === 'Escape') { const tt = document.getElementById('tt'); if (tt) tt.style.display = 'none'; } });
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') doSave(); if (e.key === 'Escape') { e.preventDefault(); hideTooltip(); } });
   btnArea.style.display = 'flex';
   btnArea.appendChild(input);
   btnArea.appendChild(saveBtn);
@@ -587,7 +587,7 @@ function initTripPlanner() {
     });
     // Escape leaves placing mode without dropping a pin.
     document.addEventListener('keydown', ev => {
-      if (ev.key === 'Escape' && _placingPin) _setPlacingPin(false);
+      if (ev.key === 'Escape' && _placingPin) { ev.preventDefault(); _setPlacingPin(false); }
     });
   }
 }
@@ -874,6 +874,17 @@ function setMonth(i) {
   saveState();
 }
 
+// The month strip scrolls on a phone and used to open at January. Put the chosen month in its middle. Not
+// scrollIntoView: that can move the page as well.
+function showActiveMonth() {
+  const strip = document.getElementById('months');
+  const on = strip && !yearMode && strip.querySelector('.mb.on');
+  if (!on || strip.scrollWidth <= strip.clientWidth) return;
+  const a = on.getBoundingClientRect(), b = strip.getBoundingClientRect();
+  strip.scrollLeft += (a.left + a.width / 2) - (b.left + b.width / 2);
+}
+window.addEventListener('resize', showActiveMonth);
+
 function syncMonthButtons() {
   const btns = document.querySelectorAll('.mb');
   btns.forEach(btn => {
@@ -890,6 +901,7 @@ function syncMonthButtons() {
     }
     btn.setAttribute('aria-pressed', (yearMode || selectedMonths.has(i)) ? 'true' : 'false');
   });
+  showActiveMonth();
   const yearBtn = document.getElementById('btn-year');
   if (yearBtn) { yearBtn.classList.toggle('on', yearMode); yearBtn.setAttribute('aria-pressed', yearMode ? 'true' : 'false'); }
 }

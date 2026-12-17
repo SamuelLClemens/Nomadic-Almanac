@@ -1,3 +1,26 @@
+# Handoff: 2026-12-17 (NA-T2, no dead ends, release 108)
+
+## Shipped
+- `app-18-nav.js` (new): keeps the list of open panels, newest last. Escape and Back close the newest one, focus returns to the control that opened it. Each open panel has one history entry, which is taken away when the panel is closed by hand, so no press of Back is wasted.
+- Search: accents, other names (USA, Holland, Cote d'Ivoire) and spelling slips. "Portugl" offers Portugal. The search opens empty each time. The search box on the map uses the same matcher.
+- Close buttons of 44 px on the More, Layers, Preferences and Search sheets. Skip link, one `h1`, one `main`, distinct navigation names.
+- The active month is scrolled into view, messages wrap, the compare text names the real button.
+
+## Verified
+- Headless Chrome on this Mac, final code: `no_dead_ends.py` 71 checks pass (375 and 1440 px), `interact.py` 16 of 16 at both widths, `slow_labels.py` and `health_notes.py` pass. All `scripts/test_*.py`, file sizes, syntax and update delivery pass.
+- Pictures: `docs/audit-shots/na-t2/`.
+- `interact.py` now swipes the month strip to the wanted month before it clicks, because the strip opens at the current month.
+- One 375 px run froze during the proof. Cause: the display of the Mac had switched off. With the display going off, release 107 failed 3 of 3 runs; with the display on, both releases pass in about 42 s. Run local proofs under `caffeinate -u -d`.
+
+## Not done
+- No real phone and no screen reader. The 8 new texts are machine translated, not reviewed by a person.
+- Text size and contrast are NA-T3.
+
+## Next
+- NA-T3, then NA-T1c.
+
+---
+
 # Handoff: 2026-12-17 (NA-T1b, one source of malaria levels, release 107)
 
 ## Shipped

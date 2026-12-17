@@ -816,7 +816,7 @@ function updateURLState() {
   if (typeof pinnedCountries !== 'undefined' && pinnedCountries.length >= 2) {
     hash += '&compare=' + pinnedCountries.join(',');
   }
-  history.replaceState(null, '', '#' + hash);
+  history.replaceState(history.state, '', '#' + hash);   // the state belongs to app-18-nav.js
 }
 
 // Applies a #country= link once the map and country table exist (boot, or a hashchange). An unknown
@@ -838,7 +838,8 @@ function _naApplyPendingCountry() {
 
 // Restore state on browser back/forward or manual hash edits. replaceState does
 // not fire this event, so updateURLState() cannot trigger a loop; the guard is belt-and-braces.
-window.addEventListener('hashchange', function() {
+window.addEventListener('hashchange', function(e) {
+  if (naNavSkipHash(e)) return;   // our own step back after a panel closed: the screen is already right
   _applyingHash = true;
   try { initURLState(); if (typeof refresh === 'function') refresh(); }
   finally { _applyingHash = false; }
@@ -900,7 +901,7 @@ function showToast(msg) {
     // is the spoken half of the layer-toggle feedback.
     t.setAttribute('role', 'status');
     t.setAttribute('aria-live', 'polite');
-    t.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:rgba(14,11,6,0.95);color:var(--sand);border:1px solid rgba(201,168,76,0.4);padding:8px 16px;border-radius:20px;font-size:11px;z-index:9999;pointer-events:none;transition:opacity 0.4s';
+    t.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:rgba(14,11,6,0.95);color:var(--sand);border:1px solid rgba(201,168,76,0.4);padding:8px 16px;border-radius:20px;font-size:11px;z-index:9999;pointer-events:none;transition:opacity 0.4s;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;text-align:center';
     document.body.appendChild(t);
   }
   t.textContent = msg;
@@ -989,11 +990,14 @@ function initSearch() {
     const q = input.value.trim().toLowerCase();
     list.innerHTML = '';
     if (q.length < 1) { list.style.display = 'none'; return; }
-    const matches = Object.entries(COUNTRY_NAMES)
-      .filter(([iso, name]) => name.toLowerCase().startsWith(q) || iso.toLowerCase() === q)
-      .slice(0, 8);
-    if (!matches.length) { _searchNominatim(q, list); return; }
-    matches.forEach(([iso, name]) => {
+    clearTimeout(_nominatimDebounce);
+    // The same matcher as the search window (app-18-nav.js): every country, then the nearest names.
+    const exact = naCountryMatches(q);
+    const near = exact.length || q.length < 4 ? [] : naSearchNear(q).filter(m => m.type === 'country');
+    const matches = exact.concat(near).slice(0, 8);
+    if (!exact.length) _searchNominatim(q, list);   // a place that is not a country: added under the names
+    if (!matches.length) { list.style.display = 'none'; return; }
+    matches.forEach(({ key: iso, label: name }) => {
       const item = document.createElement('div');
       item.className = 'sr-item';
       item.textContent = name;
@@ -1005,10 +1009,17 @@ function initSearch() {
         list.style.display = 'none';
         const c = COUNTRY_CENTERS[iso];
         if (c && map) map.flyTo(c, 5, { duration: 1.2 });
+        else na_openCountryDossier(iso);
       });
       list.appendChild(item);
     });
     list.style.display = 'block';
+  });
+
+  // Enter takes the first row, so the box works without a mouse.
+  input.addEventListener('keydown', e => {
+    const first = list.style.display !== 'none' && list.querySelector('.sr-item');
+    if (e.key === 'Enter' && first) { e.preventDefault(); first.click(); }
   });
 
   document.addEventListener('click', e => {
@@ -1062,7 +1073,7 @@ function _initBestForXPanel() {
   }
   html += '<button id="bfx-run" data-nas="width:100%;padding:6px;background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.4);border-radius:6px;color:var(--gold);font-size:9px;cursor:pointer;margin-top:4px">🔍 Find Matching Countries</button>';
   html += '<div id="bfx-results" data-nas="margin-top:8px;max-height:200px;overflow-y:auto"></div>';
-  html += '<button data-na-act="closeBestForX" data-nas="position:absolute;top:8px;right:10px;background:none;border:none;color:var(--dim);cursor:pointer;font-size:12px">✕</button>';
+  html += '<button data-na-act="closeBestForX" aria-label="' + _esc(_t('common.close')) + '" data-nas="position:absolute;top:8px;right:10px;background:none;border:none;color:var(--dim);cursor:pointer;font-size:12px">✕</button>';
   panel.innerHTML = html;
   document.body.appendChild(panel);
   var runBtn = document.getElementById('bfx-run');
@@ -1130,8 +1141,8 @@ function _searchNominatim(query, listEl) {
     fetch(url, { headers: { 'Accept-Language': 'en', 'User-Agent': 'NomadicAlmanac/1.0' } })
       .then(function(res) { return res.ok ? res.json() : []; })
       .then(function(results) {
-        if (!results.length) { listEl.style.display = 'none'; return; }
-        listEl.innerHTML = '';
+        var box = document.getElementById('country-search');
+        if (!results.length || (box && box.value.trim().toLowerCase() !== query)) return;   // nothing found, or the text has changed since
         results.forEach(function(r) {
           var item = document.createElement('div');
           item.className = 'sr-item';
@@ -1149,7 +1160,7 @@ function _searchNominatim(query, listEl) {
         });
         listEl.style.display = 'block';
       })
-      .catch(function() { listEl.style.display = 'none'; });
+      .catch(function() { /* no connection: the names already offered stay */ });
   }, 450);
 }
 

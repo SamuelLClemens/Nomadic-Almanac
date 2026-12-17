@@ -80,7 +80,11 @@ try:
     # 2. A month
     before = cdp.value("activeMonth")
     target_idx = 2 if before != 2 else 5
-    ok = click('#months button.mb[data-idx="%d"]' % target_idx)
+    month = '#months button.mb[data-idx="%d"]' % target_idx
+    # On a phone the strip opens at the current month: swipe it to the wanted one first, as a visitor does.
+    cdp.value("(() => { const s = document.getElementById('months'), b = document.querySelector(%s).getBoundingClientRect(), r = s.getBoundingClientRect(); s.scrollLeft += (b.left + b.width / 2) - (r.left + r.width / 2); })()" % json.dumps(month))
+    cdp.sleep(300)
+    ok = click(month)
     cdp.sleep(500)
     check("clicking a month changes activeMonth", ok and cdp.value("activeMonth") == target_idx, f"{before} -> {cdp.value('activeMonth')}")
 

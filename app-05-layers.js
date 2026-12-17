@@ -142,13 +142,6 @@ function positionTooltip(cx, cy) {
 
 function showTooltip(html) {
   const tt = document.getElementById('tt');
-  // Remember what to return focus to when the dialog closes (WCAG 2.4.3), but
-  // only when opening fresh: re-rendering an already-open dossier must not
-  // overwrite the remembered element with the dossier itself.
-  if (!tooltipVisible) {
-    const ae = document.activeElement;
-    _ttReturnFocus = (ae && ae !== document.body && !tt.contains(ae)) ? ae : null;
-  }
   // Close button injected at the top so users can dismiss and copy text freely
   const closeBtn = '<button id="tt-close" title="Close" aria-label="Close tooltip" data-na-act="hideTooltip">&#x2715;</button>';
   tt.scrollTop = 0;
@@ -212,12 +205,7 @@ function hideTooltip() {
   tooltipVisible = false;
   _activeTooltipKey = null;
   document.body.classList.remove('na-tt-open');
-  // Restore focus to whatever launched the dossier (a map marker is not
-  // focusable, so this is mainly for the search and keyboard entry points).
-  if (_ttReturnFocus && document.body.contains(_ttReturnFocus)) {
-    try { _ttReturnFocus.focus(); } catch (_) {}
-  }
-  _ttReturnFocus = null;
+  // app-18-nav.js gives the focus back to the control that opened the dossier (WCAG 2.4.3).
   if (typeof updateURLState === 'function') updateURLState();   // the shared link no longer names a dossier
 }
 
@@ -717,6 +705,10 @@ const NA_ACTIONS = {
   },
   shareCompareUrl: () => _shareCompareURL(),
   closeCompare:    () => closeComparePanel(),
+  closeMore:   () => na_closeMoreSheet(),
+  closeLayers: () => na_closeLayersSheet(),
+  closePrefs:  () => na_closePrefsSheet(),
+  closeSearch: () => na_closeSearch(),
   closeBestForX: () => {
     const p = document.getElementById('best-for-x-panel');
     if (p) p.style.display = 'none';
@@ -769,8 +761,6 @@ document.addEventListener('input', function (e) {
   if (fn) fn(el, e);
 }, true);
 
-// Allow keyboard users to dismiss an open tooltip with the Escape key.
-document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTooltip(); });
 // Climate wheel segments are focusable SVG paths: Enter or Space selects the month.
 document.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.classList && e.target.classList.contains('na-cw-seg')) {
