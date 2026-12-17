@@ -65,7 +65,8 @@ window.__sweep = () => {
       if (plugs) twice('plug types', new RegExp('Type ' + plugs + '(?![A-Z/ ]*/)', 'g'));
       if (/Local currency:/.test(own)) bad.doubled.push(at + ': currency');
       if (d.querySelectorAll('.tw-badge').length + leaves.filter(t => /^tap water$/i.test(t)).length > (mode[1].length ? 2 : 1)) bad.doubled.push(at + ': tap water');
-      if ((own.match(/malaria: |malaria risk/gi) || []).length > 1) bad.doubled.push(at + ': malaria');
+      const heads = Array.from(d.querySelectorAll('details:not([data-na-sec="doss.layers"]) *')).filter(e => !e.children.length && /^malaria\b.{0,35}$/i.test(e.textContent.trim()));
+      if (heads.length > 1) bad.doubled.push(at + ': malaria');
       d.querySelectorAll('details').forEach(s => { if (s.querySelectorAll('.na-missing').length > 1) bad.missing.push(at + ': ' + s.dataset.naSec); });
       const rows = Array.from(d.querySelectorAll('.na-ans-row'));
       if (rows.length !== 5) bad.lines.push(at + ': ' + rows.length + ' lines');
