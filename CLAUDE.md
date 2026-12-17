@@ -38,6 +38,7 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
   detects identical bytes at different places. Keep keyless sources only (owner decision D1/D2).
 - Data: free and open sources. A claim without three sources is labelled ESTIMATED with reasoning.
 - Malaria levels: edit `docs/malaria-sources.json`, then `python3 -I scripts/build_malaria.py --write`. Never edit `CD_MALARIA` by hand, never add a second table (`test_malaria_levels.py`).
+- Health facts (yellow fever certificate, dengue, notes, heights): edit `docs/health-sources.json`, then `python3 -I scripts/build_health.py --write`. Three sources each or the builder stops (`test_health_facts.py`).
 - Safety layer: the owner signs the framing before it merges (decision D5). Never red-dominant.
 - Legal or consent questions go to Omer Hanegbi or Omri Siri, never answered here.
 
@@ -55,7 +56,7 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
 - Parse-check edited JS: `jsc -m FILE` (no Node here; full path
   `/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc`). A runtime `document` error is expected.
 - Guards and tests: `python3 -I scripts/test_*.py`, `python3 -I scripts/check_update_delivery.py`.
-  `scripts/` holds 31 `test_*.py` files (counted 2026-12-17). The full run takes over 2 minutes: run it in the background.
+  `scripts/` holds 32 `test_*.py` files (counted 2026-12-17). The full run takes over 2 minutes: run it in the background.
 - The drivers do NOT block the GoatCounter hosts on a live URL: a run against production would
   count a visit. Local runs are safe. Wrap live runs with `--host-resolver-rules`.
 - Timing: single TBT readings are noise (A/A sd about 0.55 s). Use 4+ interleaved runs, medians,
@@ -63,7 +64,7 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
 - DevTools throttling is blind to the service worker; use server-side shaping for link tests.
 
 ## Known facts worth keeping
-- Release number: read `version.json` (109 on 2026-12-17). Release 100 (NA-UPD1: `app-17-data.js` persist, export and import; worker deletes only `nomadic-v*` caches). Counts below are from release 99 (2026-12-09). Line counts, `wc -l` on `main` at 1c33859 (2026-12-09):
+- Release number: read `version.json` (110 on 2026-12-17). Release 100 (NA-UPD1: `app-17-data.js` persist, export and import; worker deletes only `nomadic-v*` caches). Counts below are from release 99 (2026-12-09). Line counts, `wc -l` on `main` at 1c33859 (2026-12-09):
   `app.js` 895, largest `app-NN-*.js` 1,464 (`app-09-boot.js`), `style.css` 1,181, `index.html` 1,191,
   `sw.js` 97; data tables 4,520, 5,319, 24,234, 41,144 (ceilings in `scripts/check_file_sizes.py`).
 - Speed, UNKNOWN on release 99: no measurement file exists for LCP or TBT. The older lab figures

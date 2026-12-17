@@ -193,6 +193,19 @@ function buildCostDetailsSection(iso2) {
     ${compactCard}${detailed}</div>`;
 }
 
+// Which group of a HEALTH_FACTS table ({ all: 'AO BF ...', ... }) holds the country, or null.
+function naHealthGroup(table, iso2) {
+  return Object.keys(table).find(k => table[k].split(' ').indexOf(iso2) >= 0) || null;
+}
+// The yellow fever certificate rule in words, or '' when fewer than three sources agree on having one.
+function naHealthEntryText(iso2) {
+  if (typeof HEALTH_FACTS === 'undefined') return '';
+  if (HEALTH_FACTS.ENTRY_DIFFER[iso2]) return 'The official lists differ. ' + HEALTH_FACTS.ENTRY_DIFFER[iso2] + '. Ask the embassy or a travel clinic before you travel.';
+  if (HEALTH_FACTS.ENTRY_PART[iso2]) return 'Required only for some arrivals. ' + HEALTH_FACTS.ENTRY_PART[iso2] + '.';
+  return { all: 'Required for all travellers.', none: 'Not required for entry.',
+    risk: 'Required if you arrive from a country with yellow fever risk. A long airport stop there can count too.' }[naHealthGroup(HEALTH_FACTS.ENTRY, iso2)] || '';
+}
+
 // ─── Health & Safety Section ─────────────────────────────────────────────────
 function buildHealthSection(iso2) {
   // Always rendered (Gate 9): a panel with no figures says "Data not available" instead of vanishing.
@@ -226,7 +239,8 @@ function buildHealthSection(iso2) {
   const rows = metricRow('Healthcare', hcRaw, hcLabels, HC_COLORS) +
                metricRow('Tap Water',  twRaw, twLabels,  HC_COLORS) +
                metricRow('Air Quality', aqRaw, aqLabels, HC_COLORS) +
-               metricRow('Malaria Risk', malRaw, malLabels, MAL_COLORS);
+               metricRow('Malaria Risk', malRaw, malLabels, MAL_COLORS) +
+               (NA_OVERSEAS[iso2] ? `<div class="na-health-note na-health-overseas">These ratings are for the mainland. ${NA_OVERSEAS[iso2].map(o => o[2]).join(' and ')} have no rating of their own yet, except for malaria.</div>` : '');
 
   // One source (NA-T1b): CD_MALARIA and MALARIA_BASIS, both built from docs/malaria-sources.json.
   const malIs = (k) => typeof MALARIA_BASIS !== 'undefined' && MALARIA_BASIS[k].split(' ').indexOf(iso2) >= 0;
@@ -246,74 +260,64 @@ function buildHealthSection(iso2) {
     ? `<div data-nas="margin-top:5px;padding:4px 6px;background:rgba(56,189,248,0.07);border:1px solid rgba(56,189,248,0.20);border-radius:4px;font-size:7px;color:var(--tx-info);line-height:1.5">💧 Drink bottled or purified water only.</div>`
     : '';
 
-  // ── Vaccine block ────────────────────────────────────────────────────────────
+  // ── Entry rule, vaccines and notes (NA-T1c). HEALTH_FACTS is built from docs/health-sources.json. ──
+  const HF = typeof HEALTH_FACTS !== 'undefined' ? HEALTH_FACTS : null;
+  const vEntry = (typeof VACCINE_DATA !== 'undefined' && VACCINE_DATA.BY_COUNTRY[iso2]) || null;
+  const entryText = naHealthEntryText(iso2);
+  const vaccineHead = '<div data-nas="font-size:6.5px;color:var(--tx-goldq);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:6px">Vaccinations</div>';
+  const healthRow = (label, html) => `<div data-nas="display:flex;align-items:flex-start;gap:6px;margin-bottom:5px;flex-wrap:wrap">
+        <div data-nas="font-size:7.5px;color:var(--tx-sand);flex-shrink:0;padding-top:2px">${label}</div>
+        <div data-nas="flex:1;min-width:180px">${html}</div></div>`;
   let vaccineBlock = '';
-  if (typeof VACCINE_DATA !== 'undefined' && VACCINE_DATA.BY_COUNTRY && VACCINE_DATA.BY_COUNTRY[iso2]) {
-    const vEntry = VACCINE_DATA.BY_COUNTRY[iso2];
-
-    const requiredList = (Array.isArray(vEntry.required) && vEntry.required.length > 0)
-      ? vEntry.required.map(v => `<span class="tt-vaccine-required" data-nas="display:inline-block;padding:1px 5px;margin:1px 2px 1px 0;border-radius:3px;background:rgba(198,40,40,0.18);border:1px solid rgba(198,40,40,0.40);font-size:7px;color:var(--tx-bad);font-weight:600">${_esc(v)}</span>`).join(' ')
-      : `<div class="na-health-note">No entry requirement recorded (ESTIMATED). A yellow fever certificate may be needed if you arrive from a risk country. Check with a travel clinic.</div>`;
-
-    const recommendedList = (Array.isArray(vEntry.recommended) && vEntry.recommended.length > 0)
-      ? `<div data-nas="display:flex;align-items:flex-start;gap:6px;margin-bottom:5px;flex-wrap:wrap">
-          <div data-nas="font-size:7.5px;color:var(--tx-sand);flex-shrink:0;padding-top:2px">Recommended</div>
-          <div data-nas="flex:1">${vEntry.recommended.map(v => `<span class="tt-vaccine-recommended" data-nas="display:inline-block;padding:1px 5px;margin:1px 2px 1px 0;border-radius:3px;background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.30);font-size:7px;color:var(--tx-sand)">${_esc(v)}</span>`).join(' ')}</div>
-        </div>`
+  if (HF) {
+    const abroad = (NA_OVERSEAS[iso2] || []).map(o => [o[2], naHealthEntryText(o[1])]).filter(x => x[1]).map(x => ' ' + x[0] + ': ' + x[1]).join('');
+    const entry = entryText ? entryText + abroad
+      : 'No entry requirement recorded (ESTIMATED). A yellow fever certificate may be needed if you arrive from a risk country. Check with a travel clinic.';
+    const chips = vEntry && vEntry.recommended.length
+      ? healthRow('Often advised (ESTIMATED)', vEntry.recommended.map(v => `<span class="tt-vaccine-recommended" data-nas="display:inline-block;padding:1px 5px;margin:1px 2px 1px 0;border-radius:3px;background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.30);font-size:7px;color:var(--tx-sand)">${_esc(v)}</span>`).join(' '))
       : '';
-
-    // Every stored note is shown (NA-T1). The notes carry no source yet, so they are labelled ESTIMATED.
-    const noteBlock = vEntry.notes
-      ? `<div class="na-health-note na-health-stored"><strong>Health notes (ESTIMATED)</strong><br>${_esc(vEntry.notes)}</div>`
-      : '';
-
-    vaccineBlock = `<div data-nas="margin-top:8px;padding-top:6px;border-top:1px solid rgba(201,168,76,0.08)">
-      <div data-nas="font-size:6.5px;color:var(--tx-goldq);letter-spacing:1.8px;font-variant:small-caps;text-transform:uppercase;margin-bottom:6px">Vaccinations</div>
-      <div data-nas="display:flex;align-items:flex-start;gap:6px;margin-bottom:5px;flex-wrap:wrap">
-        <div data-nas="font-size:7.5px;color:var(--tx-sand);flex-shrink:0;padding-top:2px">Required</div>
-        <div data-nas="flex:1">${requiredList}</div>
-      </div>
-      ${recommendedList}
-      ${noteBlock}
-      <div data-nas="margin-top:4px;font-size:7px;color:var(--tx-goldq);line-height:1.5">Consult a travel health clinic 4-6 weeks before departure.</div>
-    </div>`;
+    const note = HF.NOTES[iso2] ? `<div class="na-health-note na-health-stored"><strong>Health notes</strong><br>${_esc(HF.NOTES[iso2])}</div>` : '';
+    vaccineBlock = `<div data-nas="margin-top:8px;padding-top:6px;border-top:1px solid rgba(201,168,76,0.08)">${vaccineHead}
+      ${healthRow('Yellow fever certificate', `<div class="na-health-note na-health-entry">${_esc(entry)}</div>`)}${chips}${note}</div>`;
   } else {
-    vaccineBlock = `<div class="na-health-nodata" data-nas="margin-top:8px;padding-top:6px;border-top:1px solid rgba(201,168,76,0.08)">
-      <div data-nas="font-size:6.5px;color:var(--tx-goldq);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:6px">Vaccinations</div>
+    vaccineBlock = `<div class="na-health-nodata" data-nas="margin-top:8px;padding-top:6px;border-top:1px solid rgba(201,168,76,0.08)">${vaccineHead}
       ${NA_ROW('Required / recommended', 'Data not available. Check official travel health advice before departure.')}
     </div>`;
   }
 
-  // ── Disease zones: the malaria level of the map layer (one source) and yellow fever ──
-  const malTxt = malRaw === null ? null : LAYER_LABELS.malaria[malRaw];
-  const yfTxt = (typeof VACCINE_DATA !== 'undefined' && VACCINE_DATA.YF_ENDEMIC && VACCINE_DATA.YF_ENDEMIC.indexOf(iso2) >= 0) ? 'Yellow fever endemic' : null;
-  const zoneTxt = [malTxt, yfTxt].filter(Boolean).map(_esc).join('. ');
-  const zoneBlock = `<div class="na-health-zones" data-nas="margin-top:6px">${NA_ROW('Disease zones', zoneTxt || 'Data not available')}</div>`;
+  // ── Disease zones: the malaria level of the map layer (one source), yellow fever and dengue ──
+  const malLabel = malRaw === null ? null : LAYER_LABELS.malaria[malRaw];
+  const malTxt = malLabel && (/malaria/i.test(malLabel) ? malLabel : 'Malaria: ' + malLabel);
+  const yf = HF && naHealthGroup(HF.YF_AREA, iso2), dengue = HF && naHealthGroup(HF.DENGUE, iso2);
+  const yfTxt = yf && { all: 'Yellow fever risk in the country', part: 'Yellow fever risk in some areas', low: 'Low potential for yellow fever' }[yf];
+  const denTxt = dengue && { yes: 'Dengue risk', sporadic: 'Dengue occurs, at least one list calls it sporadic', region: 'Dengue risk differs by region' }[dengue]
+    + '. These mosquitoes also bite by day';
+  const zoneTxt = [malTxt, yfTxt, denTxt, HF ? 'Other diseases can occur' : null].filter(Boolean).map(_esc).join('. ');
+  const zoneBlock = `<div class="na-health-zones" data-nas="margin-top:6px">${healthRow('Disease zones', `<div class="na-health-note">${zoneTxt ? zoneTxt + '.' : 'Data not available'}</div>`)}</div>`;
 
-  // ── Altitude warning block ───────────────────────────────────────────────────
-  let altitudeBlock = '';
-  if (typeof ALTITUDE_DATA !== 'undefined' && ALTITUDE_DATA[iso2] != null && ALTITUDE_DATA[iso2] >= 2500) {
-    const altM = ALTITUDE_DATA[iso2];
-    const diamoxLine = (altM >= 3500)
-      ? `<div data-nas="margin-top:3px;font-size:7px;color:var(--tx-bad);line-height:1.5">Consult a doctor about acetazolamide (Diamox) before travel.</div>`
-      : '';
+  // ── Altitude: places with three agreeing sources. The limit of 2,500 m is the one the UK, Canada and the US use. ──
+  const places = (HF && HF.HEIGHTS[iso2]) || [];
+  const metres = (p) => p[0] + ' ' + (p[2] ? '' : 'about ') + p[1].toLocaleString('en-US') + ' m';
+  const high = places.filter(p => !p[2] && p[1] >= 2500), rest = places.filter(p => high.indexOf(p) < 0);
+  const restTxt = rest.map(p => (p[2] ? 'Summit: ' : '') + metres(p) + '. ').join('');
+  const limitTxt = 'Altitude sickness is possible from about 2,500 m: check the height of each stop.';
+  const altitudeBlock = high.length
+    ? `<div class="tt-altitude-warning" data-nas="margin-top:7px;padding:5px 7px;background:rgba(198,40,40,0.09);border-left:3px solid #C62828;border-radius:0 4px 4px 0">
+      <div data-nas="font-size:7.5px;font-weight:700;color:var(--tx-bad);letter-spacing:0.8px;text-transform:uppercase">High altitude</div>
+      <div class="na-health-note"><strong>${_esc(high.map(metres).join(', '))}.</strong> ${_esc(restTxt)}Altitude sickness is possible. Climb slowly and rest on the first days.${high.some(p => p[1] >= 3500) ? ' Ask a doctor about acetazolamide before you travel.' : ''}</div>
+    </div>`
+    : `<div class="na-health-alt" data-nas="margin-top:6px">${healthRow('Altitude', `<div class="na-health-note">${_esc(places.length ? restTxt + limitTxt : 'No heights recorded for this country yet. ' + limitTxt)}</div>`)}</div>`;
 
-    altitudeBlock = `<div class="tt-altitude-warning" data-nas="margin-top:7px;padding:5px 7px;background:rgba(198,40,40,0.09);border-left:3px solid #C62828;border-radius:0 4px 4px 0">
-      <div data-nas="font-size:7.5px;font-weight:700;color:var(--tx-bad);letter-spacing:0.8px;text-transform:uppercase">HIGH ALTITUDE: a main destination lies at ${_esc(String(altM))} m</div>
-      <div data-nas="margin-top:3px;font-size:7px;color:var(--tx-bad);line-height:1.5">Risk of altitude sickness. Ascend gradually. Acclimatise before exertion.</div>
-      ${diamoxLine}
-    </div>`;
-  } else if (typeof ALTITUDE_DATA !== 'undefined' && ALTITUDE_DATA[iso2] != null) {
-    altitudeBlock = `<div class="na-health-alt" data-nas="margin-top:6px">${NA_ROW('Altitude', 'One main place lies at about ' + ALTITUDE_DATA[iso2] + ' m. Mountain areas can be much higher: check the height of each stop.')}</div>`;
-  } else {
-    altitudeBlock = `<div class="na-health-alt" data-nas="margin-top:6px">${NA_ROW('Altitude', 'Data not available')}</div>`;
-  }
+  const link = (url, name) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${name}</a>`;
+  const sourceLine = HF && (entryText || places.length || yf || dengue)
+    ? `<div class="na-health-note na-health-src">Sources, read ${_esc(HF.READ)}: ${link('https://travelhealthpro.org.uk/countries', 'UK TravelHealthPro')}, ${link('https://travel.gc.ca/travelling/advisories', 'Government of Canada')}, ${link('https://wwwnc.cdc.gov/travel/destinations/list', 'US CDC')}${places.length ? '. Heights: ' + link('https://www.openstreetmap.org/copyright', 'OpenStreetMap') + ', Wikidata, Copernicus elevation model' : ''}. Rules change: confirm before you travel.</div>`
+    : '';
 
   const advisory = `<div data-nas="margin-top:6px;padding:4px 6px;background:rgba(201,168,76,0.06);border:1px solid rgba(201,168,76,0.15);border-radius:4px;font-size:7px;color:var(--tx-goldq);line-height:1.5">Always consult a travel health clinic 4–6 weeks before departure for current vaccination requirements.</div>`;
 
   return `<div data-nas="margin-top:8px;padding-top:8px;border-top:1px solid rgba(201,168,76,0.10)">
     <div data-nas="font-size:6.5px;color:var(--tx-goldq);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:6px">🏥 HEALTH &amp; SAFETY ESSENTIALS</div>
-    ${rows}${malariaNote}${waterWarn}${advisory}${vaccineBlock}${zoneBlock}${altitudeBlock}
+    ${rows}${malariaNote}${waterWarn}${advisory}${vaccineBlock}${zoneBlock}${altitudeBlock}${sourceLine}
   </div>`;
 }
 
@@ -466,7 +470,7 @@ function buildClimateWheelSection(iso2) {
   const imp = (typeof _tempUnit !== 'undefined' && _tempUnit === 'F');
   const dT = c => imp ? Math.round(c * 9 / 5 + 32) + '&deg;F' : c + '&deg;C';
   const fillOf = { best: '#c9a84c', fair: '#7a8a5a', poor: '#4a4a52' };
-  const txtOf  = { best: '#1a1710', fair: '#e8edd0', poor: '#cfcab8' };
+  const txtOf  = { best: '#1a1710', fair: '#1a1710', poor: '#cfcab8' };
   const cx = 100, cy = 100, ro = 92, ri = 56;
   let segs = '', lbls = '';
   for (let i = 0; i < 12; i++) {

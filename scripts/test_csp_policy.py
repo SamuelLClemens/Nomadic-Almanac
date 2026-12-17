@@ -177,6 +177,7 @@ NAVIGATION_ONLY = {
     "www.geoboundaries.org",           # attribution link
     "www.google.com",                  # Flights and Map hand-off links
     "www.rome2rio.com", "www.getyourguide.com", "www.booking.com",  # trip hand-off links
+    "travelhealthpro.org.uk", "travel.gc.ca", "wwwnc.cdc.gov",  # sources of the health facts (NA-T1c)
 }
 
 # A wildcard is allowed only where the provider rotates subdomains the app cannot list. Each entry is the

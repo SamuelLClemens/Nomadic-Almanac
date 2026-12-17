@@ -325,10 +325,16 @@ Each line leaves only when shipped (note the PR) or dropped by the owner. Each s
 
 **NA-T1b: shipped in release 107 (2026-12-17).** One source of malaria levels: `docs/malaria-sources.json` (201 rows: WHO certified list, UK 2026, Canada 2025, WHO 2021), built into `data.js` by `scripts/build_malaria.py`. It feeds the panel, the map, the legend, the hover card and the "best match" verdict of the compare tool. French Guiana and Mayotte take their own level on the map (`NA_OVERSEAS`). The second table in `data-detail.js` is gone. The twelve countries show no risk. Guard: `scripts/test_malaria_levels.py`. Five notes corrected (Yemen, Oman, Mexico, Indonesia, Venezuela). Pictures: `docs/audit-shots/na-t1b/`.
 
-**NA-T1c: the stored health notes carry no source (Sonnet, medium; research).**
-- 63 notes in `data-detail.js` are shown as ESTIMATED. The malaria parts were compared with the UK and Canadian lists in NA-T1b; the dengue, cholera, altitude and other parts were not. Give each one three sources, or leave it out.
-- The malaria levels need a yearly check: new WHO certifications, the UK list and the Canadian list (edit `docs/malaria-sources.json`, run `scripts/build_malaria.py --write`).
-- The other layers still rate French Guiana and Mayotte as France (for example safety, health care, air quality). Decide per layer whether a separate rating has sources.
+**NA-T1c: shipped in release 110 (2026-12-17).** Yellow fever certificate rules, yellow fever and dengue areas, health notes and heights come from `docs/health-sources.json` (three sources each) through `scripts/build_health.py`. Where the UK, Canadian and US lists disagree, the panel quotes each one. Of the 63 old notes, only statements with three sources stayed. The heights of 69 places in 49 countries replace one city per country. Guard: `scripts/test_health_facts.py`. Pictures: `docs/audit-shots/na-t1c/`.
+
+**NA-T1d: what the health facts still lack (Sonnet, medium; research).**
+- Yearly check, each December: the UK, Canadian and US lists (edit `docs/health-sources.json`, run `scripts/build_health.py --write`) and the malaria levels (edit `docs/malaria-sources.json`, run `scripts/build_malaria.py --write`).
+- "Often advised" vaccines (173 countries) have no sources and say ESTIMATED.
+- No certificate rule with three sources: Palestine, Taiwan, Vatican City, Kosovo. The panel says ESTIMATED.
+- Places with fewer than three agreeing heights were left out: Lhasa, Thimphu, Sana'a, Sucre, Tunja, Toluca, Leadville and others. Summits left out because the published figures differ by more than 3 m: Elbrus, Damavand, Lenin Peak, Nevado del Ruiz.
+- 22 countries and territories have no row in the health table (never had one): AD AT BE CH CZ DE DK ES FI GB GR HK HU IE IT MO NL NO PL PT RO SE. The panel says ESTIMATED for the certificate.
+- Palestine: "Entry conditions depend on the crossing point" was stored as a health note. It belongs to the visa section, with sources.
+- French Guiana and Mayotte, decided per layer. Malaria: own level since release 107. Yellow fever certificate: named in the France panel since release 110. Safety: needs the official advisories of three countries and the owner's sign-off on the framing (decision D5). Health care, tap water, air quality, cost, visa and the other ratings: no separate value is stored, so they stay with France, and the France panel says so. `CD_TIMEZONE` has French Guiana but not Mayotte.
 
 **Slice 2, NA-T2: shipped in release 108 (2026-12-17).** A wrong spelling offers the nearest names; search reopens empty; Back and Escape close the newest panel and the map stays; every sheet has a 44 px close button; focus returns to the opener; `h1`, `main`, skip link and distinct navigation names; messages wrap; the active month is in view; the compare text names the real button. Code: `app-18-nav.js`. Proof: `scripts/smoke/no_dead_ends.py` (in CI), `scripts/test_no_dead_ends.py`, `docs/audit-shots/na-t2/`. The 8 new texts are machine translated into the 10 other languages and not reviewed by a person.
 
@@ -339,7 +345,7 @@ Each line leaves only when shipped (note the PR) or dropped by the owner. Each s
 
 **Also found, kept for later slices:**
 - Layer readings missing in the country panel: shipped in release 109 (found in NA-T3). With tap water, air quality, malaria, nightlife and other single-value layers active, the map coloured the country, the header could promise "data below", and the panel showed no reading.
-- Altitude all-clear: shipped in release 109 (found in NA-T3). "No altitude warning" was derived from one city per country (Nepal: Kathmandu, 1,300 m). The line now gives that height and says mountain areas can be much higher. Still open: heights of the main mountain destinations, three sources each (with NA-T1c).
+- Altitude all-clear: shipped in release 109 (found in NA-T3). "No altitude warning" was derived from one city per country (Nepal: Kathmandu, 1,300 m). The line now gives that height and says mountain areas can be much higher. Heights of 69 places, three sources each: release 110 (NA-T1c).
 - Time zones: 147 of 195 countries have none stored (`COUNTRY_TIMEZONES`), so the section is missing there (found in NA-T3).
 - Press feedback: no `:active` rule exists in any stylesheet.
 - Country file: duplicate tap water, languages and currency rows; "Honest Complexity" twice; empty "Data not available" rows; a stray "VA" entry in the cost comparison list.

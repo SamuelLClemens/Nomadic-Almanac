@@ -1015,7 +1015,7 @@ function _naCitiesArrived() {
 }
 
 // ─── Dossier prose tables (data-detail.js) ──────────────────────────────────
-// COUNTRY_FACTS, COUNTRY_INTEL, COUNTRY_EXTRA, PHRASES_BY_LANG, VACCINE_DATA and
+// COUNTRY_FACTS, COUNTRY_INTEL, COUNTRY_EXTRA, PHRASES_BY_LANG, VACCINE_DATA, HEALTH_FACTS and
 // TIPPING_DETAIL_DATA (0.9 MB, 0.23 MB gz) only feed the country dossier, so they are not a
 // <script> tag in index.html: as one, the download shared the connection with data.js and app.js
 // and delayed the first map paint. They load once the page is quiet (see the chain above), or at
