@@ -1,3 +1,24 @@
+# Handoff: 2026-12-18 (NA-T3b step 1, pictures of the 12 px text floor, no release)
+
+## Done
+- The 12 px floor for the map and the country panel is built on `feat/na-t3b-text-floor` (pushed, no pull request, not merged, no version bump; `check_update_delivery.py` is red there on purpose).
+- 8 side-by-side pictures and 16 single pictures (Portugal panel and main screen, 375 and 1440 px, both themes, before and after) are in `reports/na-t3b-text-size-2026-12-17/` in the workspace, with a plain entry on the owner desk (`reports/owner-desk-2026-12-17.md`).
+
+## Verified
+- Headless Chrome on this Mac, interleaved before (release 112) and after: 0 texts under 12 px on the map and in the panel, at both widths and both themes, plus German, Arabic and Russian at 375 px. No sideways scroll. 11 languages at 375 and 360 px: no cut label.
+- On the branch: `answer_first.py`, `no_dead_ends.py`, `slow_labels.py`, `health_notes.py`, `suggestions.py`, `contrast.py 375` 0 failed; static guards green except the update-delivery guard (no bump on purpose).
+- `interact.py`: 16 of 16 at 1440 px; 15 of 16 at 375 px, "clicking France" fails 2 of 2 (release 112: 16 of 16, 2 of 2). Cause measured: the phone layer key grows from 277 to 345 px and covers the tap point. Details in `docs/PLAN.md`, NA-T3b.
+
+## Not done
+- Waiting for the owner: approval of the pictures in words (NA-T3-SIZE). Nothing about text size goes live before that.
+- Step 2 (after a yes): make the phone layer key smaller, full suite, version bump, pull request.
+- Stopped at a clean point at the coordinator's request (weekly use 65%, everything stops at 70%).
+
+## Next
+- If the owner says yes: NA-T3b step 2 from `feat/na-t3b-text-floor` (`docs/PLAN.md`, NA-T3b). Otherwise NA-E4, my countries, with the prompt in the entry below. Both only on the coordinator's go.
+
+---
+
 # Handoff: 2026-12-17 (NA-E3, the traveller's answer first, release 112)
 
 ## Shipped
