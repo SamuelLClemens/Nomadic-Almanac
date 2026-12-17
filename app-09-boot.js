@@ -492,7 +492,7 @@ function na_closeLayersSheet() {
   var btn   = document.getElementById('na-layers-toggle');
   if (!sheet) return;
   sheet.hidden = true;
-  if (btn) { btn.setAttribute('aria-expanded', 'false'); btn.focus(); }
+  if (btn) btn.setAttribute('aria-expanded', 'false');
   var hbtn = document.getElementById('na-layers-btn');
   if (hbtn) hbtn.setAttribute('aria-expanded', 'false');
   document.body.style.overflow = '';
@@ -803,12 +803,7 @@ function na_closeMoreSheet() {
   sheet.hidden = true;
   document.body.style.overflow = '';
   var nb = document.querySelector('#na-bottom-nav [data-nav="more"]');
-  if (nb) {
-    nb.setAttribute('aria-expanded', 'false');
-    // Return focus to the trigger so keyboard focus is not orphaned on the
-    // now-hidden sheet (WCAG 2.4.3), matching the layers sheet.
-    try { nb.focus(); } catch (_) {}
-  }
+  if (nb) nb.setAttribute('aria-expanded', 'false');
 }
 
 function na_initMoreSheet() {
@@ -827,9 +822,6 @@ function na_initMoreSheet() {
       if (e.changedTouches[0].clientY - startY > 60) na_closeMoreSheet();
     }, { passive: true });
   }
-
-  // Escape closes the sheet.
-  sheet.addEventListener('keydown', function (e) { if (e.key === 'Escape') na_closeMoreSheet(); });
 
   // Passport selector: built from the data (not cloneNode) so it works even if
   // the original selector has not populated yet. Drives the canonical
@@ -936,6 +928,10 @@ function na_openSearch() {
   var overlay = document.getElementById('na-search-overlay');
   var input   = document.getElementById('na-search-input');
   if (!overlay) return;
+  if (overlay.hidden && input && input.value) {   // the last search is over: start with an empty box
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+  }
   overlay.hidden = false;
   if (input) input.focus();
   document.body.style.overflow = 'hidden';
@@ -993,61 +989,20 @@ function na_initSearch() {
       }
     }
 
-    input.addEventListener('input', function() {
-      var q = input.value.trim().toLowerCase();
-      _srActive = -1; input.removeAttribute('aria-activedescendant');
-      if (q.length < 2) { results.innerHTML = ''; input.setAttribute('aria-expanded', 'false'); return; }
+    var note = document.getElementById('na-search-note');
+    function _srSay(key, q) { if (note) note.textContent = key ? _t(key).replace('{q}', function () { return q; }) : ''; }
 
-      var matches = [];
-      // Search country names from existing countryNames object
-      if (typeof countryNames === 'object') {
-        Object.keys(countryNames).forEach(function(iso2) {
-          var name = countryNames[iso2] || '';
-          if (name.toLowerCase().indexOf(q) !== -1) {
-            matches.push({ type: 'country', label: name, key: iso2 });
-          }
-        });
-      }
-      // Search layer names from existing LAYERS object
-      if (typeof LAYERS === 'object') {
-        Object.keys(LAYERS).forEach(function(k) {
-          var lbl = (LAYERS[k].label || k).toLowerCase();
-          if (lbl.indexOf(q) !== -1) {
-            matches.push({ type: 'layer', label: LAYERS[k].label || k, key: k });
-          }
-        });
-      }
-      // Search rated provinces/states (Bali, Tuscany, Palawan…) via the static
-      // ADMIN1_SEARCH index, so search needs neither the lazy admin-1 geojson
-      // nor a zoomed-in map.
-      if (typeof ADMIN1_SEARCH !== 'undefined') {
-        var _provHits = 0;
-        for (var pk in ADMIN1_SEARCH) {
-          if (_provHits >= 8) break;
-          var pv = ADMIN1_SEARCH[pk];
-          if (pv.n.toLowerCase().indexOf(q) !== -1 ||
-              (pv.a && pv.a.toLowerCase().indexOf(q) !== -1)) {
-            var _pcn = (typeof countryNames === 'object' && countryNames[pk.slice(0, 2)]) || pk.slice(0, 2);
-            matches.push({ type: 'province', label: pv.n + ', ' + _pcn, prov: { code: pk, name: pv.n, center: pv.c } });
-            _provHits++;
-          }
-        }
-      }
-      // Search cities (notable places): fulfils the tour's "jump to any city".
-      // Cap before render to keep the list responsive on the full CITIES array.
+    input.addEventListener('input', function() {
+      var q = input.value.trim();
+      _srActive = -1; input.removeAttribute('aria-activedescendant');
+      if (q.length < 2) { results.innerHTML = ''; _srSay(''); input.setAttribute('aria-expanded', 'false'); return; }
       if (!_naCitiesDone) { _naSearchStale = true; _naEnsureCities(); }   // re-run when the table lands
-      if (typeof CITIES !== 'undefined' && Array.isArray(CITIES)) {
-        var _cityHits = 0;
-        for (var ci = 0; ci < CITIES.length && _cityHits < 12; ci++) {
-          var cc = CITIES[ci];
-          if (!cc || !cc.name) continue;
-          if (cc.name.toLowerCase().indexOf(q) !== -1) {
-            var _cn = (typeof countryNames === 'object' && cc.country && countryNames[cc.country]) || cc.country || '';
-            matches.push({ type: 'city', label: cc.name + (_cn ? ', ' + _cn : ''), city: cc });
-            _cityHits++;
-          }
-        }
-      }
+
+      // Countries, layers, rated provinces and cities that contain the text; if none does, the nearest names.
+      var matches = naSearchMatches(q);
+      var near = !matches.length;
+      if (near) matches = naSearchNear(q);
+      _srSay(near ? (matches.length ? 'search.near' : 'search.none') : '', q);
 
       // Render top 8 matches: use DOM creation, never innerHTML, for any
       // string that might derive from data sources (defense in depth).
@@ -1071,10 +1026,6 @@ function na_initSearch() {
         results.appendChild(el);
       });
       input.setAttribute('aria-expanded', matches.length ? 'true' : 'false');
-      if (matches.length === 0) {
-        results.innerHTML = '<div class="terra-incognita">Terra Incognita</div>';
-        input.setAttribute('aria-expanded', 'false');
-      }
     });
 
     input.addEventListener('keydown', function(e) {
@@ -1111,7 +1062,7 @@ function na_initSearch() {
     b2.textContent = '🎲 Surprise me';
     b2.addEventListener('click', function () { na_closeSearch(); if (typeof _surpriseMe === 'function') _surpriseMe(); });
     qa.appendChild(b1); qa.appendChild(b2);
-    sPanel.insertBefore(qa, sResults);
+    sPanel.insertBefore(qa, document.getElementById('na-search-note'));   // the message stays right above its answers
   }
 }
 
@@ -1170,23 +1121,7 @@ function na_initKeyboard() {
         na_toggleTheme();
       }
     }
-    // Escape closes any open overlay (search → sheet → compare → tooltip)
-    if (e.key === 'Escape') {
-      var searchOverlay = document.getElementById('na-search-overlay');
-      if (searchOverlay && !searchOverlay.hidden) { na_closeSearch(); return; }
-      var sheet = document.getElementById('na-layers-sheet');
-      if (sheet && !sheet.hidden) { na_closeLayersSheet(); return; }
-      var prefsSheet = document.getElementById('na-prefs-sheet');
-      if (prefsSheet && !prefsSheet.hidden) { na_closePrefsSheet(); return; }
-      var moreSheet = document.getElementById('na-more-sheet');
-      if (moreSheet && !moreSheet.hidden) { na_closeMoreSheet(); return; }
-      var compare = document.getElementById('compare-panel');
-      if (compare && compare.classList.contains('open')) {
-        compare.classList.remove('open');
-        compare.style.display = 'none';
-        return;
-      }
-    }
+    // Escape: see _navOnKey in app-18-nav.js.
     // Digit keys 1-8: quick-activate intelligence layers in order
     var layerOrder = ['safety','cost','weather','health','tipping','english','elevation','nomad'];
     var digit = parseInt(e.key, 10);
@@ -1432,6 +1367,7 @@ function navInit() {
   na_initSearch();
   na_initKeyboard();
   na_initFocusTraps();
+  na_initNav();   // app-18-nav.js: Escape, Back and focus for every panel
   na_initHeaderActions();
   na_initSidebarMirrors();
   na_initPageVisibility();

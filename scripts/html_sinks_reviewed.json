@@ -243,12 +243,7 @@
   },
   {
    "file": "app-09-boot.js",
-   "line": "if (q.length < 2) { results.innerHTML = ''; input.setAttribute('aria-expanded', 'false'); return; }",
-   "reason": "reviewed 2026-12-15 (NA-11): constant tables and buttons"
-  },
-  {
-   "file": "app-09-boot.js",
-   "line": "results.innerHTML = '<div class=\"terra-incognita\">Terra Incognita</div>';",
+   "line": "if (q.length < 2) { results.innerHTML = ''; _srSay(''); input.setAttribute('aria-expanded', 'false'); return; }",
    "reason": "reviewed 2026-12-15 (NA-11): constant tables and buttons"
   },
   {

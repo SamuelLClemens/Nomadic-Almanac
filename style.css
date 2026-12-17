@@ -225,17 +225,6 @@ html.na-fullh, html.na-fullh body { height: var(--na-full-h); }
   border-radius:  var(--na-border-radius);
 }
 
-/* ── TERRA INCOGNITA empty state ─────────────────────────────────────────── */
-.terra-incognita {
-  font-family:    var(--font-label);
-  font-size:      var(--ts-small);
-  letter-spacing: var(--track-wider);
-  text-transform: uppercase;
-  color:          var(--na-text-dim);
-  text-align:     center;
-  padding: var(--sp-5) var(--sp-4);
-}
-
 html, body {
   width: 100%; height: 100%; overflow: hidden;
   background: var(--na-navy, var(--ink));

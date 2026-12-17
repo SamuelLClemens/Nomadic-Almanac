@@ -29,7 +29,7 @@ function _naWireHintFlag(card) {
   function items() { return Array.prototype.slice.call(menu.querySelectorAll('.na-lang-opt')); }
   function onDoc(e) { if (!pick.contains(e.target)) closeMenu(); }
   function onKey(e) {
-    if (e.key === 'Escape') { closeMenu(); btn.focus(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); closeMenu(); btn.focus(); return; }
     var its = items();
     if (!its.length) return;
     var idx = its.indexOf(document.activeElement);
@@ -140,6 +140,7 @@ function showOnboardingHint() {
     if (dismissed) return;
     dismissed = true;
     teardownListeners();
+    naNavCardGone(el);
     try { NA_LS.setItem('na_hint_seen', '1'); } catch (_) {}
     el.classList.add('na-hint-out');
     setTimeout(() => { if (el.parentNode) el.remove(); }, 320);
@@ -151,6 +152,7 @@ function showOnboardingHint() {
     if (dismissed) return;
     dismissed = true;
     teardownListeners();
+    naNavCardGone(el);
     el.classList.add('na-hint-out');
     setTimeout(() => { if (el.parentNode) el.remove(); }, 320);
   }
@@ -167,7 +169,7 @@ function showOnboardingHint() {
     if (menuEl && !menuEl.hidden) return;
     // Escape dismisses; Tab is trapped inside the card so keyboard users can reach
     // every control without the card self-destructing on the first keystroke.
-    if (ev.key === 'Escape') { dismiss(); return; }
+    if (ev.key === 'Escape') { ev.preventDefault(); dismiss(); return; }
     if (ev.key !== 'Tab') return;
     var f = focusable();
     if (!f.length) return;
@@ -251,7 +253,7 @@ function showReturnCard() {
   acts.appendChild(open); acts.appendChild(close);
   el.appendChild(acts);
   document.body.appendChild(el);
-  function dismiss() { el.classList.add('na-hint-out'); setTimeout(function () { if (el.parentNode) el.remove(); }, 320); }
+  function dismiss() { naNavCardGone(el); el.classList.add('na-hint-out'); setTimeout(function () { if (el.parentNode) el.remove(); }, 320); }
   close.addEventListener('click', function (e) { e.stopPropagation(); dismiss(); });
   open.addEventListener('click', function (e) {
     e.stopPropagation();
@@ -266,7 +268,7 @@ function showReturnCard() {
       }
     } catch (_e) {}
   });
-  el.addEventListener('keydown', function (e) { if (e.key === 'Escape') dismiss(); });
+  el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); dismiss(); } });
   setTimeout(function () { try { open.focus(); } catch (_e) {} }, 60);
 }
 
@@ -540,19 +542,21 @@ function renderComparePanel() {
   if (!panel) return;
   // Content only: open/close is handled by openComparePanel/closeComparePanel, so
   // this may run on boot (to prefill the empty state) without popping the panel open.
+  // The texts name the real button: the arrows and the word on it in the country panel.
+  function say(key) { return _esc(_t(key).replace('{act}', '⇄ ' + _t('act.compare'))); }
   var closeBtn = '<button class="compare-close" aria-label="Close comparison" data-na-act="closeCompare">✕</button>';
   if (!pinnedCountries || pinnedCountries.length === 0) {
     panel.innerHTML = closeBtn + '<div class="compare-empty-state">' +
       '<svg width="32" height="32" viewBox="0 0 24 24" data-nas="opacity:0.4;margin-bottom:10px"><use href="#icon-compare"/></svg>' +
-      '<p data-nas="font-family:var(--font-label);font-size:10px;color:var(--na-text-primary);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">Compare Countries</p>' +
-      '<p data-nas="font-size:9px;color:var(--na-text-secondary);line-height:1.6;max-width:240px">Click any country on the map, then tap the <strong data-nas="color:var(--na-gold-mid)">⊕ pin</strong> button in its panel to add it here. Add 2–4 countries to compare.</p>' +
+      '<p data-nas="font-family:var(--font-label);font-size:10px;color:var(--na-text-primary);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">' + _esc(_t('act.compare')) + '</p>' +
+      '<p data-nas="font-size:9px;color:var(--na-text-secondary);line-height:1.6;max-width:240px">' + say('cmp.empty') + '</p>' +
       '</div>';
     return;
   }
   if (pinnedCountries.length < 2) {
     panel.innerHTML = closeBtn + '<div class="compare-empty-state">' +
-      '<p data-nas="font-family:var(--font-label);font-size:10px;color:var(--na-text-primary);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">One More Country</p>' +
-      '<p data-nas="font-size:9px;color:var(--na-text-secondary);line-height:1.6;max-width:240px">You have <strong data-nas="color:var(--na-gold-mid)">1 of 2</strong> countries pinned. Click a second country on the map and tap ⊕ to begin comparing.</p>' +
+      '<p data-nas="font-family:var(--font-label);font-size:10px;color:var(--na-text-primary);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">' + _esc(_t('act.compare')) + '</p>' +
+      '<p data-nas="font-size:9px;color:var(--na-text-secondary);line-height:1.6;max-width:240px">' + say('cmp.more') + '</p>' +
       '</div>';
     return;
   }
@@ -778,7 +782,7 @@ function renderComparePanel() {
     verdictRow + verdictInsightRow +
     dataRows + climateRow + budgetRow +
     '</tbody></table></div>' +
-    '<div data-nas="padding:6px 10px 8px;font-size:7.5px;color:var(--dim);border-top:1px solid rgba(201,168,76,0.08);margin-top:4px">💡 Pin countries on the map to compare them. Click a country name to fly there.</div>' +
+    '<div data-nas="padding:6px 10px 8px;font-size:7.5px;color:var(--dim);border-top:1px solid rgba(201,168,76,0.08);margin-top:4px">💡 ' + say('cmp.hint') + '</div>' +
     '<div data-nas="padding:4px 10px 8px;text-align:right"><button data-na-act="shareCompareUrl" data-nas="font-size:7px;background:rgba(201,168,76,0.10);border:1px solid rgba(201,168,76,0.25);border-radius:4px;color:var(--gold);cursor:pointer;padding:3px 8px;font-family:var(--fm)">⎘ Copy Comparison URL</button></div>';
 }
 

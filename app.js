@@ -145,7 +145,6 @@ let territoryLayerGroup  = null;
 let _geoData       = null;   // cached choropleth GeoJSON for border-lines reuse
 let countryNames   = {};
 let tooltipVisible   = false;
-let _ttReturnFocus   = null;   // element focused before the dossier opened; focus is restored here on close
 let _featureClicked    = false;   // prevents map-click from dismissing tooltip when a feature was just clicked
 let _admin1Visible     = false;   // tracks whether admin-1 layer is currently on the map (zoom ≥ 5)
 let selectedNationality = null;   // ISO-2 passport code chosen in the nationality selector

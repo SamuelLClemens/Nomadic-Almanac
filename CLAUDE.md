@@ -10,7 +10,7 @@ Static PWA, vanilla JS, no build step, served by GitHub Pages at https://nomadic
 tiles. Dark retro cartographic look is the brand: new features must match it.
 
 ## Layout
-- `index.html`, `style-fonts.css` (self-hosted `@font-face`, files in `assets/fonts/`, pinned by `test_font_pins.py`) + `style.css` + `style-shell.css` + `style-panels.css` + `style-touch.css` (one cascade, linked in that order), `app.js` plus `app-02-map.js` .. `app-16-facts.js` (one program in 16 classic scripts, loaded in that order; guards read them through `scripts/app_source.py`), `sw.js`
+- `index.html`, `style-fonts.css` (self-hosted `@font-face`, files in `assets/fonts/`, pinned by `test_font_pins.py`) + `style.css` + `style-shell.css` + `style-panels.css` + `style-touch.css` (one cascade, linked in that order), `app.js` plus `app-02-map.js` .. `app-18-nav.js` (one program in 18 classic scripts, loaded in that order; guards read them through `scripts/app_source.py`), `sw.js`
 - `data.js`, `data-detail.js`, `data-cities.js`, `data-admin2.js`: eager or post-boot tables
 - `na-boot.js`, `na-update.js`, `na-viewport.js`: boot, update check on return, iOS viewport
 - `data/*.json`: countries, admin1, admin2, `visitors.json` (generated, never edit by hand)
@@ -45,9 +45,10 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
 - Real Chrome, not the Browser pane (it is always `document.hidden`). Headless Chrome over CDP
   with the stdlib drivers in `~/Library/Caches/nomadic-audit/` (outside the repo, survives wipes).
   They need the tool sandbox off and `--no-sandbox`.
-- Smoke suite in CI (NA-P1, 2026-12-12): `scripts/smoke/interact.py URL 1440|375` runs in `smoke.yml` on every PR and push to main (third-party tile checks are WARN in CI, strict locally). Same workflow, NA-T1: `slow_labels.py` (label texts 3 s late or missing: no code names) and `health_notes.py` (every stored health note is shown). Secret scan: `python3 -I scripts/check_secrets.py --history`.
+- Smoke suite in CI (NA-P1, 2026-12-12): `scripts/smoke/interact.py URL 1440|375` runs in `smoke.yml` on every PR and push to main (third-party tile checks are WARN in CI, strict locally). Same workflow, NA-T1: `slow_labels.py` (label texts 3 s late or missing: no code names) and `health_notes.py` (every stored health note is shown). NA-T2: `no_dead_ends.py` (search, Back, close buttons, focus). Secret scan: `python3 -I scripts/check_secrets.py --history`.
+- Keep the display on during local Chrome runs (`caffeinate -u -d -t SECONDS &`): when it switches off, page timers stall and a healthy release times out (measured 2026-12-17, release 107, 3 of 3).
 - Smoke suite: serve the folder (`python3 -m http.server PORT --bind 127.0.0.1`), then
-  `python3 ~/Library/Caches/nomadic-audit/interact.py http://127.0.0.1:PORT/ 1440|375 TAG`.
+  `python3 scripts/smoke/interact.py http://127.0.0.1:PORT/ 1440|375 TAG` (the copy in the cache folder is older: do not use it).
   Expected 16 of 16 at both widths (measured on release 99, 2026-12-09: `docs/NA-01-proof-release-99.md`).
 - Live: `live_check.py nomadicalmanac.com RELEASE`. Layout with iPhone insets: `safe_area_check.py`.
 - Parse-check edited JS: `jsc -m FILE` (no Node here; full path
@@ -61,7 +62,7 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
 - DevTools throttling is blind to the service worker; use server-side shaping for link tests.
 
 ## Known facts worth keeping
-- Release number: read `version.json` (107 on 2026-12-17). Release 100 (NA-UPD1: `app-17-data.js` persist, export and import; worker deletes only `nomadic-v*` caches). Counts below are from release 99 (2026-12-09). Line counts, `wc -l` on `main` at 1c33859 (2026-12-09):
+- Release number: read `version.json` (108 on 2026-12-17). Release 100 (NA-UPD1: `app-17-data.js` persist, export and import; worker deletes only `nomadic-v*` caches). Counts below are from release 99 (2026-12-09). Line counts, `wc -l` on `main` at 1c33859 (2026-12-09):
   `app.js` 895, largest `app-NN-*.js` 1,464 (`app-09-boot.js`), `style.css` 1,181, `index.html` 1,191,
   `sw.js` 97; data tables 4,520, 5,319, 24,234, 41,144 (ceilings in `scripts/check_file_sizes.py`).
 - Speed, UNKNOWN on release 99: no measurement file exists for LCP or TBT. The older lab figures
@@ -78,6 +79,7 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
 - Values from the link (`#nat`, `#layer`, `#zoom`, `#center`, `#pins`) and from storage are checked before use
   (`_naKnownNationality`, `_validLatLng`, `_validatePin`). New link or stored fields need the same.
 - The worker answers a server error (500 and up) with the cached copy; a 404 passes through.
+- Panels: `app-18-nav.js` alone owns Escape, Back and focus return. A new panel needs a row in `NA_PANELS`; no other file calls `pushState`, and `updateURLState` keeps `history.state`.
 - Cross-file globals: `python3 -I scripts/list_cross_globals.py` (upper bound). 122 names are read behind `typeof`; such a guard turns silently false if its provider stops being a global (ES module). Plan: `docs/module-design.md`.
 
 ## Debt (tracked in `docs/PLAN.md`)

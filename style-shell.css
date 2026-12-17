@@ -1023,7 +1023,10 @@ button.na-nav-group-label[aria-expanded="true"] .na-accordion-arrow {
   font-size: var(--ts-small);
   letter-spacing: var(--track-wide);
   color: var(--na-text-primary);
-  white-space: nowrap;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+  text-align: center;
   pointer-events: auto;
   animation: na-toast-in var(--dur-mid) var(--ease-panel) forwards;
 }

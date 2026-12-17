@@ -324,6 +324,7 @@
 </script>
 
 <!-- ─── Nav Header Bar (all breakpoints) ─────────────────────────────────── -->
+<a id="na-skip" href="#map" data-i18n="a11y.skip">Skip to the map</a>
 <header id="na-header" role="banner">
   <div id="na-header-logo">
     <svg class="na-icon-mark" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
@@ -459,7 +460,8 @@
   </nav><!-- /na-sidebar -->
 
   <!-- Main content area (topbar + map) -->
-  <div id="na-main">
+  <main id="na-main">
+  <h1 class="na-vh" data-i18n="a11y.title">Nomadic Almanac: world travel map</h1>
 
 <!-- ─── Top Bar ──────────────────────────────────────────────────────────────── -->
 <div id="topbar">
@@ -888,11 +890,11 @@
   <ol id="best-panel-list"></ol>
 </div>
 
-  </div><!-- /na-main -->
+  </main><!-- /na-main -->
 </div><!-- /na-layout -->
 
 <!-- ─── Bottom Navigation (mobile only) ──────────────────────────────────── -->
-<nav id="na-bottom-nav" aria-label="Main navigation" role="navigation">
+<nav id="na-bottom-nav" aria-label="Quick navigation" data-i18n-aria="a11y.quicknav" role="navigation">
   <button class="na-bottom-item active" data-nav="worldmap" aria-label="Explore">
     <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-explore"/></svg>
     <span data-i18n="nav.explore">Explore</span>
@@ -920,6 +922,7 @@
 <div id="na-more-sheet" role="dialog" aria-modal="true" aria-label="More" hidden>
   <div id="na-more-overlay"></div>
   <div id="na-more-panel" class="glass-panel">
+    <button type="button" class="na-sheet-close" data-na-act="closeMore" aria-label="Close" data-i18n-aria="common.close"><span aria-hidden="true">&#x2715;</span></button>
     <div id="na-more-handle" aria-hidden="true"></div>
     <h2 id="na-more-title" data-i18n="nav.more">More</h2>
     <hr class="gold-rule">
@@ -951,6 +954,7 @@
 <div id="na-layers-sheet" role="dialog" aria-modal="true" aria-label="Intelligence Layers" hidden>
   <div id="na-sheet-overlay"></div>
   <div id="na-sheet-panel" class="glass-panel">
+    <button type="button" class="na-sheet-close" data-na-act="closeLayers" aria-label="Close" data-i18n-aria="common.close"><span aria-hidden="true">&#x2715;</span></button>
     <div id="na-sheet-handle" aria-hidden="true"></div>
     <h2 id="na-sheet-title">Intelligence Layers</h2>
     <hr class="gold-rule">
@@ -995,6 +999,7 @@
 <div id="na-prefs-sheet" role="dialog" aria-modal="true" aria-label="Preferences" hidden>
   <div id="na-prefs-overlay"></div>
   <div id="na-prefs-panel" class="glass-panel">
+    <button type="button" class="na-sheet-close" data-na-act="closePrefs" aria-label="Close" data-i18n-aria="common.close"><span aria-hidden="true">&#x2715;</span></button>
     <div id="na-prefs-handle" aria-hidden="true"></div>
     <h2 id="na-prefs-title" data-i18n="prefs.title">Preferences</h2>
     <hr class="gold-rule">
@@ -1136,7 +1141,9 @@
     <div id="na-search-input-wrap">
       <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-search"/></svg>
       <input id="na-search-input" type="search" data-na-ephemeral placeholder="Search countries, layers, or features…" autocomplete="off" spellcheck="false" aria-label="Search">
+      <button type="button" class="na-sheet-close" data-na-act="closeSearch" aria-label="Close" data-i18n-aria="common.close"><span aria-hidden="true">&#x2715;</span></button>
     </div>
+    <div id="na-search-note" role="status"></div>
     <div id="na-search-results"></div>
   </div>
 </div>
@@ -1169,6 +1176,7 @@
 <script defer src="app-15-passport2.js"></script>
 <script defer src="app-16-facts.js"></script>
 <script defer src="app-17-data.js"></script>
+<script defer src="app-18-nav.js"></script>
 <!-- Heavy split-out data tables are NOT script tags here, so that nothing but the
      files above (na-boot.js is a few hundred bytes) competes with them on a slow first visit:
      - data-cities.js (the city table, 0.12 MB gz) is injected by app.js
