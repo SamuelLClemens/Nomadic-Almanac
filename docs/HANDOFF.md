@@ -20,10 +20,15 @@
 - The skip link shows a strip under the clock on an iPhone with a tall top edge (since release 108). The fix rides along with NA-E4 (`docs/PLAN.md`).
 - Two lists of the best months disagree for 23 of 48 countries, and tap water records differ for Malta, Mexico and Nicaragua (`docs/PLAN.md`, NA-E3). Both are shown as they are, with a note.
 - No real phone, no screen reader, no native speaker.
-- Waiting for the owner: text size (NA-T3b), wording of the safety line (D5).
+- Text size (NA-T3b): the owner said on 2026-12-17 "Yes, show me first". Pictures come first; nothing goes live until the owner approves them in words.
+- Waiting for the owner: wording of the safety line (D5). Until then it is only a jump.
 
 ## Next
-- NA-E4, my countries (`docs/PLAN.md`, last section).
+- On hold since 2026-12-17: the coordinator gives the go when weekly usage allows it.
+- First NA-T3b step 1, the pictures for the owner (`docs/PLAN.md`, NA-T3b). Then NA-E4, my countries (last section), which also carries the skip link fix.
+- For NA-T3b use the prompt below with this first line and this "Done when"; the other rules stay the same:
+  - `/slice NA-T3b step 1 in The Nomadic Almanac. Sonnet, medium. Read CLAUDE.md, the top entry of docs/HANDOFF.md and NA-T3b in docs/PLAN.md. Build the pictures only.`
+  - Done when: 16 pictures (Portugal panel and main screen, 375 and 1440 px, both themes, before and after) are on the owner desk, and the size change is committed on its own branch, not merged and not released.
 
 Prompt for the next session:
 
