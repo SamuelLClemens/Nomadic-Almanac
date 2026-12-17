@@ -10,7 +10,10 @@
 - 7 new texts in 11 languages, machine translated. The health and safety words in the lines stay English.
 
 ## Verified
-VERIFIED_TEXT
+- Headless Chrome on this Mac, release 112, 375 and 1440 px: `interact.py` 16 of 16 at both widths; `slow_labels.py`, `health_notes.py`, `no_dead_ends.py`, `suggestions.py`, `contrast.py` and the new `answer_first.py` with 0 failed. All local guards and the secret scan are ok (`docs/i18n-completeness.md` was stale in the first run and was written again).
+- `answer_first.py` reads all 195 countries in three states and looks at eight hard cases on the screen. It fails 30 checks on release 111 at 375 px (6,974 empty rows). It is a new step in `smoke.yml`; the time limit of that job went from 15 to 20 minutes, because the job took about 9 minutes before this step.
+- The text of every country was compared between 111 and 112: no fact was lost. "Other drugs" never held a value (194 of 194 were empty).
+- Pictures: `docs/audit-shots/na-e3/`.
 
 ## Not done
 - Two lists of the best months disagree for 23 of 48 countries, and tap water records differ for Malta, Mexico and Nicaragua (`docs/PLAN.md`, NA-E3). Both are shown as they are, with a note.
@@ -26,7 +29,7 @@ Prompt for the next session:
 /slice NA-E4 in The Nomadic Almanac. Sonnet, medium. Read CLAUDE.md, the top entry of docs/HANDOFF.md, the last section of docs/PLAN.md and section 6 of docs/AUDIT-2026-12-17-round-two.md. Build NA-E4 only.
 
 Rules for this session:
-- Model and effort: Sonnet, medium. One slice only: NA-E4. Done when: visited countries are outlined on the map at 375 and 1440 px, each mark gives a message, the list can undo a mark, the marks survive a reload and an export, and every button shows that it was pressed.
+- Model and effort: Sonnet, medium. One slice only: NA-E4. Done when: Two marks show on the map at 375 px with no layer active, and survive a reload. The state is not shown by colour alone. Undo works. No request leaves the device. Every button changes while pressed; a still version under reduced motion
 - Work in your own worktree on a branch. Never commit to main. Stage named files only.
 - When CI is green and the PR is mergeable: merge it yourself (squash), pull main, report the merge commit. Never bypass a check. Merge without `--delete-branch`, because it also removes the linked worktree; list what would go, then delete the merged branch by hand.
 - GitHub Actions budget (section 5b): run every guard locally first, push once when the slice is finished, no push to test CI, no rerun without a reason.
