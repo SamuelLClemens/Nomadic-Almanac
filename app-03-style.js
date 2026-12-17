@@ -480,7 +480,36 @@ function isBannedEntry(iso2) {
   return entry && entry.t === 'banned';
 }
 
-function getCountryStyle(iso2, hover) {
+// The map draws French Guiana and Mayotte inside France, and the malaria lists rate them apart from it (NA-T1b).
+// Without this the France colour would say "no risk" there. [region code, CD_MALARIA key, name, point inside]
+const NA_OVERSEAS = { FR: [['FR-GF', 'GF', 'French Guiana', [-53, 4]], ['FR-YT', 'YT', 'Mayotte', [45, -13]]] };
+function naOverseasRating(iso2, subCode, r) {
+  const o = activeLayers.has('malaria') && (NA_OVERSEAS[iso2] || []).find(x => x[0] === subCode);
+  return o && CD_MALARIA[o[1]] != null ? Math.max(r === null ? 0 : r, CD_MALARIA[o[1]]) : r;
+}
+// 'French Guiana: Risk in Some Areas. Mayotte: Very Low or Local (ESTIMATED).' or '' for other countries.
+function naOverseasMalariaText(iso2) {
+  return (NA_OVERSEAS[iso2] || []).map(o => o[2] + ': ' + LAYER_LABELS.malaria[CD_MALARIA[o[1]]] +
+    (MALARIA_BASIS.estimated.split(' ').includes(o[1]) ? ' (ESTIMATED).' : '.')).join(' ');
+}
+const naSubOf = layer => (layer.feature && layer.feature.naSub) || '';
+// One map shape per rated region: the polygons within 5 degrees of the point leave the country's shape.
+function naSplitOverseas(features) {
+  return features.flatMap(f => {
+    const regions = NA_OVERSEAS[getIso2(f.properties)];
+    if (!regions || f.geometry.type !== 'MultiPolygon') return [f];
+    let rest = f.geometry.coordinates;
+    const out = regions.map(o => {
+      const near = p => Math.abs(p[0][0][0] - o[3][0]) < 5 && Math.abs(p[0][0][1] - o[3][1]) < 5;
+      const own = rest.filter(near);
+      rest = rest.filter(p => !near(p));
+      return { type: 'Feature', properties: f.properties, naSub: o[0], geometry: { type: 'MultiPolygon', coordinates: own } };
+    }).filter(x => x.geometry.coordinates.length);
+    return [{ ...f, geometry: { type: 'MultiPolygon', coordinates: rest } }, ...out];
+  });
+}
+
+function getCountryStyle(iso2, hover, subCode) {
   // Hide countries represented in the admin-1 layer ONLY when admin-1 is visible
   if (_admin1Visible && _coveredByAdmin1.has(iso2)) {
     return { fillColor: 'transparent', fillOpacity: 0, color: 'transparent', weight: 0 };
@@ -516,7 +545,7 @@ function getCountryStyle(iso2, hover) {
     }
   }
 
-  const r = getCountryRating(iso2);
+  const r = naOverseasRating(iso2, subCode, getCountryRating(iso2));
   const fc = r !== null ? naRamp()[Math.min(3, Math.max(0, r))] : NA_HATCH_FILL;
   // Multi-layer mode: the per-layer glyph chips carry the detail, so the
   // worst-case choropleth fill drops to a faint summary wash beneath them.
@@ -548,7 +577,7 @@ function getAdmin1Style(iso2, subCode, hover) {
       dashArray:   '5,3',
     };
   }
-  const r = getAdmin1Rating(subCode, iso2);
+  const r = naOverseasRating(iso2, subCode, getAdmin1Rating(subCode, iso2));
   const fc = r !== null ? naRamp()[Math.min(3, Math.max(0, r))] : NA_HATCH_FILL;
   const multi = activeLayers.size >= 2;
   const fo = r !== null
@@ -962,19 +991,19 @@ async function initChoropleth() {
     pane: 'choroplethPane',
     style: feature => {
       const iso2 = getIso2(feature.properties);
-      return getCountryStyle(iso2, false);
+      return getCountryStyle(iso2, false, feature.naSub);
     },
     onEachFeature: (feature, layer) => {
       const iso2 = getIso2(feature.properties);
       if (!iso2 || iso2 === '-99') return;
 
       layer.on('mouseover', e => {
-        layer.setStyle(getCountryStyle(iso2, true));
+        layer.setStyle(getCountryStyle(iso2, true, naSubOf(layer)));
         if (typeof naHoverShow === 'function') naHoverShow(iso2, e.originalEvent);   // R3 hover card
       });
       layer.on('mousemove', e => { if (typeof naHoverMove === 'function') naHoverMove(e.originalEvent); });
       layer.on('mouseout', () => {
-        layer.setStyle(getCountryStyle(iso2, false));
+        layer.setStyle(getCountryStyle(iso2, false, naSubOf(layer)));
         if (typeof naHoverHide === 'function') naHoverHide();
       });
       layer.on('click', e => {
@@ -993,7 +1022,7 @@ async function initChoropleth() {
       });
     },
   }).addTo(map);
-  await _naAddFeaturesSliced(geojsonLayer, data.features);
+  await _naAddFeaturesSliced(geojsonLayer, naSplitOverseas(data.features));
   _naCountriesSettled();
 }
 
@@ -1001,7 +1030,7 @@ function renderChoropleth() {
   if (!geojsonLayer) return;
   geojsonLayer.eachLayer(layer => {
     const iso2 = layer.feature && getIso2(layer.feature.properties);
-    if (iso2 && iso2 !== '-99') layer.setStyle(getCountryStyle(iso2, false));
+    if (iso2 && iso2 !== '-99') layer.setStyle(getCountryStyle(iso2, false, naSubOf(layer)));
   });
 }
 

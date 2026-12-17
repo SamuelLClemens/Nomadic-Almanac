@@ -209,7 +209,7 @@ function buildHealthSection(iso2) {
   const hcLabels  = ['World-class', 'Good quality', 'Basic/variable', 'Limited'];
   const twLabels  = ['Drinkable', 'Generally safe', 'Treat or buy bottled', 'Unsafe: bottled only'];
   const aqLabels  = ['Good', 'Moderate', 'Unhealthy for sensitive', 'Very unhealthy'];
-  const malLabels = ['None', 'Low risk zone', 'Moderate risk', 'High risk'];
+  const malLabels = ['No risk', 'Very low or local', 'Some areas', 'Most areas'];
 
   function metricRow(label, val, labels, colors) {
     if (val === null) return '';
@@ -228,8 +228,18 @@ function buildHealthSection(iso2) {
                metricRow('Air Quality', aqRaw, aqLabels, HC_COLORS) +
                metricRow('Malaria Risk', malRaw, malLabels, MAL_COLORS);
 
-  const malariaWarn = (malRaw != null && malRaw >= 2)
-    ? `<div data-nas="margin-top:5px;padding:4px 6px;background:rgba(239,108,0,0.10);border:1px solid rgba(239,108,0,0.25);border-radius:4px;font-size:7px;color:#EF6C00;line-height:1.5">⚠ Antimalarial prophylaxis recommended: consult a doctor.</div>`
+  // One source (NA-T1b): CD_MALARIA and MALARIA_BASIS, both built from docs/malaria-sources.json.
+  const malIs = (k) => typeof MALARIA_BASIS !== 'undefined' && MALARIA_BASIS[k].split(' ').indexOf(iso2) >= 0;
+  const malText = malRaw === null ? '' : [
+    malIs('certified') ? 'On the WHO list of malaria-free countries.' : 'The Canadian list reports no malaria transmission.',
+    'Very low or local risk. The UK and Canadian lists do not advise tablets.',
+    malIs('differ') ? 'The lists differ: Canada advises tablets for some or all areas, the UK advises bite avoidance only. Ask a travel clinic.'
+      : 'Risk in some areas. The UK and Canadian lists advise tablets there. Ask a travel clinic.',
+    'Risk in most or all areas. The UK and Canadian lists advise tablets. Ask a travel clinic.'
+  ][malRaw];
+  const malAbroad = NA_OVERSEAS[iso2] ? ' ' + naOverseasMalariaText(iso2) + ' Ask a travel clinic.' : '';
+  const malariaNote = malText
+    ? `<div class="na-health-note na-health-malaria"><strong>Malaria${malIs('estimated') ? ' (ESTIMATED)' : ''}</strong><br>${malText}${malAbroad}</div>`
     : '';
 
   const waterWarn = (twRaw != null && twRaw >= 2)
@@ -274,12 +284,8 @@ function buildHealthSection(iso2) {
     </div>`;
   }
 
-  // ── Disease zones: malaria level and yellow fever, from the vaccine table, else the malaria layer ──
-  const vE = (typeof VACCINE_DATA !== 'undefined' && VACCINE_DATA.BY_COUNTRY) ? VACCINE_DATA.BY_COUNTRY[iso2] : null;
-  const malWord = { none: 'No malaria risk recorded', low: 'Low malaria risk', moderate: 'Moderate malaria risk', high: 'High malaria risk', regional: 'Malaria risk in some regions' };
-  let malTxt = null;
-  if (vE && vE.malaria && malWord[vE.malaria]) malTxt = malWord[vE.malaria];
-  else if (malRaw != null) malTxt = ['No malaria risk recorded', 'Low malaria risk', 'Moderate malaria risk', 'High malaria risk'][Math.min(3, Math.max(0, malRaw))];
+  // ── Disease zones: the malaria level of the map layer (one source) and yellow fever ──
+  const malTxt = malRaw === null ? null : LAYER_LABELS.malaria[malRaw];
   const yfTxt = (typeof VACCINE_DATA !== 'undefined' && VACCINE_DATA.YF_ENDEMIC && VACCINE_DATA.YF_ENDEMIC.indexOf(iso2) >= 0) ? 'Yellow fever endemic' : null;
   const zoneTxt = [malTxt, yfTxt].filter(Boolean).map(_esc).join('. ');
   const zoneBlock = `<div class="na-health-zones" data-nas="margin-top:6px">${NA_ROW('Disease zones', zoneTxt || 'Data not available')}</div>`;
@@ -307,7 +313,7 @@ function buildHealthSection(iso2) {
 
   return `<div data-nas="margin-top:8px;padding-top:8px;border-top:1px solid rgba(201,168,76,0.10)">
     <div data-nas="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:6px">🏥 HEALTH &amp; SAFETY ESSENTIALS</div>
-    ${rows}${malariaWarn}${waterWarn}${advisory}${vaccineBlock}${zoneBlock}${altitudeBlock}
+    ${rows}${malariaNote}${waterWarn}${advisory}${vaccineBlock}${zoneBlock}${altitudeBlock}
   </div>`;
 }
 

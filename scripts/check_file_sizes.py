@@ -21,7 +21,7 @@ SKIP_PREFIXES = ("lib/", "data/", ".claude/")
 DEBT = {
     "data.js": 4520,
     "data-cities.js": 5319,
-    "data-detail.js": 24234,
+    "data-detail.js": 24090,
     "data-admin2.js": 41144,
 }
 

@@ -980,7 +980,7 @@ function highlightCountry(iso2) {
   if (geojsonLayer) {
     geojsonLayer.eachLayer(l => {
       if (l.feature && getIso2(l.feature.properties) === iso2)
-        l.setStyle(getCountryStyle(iso2, true));
+        l.setStyle(getCountryStyle(iso2, true, naSubOf(l)));
     });
   }
   if (admin1ChoroLayer && _admin1Visible) {
@@ -996,7 +996,7 @@ function unhighlightCountry(iso2) {
   if (geojsonLayer) {
     geojsonLayer.eachLayer(l => {
       if (l.feature && getIso2(l.feature.properties) === iso2)
-        l.setStyle(getCountryStyle(iso2, false));
+        l.setStyle(getCountryStyle(iso2, false, naSubOf(l)));
     });
   }
   if (admin1ChoroLayer && _admin1Visible) {
