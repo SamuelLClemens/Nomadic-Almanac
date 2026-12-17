@@ -1,3 +1,21 @@
+# Handoff: 2026-12-17 (NA-AUDIT-1217, design, UX and code audit, docs only)
+
+## Shipped
+- `docs/AUDIT-2026-12-17.md`: 16 scores, overall 4.4 of 10 (Design 3.0, UX 3.8, Code 5.8), fact sample 6 of 26, top ten fixes. Pictures in `docs/audit-shots/2026-12-17/`. No shipped file changed, no release bump.
+- PR 167 (design checklist) merged as `5810bf7`.
+
+## Verified
+- 33 of 33 local guards exit 0. Headless Chrome at 375 and 1440, dark and light theme, Arabic, 200 percent zoom. Raw labels reproduced in 4 of 4 slowed runs.
+
+## Not done
+- No axe-core, no Lighthouse today, no real phone, no screen reader, no timing (machine load too high).
+- PR 160 left open: content is safe, but its runs wait for approval on GitHub (owner desk).
+
+## Next
+- NA-T1 in `docs/PLAN.md` (health notes that are never shown, labels shown as code names), then NA-T2 and NA-T3.
+
+---
+
 # Handoff: 2026-12-16 (NA-AUDIT-1, design and UX audit, docs only)
 
 ## Shipped
