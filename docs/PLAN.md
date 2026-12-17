@@ -317,3 +317,31 @@ Entered here so nothing is lost. Each leaves only when shipped (note the PR) or 
 - A-F12, A-F13: emoji as icons; light theme leaves the header dark (P3).
 - NA-M2 finish: Google Maps comparison is now measured (4 controls at 375 px, 14 px smallest text); Atlas Obscura blocked headless Chrome (Cloudflare challenge), text read only.
 - Next: design, gamer and psychology council reads section 6 of the report; then mock-ups and reworks.
+
+## NA-AUDIT-1217 findings and next three slices, 2026-12-17 (report: `docs/AUDIT-2026-12-17.md`, 4.4 of 10, release 105)
+Each line leaves only when shipped (note the PR) or dropped by the owner. Each shipped fix needs a release bump.
+
+**Slice 1, NA-T1: health and first-screen truth (Sonnet, medium).**
+- Replace the green "None required for entry" (`app-07-sections.js:246`) by neutral text, and show `notes` (65 rows) in text of 12 px or more. Neutral wording: "No entry requirement recorded (ESTIMATED). A yellow fever certificate may be needed if you arrive from a risk country. Check with a travel clinic."
+- North Korea: add the certificate condition (three sources in the report). Sri Lanka: remove "National Heroes Day" on 15 August; any replacement date needs three sources (22 May has one so far).
+- Labels: start `navInit` only after every deferred script has run (`app-09-boot.js:1457`), and never write a raw key.
+- Done when: a guard fails if a table row holds a note that the panel does not show; a smoke check with `app-10-i18n.js` delayed by 3 s finds 0 raw keys at 375 and 1440; Kenya, Brazil and North Korea are photographed at 375.
+
+**Slice 2, NA-T2: no dead ends (Sonnet, medium).**
+- Wrong search offers the nearest names in plain words; reopening search clears the old text; Back closes the open panel first; each sheet has a visible close button (A-F8); focus returns to the opener; `h1`, `main` and skip link (A-F7); the theme message wraps; the active month is in view (A-F1); the compare text names the real button.
+- Done when: "Portugl" offers Portugal; Back from Kenya stays on the site; a keyboard-only run at 1440 and a touch run at 375 finish "find a country, read it, close it, find another" without losing focus.
+
+**Slice 3, NA-T3: readable and honest text (Sonnet, medium; text size needs the owner's yes on the look, same as NA-17 fix 1).**
+- 12 px floor, AA contrast in both themes (A-F2, A-F3, A-F4), ESTIMATED labels first. Label generated profiles, tap water, payments, malaria, emergency numbers, air quality, plugs and population. Remove unsourced superlatives and repeated template sentences.
+- Done when: 0 contrast failures on the main screen and the Portugal panel in both themes at 375; a fresh sample of 26 facts passes at 90 percent or more by the same rule.
+
+**Also found, kept for later slices:**
+- Press feedback: no `:active` rule exists in any stylesheet.
+- Country file: duplicate tap water, languages and currency rows; "Honest Complexity" twice; empty "Data not available" rows; a stray "VA" entry in the cost comparison list.
+- Hard-coded English: return card (`app-08-ui.js:213`), health section, emergency labels, compare text, Trip planner. Owner decision 2026-12-17: seven core languages, machine translation flagged "reviewed by AI", safety and legal text stays English until a person signs.
+- Arabic: wrong punctuation order in mixed text; about 5 percent of the country file is translated.
+- Return card appears only for people with pins; add a reason to return for everybody.
+- Privacy text against the network log (NA-17 fix 2): wording by the legal contacts.
+- Code: dead `_STRINGS` table (`app.js:662`); duplicate window `app-05-layers.js:469` and `:556`; 87 empty `catch` blocks; 6 names declared twice; stale "ETHICS-SIGN-OFF: PENDING" comment (D5 is signed, PR 102); `CLAUDE.md` still says release 100 and 25 tests.
+- Automatic pull requests (for example PR 160) are held by GitHub until a person approves their runs.
+- Not yet measured: axe-core, Lighthouse on release 105, seconds to finish a task, a real phone, a screen reader.
