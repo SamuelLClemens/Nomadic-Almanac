@@ -33,7 +33,7 @@
   },
   {
    "file": "app-02-map.js",
-   "line": "catBtn.innerHTML = `<span>${group.emoji}</span><span data-i18n=\"cat.${group.id}\">${_catLabel(group.id)}</span><span data-nas=\"font-size:7px;opacity:0.6\">▾</span>`;",
+   "line": "catBtn.innerHTML = `<span>${group.emoji}</span><span data-i18n=\"cat.${group.id}\">${_catLabel(group.id)}</span><span data-nas=\"font-size:12px;opacity:0.6\">▾</span>`;",
    "reason": "reviewed 2026-12-15 (NA-11): pin names and items through _esc; iso2 checked by _validatePin; rest literals/constants"
   },
   {
@@ -48,7 +48,7 @@
   },
   {
    "file": "app-03-style.js",
-   "line": "transpBtn.innerHTML = '<span>🚗</span><span>Transport</span><span data-nas=\"font-size:7px;opacity:0.6\">▾</span>';",
+   "line": "transpBtn.innerHTML = '<span>🚗</span><span>Transport</span><span data-nas=\"font-size:12px;opacity:0.6\">▾</span>';",
    "reason": "reviewed 2026-12-15 (NA-11): constant layer labels"
   },
   {
@@ -63,7 +63,7 @@
   },
   {
    "file": "app-03-style.js",
-   "line": "exploreBtn.innerHTML = '<span>🔍</span><span>Explore</span><span data-nas=\"font-size:7px;opacity:0.6\">▾</span>';",
+   "line": "exploreBtn.innerHTML = '<span>🔍</span><span>Explore</span><span data-nas=\"font-size:12px;opacity:0.6\">▾</span>';",
    "reason": "reviewed 2026-12-15 (NA-11): constant layer labels"
   },
   {
