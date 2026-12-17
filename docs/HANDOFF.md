@@ -14,8 +14,10 @@
 - `answer_first.py` reads all 195 countries in three states and looks at eight hard cases on the screen. It fails 30 checks on release 111 at 375 px (6,974 empty rows). It is a new step in `smoke.yml`; the time limit of that job went from 15 to 20 minutes, because the job took about 9 minutes before this step.
 - The text of every country was compared between 111 and 112: no fact was lost. "Other drugs" never held a value (194 of 194 were empty).
 - Pictures: `docs/audit-shots/na-e3/`.
+- Merged as `ba69482` (PR 175), 4 of 4 checks green; the smoke job took 9 min 46 s. This line and the skip link note are committed on `feat/na-e4-my-countries`, not pushed: they travel with NA-E4.
 
 ## Not done
+- The skip link shows a strip under the clock on an iPhone with a tall top edge (since release 108). The fix rides along with NA-E4 (`docs/PLAN.md`).
 - Two lists of the best months disagree for 23 of 48 countries, and tap water records differ for Malta, Mexico and Nicaragua (`docs/PLAN.md`, NA-E3). Both are shown as they are, with a note.
 - No real phone, no screen reader, no native speaker.
 - Waiting for the owner: text size (NA-T3b), wording of the safety line (D5).
