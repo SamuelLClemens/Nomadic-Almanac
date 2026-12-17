@@ -1,3 +1,47 @@
+# Handoff: 2026-12-17 (NA-E3, the traveller's answer first, release 112)
+
+## Shipped
+- Five lines on top of every country: when to go, cost, entry, safety, health. Each one opens its section, scrolls only the panel and puts the focus on the heading. The lines follow the passport and the price level at once.
+- The safety line is only a jump. It has no words of its own until the owner signs them (D5); `scripts/test_answer_first.py` holds that.
+- Without a passport, the visa section asks for it in place. The choice is the same one as in the menu.
+- No row says "Data not available" any more. Each section names what is not recorded in one sentence.
+- Told once instead of twice: plug types, currency, tap water, malaria. The "VA" entry left the cost list. The title "Honest complexity" of 20 countries is now "The difficult parts", because the section around it has the same name.
+- In Arabic the two corner buttons of the country header moved to the left and no longer cover the name.
+- 7 new texts in 11 languages, machine translated. The health and safety words in the lines stay English.
+
+## Verified
+- Headless Chrome on this Mac, release 112, 375 and 1440 px: `interact.py` 16 of 16 at both widths; `slow_labels.py`, `health_notes.py`, `no_dead_ends.py`, `suggestions.py`, `contrast.py` and the new `answer_first.py` with 0 failed. All local guards and the secret scan are ok (`docs/i18n-completeness.md` was stale in the first run and was written again).
+- `answer_first.py` reads all 195 countries in three states and looks at eight hard cases on the screen. It fails 30 checks on release 111 at 375 px (6,974 empty rows). It is a new step in `smoke.yml`; the time limit of that job went from 15 to 20 minutes, because the job took about 9 minutes before this step.
+- The text of every country was compared between 111 and 112: no fact was lost. "Other drugs" never held a value (194 of 194 were empty).
+- Pictures: `docs/audit-shots/na-e3/`.
+
+## Not done
+- Two lists of the best months disagree for 23 of 48 countries, and tap water records differ for Malta, Mexico and Nicaragua (`docs/PLAN.md`, NA-E3). Both are shown as they are, with a note.
+- No real phone, no screen reader, no native speaker.
+- Waiting for the owner: text size (NA-T3b), wording of the safety line (D5).
+
+## Next
+- NA-E4, my countries (`docs/PLAN.md`, last section).
+
+Prompt for the next session:
+
+```text
+/slice NA-E4 in The Nomadic Almanac. Sonnet, medium. Read CLAUDE.md, the top entry of docs/HANDOFF.md, the last section of docs/PLAN.md and section 6 of docs/AUDIT-2026-12-17-round-two.md. Build NA-E4 only.
+
+Rules for this session:
+- Model and effort: Sonnet, medium. One slice only: NA-E4. Done when: Two marks show on the map at 375 px with no layer active, and survive a reload. The state is not shown by colour alone. Undo works. No request leaves the device. Every button changes while pressed; a still version under reduced motion
+- Work in your own worktree on a branch. Never commit to main. Stage named files only.
+- When CI is green and the PR is mergeable: merge it yourself (squash), pull main, report the merge commit. Never bypass a check. Merge without `--delete-branch`, because it also removes the linked worktree; list what would go, then delete the merged branch by hand.
+- GitHub Actions budget (section 5b): run every guard locally first, push once when the slice is finished, no push to test CI, no rerun without a reason.
+- Start no other sessions. No questions in prose: write anything needed from the owner to the OWNER DESK file (the newest `reports/owner-desk-*.md` in the workspace), then keep working.
+- No write to a live database, DNS or account without the owner's yes in this session.
+- No secrets, tokens or personal data in code, logs or replies. No em dashes.
+- Verify on the real screen (375 px too). Run /handoff when the slice ships or at 150k context.
+```
+
+
+---
+
 # Handoff: 2026-12-17 (NA-E1 and NA-E2, suggestions that are true, full export, release 111)
 
 ## Shipped
@@ -26,21 +70,6 @@
 ## Next
 - NA-E3, the traveller's answer first (`docs/PLAN.md`, last section).
 
-Prompt for the next session:
-
-```text
-/slice NA-E3 in The Nomadic Almanac. Sonnet, medium. Read CLAUDE.md, the top entry of docs/HANDOFF.md, the last section of docs/PLAN.md and section 6 of docs/AUDIT-2026-12-17-round-two.md. Build NA-E3 only.
-
-Rules for this session:
-- Model and effort: Sonnet, medium. One slice only: NA-E3. Done when: five lines (when, cost, entry, safety, health) stand on top of every country, each with its label and a jump, with no empty or doubled row below, at 375 and 1440 px. The safety line is only a jump until the owner signs its wording.
-- Work in your own worktree on a branch. Never commit to main. Stage named files only.
-- When CI is green and the PR is mergeable: merge it yourself (squash), pull main, report the merge commit. Never bypass a check. Merge without `--delete-branch`, because it also removes the linked worktree; list what would go, then delete the merged branch by hand.
-- GitHub Actions budget (section 5b): run every guard locally first, push once when the slice is finished, no push to test CI, no rerun without a reason.
-- Start no other sessions. No questions in prose: write anything needed from the owner to the OWNER DESK file (the newest `reports/owner-desk-*.md` in the workspace), then keep working.
-- No write to a live database, DNS or account without the owner's yes in this session.
-- No secrets, tokens or personal data in code, logs or replies. No em dashes.
-- Verify on the real screen (375 px too). Run /handoff when the slice ships or at 150k context.
-```
 
 ---
 

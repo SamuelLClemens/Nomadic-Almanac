@@ -211,7 +211,8 @@ function showOnboardingHint() {
 var _NA_RELEASE_NOTES = {
   103: 'When you come back, your saved trip is waiting on the first screen.',
   105: 'Saving and loading your trip data now speaks all ten languages.',
-  111: 'Suggestions now use only countries with ratings and tell you why. Your saved file also holds visited countries and your wish list.'
+  111: 'Suggestions now use only countries with ratings and tell you why. Your saved file also holds visited countries and your wish list.',
+  112: 'Every country now starts with five short answers: when to go, cost, entry, safety and health. Tap one to open it.'
 };
 function showReturnCard() {
   var seen = false;

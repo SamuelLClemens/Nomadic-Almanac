@@ -23,7 +23,7 @@ concurrency:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -63,3 +63,7 @@ jobs:
       # NA-E1: "Surprise me", "Similar", the finder and the monthly list name only countries with known ratings. NA-E2: export and import.
       - name: Suggestions that are true, and the export file
         run: python3 -I scripts/smoke/suggestions.py 375 1440
+
+      # NA-E3: five answer lines on top of every country, visible without scrolling, each with a jump; no empty row and no fact told twice.
+      - name: The traveller's answer first
+        run: python3 -I scripts/smoke/answer_first.py 375 1440

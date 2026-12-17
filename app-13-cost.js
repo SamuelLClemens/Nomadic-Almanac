@@ -52,7 +52,7 @@ function naCostCompareHtml(iso2) {
   if (home === iso2) return 'This is your home country.';
   const c = naCostCompare(COST_DETAILS[iso2], COST_DETAILS[home], naCostTierPref());
   if (!c) return 'No comparison available for this pair.';
-  const name = _esc(countryNames[home] || home);
+  const name = _esc(countryNames[home] || (typeof COUNTRY_NAMES !== 'undefined' && COUNTRY_NAMES[home]) || home);
   const word = c.pct === 0 ? 'about the same as' : (c.pct > 0 ? c.pct + '% more than' : Math.abs(c.pct) + '% less than');
   return '<strong>' + c.ratio.toFixed(2) + '&times;</strong> ' + _esc(naCostTierPref()) + ' day: ' + _money(c.dest) + ' here is ' + word +
          ' ' + _money(c.home) + ' in ' + name + '. ESTIMATED.';
@@ -69,9 +69,10 @@ function naCostFitHtml(iso2, budget) {
 function naCostHomeHtml(iso2) {
   if (typeof COST_DETAILS === 'undefined' || !COST_DETAILS[iso2]) return '';
   const home = naCostHomePref(), budget = naCostBudgetPref();
-  const isos = Object.keys(COST_DETAILS).sort((a, b) => String(countryNames[a] || a).localeCompare(String(countryNames[b] || b)));
+  const named = (k) => countryNames[k] || (typeof COUNTRY_NAMES !== 'undefined' && COUNTRY_NAMES[k]) || '';   // a code without a name is left out
+  const isos = Object.keys(COST_DETAILS).filter(named).sort((a, b) => named(a).localeCompare(named(b)));
   const opts = '<option value="">No home set</option>' + isos.map(k =>
-    '<option value="' + _esc(k) + '"' + (k === home ? ' selected' : '') + '>' + _esc(countryNames[k] || k) + '</option>').join('');
+    '<option value="' + _esc(k) + '"' + (k === home ? ' selected' : '') + '>' + _esc(named(k)) + '</option>').join('');
   const id = _esc(iso2);
   return '<div class="na-cost-home" data-nas="margin-top:8px;padding-top:6px;border-top:1px solid rgba(201,168,76,0.12);font-size:8px;color:var(--tx-sand)">' +
     '<label data-nas="display:flex;gap:6px;align-items:center;justify-content:space-between">Compare with home' +

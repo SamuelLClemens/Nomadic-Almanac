@@ -465,6 +465,12 @@ html[dir="rtl"] .na-ph-loc { text-align: left; }
 html[dir="rtl"] .na-fact-label,
 html[dir="rtl"] .na-sec-h { text-align: right; }
 html[dir="rtl"] .na-lang-name { white-space: nowrap; }
+/* Country header: the name keeps clear of the two corner buttons, which change sides in right to left. */
+.tth h3 { padding-right: 48px; }
+html[dir="rtl"] .tth { padding: 14px 16px 12px 40px; }
+html[dir="rtl"] .tth h3 { margin-right: 0; padding-right: 0; padding-left: 52px; }
+html[dir="rtl"] #tt-close { right: auto; left: 9px; }
+html[dir="rtl"] .na-unit-master { right: auto; left: 38px; }
 html[dir="rtl"] .na-hint-flag-menu { left: auto; right: 50%; transform: translateX(50%); text-align: right; }
 html[dir="rtl"] .na-hint-flag-menu .na-lang-opt { justify-content: flex-end; }
 
@@ -720,6 +726,27 @@ html[dir="rtl"] .na-hint-flag-menu .na-lang-opt { justify-content: flex-end; }
 .na-est b { color: var(--tx-warn); letter-spacing: 0.6px; }
 .na-ph-lang { font-size: 9px; color: var(--tx-soft); margin-bottom: 6px; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .na-dsec-x { transition: none; } }
+
+/* The traveller's answer first (NA-E3, app-16-facts.js): five lines on top of the country, each a jump. */
+.na-ans { border-bottom: 1px solid rgba(201,168,76,0.18); }
+.na-ans-row {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; box-sizing: border-box;
+  padding: 4px 14px 4px 16px; background: none; border: 0; border-top: 1px solid rgba(201,168,76,0.08);
+  font: inherit; font-size: 12px; line-height: 1.35; text-align: start; color: var(--tx-sand); cursor: pointer;
+}
+.na-ans-row:hover { background: rgba(201,168,76,0.08); }
+.na-ans-row:focus-visible { outline: 2px solid var(--na-gold-mid); outline-offset: -2px; }
+.na-ans-l { flex: 0 0 78px; color: var(--tx-gold); }
+.na-ans-v { flex: 1; min-width: 0; text-align: start; overflow-wrap: anywhere; }
+.na-ans-row .na-est-chip { flex-shrink: 0; margin: 0; }
+.na-ans-x { flex-shrink: 0; color: var(--tx-soft); }
+.na-missing { margin-top: 6px; font-size: 12px; line-height: 1.45; color: var(--tx-soft); }
+.na-best-hand { margin-top: 6px; font-size: 12px; line-height: 1.45; color: var(--tx-soft); }
+.na-doss-pass { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; font-size: 12px; color: var(--tx-sand); }
+.na-doss-pass select {
+  width: 100%; min-height: 32px; box-sizing: border-box; padding: 4px 8px; border-radius: 4px;
+  border: 1px solid rgba(201,168,76,0.35); background: var(--tx-well); color: var(--tx-sand); font: inherit; font-size: 12px;
+}
 
 /* ─── iOS-style window treatment: soft large radius + layered shadow ─────────── */
 :root {

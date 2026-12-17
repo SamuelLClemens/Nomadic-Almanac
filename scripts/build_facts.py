@@ -5,7 +5,7 @@ Source: Wikidata (CC0). Fields per sovereign state, keyed by ISO 3166-1 alpha-2:
   a  area in square kilometres  (P2046)
   t  internet domain(s)         (P78, ASCII ".xx" labels only)
   g  forms of government        (P122, labels as Wikidata lists them, at most three)
-A field with no usable value is left out and the app says "Data not available". National day and the UNESCO
+A field with no usable value is left out and the app names it in one sentence under the facts. National day and the UNESCO
 site count are NOT in this file: Wikidata has no clean national-day property, and the UNESCO list was not
 reachable without defeating a bot check (see docs/PLAN.md R8). The two queries (English labels):
 

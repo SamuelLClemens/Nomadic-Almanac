@@ -721,6 +721,7 @@ const NA_ACTIONS = {
     document.querySelectorAll('.na-cost-tier').forEach(b => { const on = b.dataset.naTier === tier; b.setAttribute('aria-pressed', String(on)); b.style.opacity = on ? '1' : '0.5'; });
     const bd = document.getElementById('na-cost-bd-' + iso2);
     if (bd && typeof COST_DETAILS !== 'undefined' && COST_DETAILS[iso2]) bd.innerHTML = naCostBreakdownHtml(COST_DETAILS[iso2], tier);
+    naAnsRefresh();
   },
   addTripPin: (el) => {
     const iso2 = el.dataset.naArg, name = el.dataset.naName || '';
@@ -730,6 +731,7 @@ const NA_ACTIONS = {
       if (typeof showToast === 'function') showToast('📍 ' + name + ': added to your trip');
     }
   },
+  ansJump: (el) => naAnsJump(el.dataset.naArg),
 };
 const NA_INPUTS = {
   // Tip calculator in the tipping dossier: shows the tip for the bill typed, at the country's rate.
@@ -744,6 +746,13 @@ const NA_INPUTS = {
   // Cost card (R5): home-country comparison and daily budget slider. Logic lives in app-13-cost.js.
   costhome:   (el) => { if (typeof naCostHomeSet === 'function') naCostHomeSet(el); },
   costbudget: (el) => { if (typeof naCostBudgetSet === 'function') naCostBudgetSet(el); },
+  // The passport question inside the visa section: the choice goes to the menu, which does the rest.
+  dosspass: (el) => {
+    const top = document.getElementById('passport-select');
+    if (!top || !el.value) return;
+    top.value = el.value;
+    top.dispatchEvent(new Event('change'));
+  },
 };
 document.addEventListener('click', function (e) {
   const el = e.target && e.target.closest ? e.target.closest('[data-na-act]') : null;

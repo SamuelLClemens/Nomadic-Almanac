@@ -31,7 +31,7 @@ WINDOWS = [
     ("app-05-layers.js", "mName.toUpperCase()}, ESTIMATED"),
     ("app-05-layers.js", "${NA_EST_CHIP}"),
     ("app-06-tooltip.js", "naEstRows(buildLayerRows(city.data"),
-    ("app-06-tooltip.js", "Best time (ESTIMATED)"),
+    ("app-07-sections.js", "Best time (ESTIMATED)"),
     ("app-06-tooltip.js", "BORDER CROSSING, ESTIMATED"),
     ("app-06-tooltip.js", "naEst('these levels"),
     ("app-19-suggest.js", "rows.length) + ' (ESTIMATED)'"),

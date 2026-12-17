@@ -30,6 +30,9 @@
   #tt-close { width: 44px; height: 44px; top: 4px; right: 4px; font-size: 14px; }
   .na-unit-master { height: 44px; min-width: 48px; top: 4px; right: 52px; font-size: 10px; }
   .tth h3 { padding-right: 64px; }
+  html[dir="rtl"] #tt-close { left: 4px; }
+  html[dir="rtl"] .na-unit-master { left: 52px; }
+  html[dir="rtl"] .tth h3 { padding-right: 0; padding-left: 64px; }
   .tt-hact { width: 44px; height: 44px; }
 }
 /* Reduced motion (S14, QA-9): no entrance animation when the visitor asks for none. */
@@ -46,6 +49,8 @@
    Same media query as the blocks above. */
 @media (max-width: 767px), (pointer: coarse) {
   .na-dsec-h { min-height: 44px; box-sizing: border-box; }
+  .na-ans-row { min-height: 44px; }
+  .na-doss-pass select { min-height: 44px; font-size: 16px; }
   .na-cost-tier { min-height: 44px; min-width: 44px; }
   [role="tab"][data-na-act="safetyTab"] { min-height: 44px; min-width: 44px; }
   .na-cost-home select { min-height: 44px; }
