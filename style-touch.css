@@ -28,7 +28,7 @@
   /* Dossier header: close, units and the three action buttons. The title keeps clear of the two
      buttons in the corner. */
   #tt-close { width: 44px; height: 44px; top: 4px; right: 4px; font-size: 14px; }
-  .na-unit-master { height: 44px; min-width: 48px; top: 4px; right: 52px; font-size: 10px; }
+  .na-unit-master { height: 44px; min-width: 48px; top: 4px; right: 52px; font-size: 12px; }
   .tth h3 { padding-right: 64px; }
   html[dir="rtl"] #tt-close { left: 4px; }
   html[dir="rtl"] .na-unit-master { left: 52px; }

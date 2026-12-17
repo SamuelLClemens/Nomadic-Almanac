@@ -21,7 +21,7 @@ var NA_TERRAIN_SRC = {
 
 function naTerrainBtn(act, label, on) {
   return '<button type="button" data-t="' + act + '" aria-pressed="' + (on ? 'true' : 'false') + '" data-nas="' +
-    'font:11px/1 \'IBM Plex Mono\',monospace;padding:8px 9px;min-height:36px;border-radius:4px;cursor:pointer;' +
+    'font:12px/1 \'IBM Plex Mono\',monospace;padding:8px 9px;min-height:36px;border-radius:4px;cursor:pointer;' +
     'border:1px solid ' + (on ? '#C9A84C' : 'rgba(201,168,76,.35)') + ';' +
     'background:' + (on ? 'rgba(201,168,76,.25)' : 'rgba(20,20,20,.9)') + ';color:var(--tx-sand)">' + label + '</button>';
 }
@@ -75,7 +75,7 @@ function naTerrainPaint() {
   h += naTerrainBtn('t:prof', 'Profile', T.tool === 'prof');
   h += naTerrainBtn('g:peaks', 'Peaks', !!T.groups.peaks && map.hasLayer(T.groups.peaks));
   h += naTerrainBtn('g:trenches', 'Trenches', !!T.groups.trenches && map.hasLayer(T.groups.trenches));
-  h += '</div><div id="na-terrain-out" aria-live="polite" data-nas="font:11px/1.4 \'IBM Plex Mono\',monospace;margin-top:5px;min-height:14px"></div>';
+  h += '</div><div id="na-terrain-out" aria-live="polite" data-nas="font:12px/1.4 \'IBM Plex Mono\',monospace;margin-top:5px;min-height:14px"></div>';
   p.innerHTML = h;
   naTerrainHint();
 }

@@ -63,7 +63,7 @@ function toggleTimezoneLayer(active) {
     }).addTo(g);
     L.marker([76, lng - 7.5], {
       icon: L.divIcon({
-        html: `<div data-nas="color:var(--tx-goldq);font-size:7.5px;font-family:'IBM Plex Mono',monospace;white-space:nowrap;transform:translateX(-50%);text-shadow:0 1px 3px rgba(0,0,0,.9);pointer-events:none">${lbl}</div>`,
+        html: `<div data-nas="color:var(--tx-goldq);font-size:12px;font-family:'IBM Plex Mono',monospace;white-space:nowrap;transform:translateX(-50%);text-shadow:0 1px 3px rgba(0,0,0,.9);pointer-events:none">${lbl}</div>`,
         className: '', iconAnchor: [0, 0],
       }),
       interactive: false, pane: 'labelPane',
@@ -128,7 +128,7 @@ function buildTransportButtons() {
   const transpBtn = document.createElement('button');
   transpBtn.id = 'btn-transport-menu';
   transpBtn.className = 'cat-btn';
-  transpBtn.innerHTML = '<span>🚗</span><span>Transport</span><span data-nas="font-size:7px;opacity:0.6">▾</span>';
+  transpBtn.innerHTML = '<span>🚗</span><span>Transport</span><span data-nas="font-size:12px;opacity:0.6">▾</span>';
 
   const transpDd = _makeDropdown('transport-dropdown');
 
@@ -237,7 +237,7 @@ function buildTransportButtons() {
   const exploreBtn = document.createElement('button');
   exploreBtn.id = 'btn-explore-menu';
   exploreBtn.className = 'cat-btn';
-  exploreBtn.innerHTML = '<span>🔍</span><span>Explore</span><span data-nas="font-size:7px;opacity:0.6">▾</span>';
+  exploreBtn.innerHTML = '<span>🔍</span><span>Explore</span><span data-nas="font-size:12px;opacity:0.6">▾</span>';
 
   const exploreDd = _makeDropdown('explore-dropdown');
 
@@ -807,11 +807,11 @@ function getTerritoryStyle(props, hover) {
 
 function buildTerritoryTooltip(id, name, type, adminIso) {
   const sub = { territory: 'TERRITORY', contested: 'DISPUTED TERRITORY', admin: 'ADMINISTERED TERRITORY' }[type] || 'TERRITORY';
-  const note = type === 'contested' ? '<div data-nas="font-size:6.5px;color:var(--tx-soft);margin-top:3px;letter-spacing:.5px">Data reflects general regional conditions</div>' : '';
+  const note = type === 'contested' ? '<div data-nas="font-size:12px;color:var(--tx-soft);margin-top:3px;letter-spacing:.5px">Data reflects general regional conditions</div>' : '';
   const dataId = CD[id] ? id : (adminIso && CD[adminIso] ? adminIso : null);
   const rows = dataId
     ? naEstRows(buildLayerRows(CD[dataId], {iso2: dataId}))
-    : '<div data-nas="color:var(--tx-soft);font-size:8px;padding:4px 0">Contested: no unified travel data available.</div>';
+    : '<div data-nas="color:var(--tx-soft);font-size:12px;padding:4px 0">Contested: no unified travel data available.</div>';
   return `<div class="tth">
     <h3 id="tt-name">${name}</h3>
     <div class="ts" id="tt-sub">${sub}</div>
