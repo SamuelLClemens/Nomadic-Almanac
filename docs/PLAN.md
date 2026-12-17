@@ -305,9 +305,9 @@ Open items added or confirmed this week:
 ## NA-AUDIT-1 findings, 2026-12-16 (report: `docs/DESIGN-AUDIT-2026-12-16.md`, 12 of 20, release 103)
 Entered here so nothing is lost. Each leaves only when shipped (note the PR) or dropped by the owner. Each shipped fix needs a release bump.
 - A-F1: shipped in release 108 (NA-T2): the active month is scrolled into view; the faded edge is the scroll hint.
-- A-F2 and A-F14: smallest text 6.5 to 9 px (bottom nav 8 px, ALL YEAR 8 px, VISA & PASSPORT 7 px); same work as NA-17 fix 1, now with the 148-of-191 declaration count (P2).
-- A-F3: dark-theme contrast fails: Health & Safety 3.6:1, Rates as of June 2026 2.7:1, DECEMBER 3.13:1, emergency pills 4.42:1 (P1).
-- A-F4: light-theme country panel contrast: 16 failing text elements at 375, worst DECEMBER 1.4:1 (P1; ratios approximate, see the report's limits).
+- A-F2 and A-F14 (open: NA-T3b, waits for the owner's yes): smallest text 6.5 to 9 px (bottom nav 8 px, ALL YEAR 8 px, VISA & PASSPORT 7 px); same work as NA-17 fix 1, now with the 148-of-191 declaration count (P2).
+- A-F3: shipped in release 109 (NA-T3). Was: dark-theme contrast fails: Health & Safety 3.6:1, Rates as of June 2026 2.7:1, DECEMBER 3.13:1, emergency pills 4.42:1 (P1).
+- A-F4: shipped in release 109 (NA-T3). Was: light-theme country panel contrast: 16 failing text elements at 375, worst DECEMBER 1.4:1 (P1; ratios approximate, see the report's limits).
 - A-F5: 12 px city dots (already open as A6), 361 on the France view.
 - A-F6: font sizes are `px` only; a root text-size change does nothing (P2, large; after the council).
 - A-F7: shipped in release 108 (NA-T2).
@@ -332,11 +332,15 @@ Each line leaves only when shipped (note the PR) or dropped by the owner. Each s
 
 **Slice 2, NA-T2: shipped in release 108 (2026-12-17).** A wrong spelling offers the nearest names; search reopens empty; Back and Escape close the newest panel and the map stays; every sheet has a 44 px close button; focus returns to the opener; `h1`, `main`, skip link and distinct navigation names; messages wrap; the active month is in view; the compare text names the real button. Code: `app-18-nav.js`. Proof: `scripts/smoke/no_dead_ends.py` (in CI), `scripts/test_no_dead_ends.py`, `docs/audit-shots/na-t2/`. The 8 new texts are machine translated into the 10 other languages and not reviewed by a person.
 
-**Slice 3, NA-T3: readable and honest text (Sonnet, medium; text size needs the owner's yes on the look, same as NA-17 fix 1).**
-- 12 px floor, AA contrast in both themes (A-F2, A-F3, A-F4), ESTIMATED labels first. Label generated profiles, tap water, payments, malaria, emergency numbers, air quality, plugs and population. Remove unsourced superlatives and repeated template sentences.
-- Done when: 0 contrast failures on the main screen and the Portugal panel in both themes at 375; a fresh sample of 26 facts passes at 90 percent or more by the same rule.
+**Slice 3, NA-T3: shipped in release 109 (2026-12-17), except the text size.** Text colours reach WCAG AA in both themes on the main screen, in the country panel and on the sheets, the trip planner, the legend, the hover card and the filled comparison. ESTIMATED labels on the panel sections, popups, legend, hover card, ratings and lists that had none. Unsourced praise and repeated template sentences removed; 103 of 563 dated holidays moved to their own month. Guards: `scripts/test_honest_text.py`, `scripts/smoke/contrast.py` (in CI). Sample: `scripts/smoke/fact_sample.py SEED`.
+
+**NA-T3b: text floor of 12 px (needs the owner's yes on the look: NA-T3-SIZE on the owner desk).**
+- Today 337 of 348 texts in the Portugal panel and 27 of 28 on the main screen are below 12 px. Show a before and after picture first.
 
 **Also found, kept for later slices:**
+- Layer readings missing in the country panel: shipped in release 109 (found in NA-T3). With tap water, air quality, malaria, nightlife and other single-value layers active, the map coloured the country, the header could promise "data below", and the panel showed no reading.
+- Altitude all-clear: shipped in release 109 (found in NA-T3). "No altitude warning" was derived from one city per country (Nepal: Kathmandu, 1,300 m). The line now gives that height and says mountain areas can be much higher. Still open: heights of the main mountain destinations, three sources each (with NA-T1c).
+- Time zones: 147 of 195 countries have none stored (`COUNTRY_TIMEZONES`), so the section is missing there (found in NA-T3).
 - Press feedback: no `:active` rule exists in any stylesheet.
 - Country file: duplicate tap water, languages and currency rows; "Honest Complexity" twice; empty "Data not available" rows; a stray "VA" entry in the cost comparison list.
 - Hard-coded English: return card (`app-08-ui.js:213`), health section, emergency labels, compare text, Trip planner. Owner decision 2026-12-17: seven core languages, machine translation flagged "reviewed by AI", safety and legal text stays English until a person signs.

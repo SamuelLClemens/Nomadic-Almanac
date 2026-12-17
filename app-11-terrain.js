@@ -23,7 +23,7 @@ function naTerrainBtn(act, label, on) {
   return '<button type="button" data-t="' + act + '" aria-pressed="' + (on ? 'true' : 'false') + '" data-nas="' +
     'font:11px/1 \'IBM Plex Mono\',monospace;padding:8px 9px;min-height:36px;border-radius:4px;cursor:pointer;' +
     'border:1px solid ' + (on ? '#C9A84C' : 'rgba(201,168,76,.35)') + ';' +
-    'background:' + (on ? 'rgba(201,168,76,.25)' : 'rgba(20,20,20,.9)') + ';color:#e8dfc8">' + label + '</button>';
+    'background:' + (on ? 'rgba(201,168,76,.25)' : 'rgba(20,20,20,.9)') + ';color:var(--tx-sand)">' + label + '</button>';
 }
 
 function naTerrainClear() {
@@ -89,7 +89,7 @@ function naTerrainMount() {
   // Top right: the bottom edge holds the Field Guide legend and the bottom menu, the left holds the sidebar.
   p.style.cssText = 'position:fixed;right:8px;width:min(343px,calc(100vw - 72px));z-index:900;box-sizing:border-box;' +
     'top:' + (window.innerWidth < 768 ? 112 : 68) + 'px;padding:7px;border-radius:6px;' +
-    'background:rgba(12,12,12,.93);border:1px solid rgba(201,168,76,.4);color:#e8dfc8';
+    'background:rgba(12,12,12,.93);border:1px solid rgba(201,168,76,.4);color:var(--tx-sand)';
   document.body.appendChild(p);
   p.addEventListener('click', function (ev) {
     var b = ev.target.closest ? ev.target.closest('button[data-t]') : null;

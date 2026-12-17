@@ -68,7 +68,7 @@
    scrolls, the first Tab stop is a skip link, and the page has a heading for screen readers. */
 .na-sheet-close { width: 44px; height: 44px; flex: none; display: inline-flex; align-items: center; justify-content: center;
   padding: 0; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--na-text-secondary); font-size: 16px; line-height: 1; cursor: pointer; }
-.na-sheet-close:hover, .na-sheet-close:focus-visible { color: var(--na-gold-mid); border-color: var(--na-gold-mid); }
+.na-sheet-close:hover, .na-sheet-close:focus-visible { color: var(--tx-gold); border-color: var(--na-gold-mid); }
 #na-more-panel > .na-sheet-close, #na-sheet-panel > .na-sheet-close, #na-prefs-panel > .na-sheet-close {
   position: sticky; top: 0; z-index: 3; float: right; margin: -4px 0 0; background: var(--na-glass-navy); }
 #na-search-input-wrap { padding-inline-end: 4px; }

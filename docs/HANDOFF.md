@@ -1,3 +1,30 @@
+# Handoff: 2026-12-17 (NA-T3, readable and honest text, release 109)
+
+## Shipped
+- Text colours: `--tx-*` tokens with a dark and a light value, and `naInk(colour)` for colours that come from data.
+- ESTIMATED labels on panel sections, popups, the legend, the hover card, ratings and lists that had none. Parts that already carry their own label or an official source are unchanged.
+- Unsourced praise and repeated template sentences removed (254 texts). 103 of 563 dated holidays were stored in the wrong month and now sit in their own month.
+- The country panel now shows the reading of every active layer that colours the map. Before, layers stored as a single value (tap water, air quality, malaria, nightlife and others) had no reading there.
+- "No altitude warning" is gone: it was derived from one city per country (Nepal: Kathmandu). The line gives that height and says mountain areas can be much higher. `health_notes.py` checks both points.
+- `scripts/test_honest_text.py` (guard), `scripts/smoke/contrast.py` (in CI), `scripts/smoke/fact_sample.py SEED` (26 facts, by hand).
+
+## Verified
+- Headless Chrome on this Mac, final code, release 109. `contrast.py 375 1440`: 0 failures on 12 surfaces at 375 px and 13 at 1440 px, dark and light. Portugal panel: 348 texts, 374 with two layers active.
+- `interact.py` 16 of 16 at both widths, `no_dead_ends.py` 71 checks, `slow_labels.py` and `health_notes.py` (173 countries, 64 notes, 4,307 layer readings) pass. All `scripts/test_*.py`, file sizes, syntax and update delivery pass.
+- Fact sample: 26 of 26 on seeds 20261218 and 20261219, all through the ESTIMATED label, none through three sources. Both seeds first gave 22 of 26 because of the missing layer readings, which are now fixed.
+- The first contrast runs opened the comparison and the legend empty. Filled, 19 of 52 and 9 of 24 texts failed: white text on yellow and orange chips, and a legend faded to 88 percent until hover, which a touch screen never has. Both are fixed and CI now measures them filled.
+- Pictures: `docs/audit-shots/na-t3/` (the map tiles are blocked in these local runs).
+
+## Not done
+- Text size: every size is unchanged. The 12 px floor changes the look and waits for the owner (NA-T3-SIZE on the owner desk, NA-T3b in `docs/PLAN.md`).
+- A label says that a fact is an estimate. It does not make the fact right: the sample measures labels and sources, not truth.
+- 147 of 195 countries have no time zone data. No real phone and no screen reader.
+
+## Next
+- NA-T1c, then round two of the audit.
+
+---
+
 # Handoff: 2026-12-17 (NA-T2, no dead ends, release 108)
 
 ## Shipped

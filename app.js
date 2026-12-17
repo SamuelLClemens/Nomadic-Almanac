@@ -448,8 +448,8 @@ function _renderVisitedControl(iso2, btn) {
   const on = isVisited(iso2);
   btn.setAttribute('aria-pressed', on ? 'true' : 'false');
   btn.style.cssText = on
-    ? 'width:100%;margin-top:8px;padding:5px;background:rgba(34,197,94,0.16);border:1px solid rgba(34,197,94,0.45);border-radius:5px;color:#4ade80;font-size:8px;cursor:pointer;font-family:var(--fm);letter-spacing:1px'
-    : 'width:100%;margin-top:8px;padding:5px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.25);border-radius:5px;color:#4ade80;font-size:8px;cursor:pointer;font-family:var(--fm);letter-spacing:1px';
+    ? 'width:100%;margin-top:8px;padding:5px;background:rgba(34,197,94,0.16);border:1px solid rgba(34,197,94,0.45);border-radius:5px;color:var(--tx-good);font-size:8px;cursor:pointer;font-family:var(--fm);letter-spacing:1px'
+    : 'width:100%;margin-top:8px;padding:5px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.25);border-radius:5px;color:var(--tx-good);font-size:8px;cursor:pointer;font-family:var(--fm);letter-spacing:1px';
   btn.innerHTML = on
     ? '&#x2713; VISITED: TAP TO UNMARK'
     : '+ MARK AS VISITED';
@@ -906,6 +906,6 @@ function _websiteRow(url) {
   const u = _safeUrl(url);
   if (!u) return '';
   return `<div class="ttr"><div class="tti"><div class="ttln">Website</div>` +
-         `<div class="ttrat"><a href="${_esc(u)}" target="_blank" rel="noopener noreferrer" data-nas="color:#3b9ad9">Open &#x2197;</a></div></div></div>`;
+         `<div class="ttrat"><a href="${_esc(u)}" target="_blank" rel="noopener noreferrer" data-nas="color:var(--tx-info)">Open &#x2197;</a></div></div></div>`;
 }
 

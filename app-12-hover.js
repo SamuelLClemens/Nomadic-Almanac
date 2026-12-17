@@ -100,6 +100,7 @@ function _naHoverFill(el, iso2) {
     more.textContent = '+' + (rows.length - NA_HOVER_MAX_ROWS) + ' more layers: click for the full guide';
     el.appendChild(more);
   }
+  if (rows.length) el.insertAdjacentHTML('beforeend', naEst());
 }
 
 function naHoverMove(ev) {
