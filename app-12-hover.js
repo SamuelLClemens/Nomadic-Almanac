@@ -17,7 +17,7 @@ const NA_LAYER_SOURCE = {
   english:    { src: 'EF English Proficiency Index', date: '2024' },
   healthcare: { src: 'WHO / Global Health Security Index', date: '2023' },
   airquality: { src: 'IQAir', date: '2023' },
-  malaria:    { src: 'WHO', date: '2023' },
+  malaria:    { src: 'WHO certified list, UK and Canadian travel lists', date: '2025-2026' },
   tapwater:   { src: 'WHO / UNICEF JMP', date: null },
   parks:      { src: 'IUCN / UNEP-WCMC', date: null },
   weather:    { src: 'WMO, climate-data.org, Weather2Visit', date: null },
@@ -44,7 +44,8 @@ function naHoverRows(iso2) {
       layer: lk,
       name: _layerName(lk),
       tier: t,
-      value: t == null ? 'No data' : (lbls && lbls[t]) || ('Tier ' + (t + 1)),
+      value: (t == null ? 'No data' : (lbls && lbls[t]) || ('Tier ' + (t + 1))) +
+        (lk === 'malaria' && NA_OVERSEAS[iso2] ? '. ' + naOverseasMalariaText(iso2) : ''),
       color: t == null ? RC_NODATA : ((lk === 'safety' && activeLayers.size === 1) ? NA_SAF_RAMP : RC)[t],
       source: source,
     });

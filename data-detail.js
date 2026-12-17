@@ -16,905 +16,761 @@ const VACCINE_DATA = {
     AO: {
       required: ['Yellow Fever'],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Meningitis ACWY'],
-      malaria: 'high',
       notes: 'Yellow Fever certificate required for all travellers.'
     },
     BJ: {
       required: ['Yellow Fever'],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Meningitis ACWY'],
-      malaria: 'high',
       notes: null
     },
     BF: {
       required: ['Yellow Fever'],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Meningitis ACWY'],
-      malaria: 'high',
       notes: null
     },
     BI: {
       required: ['Yellow Fever'],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      malaria: 'high',
       notes: null
     },
     CM: {
       required: ['Yellow Fever'],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Meningitis ACWY'],
-      malaria: 'high',
       notes: null
     },
     CF: {
       required: ['Yellow Fever'],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Meningitis ACWY'],
-      malaria: 'high',
       notes: null
     },
     TD: {
       required: ['Yellow Fever'],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Meningitis ACWY'],
-      malaria: 'high',
       notes: null
     },
     CG: {
       required: ['Yellow Fever'],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      malaria: 'high',
       notes: null
     },
     CD: {
       required: ['Yellow Fever'],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Meningitis ACWY'],
-      malaria: 'high',
       notes: 'DRC has one of the highest malaria burdens globally.'
     },
     CI: {
       required: ['Yellow Fever'],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      malaria: 'high',
       notes: null
     },
     GQ: {
       required: ['Yellow Fever'],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      malaria: 'high',
       notes: null
     },
     ET: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Meningitis ACWY'],
-      malaria: 'moderate',
       notes: 'Malaria risk low at altitude (Addis Ababa > 2000m). Yellow Fever certificate required if arriving from endemic country.'
     },
     GA: {
       required: ['Yellow Fever'],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'high',
       notes: null
     },
     GH: {
       required: ['Yellow Fever'],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      malaria: 'high',
       notes: null
     },
     GN: {
       required: ['Yellow Fever'],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Meningitis ACWY'],
-      malaria: 'high',
       notes: null
     },
     GW: {
       required: ['Yellow Fever'],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      malaria: 'high',
       notes: null
     },
     KE: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Meningitis ACWY'],
-      malaria: 'moderate',
       notes: 'Yellow Fever certificate required if arriving from endemic country. Malaria risk lower in Nairobi highlands.'
     },
     LR: {
       required: ['Yellow Fever'],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      malaria: 'high',
       notes: null
     },
     ML: {
       required: ['Yellow Fever'],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Meningitis ACWY','Rabies'],
-      malaria: 'high',
       notes: null
     },
     MR: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Meningitis ACWY','Rabies'],
-      malaria: 'moderate',
       notes: null
     },
     MZ: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      malaria: 'high',
       notes: 'Yellow Fever certificate required if arriving from endemic country.'
     },
     NE: {
       required: ['Yellow Fever'],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Meningitis ACWY','Rabies'],
-      malaria: 'high',
       notes: null
     },
     NG: {
       required: ['Yellow Fever'],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Meningitis ACWY','Rabies'],
-      malaria: 'high',
       notes: null
     },
     RW: {
       required: ['Yellow Fever'],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'moderate',
       notes: null
     },
     SN: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Meningitis ACWY','Rabies'],
-      malaria: 'high',
       notes: 'Yellow Fever certificate required if arriving from endemic country.'
     },
     SL: {
       required: ['Yellow Fever'],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      malaria: 'high',
       notes: null
     },
     SS: {
       required: ['Yellow Fever'],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Meningitis ACWY','Rabies'],
-      malaria: 'high',
       notes: null
     },
     SD: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Meningitis ACWY','Rabies'],
-      malaria: 'high',
       notes: 'Yellow Fever certificate required if arriving from endemic country.'
     },
     TZ: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'high',
       notes: 'Yellow Fever certificate required if arriving from endemic country. Kilimanjaro altitude sickness risk.'
     },
     TG: {
       required: ['Yellow Fever'],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Meningitis ACWY'],
-      malaria: 'high',
       notes: null
     },
     UG: {
       required: ['Yellow Fever'],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Meningitis ACWY'],
-      malaria: 'high',
       notes: null
     },
     ZM: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      malaria: 'high',
       notes: 'Yellow Fever certificate required if arriving from endemic country.'
     },
     DZ: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'none',
       notes: null
     },
     EG: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'low',
       notes: null
     },
     LY: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'none',
       notes: null
     },
     MA: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'none',
       notes: null
     },
     TN: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'none',
       notes: null
     },
     ZA: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'low',
       notes: 'Malaria risk in Limpopo, Mpumalanga, and KwaZulu-Natal border areas.'
     },
     BW: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'moderate',
       notes: 'Malaria risk in northern regions (Okavango, Chobe).'
     },
     NA: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'moderate',
       notes: 'Malaria risk in northern Namibia (Caprivi Strip, Kavango).'
     },
     ZW: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      malaria: 'moderate',
       notes: 'Yellow Fever certificate required if arriving from endemic country.'
     },
     MW: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      malaria: 'high',
       notes: null
     },
     MG: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      malaria: 'high',
       notes: null
     },
     SZ: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'low',
       notes: null
     },
     LS: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'none',
       notes: null
     },
     SO: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Meningitis ACWY'],
-      malaria: 'high',
       notes: null
     },
     DJ: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'moderate',
       notes: null
     },
     ER: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Meningitis ACWY'],
-      malaria: 'moderate',
       notes: null
     },
     SC: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'none',
       notes: null
     },
     MU: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'none',
       notes: null
     },
     CV: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'low',
       notes: 'Dengue (Dengvaxia) not indicated; risk present for individual travellers.'
     },
     ST: {
       required: ['Yellow Fever'],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'moderate',
       notes: null
     },
     KM: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'moderate',
       notes: null
     },
     // ── Asia: Southeast ─────────────────────────────────────────────────────
     TH: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'],
-      malaria: 'low',
       notes: 'Malaria mainly in forested border regions. Dengue prevalent nationwide.'
     },
     VN: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'],
-      malaria: 'low',
       notes: 'Malaria risk in remote highland areas. Dengue prevalent.'
     },
     KH: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'],
-      malaria: 'moderate',
       notes: 'Malaria mainly in forested western and northern provinces.'
     },
     LA: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Japanese Encephalitis'],
-      malaria: 'moderate',
       notes: null
     },
     MM: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Japanese Encephalitis'],
-      malaria: 'moderate',
       notes: 'Malaria risk in rural and forested areas.'
     },
     MY: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'],
-      malaria: 'low',
       notes: 'Malaria risk in forested areas of Borneo (Sabah, Sarawak). Dengue prevalent.'
     },
     SG: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'none',
       notes: 'Periodic dengue outbreaks.'
     },
     ID: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'],
-      malaria: 'moderate',
-      notes: 'Malaria risk outside Java and Bali. Dengue prevalent. No malaria risk in major tourist destinations on Java and Bali.'
+      notes: 'Malaria: high risk in Papua; low in Bali, Lombok, Java and Sumatra; none in Jakarta (UK list 2026). Dengue prevalent.'
     },
     PH: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'],
-      malaria: 'low',
       notes: 'Malaria risk in Palawan and parts of Mindanao. Dengue prevalent.'
     },
     TL: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      malaria: 'moderate',
       notes: null
     },
     BN: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'none',
       notes: null
     },
     // ── Asia: South ─────────────────────────────────────────────────────────
     IN: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Japanese Encephalitis'],
-      malaria: 'moderate',
       notes: 'Japanese Encephalitis risk in rural areas. Dengue prevalent. Malaria varies significantly by region.'
     },
     NP: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'],
-      malaria: 'low',
       notes: 'Malaria in Terai lowlands. Altitude sickness is a major risk for trekkers above 2500m.'
     },
     LK: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'],
-      malaria: 'low',
       notes: 'Dengue prevalent.'
     },
     BD: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Japanese Encephalitis'],
-      malaria: 'moderate',
       notes: 'Malaria risk in Chittagong Hill Tracts. Dengue prevalent.'
     },
     PK: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Polio booster'],
-      malaria: 'moderate',
       notes: 'Polio-endemic country: booster required for long-stay travellers per WHO guidance.'
     },
     AF: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Meningitis ACWY','Polio booster'],
-      malaria: 'moderate',
       notes: 'Polio-endemic country.'
     },
     MV: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'none',
       notes: 'Dengue risk present.'
     },
     BT: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'],
-      malaria: 'low',
       notes: 'Malaria risk in southern lowland areas.'
     },
     // ── Asia: East ──────────────────────────────────────────────────────────
     CN: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'],
-      malaria: 'low',
       notes: 'Japanese Encephalitis risk in rural areas. Altitude sickness risk on Tibetan Plateau.'
     },
     JP: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Japanese Encephalitis'],
-      malaria: 'none',
       notes: 'Japanese Encephalitis risk mainly in rural areas during summer months.'
     },
     KR: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Japanese Encephalitis'],
-      malaria: 'low',
       notes: 'Malaria risk in northern border regions.'
     },
     KP: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'low',
       notes: 'Yellow Fever certificate required if arriving from endemic country.'
     },
     MN: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'none',
       notes: null
     },
     TW: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Japanese Encephalitis'],
-      malaria: 'none',
       notes: 'Dengue risk in southern Taiwan.'
     },
     // ── Asia: Central ───────────────────────────────────────────────────────
     KZ: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'none',
       notes: null
     },
     UZ: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'low',
       notes: null
     },
     TM: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'none',
       notes: null
     },
     KG: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'low',
       notes: null
     },
     TJ: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      malaria: 'moderate',
       notes: null
     },
     // ── Middle East ──────────────────────────────────────────────────────────
     SA: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Meningitis ACWY'],
-      malaria: 'low',
       notes: 'Meningitis ACWY required for Hajj and Umrah pilgrims. Malaria risk in south-western Asir province.'
     },
     AE: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'none',
       notes: null
     },
     JO: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'none',
       notes: null
     },
     IL: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'none',
       notes: null
     },
     IQ: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      malaria: 'low',
       notes: null
     },
     IR: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'low',
       notes: 'Malaria risk in south-eastern provinces (Sistan va Baluchestan, Hormozgan).'
     },
     YE: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      malaria: 'high',
-      notes: 'Active cholera outbreak ongoing. Malaria prevalent nationwide.'
+      notes: 'Cholera: WHO reported a rise in suspected cases in October 2026. Malaria: risk below 2,000 m; none in Sana\'a city, very low on Socotra (UK list 2026).'
     },
     OM: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'low',
-      notes: 'Malaria risk in Musandam and parts of southern provinces.'
+      notes: 'Malaria: sporadic local cases after imported ones (Canadian list 2025).'
     },
     QA: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'none',
       notes: null
     },
     KW: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B'],
-      malaria: 'none',
       notes: null
     },
     BH: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B'],
-      malaria: 'none',
       notes: null
     },
     SY: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'none',
       notes: null
     },
     LB: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'none',
       notes: null
     },
     // ── Europe / Caucasus ────────────────────────────────────────────────────
     TR: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'none',
       notes: 'Malaria historically present in southern plains; currently negligible.'
     },
     GE: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'none',
       notes: null
     },
     AM: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'none',
       notes: null
     },
     AZ: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'low',
       notes: null
     },
     UA: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'none',
       notes: null
     },
     BY: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Rabies'],
-      malaria: 'none',
       notes: null
     },
     MD: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'none',
       notes: null
     },
     RS: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Rabies'],
-      malaria: 'none',
       notes: null
     },
     BA: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Rabies'],
-      malaria: 'none',
       notes: null
     },
     AL: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'none',
       notes: null
     },
     MK: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Rabies'],
-      malaria: 'none',
       notes: null
     },
     ME: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Rabies'],
-      malaria: 'none',
       notes: null
     },
     XK: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Rabies'],
-      malaria: 'none',
       notes: null
     },
     RU: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'none',
       notes: 'Tick-borne encephalitis risk in forested areas of Siberia and the Urals; consider vaccination.'
     },
     // ── Americas: Latin America ──────────────────────────────────────────────
     MX: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'low',
-      notes: 'Malaria risk in rural Chiapas, Oaxaca, Guerrero, Sinaloa. Dengue prevalent in coastal areas.'
+      notes: 'Malaria: Chiapas and southern Chihuahua (Canadian list 2025); very low risk overall (UK list 2026). Dengue prevalent in coastal areas.'
     },
     GT: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'moderate',
       notes: 'Dengue prevalent. Malaria mainly in rural lowlands.'
     },
     BZ: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'low',
       notes: null
     },
     HN: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      malaria: 'moderate',
       notes: 'Dengue prevalent.'
     },
     SV: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'low',
       notes: 'Dengue prevalent.'
     },
     NI: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      malaria: 'moderate',
       notes: null
     },
     CR: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'low',
       notes: 'Dengue risk. Malaria in Caribbean lowlands.'
     },
     PA: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'moderate',
       notes: 'Malaria risk in Darien, San Blas, Bocas del Toro. Dengue prevalent.'
     },
     CO: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'moderate',
       notes: 'Yellow Fever recommended for jungle areas east of the Andes. Dengue prevalent. Malaria in Pacific and Amazon lowlands.'
     },
     VE: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'moderate',
-      notes: 'Malaria risk in Bolivar and Amazonas states. Dengue prevalent.'
+      notes: 'Malaria: all areas, highest in Amazonas, Bolívar, Delta Amacuro and Sucre; none in Caracas or on Margarita Island (UK list 2026). Dengue prevalent.'
     },
     GY: {
       required: ['Yellow Fever'],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'high',
       notes: null
     },
     SR: {
       required: ['Yellow Fever'],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'high',
       notes: null
     },
     GF: {
       required: ['Yellow Fever'],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'high',
       notes: 'French Guiana: Yellow Fever required for entry.'
     },
     BR: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'moderate',
       notes: 'Yellow Fever recommended for Amazon Basin and centre-west states. Malaria in Amazon region. Dengue prevalent nationwide.'
     },
     EC: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'low',
       notes: 'Yellow Fever recommended for jungle areas. Malaria in coastal and Amazon lowlands. Altitude risk in Quito and Andes.'
     },
     PE: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'moderate',
       notes: 'Yellow Fever recommended for Amazon jungle areas. Malaria in Loreto region. Altitude sickness significant in Cusco and Machu Picchu.'
     },
     BO: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'moderate',
       notes: 'Malaria in lowland Amazon and Beni areas. Altitude sickness critical: La Paz 3640m, Uyuni salt flats ~3656m.'
     },
     PY: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'low',
       notes: 'Dengue prevalent.'
     },
     UY: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'none',
       notes: null
     },
     AR: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'low',
       notes: 'Dengue in north-eastern provinces.'
     },
     CL: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'none',
       notes: null
     },
     CU: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'none',
       notes: 'Dengue risk present.'
     },
     DO: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'moderate',
       notes: 'Malaria (Plasmodium falciparum) present on Hispaniola. Dengue prevalent.'
     },
     HT: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      malaria: 'moderate',
       notes: null
     },
     JM: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'none',
       notes: 'Dengue risk.'
     },
     TT: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'none',
       notes: 'Dengue risk.'
     },
     BB: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'none',
       notes: null
     },
     // ── Oceania ───────────────────────────────────────────────────────────────
     PG: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Japanese Encephalitis'],
-      malaria: 'high',
       notes: 'One of the highest malaria burdens in Oceania. Yellow Fever certificate required if arriving from endemic country.'
     },
     FJ: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'none',
       notes: 'Dengue risk. Typhoid risk in rural areas.'
     },
     SB: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      malaria: 'high',
       notes: null
     },
     VU: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'moderate',
       notes: null
     },
     WS: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'none',
       notes: null
     },
     TO: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'none',
       notes: null
     },
     PW: {
       required: [],
       recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      malaria: 'none',
       notes: null
     },
     // ── Gap-fill: 25 European + island nations ─────────────────────────────
-    AG: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], malaria: 'none', notes: null },
-    BG: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'], malaria: 'none', notes: null },
-    BS: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], malaria: 'none', notes: null },
-    CY: { required: [], recommended: ['Hepatitis A','Hepatitis B'], malaria: 'none', notes: null },
-    DM: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], malaria: 'none', notes: null },
-    EE: { required: [], recommended: ['Hepatitis A','Hepatitis B','Tick-borne Encephalitis'], malaria: 'none', notes: null },
-    FM: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], malaria: 'none', notes: null },
-    GD: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], malaria: 'none', notes: null },
-    GM: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid','Meningococcal'], malaria: 'regional', notes: 'Yellow fever certificate required if arriving from endemic country' },
-    HR: { required: [], recommended: ['Hepatitis A','Hepatitis B','Tick-borne Encephalitis'], malaria: 'none', notes: null },
-    IS: { required: [], recommended: ['Hepatitis A','Hepatitis B'], malaria: 'none', notes: null },
-    KI: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], malaria: 'none', notes: null },
-    KN: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], malaria: 'none', notes: null },
-    LC: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], malaria: 'none', notes: null },
-    LI: { required: [], recommended: ['Hepatitis A','Hepatitis B'], malaria: 'none', notes: null },
-    LT: { required: [], recommended: ['Hepatitis A','Hepatitis B','Tick-borne Encephalitis'], malaria: 'none', notes: null },
-    LU: { required: [], recommended: ['Hepatitis A','Hepatitis B'], malaria: 'none', notes: null },
-    LV: { required: [], recommended: ['Hepatitis A','Hepatitis B','Tick-borne Encephalitis'], malaria: 'none', notes: null },
-    MC: { required: [], recommended: ['Hepatitis A','Hepatitis B'], malaria: 'none', notes: null },
-    MH: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], malaria: 'none', notes: null },
-    MT: { required: [], recommended: ['Hepatitis A','Hepatitis B'], malaria: 'none', notes: null },
-    NR: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], malaria: 'none', notes: null },
-    PS: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], malaria: 'none', notes: 'Entry conditions depend on crossing point; confirm current requirements' },
-    SI: { required: [], recommended: ['Hepatitis A','Hepatitis B','Tick-borne Encephalitis'], malaria: 'none', notes: null },
-    SK: { required: [], recommended: ['Hepatitis A','Hepatitis B','Tick-borne Encephalitis'], malaria: 'none', notes: null },
-    SM: { required: [], recommended: ['Hepatitis A','Hepatitis B'], malaria: 'none', notes: null },
-    TV: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], malaria: 'none', notes: null },
-    VA: { required: [], recommended: ['Hepatitis A','Hepatitis B'], malaria: 'none', notes: null },
-    VC: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], malaria: 'none', notes: null },
+    AG: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], notes: null },
+    BG: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'], notes: null },
+    BS: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], notes: null },
+    CY: { required: [], recommended: ['Hepatitis A','Hepatitis B'], notes: null },
+    DM: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], notes: null },
+    EE: { required: [], recommended: ['Hepatitis A','Hepatitis B','Tick-borne Encephalitis'], notes: null },
+    FM: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], notes: null },
+    GD: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], notes: null },
+    GM: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid','Meningococcal'], notes: 'Yellow fever certificate required if arriving from endemic country' },
+    HR: { required: [], recommended: ['Hepatitis A','Hepatitis B','Tick-borne Encephalitis'], notes: null },
+    IS: { required: [], recommended: ['Hepatitis A','Hepatitis B'], notes: null },
+    KI: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], notes: null },
+    KN: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], notes: null },
+    LC: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], notes: null },
+    LI: { required: [], recommended: ['Hepatitis A','Hepatitis B'], notes: null },
+    LT: { required: [], recommended: ['Hepatitis A','Hepatitis B','Tick-borne Encephalitis'], notes: null },
+    LU: { required: [], recommended: ['Hepatitis A','Hepatitis B'], notes: null },
+    LV: { required: [], recommended: ['Hepatitis A','Hepatitis B','Tick-borne Encephalitis'], notes: null },
+    MC: { required: [], recommended: ['Hepatitis A','Hepatitis B'], notes: null },
+    MH: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], notes: null },
+    MT: { required: [], recommended: ['Hepatitis A','Hepatitis B'], notes: null },
+    NR: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], notes: null },
+    PS: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], notes: 'Entry conditions depend on crossing point; confirm current requirements' },
+    SI: { required: [], recommended: ['Hepatitis A','Hepatitis B','Tick-borne Encephalitis'], notes: null },
+    SK: { required: [], recommended: ['Hepatitis A','Hepatitis B','Tick-borne Encephalitis'], notes: null },
+    SM: { required: [], recommended: ['Hepatitis A','Hepatitis B'], notes: null },
+    TV: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], notes: null },
+    VA: { required: [], recommended: ['Hepatitis A','Hepatitis B'], notes: null },
+    VC: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], notes: null },
   }
 };
 

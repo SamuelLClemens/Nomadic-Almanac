@@ -37,6 +37,7 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
 - Tiles: CARTO free tiles are dead (a fixed placeholder as HTTP 200). `scripts/check_tiles.py`
   detects identical bytes at different places. Keep keyless sources only (owner decision D1/D2).
 - Data: free and open sources. A claim without three sources is labelled ESTIMATED with reasoning.
+- Malaria levels: edit `docs/malaria-sources.json`, then `python3 -I scripts/build_malaria.py --write`. Never edit `CD_MALARIA` by hand, never add a second table (`test_malaria_levels.py`).
 - Safety layer: the owner signs the framing before it merges (decision D5). Never red-dominant.
 - Legal or consent questions go to Omer Hanegbi or Omri Siri, never answered here.
 
@@ -60,7 +61,7 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
 - DevTools throttling is blind to the service worker; use server-side shaping for link tests.
 
 ## Known facts worth keeping
-- Release number: read `version.json` (106 on 2026-12-17). Release 100 (NA-UPD1: `app-17-data.js` persist, export and import; worker deletes only `nomadic-v*` caches). Counts below are from release 99 (2026-12-09). Line counts, `wc -l` on `main` at 1c33859 (2026-12-09):
+- Release number: read `version.json` (107 on 2026-12-17). Release 100 (NA-UPD1: `app-17-data.js` persist, export and import; worker deletes only `nomadic-v*` caches). Counts below are from release 99 (2026-12-09). Line counts, `wc -l` on `main` at 1c33859 (2026-12-09):
   `app.js` 895, largest `app-NN-*.js` 1,464 (`app-09-boot.js`), `style.css` 1,181, `index.html` 1,191,
   `sw.js` 97; data tables 4,520, 5,319, 24,234, 41,144 (ceilings in `scripts/check_file_sizes.py`).
 - Speed, UNKNOWN on release 99: no measurement file exists for LCP or TBT. The older lab figures

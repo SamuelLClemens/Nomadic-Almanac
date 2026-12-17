@@ -4,7 +4,7 @@ usage: python3 -I scripts/smoke/health_notes.py
 Serves the repository on 127.0.0.1, builds the health section of every country in the vaccine table with the
 page's own code, inside the country panel at 375 px, and checks in both themes: the stored note is there in
 full, notes and the neutral entry text are 12 px or more, and no panel says "None required" (a missing record
-is not an all-clear). The visit-count hosts are blocked. Exit code 1 when a check fails.
+is not an all-clear). It also checks that the malaria note, the zones row and the map level agree. The visit-count hosts are blocked. Exit code 1 when a check fails.
 """
 import functools
 import http.server
@@ -19,7 +19,7 @@ from cdp import start_chrome, stop_chrome  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 
 PROBE = r"""(() => {
-  const out = { rows: 0, notes: 0, missing: [], small: [], allClear: [], noText: [], sizes: {} };
+  const out = { rows: 0, notes: 0, missing: [], small: [], allClear: [], noText: [], malaria: [], sizes: {} };
   const tt = document.getElementById('tt'), box = document.createElement('div');
   tt.style.display = 'block'; tt.appendChild(box);
   for (const [iso, row] of Object.entries(VACCINE_DATA.BY_COUNTRY)) {
@@ -39,6 +39,15 @@ PROBE = r"""(() => {
       out.sizes[px] = (out.sizes[px] || 0) + 1;
       if (px < 12) out.small.push(iso);
     });
+  }
+  // NA-T1b: one malaria level everywhere. The note, the figure row and the zones row must agree with CD_MALARIA.
+  for (const [iso, level] of Object.entries(CD_MALARIA)) {
+    box.innerHTML = buildHealthSection(iso);
+    const zone = (box.querySelector('.na-health-zones') || {}).textContent || '';
+    const note = box.querySelector('.na-health-malaria');
+    if (!note || !zone.includes(LAYER_LABELS.malaria[level]) || countryLayerRating(iso, 'malaria') !== level
+        || (iso === 'FR' && !note.textContent.includes('French Guiana: ' + LAYER_LABELS.malaria[CD_MALARIA.GF]))
+        || (level === 0 && /tablets/i.test(note.textContent))) out.malaria.push(iso);
   }
   box.remove();
   return out;
@@ -68,7 +77,7 @@ try:
     for theme in ("dark", "light"):
         cdp.value(f"document.documentElement.setAttribute('data-theme', '{theme}')")
         r = cdp.value(PROBE)
-        bad = {k: r[k] for k in ("missing", "small", "allClear", "noText") if r[k]}
+        bad = {k: r[k] for k in ("missing", "small", "allClear", "noText", "malaria") if r[k]}
         ok = not bad and r["rows"] > 150 and r["notes"] > 50
         failed = failed or not ok
         print(("PASS " if ok else "FAIL ") + f"{theme} | {r['rows']} countries, {r['notes']} stored notes, sizes {r['sizes']}, "

@@ -1,3 +1,27 @@
+# Handoff: 2026-12-17 (NA-T1b, one source of malaria levels, release 107)
+
+## Shipped
+- `docs/malaria-sources.json` and `scripts/build_malaria.py`: levels derived from the WHO certified list, the UK list 2026 and the Canadian list 2025. 112 countries and territories no risk, 9 very low or local, 35 some areas, 45 most areas. 37 carry the label ESTIMATED (fewer than three lists support the level).
+- Panel, map, legend and hover card read the same level. The compare tool uses it in its "best match" verdict only (it has no malaria row). The second table in `data-detail.js` is removed.
+- French Guiana and Mayotte are drawn inside France, so they showed "no risk". The malaria layer now rates them apart (`NA_OVERSEAS` in `app-03-style.js`), and the France panel and hover card name them.
+- Wording says what the lists advise. "Prophylaxis is essential" and similar advice is gone. The panel says when the UK and Canadian lists differ (23 countries).
+- Notes corrected: Yemen (cholera dated October 2026), Oman, Mexico, Indonesia, Venezuela.
+- Brunei stays at "very low or local" although it is certified (1987): the UK list 2026 and the Canadian list still report a risk.
+
+## Verified
+- `scripts/test_malaria_levels.py` fails on release 106 (8 findings) and passes on release 107.
+- Real Chrome at 375 and 1440 px: panel, map, legend and hover text; the compare verdict (malaria plus health care, Sri Lanka and Thailand); the colours of French Guiana and Mayotte at world and region zoom. The district file holds mainland France and Corsica only. Pictures in `docs/audit-shots/na-t1b/`.
+- All 29 `scripts/test_*.py`, the size, syntax, release and secret checks pass locally.
+
+## Not done
+- The other stored health notes still carry no source: NA-T1c in `docs/PLAN.md`.
+- The wording is English only. No real phone and no screen reader.
+
+## Next
+- NA-T2, then NA-T3.
+
+---
+
 # Handoff: 2026-12-17 (NA-T1, health and first-screen truth, release 106)
 
 ## Shipped

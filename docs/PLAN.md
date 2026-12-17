@@ -323,13 +323,12 @@ Each line leaves only when shipped (note the PR) or dropped by the owner. Each s
 
 **Slice 1, NA-T1: shipped in release 106 (2026-12-17).** Neutral entry text, 64 stored health notes shown at 12 px, North Korea condition added, five outdated malaria notes corrected, Sri Lanka 15 August removed, no code names on a slow link. Proof: `scripts/smoke/health_notes.py`, `scripts/smoke/slow_labels.py`, `docs/audit-shots/na-t1/`.
 
-**NA-T1b: malaria levels that contradict the official lists (P1, found during NA-T1; Sonnet, medium).**
-- The `malaria` word in `data-detail.js` and `CD_MALARIA` in `data.js` disagree with each other and with three official lists that agree: [WHO certified countries](https://www.who.int/teams/global-malaria-programme/elimination/countries-and-territories-certified-malaria-free-by-who), [UK guidance 2026](https://www.gov.uk/government/publications/malaria-prevention-guidelines-for-travellers-from-the-uk-2026/country-recommendations), [Canada CATMAT appendix 1](https://www.canada.ca/en/public-health/services/catmat/appendix-1-malaria-risk-recommended-chemoprophylaxis-geographic-area.html).
-- All three say no risk: Sri Lanka, China, Argentina, Egypt, Azerbaijan, Tajikistan, Belize, Cabo Verde, Georgia, Suriname, El Salvador, Uzbekistan. Worst rows today: Sri Lanka prints "Antimalarial prophylaxis recommended" (`CD_MALARIA` 2), Suriname is "high", Tajikistan is "moderate".
-- Two lists only (WHO and Canada; the UK table has no entry): Algeria, Paraguay, Kyrgyzstan, Turkmenistan, Morocco, United Arab Emirates, Armenia, Maldives. A third source is needed. Timor-Leste: Canada differs from WHO and the UK.
-- `CD_MALARIA` also drives the map layer, the legend and the compare tool: check all of them on the screen.
-- Done when: one source of malaria levels feeds the panel, the map and the compare tool; the twelve countries show no risk; a guard fails if a certified country has a risk level.
-- Also: the other 63 stored notes carry no source (shown as ESTIMATED). Give each one three sources or leave it out. Yemen's cholera note needs a date.
+**NA-T1b: shipped in release 107 (2026-12-17).** One source of malaria levels: `docs/malaria-sources.json` (201 rows: WHO certified list, UK 2026, Canada 2025, WHO 2021), built into `data.js` by `scripts/build_malaria.py`. It feeds the panel, the map, the legend, the hover card and the "best match" verdict of the compare tool. French Guiana and Mayotte take their own level on the map (`NA_OVERSEAS`). The second table in `data-detail.js` is gone. The twelve countries show no risk. Guard: `scripts/test_malaria_levels.py`. Five notes corrected (Yemen, Oman, Mexico, Indonesia, Venezuela). Pictures: `docs/audit-shots/na-t1b/`.
+
+**NA-T1c: the stored health notes carry no source (Sonnet, medium; research).**
+- 63 notes in `data-detail.js` are shown as ESTIMATED. The malaria parts were compared with the UK and Canadian lists in NA-T1b; the dengue, cholera, altitude and other parts were not. Give each one three sources, or leave it out.
+- The malaria levels need a yearly check: new WHO certifications, the UK list and the Canadian list (edit `docs/malaria-sources.json`, run `scripts/build_malaria.py --write`).
+- The other layers still rate French Guiana and Mayotte as France (for example safety, health care, air quality). Decide per layer whether a separate rating has sources.
 
 **Slice 2, NA-T2: no dead ends (Sonnet, medium).**
 - Wrong search offers the nearest names in plain words; reopening search clears the old text; Back closes the open panel first; each sheet has a visible close button (A-F8); focus returns to the opener; `h1`, `main` and skip link (A-F7); the theme message wraps; the active month is in view (A-F1); the compare text names the real button.
