@@ -63,7 +63,7 @@ function toggleTimezoneLayer(active) {
     }).addTo(g);
     L.marker([76, lng - 7.5], {
       icon: L.divIcon({
-        html: `<div data-nas="color:rgba(201,168,76,0.55);font-size:7.5px;font-family:'IBM Plex Mono',monospace;white-space:nowrap;transform:translateX(-50%);text-shadow:0 1px 3px rgba(0,0,0,.9);pointer-events:none">${lbl}</div>`,
+        html: `<div data-nas="color:var(--tx-goldq);font-size:7.5px;font-family:'IBM Plex Mono',monospace;white-space:nowrap;transform:translateX(-50%);text-shadow:0 1px 3px rgba(0,0,0,.9);pointer-events:none">${lbl}</div>`,
         className: '', iconAnchor: [0, 0],
       }),
       interactive: false, pane: 'labelPane',
@@ -304,6 +304,14 @@ function buildTransportButtons() {
 // ─── Rating Helpers ───────────────────────────────────────────────────────────
 // Safety map ramp (Gate 6): blue to amber, never red. Used only when Safety is the sole active layer.
 const NA_SAF_RAMP = NA_TOKEN_RAMP('--na-rate-saf-', ['#2B6CB0', '#9CC9EA', '#F0C05A', '#A8610A']);
+// Honest labels (NA-T3): a fact with no three recorded sources is marked ESTIMATED where it is shown.
+// naEst() is the line under a block; naEstRows() adds it only when layer rows were built.
+const NA_EST_CHIP = '<span class="na-est-chip">ESTIMATED</span>';
+function naEst(text) { return '<div class="na-est"><b>ESTIMATED</b>: ' + (text || 'not yet checked against three sources.') + '</div>'; }
+function naEstRows(html) { return html.indexOf('class="ttr"') >= 0 ? html + naEst() : html; }
+
+// A map colour used as TEXT: mixed into the panel ink, so it stays readable in both themes. Goes right after "color:".
+function naInk(c) { return 'var(--tx-sand);color:color-mix(in srgb,' + c + ' 35%,var(--tx-sand))'; }
 function naRamp() { return (activeLayers.size === 1 && activeLayers.has('safety')) ? NA_SAF_RAMP : RC; }
 function getRating(arr) {
   if (!arr) return null;
@@ -799,11 +807,11 @@ function getTerritoryStyle(props, hover) {
 
 function buildTerritoryTooltip(id, name, type, adminIso) {
   const sub = { territory: 'TERRITORY', contested: 'DISPUTED TERRITORY', admin: 'ADMINISTERED TERRITORY' }[type] || 'TERRITORY';
-  const note = type === 'contested' ? '<div data-nas="font-size:6.5px;color:#5a4a20;margin-top:3px;letter-spacing:.5px">Data reflects general regional conditions</div>' : '';
+  const note = type === 'contested' ? '<div data-nas="font-size:6.5px;color:var(--tx-soft);margin-top:3px;letter-spacing:.5px">Data reflects general regional conditions</div>' : '';
   const dataId = CD[id] ? id : (adminIso && CD[adminIso] ? adminIso : null);
   const rows = dataId
-    ? buildLayerRows(CD[dataId], {iso2: dataId})
-    : '<div data-nas="color:#5a4a20;font-size:8px;padding:4px 0">Contested: no unified travel data available.</div>';
+    ? naEstRows(buildLayerRows(CD[dataId], {iso2: dataId}))
+    : '<div data-nas="color:var(--tx-soft);font-size:8px;padding:4px 0">Contested: no unified travel data available.</div>';
   return `<div class="tth">
     <h3 id="tt-name">${name}</h3>
     <div class="ts" id="tt-sub">${sub}</div>

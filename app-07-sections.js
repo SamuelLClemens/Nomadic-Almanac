@@ -66,7 +66,7 @@ function buildHolidaysSection(iso2) {
     if (list && list.length) {
       if (months.length > 1) {
         const mName = MONTHS_F[m];
-        list.forEach(h => hols.push(`<span data-nas="color:rgba(201,168,76,0.6);font-size:7px">${mName}</span> ${h}`));
+        list.forEach(h => hols.push(`<span data-nas="color:var(--tx-goldq);font-size:7px">${mName}</span> ${h}`));
       } else {
         list.forEach(h => hols.push(h));
       }
@@ -74,8 +74,8 @@ function buildHolidaysSection(iso2) {
   });
   if (!hols.length) return '';
   return `<div data-nas="margin-top:6px;padding-top:7px;border-top:1px solid rgba(201,168,76,0.10)">
-    <div data-nas="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:5px">🗓 PUBLIC HOLIDAYS: ${yearMode ? 'THIS YEAR' : MONTHS_F[activeMonth].toUpperCase()}</div>
-    ${hols.map(h => `<div data-nas="font-size:8.5px;color:var(--sand);padding:2px 0;border-bottom:1px solid rgba(201,168,76,0.05)">${h}</div>`).join('')}
+    <div data-nas="font-size:6.5px;color:var(--tx-goldq);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:5px">🗓 PUBLIC HOLIDAYS: ${yearMode ? 'THIS YEAR' : MONTHS_F[activeMonth].toUpperCase()}</div>
+    ${hols.map(h => `<div data-nas="font-size:8.5px;color:var(--tx-sand);padding:2px 0;border-bottom:1px solid rgba(201,168,76,0.05)">${h}</div>`).join('')}
   </div>`;
 }
 
@@ -86,9 +86,9 @@ function buildTimezoneSection(iso2) {
   const primary = zones[0];
   const others  = zones.slice(1);
   return `<div data-nas="margin-top:6px;padding-top:7px;border-top:1px solid rgba(201,168,76,0.10)">
-    <div data-nas="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:4px">🕐 TIMEZONE</div>
-    <div data-nas="font-size:9px;color:var(--sand);font-weight:600">${primary}</div>
-    ${others.length ? `<div data-nas="font-size:7.5px;color:var(--dim);margin-top:3px;line-height:1.6">${others.join('<br>')}</div>` : ''}
+    <div data-nas="font-size:6.5px;color:var(--tx-goldq);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:4px">🕐 TIMEZONE</div>
+    <div data-nas="font-size:9px;color:var(--tx-sand);font-weight:600">${primary}</div>
+    ${others.length ? `<div data-nas="font-size:7.5px;color:var(--tx-quiet);margin-top:3px;line-height:1.6">${others.join('<br>')}</div>` : ''}
   </div>`;
 }
 
@@ -115,8 +115,8 @@ function naCostTierPref() {
 function naCostBreakdownHtml(d, tier) {
   const t = naCostTier(d, tier);
   const row = (label, v) => `<div data-nas="display:flex;justify-content:space-between"><span>${label}</span><span>~${_money(v)}</span></div>`;
-  return `<div data-nas="margin-top:6px;font-size:8px;color:var(--sand);line-height:1.6">${row('Lodging', t.lodging)}${row('Meals', t.meals)}${row('Local transport', t.transport)}${row('Drinks', t.drinks)}</div>
-    <div data-nas="margin-top:3px;font-size:6.5px;color:#c9a84c">ESTIMATED &middot; approximate USD, no source date</div>`;
+  return `<div data-nas="margin-top:6px;font-size:8px;color:var(--tx-sand);line-height:1.6">${row('Lodging', t.lodging)}${row('Meals', t.meals)}${row('Local transport', t.transport)}${row('Drinks', t.drinks)}</div>
+    <div data-nas="margin-top:3px;font-size:6.5px;color:var(--tx-gold)">ESTIMATED &middot; approximate USD, no source date</div>`;
 }
 
 // ─── Cost Details Tooltip Section ────────────────────────────────────────────
@@ -125,7 +125,7 @@ function buildCostDetailsSection(iso2) {
   if (typeof COST_DETAILS === 'undefined' || !COST_DETAILS[iso2]) {
     // No-data state: say so when the cost layer is on, stay silent otherwise.
     return (typeof activeLayers !== 'undefined' && activeLayers.has('cost'))
-      ? '<div class="na-cost-nodata" data-nas="margin-top:8px;font-size:8.5px;color:#8a8a8a">No cost data for this country yet.</div>' : '';
+      ? '<div class="na-cost-nodata" data-nas="margin-top:8px;font-size:8.5px;color:var(--tx-soft)">No cost data for this country yet.</div>' : '';
   }
   const d    = COST_DETAILS[iso2];
   const curr = (typeof CURRENCY !== 'undefined' && CURRENCY[iso2]) ? CURRENCY[iso2] : '';
@@ -138,17 +138,17 @@ function buildCostDetailsSection(iso2) {
 
   const tierCol = (key, label, val, rgb) =>
     `<button type="button" class="na-cost-tier" data-na-act="costtier" data-na-tier="${key}" data-na-iso="${_esc(iso2)}" aria-pressed="${key === selTier}"
-        data-nas="flex:1;font:inherit;cursor:pointer;text-align:center;padding:4px 0;background:rgba(${rgb},0.12);border-radius:5px;border:1px solid rgba(${rgb},0.55);color:inherit;opacity:${key === selTier ? 1 : 0.5}">
-        <div data-nas="font-size:6.5px;color:rgba(${rgb},0.7);letter-spacing:0.6px;text-transform:uppercase">${_esc(label)}</div>
-        <div data-nas="font-size:clamp(10px,3vw,12.5px);font-weight:700;color:rgb(${rgb});white-space:nowrap" title="~${_money(val)}/day">~${_moneyCompact(val)}</div>
-        <div data-nas="font-size:6px;color:rgba(${rgb},0.5)">${_esc(_t('cost.perDay'))}</div>
+        data-nas="flex:1;font:inherit;cursor:pointer;text-align:center;padding:4px 0;background:rgba(${rgb},${key === selTier ? 0.14 : 0.03});border-radius:5px;border:${key === selTier ? `2px solid rgb(${rgb})` : `1px solid rgba(${rgb},0.4)`};color:inherit">
+        <div data-nas="font-size:6.5px;color:${naInk(`rgb(${rgb})`)};letter-spacing:0.6px;text-transform:uppercase">${_esc(label)}</div>
+        <div data-nas="font-size:clamp(10px,3vw,12.5px);font-weight:700;color:${naInk(`rgb(${rgb})`)};white-space:nowrap" title="~${_money(val)}/day">~${_moneyCompact(val)}</div>
+        <div data-nas="font-size:6px;color:var(--tx-soft)">${_esc(_t('cost.perDay'))}</div>
       </button>`;
 
   // Compact always-visible summary card
   const compactCard = `<div data-nas="margin-top:8px;padding:8px 10px;background:rgba(201,168,76,0.05);border:1px solid rgba(201,168,76,0.14);border-radius:7px">
     <div data-nas="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-      <div data-nas="font-size:6.5px;color:rgba(201,168,76,0.5);letter-spacing:1.6px;text-transform:uppercase">💰 ${_esc(_t('cost.dailyBudget'))}</div>
-      ${curr ? `<div data-nas="font-size:7px;font-weight:700;color:var(--gold);background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.25);border-radius:3px;padding:1px 6px;letter-spacing:0.8px">${_esc(curr)}</div>` : ''}
+      <div data-nas="font-size:6.5px;color:var(--tx-goldq);letter-spacing:1.6px;text-transform:uppercase">💰 ${_esc(_t('cost.dailyBudget'))}</div>
+      ${curr ? `<div data-nas="font-size:7px;font-weight:700;color:var(--tx-gold);background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.25);border-radius:3px;padding:1px 6px;letter-spacing:0.8px">${_esc(curr)}</div>` : ''}
     </div>
     <div data-nas="display:flex;gap:6px;margin-bottom:6px">
       ${tierCol('budget', _t('cost.budget'), budgetDay, '74,222,128')}
@@ -157,14 +157,14 @@ function buildCostDetailsSection(iso2) {
     </div>
     <div id="na-cost-bd-${_esc(iso2)}" class="na-cost-bd">${naCostBreakdownHtml(d, selTier)}</div>
     ${typeof naCostHomeHtml === 'function' ? naCostHomeHtml(iso2) : ''}
-    <div data-nas="display:flex;justify-content:space-between;font-size:8px;color:var(--dim)">
+    <div data-nas="display:flex;justify-content:space-between;font-size:8px;color:var(--tx-quiet)">
       <span title="Hostel/guesthouse per night">🛏 ${_money(d.hostel)}</span>
       <span title="Street meal">🍜 ${_money(d.meal)}</span>
       <span title="Local transport per day">🚇 ${_money(d.transport)}</span>
       <span title="Coffee">☕ ${_money(d.coffee)}</span>
       <span title="Local beer">${d.beer > 0 ? '🍺' : '🥤'} ${_money(d.beer)}</span>
     </div>
-    ${d.note ? `<div data-nas="margin-top:6px;font-size:7.5px;color:rgba(201,168,76,0.5);line-height:1.4;padding-top:5px;border-top:1px solid rgba(201,168,76,0.08)">${_esc(d.note)}</div>` : ''}
+    ${d.note ? `<div data-nas="margin-top:6px;font-size:7.5px;color:var(--tx-goldq);line-height:1.4;padding-top:5px;border-top:1px solid rgba(201,168,76,0.08)">${_esc(d.note)}</div>` : ''}
   </div>`;
 
   // Detailed breakdown only when cost layer is active
@@ -173,30 +173,30 @@ function buildCostDetailsSection(iso2) {
   const detailed = `
     <div class="ttr"><div class="ttstrip" data-nas="background:#6a8a5a"></div>
       <div class="tti"><div class="ttln">ACCOMMODATION</div>
-        <div class="ttrat" data-nas="color:#90c070">Hostel / budget guesthouse</div>
+        <div class="ttrat" data-nas="color:var(--tx-good)">Hostel / budget guesthouse</div>
         <div class="ttdesc">${_money(d.hostel)} per night</div></div></div>
     <div class="ttr"><div class="ttstrip" data-nas="background:#8a7a3a"></div>
       <div class="tti"><div class="ttln">MEALS</div>
-        <div class="ttrat" data-nas="color:#c8a860">Street food / local restaurant</div>
+        <div class="ttrat" data-nas="color:var(--tx-soft)">Street food / local restaurant</div>
         <div class="ttdesc">${_money(d.meal)} per meal</div></div></div>
     <div class="ttr"><div class="ttstrip" data-nas="background:#4a6a8a"></div>
       <div class="tti"><div class="ttln">LOCAL TRANSPORT</div>
-        <div class="ttrat" data-nas="color:#80a8c8">Bus / metro / tuk-tuk</div>
+        <div class="ttrat" data-nas="color:var(--tx-info)">Bus / metro / tuk-tuk</div>
         <div class="ttdesc">${_money(d.transport)} per day</div></div></div>
     <div class="ttr"><div class="ttstrip" data-nas="background:#6a5a8a"></div>
       <div class="tti"><div class="ttln">DRINKS</div>
-        <div class="ttrat" data-nas="color:#a090c8">Coffee ${_money(d.coffee)} &middot; ${d.beer > 0 ? 'Beer ' + _money(d.beer) : 'Alcohol limited'}</div>
+        <div class="ttrat" data-nas="color:var(--tx-lux)">Coffee ${_money(d.coffee)} &middot; ${d.beer > 0 ? 'Beer ' + _money(d.beer) : 'Alcohol limited'}</div>
       </div></div>`;
 
   return `<div data-nas="margin-top:8px;padding-top:8px;border-top:1px solid rgba(201,168,76,0.10)">
-    <div data-nas="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:6px">COST OF LIVING${curr ? ' &middot; ' + _esc(curr) : ''}</div>
+    <div data-nas="font-size:6.5px;color:var(--tx-goldq);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:6px">COST OF LIVING${curr ? ' &middot; ' + _esc(curr) : ''}</div>
     ${compactCard}${detailed}</div>`;
 }
 
 // ─── Health & Safety Section ─────────────────────────────────────────────────
 function buildHealthSection(iso2) {
   // Always rendered (Gate 9): a panel with no figures says "Data not available" instead of vanishing.
-  const NA_ROW = (label, txt) => `<div data-nas="display:flex;align-items:flex-start;gap:6px;margin-bottom:5px;flex-wrap:wrap"><div data-nas="font-size:7.5px;color:rgba(232,213,163,0.7);flex-shrink:0;padding-top:2px">${label}</div><div data-nas="flex:1;font-size:7.5px;color:rgba(232,213,163,0.55);padding-top:2px">${txt}</div></div>`;
+  const NA_ROW = (label, txt) => `<div data-nas="display:flex;align-items:flex-start;gap:6px;margin-bottom:5px;flex-wrap:wrap"><div data-nas="font-size:7.5px;color:var(--tx-sand);flex-shrink:0;padding-top:2px">${label}</div><div data-nas="flex:1;font-size:7.5px;color:var(--tx-soft);padding-top:2px">${txt}</div></div>`;
 
   const HC_COLORS = ['#43A047', '#7CB342', '#EF6C00', '#C62828'];
   const MAL_COLORS = ['#43A047', '#FDD835', '#EF6C00', '#C62828'];
@@ -206,7 +206,7 @@ function buildHealthSection(iso2) {
   const aqRaw  = (typeof CD_AIRQUALITY !== 'undefined' && CD_AIRQUALITY[iso2]  != null) ? CD_AIRQUALITY[iso2]  : null;
   const malRaw = (typeof CD_MALARIA    !== 'undefined' && CD_MALARIA[iso2]     != null) ? CD_MALARIA[iso2]     : null;
 
-  const hcLabels  = ['World-class', 'Good quality', 'Basic/variable', 'Limited'];
+  const hcLabels  = ['Very good', 'Good quality', 'Basic/variable', 'Limited'];
   const twLabels  = ['Drinkable', 'Generally safe', 'Treat or buy bottled', 'Unsafe: bottled only'];
   const aqLabels  = ['Good', 'Moderate', 'Unhealthy for sensitive', 'Very unhealthy'];
   const malLabels = ['No risk', 'Very low or local', 'Some areas', 'Most areas'];
@@ -218,8 +218,8 @@ function buildHealthSection(iso2) {
     const text = labels[idx];
     return `<div data-nas="display:flex;align-items:center;gap:6px;margin-bottom:5px">
       <div data-nas="width:8px;height:8px;border-radius:50%;background:${color};flex-shrink:0"></div>
-      <div data-nas="font-size:7.5px;color:rgba(232,213,163,0.7);flex:1">${label}</div>
-      <div data-nas="font-size:7.5px;font-weight:600;color:${color}">${_esc(text)}</div>
+      <div data-nas="font-size:7.5px;color:var(--tx-sand);flex:1">${label}</div>
+      <div data-nas="font-size:7.5px;font-weight:600;color:${naInk(color)}">${_esc(text)}</div>
     </div>`;
   }
 
@@ -243,7 +243,7 @@ function buildHealthSection(iso2) {
     : '';
 
   const waterWarn = (twRaw != null && twRaw >= 2)
-    ? `<div data-nas="margin-top:5px;padding:4px 6px;background:rgba(56,189,248,0.07);border:1px solid rgba(56,189,248,0.20);border-radius:4px;font-size:7px;color:rgba(56,189,248,0.85);line-height:1.5">💧 Drink bottled or purified water only.</div>`
+    ? `<div data-nas="margin-top:5px;padding:4px 6px;background:rgba(56,189,248,0.07);border:1px solid rgba(56,189,248,0.20);border-radius:4px;font-size:7px;color:var(--tx-info);line-height:1.5">💧 Drink bottled or purified water only.</div>`
     : '';
 
   // ── Vaccine block ────────────────────────────────────────────────────────────
@@ -252,13 +252,13 @@ function buildHealthSection(iso2) {
     const vEntry = VACCINE_DATA.BY_COUNTRY[iso2];
 
     const requiredList = (Array.isArray(vEntry.required) && vEntry.required.length > 0)
-      ? vEntry.required.map(v => `<span class="tt-vaccine-required" data-nas="display:inline-block;padding:1px 5px;margin:1px 2px 1px 0;border-radius:3px;background:rgba(198,40,40,0.18);border:1px solid rgba(198,40,40,0.40);font-size:7px;color:#ef9a9a;font-weight:600">${_esc(v)}</span>`).join(' ')
+      ? vEntry.required.map(v => `<span class="tt-vaccine-required" data-nas="display:inline-block;padding:1px 5px;margin:1px 2px 1px 0;border-radius:3px;background:rgba(198,40,40,0.18);border:1px solid rgba(198,40,40,0.40);font-size:7px;color:var(--tx-bad);font-weight:600">${_esc(v)}</span>`).join(' ')
       : `<div class="na-health-note">No entry requirement recorded (ESTIMATED). A yellow fever certificate may be needed if you arrive from a risk country. Check with a travel clinic.</div>`;
 
     const recommendedList = (Array.isArray(vEntry.recommended) && vEntry.recommended.length > 0)
       ? `<div data-nas="display:flex;align-items:flex-start;gap:6px;margin-bottom:5px;flex-wrap:wrap">
-          <div data-nas="font-size:7.5px;color:rgba(232,213,163,0.7);flex-shrink:0;padding-top:2px">Recommended</div>
-          <div data-nas="flex:1">${vEntry.recommended.map(v => `<span class="tt-vaccine-recommended" data-nas="display:inline-block;padding:1px 5px;margin:1px 2px 1px 0;border-radius:3px;background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.30);font-size:7px;color:#e8d5a3">${_esc(v)}</span>`).join(' ')}</div>
+          <div data-nas="font-size:7.5px;color:var(--tx-sand);flex-shrink:0;padding-top:2px">Recommended</div>
+          <div data-nas="flex:1">${vEntry.recommended.map(v => `<span class="tt-vaccine-recommended" data-nas="display:inline-block;padding:1px 5px;margin:1px 2px 1px 0;border-radius:3px;background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.30);font-size:7px;color:var(--tx-sand)">${_esc(v)}</span>`).join(' ')}</div>
         </div>`
       : '';
 
@@ -268,18 +268,18 @@ function buildHealthSection(iso2) {
       : '';
 
     vaccineBlock = `<div data-nas="margin-top:8px;padding-top:6px;border-top:1px solid rgba(201,168,76,0.08)">
-      <div data-nas="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;font-variant:small-caps;text-transform:uppercase;margin-bottom:6px">Vaccinations</div>
+      <div data-nas="font-size:6.5px;color:var(--tx-goldq);letter-spacing:1.8px;font-variant:small-caps;text-transform:uppercase;margin-bottom:6px">Vaccinations</div>
       <div data-nas="display:flex;align-items:flex-start;gap:6px;margin-bottom:5px;flex-wrap:wrap">
-        <div data-nas="font-size:7.5px;color:rgba(232,213,163,0.7);flex-shrink:0;padding-top:2px">Required</div>
+        <div data-nas="font-size:7.5px;color:var(--tx-sand);flex-shrink:0;padding-top:2px">Required</div>
         <div data-nas="flex:1">${requiredList}</div>
       </div>
       ${recommendedList}
       ${noteBlock}
-      <div data-nas="margin-top:4px;font-size:7px;color:rgba(201,168,76,0.50);line-height:1.5">Consult a travel health clinic 4-6 weeks before departure.</div>
+      <div data-nas="margin-top:4px;font-size:7px;color:var(--tx-goldq);line-height:1.5">Consult a travel health clinic 4-6 weeks before departure.</div>
     </div>`;
   } else {
     vaccineBlock = `<div class="na-health-nodata" data-nas="margin-top:8px;padding-top:6px;border-top:1px solid rgba(201,168,76,0.08)">
-      <div data-nas="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:6px">Vaccinations</div>
+      <div data-nas="font-size:6.5px;color:var(--tx-goldq);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:6px">Vaccinations</div>
       ${NA_ROW('Required / recommended', 'Data not available. Check official travel health advice before departure.')}
     </div>`;
   }
@@ -295,24 +295,24 @@ function buildHealthSection(iso2) {
   if (typeof ALTITUDE_DATA !== 'undefined' && ALTITUDE_DATA[iso2] != null && ALTITUDE_DATA[iso2] >= 2500) {
     const altM = ALTITUDE_DATA[iso2];
     const diamoxLine = (altM >= 3500)
-      ? `<div data-nas="margin-top:3px;font-size:7px;color:#ef9a9a;line-height:1.5">Consult a doctor about acetazolamide (Diamox) before travel.</div>`
+      ? `<div data-nas="margin-top:3px;font-size:7px;color:var(--tx-bad);line-height:1.5">Consult a doctor about acetazolamide (Diamox) before travel.</div>`
       : '';
 
     altitudeBlock = `<div class="tt-altitude-warning" data-nas="margin-top:7px;padding:5px 7px;background:rgba(198,40,40,0.09);border-left:3px solid #C62828;border-radius:0 4px 4px 0">
-      <div data-nas="font-size:7.5px;font-weight:700;color:#ef9a9a;letter-spacing:0.8px;text-transform:uppercase">HIGH ALTITUDE: ${_esc(String(altM))}m above sea level</div>
-      <div data-nas="margin-top:3px;font-size:7px;color:rgba(239,154,154,0.85);line-height:1.5">Risk of altitude sickness. Ascend gradually. Acclimatise before exertion.</div>
+      <div data-nas="font-size:7.5px;font-weight:700;color:var(--tx-bad);letter-spacing:0.8px;text-transform:uppercase">HIGH ALTITUDE: a main destination lies at ${_esc(String(altM))} m</div>
+      <div data-nas="margin-top:3px;font-size:7px;color:var(--tx-bad);line-height:1.5">Risk of altitude sickness. Ascend gradually. Acclimatise before exertion.</div>
       ${diamoxLine}
     </div>`;
   } else if (typeof ALTITUDE_DATA !== 'undefined' && ALTITUDE_DATA[iso2] != null) {
-    altitudeBlock = `<div class="na-health-alt" data-nas="margin-top:6px">${NA_ROW('Altitude', 'No altitude warning: main destinations below 2,500 m')}</div>`;
+    altitudeBlock = `<div class="na-health-alt" data-nas="margin-top:6px">${NA_ROW('Altitude', 'One main place lies at about ' + ALTITUDE_DATA[iso2] + ' m. Mountain areas can be much higher: check the height of each stop.')}</div>`;
   } else {
     altitudeBlock = `<div class="na-health-alt" data-nas="margin-top:6px">${NA_ROW('Altitude', 'Data not available')}</div>`;
   }
 
-  const advisory = `<div data-nas="margin-top:6px;padding:4px 6px;background:rgba(201,168,76,0.06);border:1px solid rgba(201,168,76,0.15);border-radius:4px;font-size:7px;color:rgba(201,168,76,0.6);line-height:1.5">Always consult a travel health clinic 4–6 weeks before departure for current vaccination requirements.</div>`;
+  const advisory = `<div data-nas="margin-top:6px;padding:4px 6px;background:rgba(201,168,76,0.06);border:1px solid rgba(201,168,76,0.15);border-radius:4px;font-size:7px;color:var(--tx-goldq);line-height:1.5">Always consult a travel health clinic 4–6 weeks before departure for current vaccination requirements.</div>`;
 
   return `<div data-nas="margin-top:8px;padding-top:8px;border-top:1px solid rgba(201,168,76,0.10)">
-    <div data-nas="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:6px">🏥 HEALTH &amp; SAFETY ESSENTIALS</div>
+    <div data-nas="font-size:6.5px;color:var(--tx-goldq);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:6px">🏥 HEALTH &amp; SAFETY ESSENTIALS</div>
     ${rows}${malariaNote}${waterWarn}${advisory}${vaccineBlock}${zoneBlock}${altitudeBlock}
   </div>`;
 }
@@ -324,7 +324,7 @@ let naConnState = 'idle', naConnData = null;
 function naConnText(iso2) {
   if (naConnState === 'loading' || naConnState === 'idle') return 'loading';
   const r = naConnData && naConnData[iso2];
-  return r ? (r[0] + '% of people <span data-nas="color:var(--dim);font-weight:400">' + r[1] + ', World Bank</span>') : 'Data not available';
+  return r ? (r[0] + '% of people <span data-nas="color:var(--tx-quiet);font-weight:400">' + r[1] + ', World Bank</span>') : 'Data not available';
 }
 function naConnLoad() {
   if (naConnState !== 'idle') return;
@@ -356,10 +356,10 @@ function buildLanguageSection(iso2) {
     const color = RC4[val];
     const text  = labels[val];
     return `<div data-nas="display:flex;align-items:center;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(201,168,76,0.06)">
-      <span data-nas="font-size:6.5px;color:rgba(232,213,163,0.5);letter-spacing:0.8px;text-transform:uppercase">${_esc(label)}</span>
+      <span data-nas="font-size:6.5px;color:var(--tx-soft);letter-spacing:0.8px;text-transform:uppercase">${_esc(label)}</span>
       <span data-nas="display:flex;align-items:center;gap:4px">
         <span data-nas="width:6px;height:6px;border-radius:50%;background:${color};flex-shrink:0"></span>
-        <span data-nas="font-size:8px;color:${color};font-weight:600">${_esc(text)}</span>
+        <span data-nas="font-size:8px;color:${naInk(color)};font-weight:600">${_esc(text)}</span>
       </span>
     </div>`;
   }
@@ -373,7 +373,7 @@ function buildLanguageSection(iso2) {
   const plugTxt = (F && F.plugs && F.plugs.length)
     ? 'Type ' + F.plugs.map(_esc).join(' / ') + (F.volt ? ' (' + _esc(F.volt) + (F.freq ? ' ' + _esc(F.freq) : '') + ')' : '')
     : 'Data not available';
-  const plain = (label, html) => `<div data-nas="display:flex;align-items:center;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(201,168,76,0.06)"><span data-nas="font-size:6.5px;color:rgba(232,213,163,0.5);letter-spacing:0.8px;text-transform:uppercase">${label}</span><span data-nas="font-size:8px;color:rgba(232,213,163,0.8);font-weight:600;text-align:right">${html}</span></div>`;
+  const plain = (label, html) => `<div data-nas="display:flex;align-items:center;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(201,168,76,0.06)"><span data-nas="font-size:6.5px;color:var(--tx-soft);letter-spacing:0.8px;text-transform:uppercase">${label}</span><span data-nas="font-size:8px;color:var(--tx-sand);font-weight:600;text-align:right">${html}</span></div>`;
   const connRows = plain('Internet users', `<span class="na-conn-val" data-na-iso="${_esc(iso2)}">${naConnText(iso2)}</span>`)
                  + plain('Plug types', plugTxt);
   if (naConnState === 'idle') naConnLoad();
@@ -386,7 +386,7 @@ function buildLanguageSection(iso2) {
     notes.push('Limited English: carry a phrasebook or translation app');
   }
   if (nomadRaw === 0) {
-    notes.push('Top-rated digital nomad destination');
+    notes.push('Rated well for remote work on this map');
   }
   const currCode = (typeof CURRENCY !== 'undefined' && CURRENCY[iso2]) ? CURRENCY[iso2] : null;
   if (currCode) {
@@ -396,7 +396,7 @@ function buildLanguageSection(iso2) {
   const notesHtml = notes.length
     ? `<div data-nas="margin-top:5px;padding-top:5px;border-top:1px solid rgba(201,168,76,0.08)">${
         notes.map(function(n) {
-          return `<div data-nas="font-size:7.5px;color:rgba(232,213,163,0.55);line-height:1.5;padding:1px 0">• ${_esc(n)}</div>`;
+          return `<div data-nas="font-size:7.5px;color:var(--tx-soft);line-height:1.5;padding:1px 0">• ${_esc(n)}</div>`;
         }).join('')
       }</div>`
     : '';
@@ -405,7 +405,7 @@ function buildLanguageSection(iso2) {
   // buildPhrasebookSection(), powered by PHRASES_BY_LANG: see buildCountryTooltip.)
 
   return `<div data-nas="margin-top:8px;padding:8px 10px;background:rgba(201,168,76,0.04);border:1px solid rgba(201,168,76,0.10);border-radius:7px">
-    <div data-nas="font-size:6.5px;color:rgba(201,168,76,0.6);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:6px;font-weight:700">&#x1F5E3; LANGUAGE &amp; CONNECTIVITY</div>
+    <div data-nas="font-size:6.5px;color:var(--tx-goldq);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:6px;font-weight:700">&#x1F5E3; LANGUAGE &amp; CONNECTIVITY</div>
     <div>${rows}${connRows}</div>
     ${notesHtml}
   </div>`;
@@ -480,20 +480,20 @@ function buildClimateWheelSection(iso2) {
       '" fill="' + txtOf[m.ratings[i]] + '" pointer-events="none">' + NA_CW_M[i] + '</text>';
   }
   const centre =
-    '<text x="100" y="86" text-anchor="middle" font-size="11" fill="#e8d5a3" letter-spacing="1">' + NA_CW_MF[sel].toUpperCase() + '</text>' +
-    '<text x="100" y="108" text-anchor="middle" font-size="18" font-weight="700" fill="#fbbf24">' + dT(m.temp[sel]) + '</text>' +
-    '<text x="100" y="124" text-anchor="middle" font-size="9" fill="#93c5fd">' + (typeof _fmtRainHTML === 'function' ? _fmtRainHTML(m.rain[sel]).replace(/<[^>]*>/g, '') : m.rain[sel] + ' mm') + '</text>';
-  const al = m.alerts[sel].map(a => '<div data-nas="margin-top:4px;padding:3px 6px;border:1px solid rgba(251,191,36,0.35);background:rgba(251,191,36,0.08);border-radius:3px;font-size:7.5px;color:#fbbf24">&#9888; ' + _esc(a) + '</div>').join('');
-  const mini = (lab, i) => '<div data-nas="flex:1"><div data-nas="font-size:6px;letter-spacing:1px;color:rgba(201,168,76,0.55)">' + lab + '</div><div data-nas="font-size:9px;color:var(--sand)">' +
-    NA_CW_MF[i] + ' <span data-nas="color:var(--dim)">' + dT(m.temp[i]) + ', ' + m.rain[i] + ' mm</span></div></div>';
+    '<text x="100" y="86" text-anchor="middle" font-size="11" fill="#e8d5a3" data-nas="fill:var(--tx-sand)" letter-spacing="1">' + NA_CW_MF[sel].toUpperCase() + '</text>' +
+    '<text x="100" y="108" text-anchor="middle" font-size="18" font-weight="700" fill="#fbbf24" data-nas="fill:var(--tx-warn)">' + dT(m.temp[sel]) + '</text>' +
+    '<text x="100" y="124" text-anchor="middle" font-size="9" fill="#93c5fd" data-nas="fill:var(--tx-info)">' + (typeof _fmtRainHTML === 'function' ? _fmtRainHTML(m.rain[sel]).replace(/<[^>]*>/g, '') : m.rain[sel] + ' mm') + '</text>';
+  const al = m.alerts[sel].map(a => '<div data-nas="margin-top:4px;padding:3px 6px;border:1px solid rgba(251,191,36,0.35);background:rgba(251,191,36,0.08);border-radius:3px;font-size:7.5px;color:var(--tx-warn)">&#9888; ' + _esc(a) + '</div>').join('');
+  const mini = (lab, i) => '<div data-nas="flex:1"><div data-nas="font-size:6px;letter-spacing:1px;color:var(--tx-goldq)">' + lab + '</div><div data-nas="font-size:9px;color:var(--tx-sand)">' +
+    NA_CW_MF[i] + ' <span data-nas="color:var(--tx-quiet)">' + dT(m.temp[i]) + ', ' + m.rain[i] + ' mm</span></div></div>';
   const key = ['best', 'fair', 'poor'].map(k => '<span data-nas="display:inline-flex;align-items:center;gap:3px;margin-right:8px"><i data-nas="width:8px;height:8px;border-radius:2px;background:' + fillOf[k] + ';display:inline-block"></i>' +
     ({ best: 'Best', fair: 'Fair', poor: 'Poor' })[k] + '</span>').join('');
   return '<div id="na-cw-' + iso2 + '" class="na-cw" data-nas="margin-top:8px;padding-top:8px;border-top:1px solid rgba(201,168,76,0.10)">' +
-    '<div data-nas="font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:4px">CLIMATE WHEEL &middot; TAP A MONTH TO RECOLOUR THE MAP</div>' +
+    '<div data-nas="font-size:6.5px;color:var(--tx-goldq);letter-spacing:1.8px;text-transform:uppercase;margin-bottom:4px">CLIMATE WHEEL &middot; TAP A MONTH TO RECOLOUR THE MAP</div>' +
     '<svg viewBox="0 0 200 200" width="100%" data-nas="max-width:220px;display:block;margin:0 auto" role="group" aria-label="Climate by month">' + segs + lbls + centre + '</svg>' +
     '<div data-nas="display:flex;gap:8px;margin-top:6px">' + mini('BEST MONTH', m.best) + mini('WORST MONTH', m.worst) + '</div>' + al +
-    '<div data-nas="margin-top:5px;font-size:7px;color:var(--dim)">' + key + '</div>' +
-    '<div data-nas="margin-top:3px;font-size:6.5px;color:rgba(232,213,163,0.4)">ESTIMATED: comfort rating derived from monthly mean temperature and rainfall (comfort band 18 to 26 C, rain penalty). Not an official index.</div>' +
+    '<div data-nas="margin-top:5px;font-size:7px;color:var(--tx-quiet)">' + key + '</div>' +
+    '<div data-nas="margin-top:3px;font-size:6.5px;color:var(--tx-soft)">ESTIMATED: comfort rating derived from monthly mean temperature and rainfall (comfort band 18 to 26 C, rain penalty). Not an official index.</div>' +
     '</div>';
 }
 
@@ -514,7 +514,7 @@ function naRedrawClimateWheels() {
 // Framing rules in force: never a safe/dangerous binary; a blue-to-amber scale, never red; every
 // figure carries its year and source; perceived safety and reported crime are kept apart; the
 // Context tab is always rendered, for every country, and no setting can remove it.
-const naSafRow = (label, txt) => '<div data-nas="display:flex;align-items:flex-start;gap:6px;margin-bottom:5px;flex-wrap:wrap"><div data-nas="font-size:7.5px;color:rgba(232,213,163,0.7);flex-shrink:0;padding-top:2px">' + label + '</div><div data-nas="flex:1;font-size:7.5px;color:rgba(232,213,163,0.55);padding-top:2px">' + txt + '</div></div>';
+const naSafRow = (label, txt) => '<div data-nas="display:flex;align-items:flex-start;gap:6px;margin-bottom:5px;flex-wrap:wrap"><div data-nas="font-size:7.5px;color:var(--tx-sand);flex-shrink:0;padding-top:2px">' + label + '</div><div data-nas="flex:1;font-size:7.5px;color:var(--tx-soft);padding-top:2px">' + txt + '</div></div>';
 const NA_SAF_TABS = [['ov', 'Overview'], ['cr', 'Crime data'], ['tg', 'Traveller guide'], ['cx', 'Context']];
 const NA_US_LVL = ['', 'Level 1: normal precautions', 'Level 2: increased caution', 'Level 3: reconsider travel', 'Level 4: do not travel'];
 const NA_UK_LVL = ['No warnings in force', 'Advises against all but essential travel to parts', 'Advises against all but essential travel to the whole country', 'Advises against all travel'];
@@ -547,11 +547,11 @@ function naSafPaint(el) {
   el.innerHTML = naSafInner(iso, el.getAttribute('data-tab') || 'ov');
 }
 function naSafBar(label, v, labels) {
-  if (v == null) return naSafRow(label, '<span data-nas="color:var(--dim)">Data not available</span>');
+  if (v == null) return naSafRow(label, '<span data-nas="color:var(--tx-quiet)">Data not available</span>');
   const c = NA_SAF_RAMP[Math.min(3, Math.max(0, v))], pct = Math.round(((v + 1) / 4) * 100);
   return '<div data-nas="margin-bottom:5px"><div data-nas="display:flex;justify-content:space-between;margin-bottom:2px">' +
-    '<span data-nas="font-size:7px;color:rgba(232,213,163,0.55);letter-spacing:0.8px;text-transform:uppercase">' + _esc(label) + '</span>' +
-    '<span data-nas="font-size:7.5px;color:' + c + ';font-weight:700">' + _esc(labels[Math.min(3, Math.max(0, v))]) + '</span></div>' +
+    '<span data-nas="font-size:7px;color:var(--tx-soft);letter-spacing:0.8px;text-transform:uppercase">' + _esc(label) + '</span>' +
+    '<span data-nas="font-size:7.5px;color:' + naInk(c) + ';font-weight:700">' + _esc(labels[Math.min(3, Math.max(0, v))]) + '</span></div>' +
     '<div data-nas="height:3px;background:rgba(201,168,76,0.1);border-radius:2px"><div data-nas="height:3px;width:' + pct + '%;background:' + c + ';border-radius:2px"></div></div></div>';
 }
 function naSafInner(iso2, tab) {
@@ -559,54 +559,54 @@ function naSafInner(iso2, tab) {
   const idx = (typeof CD_SAFETY !== 'undefined' && CD_SAFETY[iso2] != null) ? CD_SAFETY[iso2] : null;
   const fem = (typeof CD_FEMALE_SAFETY !== 'undefined' && CD_FEMALE_SAFETY[iso2] != null) ? CD_FEMALE_SAFETY[iso2] : null;
   const scam = (typeof CD_SCAM !== 'undefined' && CD_SCAM[iso2] != null) ? CD_SCAM[iso2] : null;
-  const na = '<span data-nas="color:var(--dim)">Data not available</span>';
+  const na = '<span data-nas="color:var(--tx-quiet)">Data not available</span>';
   const loading = naSafState !== 'ready';
   let h = '<div role="tablist" aria-label="Safety brief" data-nas="display:flex;gap:3px;margin-bottom:7px;flex-wrap:wrap">';
   NA_SAF_TABS.forEach(function (t) {
     const on = t[0] === tab;
     h += '<button type="button" role="tab" aria-selected="' + on + '" data-na-act="safetyTab" data-na-iso="' + _esc(iso2) + '" data-na-arg="' + t[0] +
       '" data-nas="font-family:var(--fm);font-size:7.5px;padding:4px 8px;border-radius:3px;cursor:pointer;border:1px solid ' + (on ? 'var(--gold)' : 'rgba(201,168,76,0.2)') +
-      ';background:' + (on ? 'rgba(201,168,76,0.14)' : 'none') + ';color:' + (on ? 'var(--gold)' : 'var(--dim)') + '">' + t[1] + '</button>';
+      ';background:' + (on ? 'rgba(201,168,76,0.14)' : 'none') + ';color:' + (on ? 'var(--tx-gold)' : 'var(--tx-quiet)') + '">' + t[1] + '</button>';
   });
   h += '</div><div role="tabpanel">';
   if (tab === 'ov') {
     const rel = naSafReliability(iso2);
     const relC = { High: NA_SAF_RAMP[0], Moderate: NA_SAF_RAMP[2], Low: NA_SAF_RAMP[3] }[rel[0]];
     h += naSafBar('Overall safety index (estimated)', idx, ['Lower concern', 'Some concern', 'Elevated concern', 'High concern']);
-    h += '<div data-nas="font-size:7px;color:rgba(232,213,163,0.4);line-height:1.45;margin:3px 0 7px;font-style:italic">A broad estimate on a four-step scale compiled for this almanac. It is not the Global Peace Index (licence restricted), and it is a snapshot, not a ranking of countries.</div>';
-    h += '<div data-nas="font-size:6.5px;color:rgba(201,168,76,0.5);letter-spacing:1.6px;text-transform:uppercase;margin-bottom:3px">Government advisories (side by side)</div>';
-    h += naSafRow('US State Dept', d.us ? _esc(NA_US_LVL[d.us[0]]) + ' <span data-nas="color:var(--dim)">issued ' + _esc(d.us[1]) + '</span>' : (loading ? 'Loading' : na));
-    h += naSafRow('UK FCDO', d.uk ? _esc(NA_UK_LVL[d.uk[0]]) + ' <span data-nas="color:var(--dim)">updated ' + _esc(d.uk[1]) + '</span>' : (loading ? 'Loading' : na));
-    h += naSafRow('Australia DFAT', '<span data-nas="color:var(--dim)">Not collected here. Read it at smartraveller.gov.au</span>');
-    h += '<div data-nas="margin-top:7px;padding:6px 8px;border-left:3px solid ' + relC + ';background:rgba(14,11,6,0.5);border-radius:0 3px 3px 0">' +
-      '<div data-nas="font-size:7.5px;color:' + relC + ';font-weight:700;margin-bottom:2px">Data reliability: ' + rel[0].toUpperCase() + ' (estimated)</div>' +
-      '<div data-nas="font-size:7.5px;color:rgba(232,213,163,0.6);line-height:1.45">' + _esc(rel[1]) + '</div></div>';
-    h += '<div data-nas="font-size:7.5px;color:rgba(232,213,163,0.6);line-height:1.45;margin-top:6px">Before relying on any figure here, read the Context tab. Always check your own government advisory before you travel.</div>';
+    h += '<div data-nas="font-size:7px;color:var(--tx-soft);line-height:1.45;margin:3px 0 7px;font-style:italic">A broad estimate on a four-step scale compiled for this almanac. It is not the Global Peace Index (licence restricted), and it is a snapshot, not a ranking of countries.</div>';
+    h += '<div data-nas="font-size:6.5px;color:var(--tx-goldq);letter-spacing:1.6px;text-transform:uppercase;margin-bottom:3px">Government advisories (side by side)</div>';
+    h += naSafRow('US State Dept', d.us ? _esc(NA_US_LVL[d.us[0]]) + ' <span data-nas="color:var(--tx-quiet)">issued ' + _esc(d.us[1]) + '</span>' : (loading ? 'Loading' : na));
+    h += naSafRow('UK FCDO', d.uk ? _esc(NA_UK_LVL[d.uk[0]]) + ' <span data-nas="color:var(--tx-quiet)">updated ' + _esc(d.uk[1]) + '</span>' : (loading ? 'Loading' : na));
+    h += naSafRow('Australia DFAT', '<span data-nas="color:var(--tx-quiet)">Not collected here. Read it at smartraveller.gov.au</span>');
+    h += '<div data-nas="margin-top:7px;padding:6px 8px;border-left:3px solid ' + relC + ';background:var(--tx-well);border-radius:0 3px 3px 0">' +
+      '<div data-nas="font-size:7.5px;color:' + naInk(relC) + ';font-weight:700;margin-bottom:2px">Data reliability: ' + rel[0].toUpperCase() + ' (estimated)</div>' +
+      '<div data-nas="font-size:7.5px;color:var(--tx-soft);line-height:1.45">' + _esc(rel[1]) + '</div></div>';
+    h += '<div data-nas="font-size:7.5px;color:var(--tx-soft);line-height:1.45;margin-top:6px">Before relying on any figure here, read the Context tab. Always check your own government advisory before you travel.</div>';
   } else if (tab === 'cr') {
-    h += naSafRow('Homicide rate', d.hom ? d.hom[0] + ' per 100,000 people <span data-nas="color:var(--dim)">' + d.hom[1] + ', UNODC via World Bank, CC BY 4.0</span>' : (loading ? 'Loading' : na));
-    h += naSafRow('Trend', '<span data-nas="color:var(--dim)">Not shown: one year per country is bundled</span>');
+    h += naSafRow('Homicide rate', d.hom ? d.hom[0] + ' per 100,000 people <span data-nas="color:var(--tx-quiet)">' + d.hom[1] + ', UNODC via World Bank, CC BY 4.0</span>' : (loading ? 'Loading' : na));
+    h += naSafRow('Trend', '<span data-nas="color:var(--tx-quiet)">Not shown: one year per country is bundled</span>');
     h += naSafRow('Assault and robbery', na);
     h += naSafRow('Property crime and theft', na);
     h += naSafRow('Fraud and cybercrime', na);
-    h += '<div data-nas="font-size:7px;color:rgba(232,213,163,0.4);line-height:1.45;margin-top:6px;font-style:italic">Reported crime only. Reporting rates differ between countries, so a higher figure can mean more reporting, not more crime. Perceived safety is a separate measure and is not mixed in.</div>';
+    h += '<div data-nas="font-size:7px;color:var(--tx-soft);line-height:1.45;margin-top:6px;font-style:italic">Reported crime only. Reporting rates differ between countries, so a higher figure can mean more reporting, not more crime. Perceived safety is a separate measure and is not mixed in.</div>';
   } else if (tab === 'tg') {
     h += naSafBar('Scam risk (estimated)', scam, ['Minimal', 'Low', 'Moderate', 'High']);
     h += naSafBar('Solo female travel (estimated)', fem, ['Very safe', 'Safe', 'Take care', 'High caution']);
     const lg = (typeof CD !== 'undefined' && CD[iso2] && CD[iso2].lgbtq != null) ? getRating(CD[iso2].lgbtq) : null;
     h += naSafBar('LGBTQ+ legal climate (estimated)', lg, ['Welcoming', 'Accepted', 'Restrictive', 'Hostile']);
-    h += '<div data-nas="font-size:7px;color:rgba(232,213,163,0.4);margin:-2px 0 5px;font-style:italic">Estimated from public sources, not the ILGA World index.</div>';
+    h += '<div data-nas="font-size:7px;color:var(--tx-soft);margin:-2px 0 5px;font-style:italic">Estimated from public sources, not the ILGA World index.</div>';
     h += naSafRow('Common tourist scams', na);
     h += naSafRow('Areas of tourist incidents', na);
     h += naSafRow('Night safety and ATMs', na);
     h += naSafRow('Drug laws', (typeof CD_CANNABIS !== 'undefined' && CD_CANNABIS[iso2] != null) ? 'Cannabis (estimated, verify before travel): ' + _esc(['legal for adults', 'decriminalised or medical', 'minor penalties', 'severe or zero tolerance'][Math.min(3, CD_CANNABIS[iso2])]) + '. Other drugs: ' + na : na);
   } else {
     const gini = d.gini, note = (typeof SAFETY_NOTES !== 'undefined' && SAFETY_NOTES[iso2]) || '';
-    h += '<div data-nas="font-size:8px;color:rgba(232,213,163,0.75);line-height:1.55">' +
+    h += '<div data-nas="font-size:8px;color:var(--tx-sand);line-height:1.55">' +
       '<p data-nas="margin:0 0 6px">A safety figure describes reported events in a place and a year. It does not describe the people who live there. Most visits to any country pass without incident.</p>' +
       '<p data-nas="margin:0 0 6px">Numbers are shaped by how crime is defined and recorded, by whether people trust the authorities enough to report, and by conflict or restricted press, which can hide events. Differences in income, opportunity and history across regions explain a great deal of the pattern.</p></div>';
-    h += naSafRow('Income inequality (Gini)', gini ? gini[0] + ' <span data-nas="color:var(--dim)">' + gini[1] + ', World Bank, CC BY 4.0. Higher means a wider gap, scale 0 to 100.</span>' : (loading ? 'Loading' : na));
-    if (note) h += '<div data-nas="margin-top:6px;font-size:7.5px;color:rgba(232,213,163,0.6);line-height:1.45;font-style:italic"><span data-nas="color:rgba(201,168,76,0.5);font-style:normal">Local context: </span>' + _esc(note) + '</div>';
-    h += '<div data-nas="margin-top:6px;font-size:7.5px;color:rgba(232,213,163,0.6);line-height:1.45"><b>What these numbers cannot show:</b> your own route, neighbourhood, time of day and preparation, or events after the date shown.</div>';
+    h += naSafRow('Income inequality (Gini)', gini ? gini[0] + ' <span data-nas="color:var(--tx-quiet)">' + gini[1] + ', World Bank, CC BY 4.0. Higher means a wider gap, scale 0 to 100.</span>' : (loading ? 'Loading' : na));
+    if (note) h += '<div data-nas="margin-top:6px;font-size:7.5px;color:var(--tx-soft);line-height:1.45;font-style:italic"><span data-nas="color:var(--tx-goldq);font-style:normal">Local context (estimated): </span>' + _esc(note) + '</div>';
+    h += '<div data-nas="margin-top:6px;font-size:7.5px;color:var(--tx-soft);line-height:1.45"><b>What these numbers cannot show:</b> your own route, neighbourhood, time of day and preparation, or events after the date shown.</div>';
   }
   return h + '</div>';
 }
@@ -637,16 +637,16 @@ function naHistYear(y) { return y < 0 ? (-y) + ' BCE' : String(y); }
 function naHistInner(iso2) {
   const H = naHistData[iso2];
   const F = (typeof COUNTRY_FACTS !== 'undefined') ? COUNTRY_FACTS[iso2] : null;
-  if (!H) return (F && F.hist) ? '<p class="na-history-p">' + _esc(F.hist) + '</p>' : '';
-  const lab = 'font-size:6.5px;color:rgba(201,168,76,0.5);letter-spacing:1.6px;text-transform:uppercase;margin:8px 0 3px';
-  const body = 'font-size:8px;color:rgba(232,213,163,0.75);line-height:1.5';
-  let h = '<div data-nas="padding:5px 8px;border-left:3px solid #F0C05A;background:rgba(14,11,6,0.5);border-radius:0 3px 3px 0;margin-bottom:6px">' +
-    '<div data-nas="font-size:7.5px;color:#F0C05A;font-weight:700">ESTIMATED</div>' +
-    '<div data-nas="font-size:7.5px;color:rgba(232,213,163,0.6);line-height:1.45">Compiled from widely documented general history. Not yet checked claim by claim against three named sources.</div></div>';
+  if (!H) return (F && F.hist) ? '<p class="na-history-p">' + _esc(F.hist) + '</p>' + naEst() : '';
+  const lab = 'font-size:6.5px;color:var(--tx-goldq);letter-spacing:1.6px;text-transform:uppercase;margin:8px 0 3px';
+  const body = 'font-size:8px;color:var(--tx-sand);line-height:1.5';
+  let h = '<div data-nas="padding:5px 8px;border-left:3px solid #F0C05A;background:var(--tx-well);border-radius:0 3px 3px 0;margin-bottom:6px">' +
+    '<div data-nas="font-size:7.5px;color:var(--tx-warn);font-weight:700">ESTIMATED</div>' +
+    '<div data-nas="font-size:7.5px;color:var(--tx-soft);line-height:1.45">Compiled from widely documented general history. Not yet checked claim by claim against three named sources.</div></div>';
   h += '<div data-nas="' + body + '">' + _esc(H.origin) + '</div>';
   h += '<div data-nas="' + lab + '">Timeline</div><ol data-nas="margin:0;padding:0;list-style:none">';
   (H.timeline || []).forEach(function (t) {
-    h += '<li data-nas="display:flex;gap:8px;margin-bottom:3px;' + body + '"><span data-nas="flex:0 0 54px;color:var(--gold);font-weight:700">' + _esc(naHistYear(t[0])) + '</span><span>' + _esc(t[1]) + '</span></li>';
+    h += '<li data-nas="display:flex;gap:8px;margin-bottom:3px;' + body + '"><span data-nas="flex:0 0 54px;color:var(--tx-gold);font-weight:700">' + _esc(naHistYear(t[0])) + '</span><span>' + _esc(t[1]) + '</span></li>';
   });
   h += '</ol>';
   if (H.facts && H.facts.length) {
@@ -669,19 +669,19 @@ function buildHistorySection(iso2) {
 function buildJournalSection(iso2) {
   const note = _getNote(iso2);
   const noteHtml = note
-    ? '<div data-nas="font-size:8.5px;color:var(--sand);line-height:1.5;white-space:pre-wrap;padding:5px 7px;background:rgba(201,168,76,0.04);border-radius:4px;border:1px solid rgba(201,168,76,0.10)">' + _esc(note) + '</div>'
-    : '<div data-nas="font-size:7.5px;color:rgba(201,168,76,0.3);font-style:italic">No notes yet.</div>';
+    ? '<div data-nas="font-size:8.5px;color:var(--tx-sand);line-height:1.5;white-space:pre-wrap;padding:5px 7px;background:rgba(201,168,76,0.04);border-radius:4px;border:1px solid rgba(201,168,76,0.10)">' + _esc(note) + '</div>'
+    : '<div data-nas="font-size:7.5px;color:var(--tx-goldq);font-style:italic">No notes yet.</div>';
   const btnLabel = note ? 'Edit' : '+ Add Note';
   return '<div>' +
     '<div data-nas="display:flex;align-items:center;justify-content:flex-end;margin-bottom:5px">' +
-    '<button id="jbtn-' + _esc(iso2) + '" data-na-act="journalOpen" data-na-arg="' + _esc(iso2) + '" data-nas="font-size:7px;color:var(--gold);background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.2);border-radius:3px;padding:2px 7px;cursor:pointer;font-family:var(--fm)">' + btnLabel + '</button>' +
+    '<button id="jbtn-' + _esc(iso2) + '" data-na-act="journalOpen" data-na-arg="' + _esc(iso2) + '" data-nas="font-size:7px;color:var(--tx-gold);background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.2);border-radius:3px;padding:2px 7px;cursor:pointer;font-family:var(--fm)">' + btnLabel + '</button>' +
     '</div>' +
     '<div id="jnote-' + _esc(iso2) + '">' + noteHtml + '</div>' +
     '<div id="jed-' + _esc(iso2) + '" data-nas="display:none;margin-top:5px">' +
-    '<textarea id="jta-' + _esc(iso2) + '" maxlength="2000" placeholder="Your thoughts, tips, memories..." data-nas="width:100%;min-height:70px;background:rgba(14,11,6,0.85);border:1px solid rgba(201,168,76,0.25);border-radius:5px;color:var(--sand);font-family:var(--fm);font-size:8.5px;padding:6px 8px;resize:vertical;outline:none;box-sizing:border-box">' + _esc(note) + '</textarea>' +
+    '<textarea id="jta-' + _esc(iso2) + '" maxlength="2000" placeholder="Your thoughts, tips, memories..." data-nas="width:100%;min-height:70px;background:var(--tx-well);border:1px solid rgba(201,168,76,0.25);border-radius:5px;color:var(--tx-sand);font-family:var(--fm);font-size:8.5px;padding:6px 8px;resize:vertical;outline:none;box-sizing:border-box">' + _esc(note) + '</textarea>' +
     '<div data-nas="display:flex;gap:5px;margin-top:4px">' +
-    '<button data-na-act="journalSave" data-na-arg="' + _esc(iso2) + '" data-nas="flex:1;padding:4px;font-family:var(--fm);font-size:8px;background:rgba(201,168,76,0.12);border:1px solid var(--b2);border-radius:4px;color:var(--gold);cursor:pointer">Save</button>' +
-    '<button data-na-act="journalCancel" data-na-arg="' + _esc(iso2) + '" data-nas="padding:4px 8px;font-family:var(--fm);font-size:8px;background:none;border:1px solid rgba(201,168,76,0.15);border-radius:4px;color:var(--dim);cursor:pointer">Cancel</button>' +
+    '<button data-na-act="journalSave" data-na-arg="' + _esc(iso2) + '" data-nas="flex:1;padding:4px;font-family:var(--fm);font-size:8px;background:rgba(201,168,76,0.12);border:1px solid var(--b2);border-radius:4px;color:var(--tx-gold);cursor:pointer">Save</button>' +
+    '<button data-na-act="journalCancel" data-na-arg="' + _esc(iso2) + '" data-nas="padding:4px 8px;font-family:var(--fm);font-size:8px;background:none;border:1px solid rgba(201,168,76,0.15);border-radius:4px;color:var(--tx-quiet);cursor:pointer">Cancel</button>' +
     '</div></div></div>';
 }
 function _openJournalEditor(iso2) {
@@ -704,8 +704,8 @@ function _saveJournalEntry(iso2) {
   var note = _getNote(iso2);
   var noteEl = document.getElementById('jnote-' + iso2);
   if (noteEl) noteEl.innerHTML = note
-    ? '<div data-nas="font-size:8.5px;color:var(--sand);line-height:1.5;white-space:pre-wrap;padding:5px 7px;background:rgba(201,168,76,0.04);border-radius:4px;border:1px solid rgba(201,168,76,0.10)">' + _esc(note) + '</div>'
-    : '<div data-nas="font-size:7.5px;color:rgba(201,168,76,0.3);font-style:italic">No notes yet.</div>';
+    ? '<div data-nas="font-size:8.5px;color:var(--tx-sand);line-height:1.5;white-space:pre-wrap;padding:5px 7px;background:rgba(201,168,76,0.04);border-radius:4px;border:1px solid rgba(201,168,76,0.10)">' + _esc(note) + '</div>'
+    : '<div data-nas="font-size:7.5px;color:var(--tx-goldq);font-style:italic">No notes yet.</div>';
   var btn = document.getElementById('jbtn-' + iso2);
   if (btn) btn.textContent = note ? 'Edit' : '+ Add Note';
 }
@@ -901,7 +901,7 @@ function showToast(msg) {
     // is the spoken half of the layer-toggle feedback.
     t.setAttribute('role', 'status');
     t.setAttribute('aria-live', 'polite');
-    t.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:rgba(14,11,6,0.95);color:var(--sand);border:1px solid rgba(201,168,76,0.4);padding:8px 16px;border-radius:20px;font-size:11px;z-index:9999;pointer-events:none;transition:opacity 0.4s;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;text-align:center';
+    t.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:rgba(14,11,6,0.95);color:var(--tx-sand);border:1px solid rgba(201,168,76,0.4);padding:8px 16px;border-radius:20px;font-size:11px;z-index:9999;pointer-events:none;transition:opacity 0.4s;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;text-align:center';
     document.body.appendChild(t);
   }
   t.textContent = msg;
@@ -1035,7 +1035,7 @@ function initSearch() {
     surpriseBtn.id = 'btn-surprise';
     surpriseBtn.title = 'Surprise Me: find a great match!';
     surpriseBtn.textContent = '🎲';
-    surpriseBtn.style.cssText = 'background:rgba(14,11,6,0.85);border:1px solid var(--gold);color:var(--gold);border-radius:6px;padding:3px 7px;font-size:13px;cursor:pointer;margin-left:4px;vertical-align:middle;line-height:1;flex-shrink:0';
+    surpriseBtn.style.cssText = 'background:rgba(14,11,6,0.85);border:1px solid var(--gold);color:var(--tx-gold);border-radius:6px;padding:3px 7px;font-size:13px;cursor:pointer;margin-left:4px;vertical-align:middle;line-height:1;flex-shrink:0';
     surpriseBtn.addEventListener('click', _surpriseMe);
     wrap.appendChild(surpriseBtn);
   }
@@ -1046,7 +1046,7 @@ function initSearch() {
     bfxBtn.id = 'btn-best-for-x';
     bfxBtn.title = 'Best Countries For…';
     bfxBtn.textContent = '🎯';
-    bfxBtn.style.cssText = 'background:rgba(14,11,6,0.85);border:1px solid var(--gold);color:var(--gold);border-radius:6px;padding:3px 7px;font-size:13px;cursor:pointer;margin-left:4px;vertical-align:middle;line-height:1;flex-shrink:0';
+    bfxBtn.style.cssText = 'background:rgba(14,11,6,0.85);border:1px solid var(--gold);color:var(--tx-gold);border-radius:6px;padding:3px 7px;font-size:13px;cursor:pointer;margin-left:4px;vertical-align:middle;line-height:1;flex-shrink:0';
     bfxBtn.addEventListener('click', _toggleBestForXPanel);
     wrap.appendChild(bfxBtn);
   }
@@ -1059,21 +1059,21 @@ function _initBestForXPanel() {
   panel.id = 'best-for-x-panel';
   panel.style.cssText = 'position:fixed;right:12px;top:96px;width:240px;max-height:70vh;overflow-y:auto;background:rgba(14,11,6,0.97);border:1px solid rgba(201,168,76,0.3);border-radius:10px;padding:12px;z-index:1100;display:none;font-family:var(--fm)';
   var layerKeys = ['weather','safety','cost','internet','english','healthcare','tapwater','airquality','femalesafety','nightlife','scam','malaria','lgbtq','nomad','cannabis','kids','beaches'];
-  var html = '<div data-nas="font-size:9px;letter-spacing:1.5px;color:rgba(201,168,76,0.7);text-transform:uppercase;margin-bottom:10px">🎯 Best Countries For...</div>';
-  html += '<div data-nas="font-size:8px;color:var(--dim);margin-bottom:8px">Pick up to 3 criteria (best = 0, worst = 3):</div>';
+  var html = '<div data-nas="font-size:9px;letter-spacing:1.5px;color:var(--tx-gold);text-transform:uppercase;margin-bottom:10px">🎯 Best Countries For...</div>';
+  html += '<div data-nas="font-size:8px;color:var(--tx-quiet);margin-bottom:8px">Pick up to 3 criteria (best = 0, worst = 3):</div>';
   for (var i = 0; i < 3; i++) {
     html += '<div data-nas="margin-bottom:6px;display:flex;gap:6px;align-items:center">';
-    html += '<select id="bfx-layer-' + i + '" data-nas="flex:1;background:rgba(255,255,255,0.06);color:var(--sand);border:1px solid rgba(201,168,76,0.2);border-radius:4px;padding:3px;font-size:8px">';
+    html += '<select id="bfx-layer-' + i + '" data-nas="flex:1;background:rgba(255,255,255,0.06);color:var(--tx-sand);border:1px solid rgba(201,168,76,0.2);border-radius:4px;padding:3px;font-size:8px">';
     html += '<option value="">Choose layer ' + (i+1) + '</option>';
     layerKeys.forEach(function(k){html += '<option value="' + k + '">' + (typeof LAYERS!=='undefined'&&LAYERS[k]?LAYERS[k].emoji+' '+_layerName(k):k) + '</option>';});
     html += '</select>';
-    html += '<select id="bfx-max-' + i + '" data-nas="width:50px;background:rgba(255,255,255,0.06);color:var(--sand);border:1px solid rgba(201,168,76,0.2);border-radius:4px;padding:3px;font-size:8px">';
+    html += '<select id="bfx-max-' + i + '" data-nas="width:50px;background:rgba(255,255,255,0.06);color:var(--tx-sand);border:1px solid rgba(201,168,76,0.2);border-radius:4px;padding:3px;font-size:8px">';
     html += '<option value="1">Best</option><option value="2">Good</option><option value="3">Any</option>';
     html += '</select></div>';
   }
-  html += '<button id="bfx-run" data-nas="width:100%;padding:6px;background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.4);border-radius:6px;color:var(--gold);font-size:9px;cursor:pointer;margin-top:4px">🔍 Find Matching Countries</button>';
+  html += '<button id="bfx-run" data-nas="width:100%;padding:6px;background:rgba(201,168,76,0.15);border:1px solid rgba(201,168,76,0.4);border-radius:6px;color:var(--tx-gold);font-size:9px;cursor:pointer;margin-top:4px">🔍 Find Matching Countries</button>';
   html += '<div id="bfx-results" data-nas="margin-top:8px;max-height:200px;overflow-y:auto"></div>';
-  html += '<button data-na-act="closeBestForX" aria-label="' + _esc(_t('common.close')) + '" data-nas="position:absolute;top:8px;right:10px;background:none;border:none;color:var(--dim);cursor:pointer;font-size:12px">✕</button>';
+  html += '<button data-na-act="closeBestForX" aria-label="' + _esc(_t('common.close')) + '" data-nas="position:absolute;top:8px;right:10px;background:none;border:none;color:var(--tx-quiet);cursor:pointer;font-size:12px">✕</button>';
   panel.innerHTML = html;
   document.body.appendChild(panel);
   var runBtn = document.getElementById('bfx-run');
@@ -1110,12 +1110,12 @@ function _runBestForX() {
   matches.sort(function(a,b){return a.score-b.score;});
   var results = document.getElementById('bfx-results');
   if (!results) return;
-  if (matches.length === 0) { results.innerHTML = '<div data-nas="font-size:8px;color:var(--dim)">No countries match all criteria.</div>'; return; }
-  results.innerHTML = '<div data-nas="font-size:8px;color:var(--dim);margin-bottom:4px">' + matches.length + ' matches:</div>' +
+  if (matches.length === 0) { results.innerHTML = '<div data-nas="font-size:8px;color:var(--tx-quiet)">No countries match all criteria.</div>'; return; }
+  results.innerHTML = '<div data-nas="font-size:8px;color:var(--tx-quiet);margin-bottom:4px">' + matches.length + ' matches (ESTIMATED):</div>' +
     matches.slice(0, 30).map(function(m) {
       var flag = typeof _countryFlag==='function' ? _countryFlag(m.iso2) : '';
       var name = (typeof countryNames!=='undefined'&&countryNames[m.iso2]) || m.iso2;
-      return '<div data-nas="font-size:8.5px;color:var(--sand);padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.04);cursor:pointer" data-iso="' + m.iso2 + '">' + flag + ' ' + _esc(name) + '</div>';
+      return '<div data-nas="font-size:8.5px;color:var(--tx-sand);padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.04);cursor:pointer" data-iso="' + m.iso2 + '">' + flag + ' ' + _esc(name) + '</div>';
     }).join('');
   results.querySelectorAll('[data-iso]').forEach(function(el) {
     el.addEventListener('click', function() {
@@ -1149,7 +1149,7 @@ function _searchNominatim(query, listEl) {
           var parts = r.display_name.split(',');
           var name = parts.slice(0, 2).join(',').trim();
           item.textContent = '📍 ' + name;
-          item.style.cssText = 'color:rgba(232,213,163,0.75);';
+          item.style.cssText = 'color:var(--tx-sand);';
           item.addEventListener('click', function() {
             listEl.style.display = 'none';
             var inp = document.getElementById('country-search');
@@ -1218,7 +1218,7 @@ function initLegendCollapsible() {
   arrow.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); arrow.click(); }
   });
-  arrow.style.cssText = 'font-size:11px;color:var(--gold);opacity:0.9;cursor:pointer;padding:2px 6px;border-radius:3px;background:rgba(201,168,76,0.08);flex-shrink:0;width:24px;text-align:center';
+  arrow.style.cssText = 'font-size:11px;color:var(--tx-gold);opacity:0.9;cursor:pointer;padding:2px 6px;border-radius:3px;background:rgba(201,168,76,0.08);flex-shrink:0;width:24px;text-align:center';
   arrow.textContent = '▾';
   h4.appendChild(arrow);
 

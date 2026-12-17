@@ -3703,7 +3703,7 @@ const COUNTRY_FACTS = {
    "name": "Jamaican Dollar"
   },
   "region": "Caribbean",
-  "hist": "Jamaica was inhabited by the Indigenous Taino before Spanish colonization and a later English takeover in 1655, which established a plantation economy reliant on enslaved African labor. The island gained full independence from the United Kingdom in 1962 and remains a member of the Commonwealth. Its culture is globally recognized through reggae music, the Rastafari movement, and a vibrant Creole heritage.",
+  "hist": "Jamaica was inhabited by the Indigenous Taino before Spanish colonization and a later English takeover in 1655, which established a plantation economy reliant on enslaved African labor. The island gained full independence from the United Kingdom in 1962 and remains a member of the Commonwealth. Its culture is globally recognized through reggae music, the Rastafari movement, and a Creole heritage.",
   "call": "+1",
   "drive": "left",
   "plugs": [
@@ -3999,7 +3999,7 @@ const COUNTRY_FACTS = {
    "name": "Trinidad and Tobago Dollar"
   },
   "region": "Caribbean",
-  "hist": "Trinidad and Tobago is a twin-island republic off the coast of Venezuela, colonized first by Spain and later by Britain, with enslaved Africans and later indentured laborers from India shaping its population. It became independent from the United Kingdom in 1962 and a republic in 1976. The islands are the birthplace of calypso, soca, and the steelpan, and host one of the world's most famous Carnival celebrations.",
+  "hist": "Trinidad and Tobago is a twin-island republic off the coast of Venezuela, colonized first by Spain and later by Britain, with enslaved Africans and later indentured laborers from India shaping its population. It became independent from the United Kingdom in 1962 and a republic in 1976. The islands are the birthplace of calypso, soca, and the steelpan, and hold a Carnival every year before Lent.",
   "call": "+1",
   "drive": "left",
   "plugs": [
@@ -4417,7 +4417,7 @@ const COUNTRY_FACTS = {
    "name": "Moroccan Dirham"
   },
   "region": "North Africa (Maghreb)",
-  "hist": "Morocco has been ruled by a succession of dynasties since the founding of the Idrisid state in the 8th century, with imperial cities such as Fez, Marrakech, and Meknes. A French and Spanish protectorate in the early 20th century gave way to independence in 1956 under the long-standing monarchy. Berber, Arab, Andalusian, and European influences shape its vibrant medinas, cuisine, and crafts.",
+  "hist": "Morocco has been ruled by a succession of dynasties since the founding of the Idrisid state in the 8th century, with imperial cities such as Fez, Marrakech, and Meknes. A French and Spanish protectorate in the early 20th century gave way to independence in 1956 under the long-standing monarchy. Berber, Arab, Andalusian, and European influences shape its medinas, cuisine, and crafts.",
   "call": "+212",
   "drive": "right",
   "plugs": [
@@ -5508,7 +5508,7 @@ const COUNTRY_FACTS = {
    "name": "Malagasy Ariary"
   },
   "region": "East Africa",
-  "hist": "The world's fourth-largest island was settled by Austronesian seafarers from Southeast Asia, later joined by Bantu, Arab, and other peoples, producing a distinctive culture and the Malagasy language. The Merina Kingdom unified much of the island in the 19th century before it became a French colony, gaining independence in 1960. Its long isolation produced extraordinary endemic wildlife, including lemurs and baobabs found nowhere else. Travelers are drawn to its rainforests, national parks, and the iconic Avenue of the Baobabs.",
+  "hist": "The world's fourth-largest island was settled by Austronesian seafarers from Southeast Asia, later joined by Bantu, Arab, and other peoples, producing a distinctive culture and the Malagasy language. The Merina Kingdom unified much of the island in the 19th century before it became a French colony, gaining independence in 1960. Its long isolation produced extraordinary endemic wildlife, including lemurs and baobabs found nowhere else. Travelers are drawn to its rainforests, national parks, and the Avenue of the Baobabs.",
   "call": "+261",
   "drive": "right",
   "plugs": [
@@ -5851,7 +5851,7 @@ const COUNTRY_FACTS = {
    "name": "West African CFA Franc"
   },
   "region": "West Africa",
-  "hist": "The region was part of the Jolof and other states and a significant point of contact for trans-Saharan and Atlantic trade, including the historic slave-trading post on Gorée Island near Dakar. As the administrative heart of French West Africa, Senegal gained independence in 1960 under the poet-president Léopold Sédar Senghor. It is noted for a long tradition of stable, peaceful transfers of power. Dakar's vibrant arts scene, Wolof culture, mbalax music, and the pink waters of Lake Retba are well-known features.",
+  "hist": "The region was part of the Jolof and other states and a significant point of contact for trans-Saharan and Atlantic trade, including the historic slave-trading post on Gorée Island near Dakar. As the administrative heart of French West Africa, Senegal gained independence in 1960 under the poet-president Léopold Sédar Senghor. It is noted for a long tradition of stable, peaceful transfers of power. Dakar's arts scene, Wolof culture, mbalax music, and the pink waters of Lake Retba are well-known features.",
   "call": "+221",
   "drive": "right",
   "plugs": [
@@ -5883,7 +5883,7 @@ const COUNTRY_FACTS = {
    "name": "Seychellois Rupee"
   },
   "region": "East Africa",
-  "hist": "This Indian Ocean archipelago was uninhabited until the 18th century, when the French established settlements, bringing enslaved Africans; Britain later took control. Seychelles gained independence in 1976. Its population is a creole blend of African, European, Indian, and Chinese heritage, reflected in Seychellois Creole. Famous for granite-boulder beaches such as Anse Source d'Argent, the rare coco de mer palm, and the Aldabra giant tortoise, it is one of the world's premier luxury island destinations.",
+  "hist": "This Indian Ocean archipelago was uninhabited until the 18th century, when the French established settlements, bringing enslaved Africans; Britain later took control. Seychelles gained independence in 1976. Its population is a creole blend of African, European, Indian, and Chinese heritage, reflected in Seychellois Creole. The islands have granite-boulder beaches such as Anse Source d'Argent, the rare coco de mer palm, and the Aldabra giant tortoise.",
   "call": "+248",
   "drive": "left",
   "plugs": [
@@ -6309,7 +6309,7 @@ const COUNTRY_FACTS = {
    "name": "Indian rupee"
   },
   "region": "South Asia",
-  "hist": "Home to some of the world's oldest urban civilizations and the birthplace of Hinduism, Buddhism, Jainism, and Sikhism, the Indian subcontinent saw a succession of kingdoms and empires, including the Mauryan, Gupta, and Mughal periods, the last leaving landmarks such as the Taj Mahal. After a long period under British rule, India gained independence in 1947 and became a republic in 1950. Its enormous linguistic, religious, and regional diversity underpins a vibrant contemporary culture and is officially recognized through numerous scheduled languages.",
+  "hist": "Home to some of the world's oldest urban civilizations and the birthplace of Hinduism, Buddhism, Jainism, and Sikhism, the Indian subcontinent saw a succession of kingdoms and empires, including the Mauryan, Gupta, and Mughal periods, the last leaving landmarks such as the Taj Mahal. After a long period under British rule, India gained independence in 1947 and became a republic in 1950. Its enormous linguistic, religious, and regional diversity underpins a contemporary culture and is officially recognized through numerous scheduled languages.",
   "call": "+91",
   "drive": "left",
   "plugs": [
@@ -18625,7 +18625,7 @@ const COUNTRY_INTEL = {
  "AL": {
   "iso2": "AL",
   "origin": "Albania declared independence from the Ottoman Empire in 1912 after roughly four centuries of Ottoman rule, then endured Italian and German occupation before becoming one of the most isolated Communist states in Europe under Enver Hoxha from 1944 to 1991. The post-Communist transition, mass emigration, and rapid recent opening to tourism shape the country today.",
-  "character": "Albanians are known for fierce hospitality codified in the traditional Kanun, and for a striking religious harmony among Muslim, Orthodox, and Catholic communities. Visitors are often surprised by the Riviera's turquoise coastline, the warmth toward strangers, and the thousands of concrete bunkers still dotting the landscape from the Hoxha era.",
+  "character": "Albanians are known for fierce hospitality codified in the traditional Kanun, and for a striking religious harmony among Muslim, Orthodox, and Catholic communities.",
   "complexity": "The legacy of decades of extreme isolation and the more recent waves of emigration mean visitors will encounter both rapid modernization and deep generational differences in outlook within the same family or town.",
   "bestFor": [
    "Untouched Riviera coastline",
@@ -18637,7 +18637,7 @@ const COUNTRY_INTEL = {
  "AD": {
   "iso2": "AD",
   "origin": "Andorra traces its statehood to a 1278 feudal charter that established a co-principality jointly overseen by a Spanish bishop and a French count, an arrangement that survives today with the President of France and the Bishop of Urgell as co-princes. The microstate modernized rapidly in the twentieth century around tourism and commerce, adopting its first written constitution only in 1993.",
-  "character": "Andorrans maintain a quiet Pyrenean identity rooted in mountain village life, Catalan language, and a tradition of neutrality and self-reliance. Visitors are often surprised that this tiny tax-light enclave blends serious alpine skiing and duty-free shopping with genuinely remote high-valley hiking.",
+  "character": "Andorrans maintain a quiet Pyrenean identity rooted in mountain village life, Catalan language, and a tradition of neutrality and self-reliance.",
   "complexity": "Andorra's prosperity rests heavily on cross-border shopping and tourism, leaving thoughtful visitors to notice the tension between commercial development in the valleys and the preservation of fragile mountain ecology and traditional culture.",
   "bestFor": [
    "Pyrenean skiing and snowboarding",
@@ -18649,7 +18649,7 @@ const COUNTRY_INTEL = {
  "AT": {
   "iso2": "AT",
   "origin": "Modern Austria emerged from the collapse of the Austro-Hungarian Empire in 1918, was annexed by Nazi Germany in 1938, and re-established its sovereignty in 1955 under a State Treaty that committed it to permanent neutrality. Its imperial Habsburg past and Cold War position between blocs continue to shape its diplomacy and self-image.",
-  "character": "Austrians cultivate a refined identity built around music, coffee-house culture, and a deep relationship with their alpine landscape. Visitors are often surprised that beyond Vienna's imperial grandeur lies an outdoor culture of hiking, lakes, and skiing that locals prize at least as highly.",
+  "character": "Austrians cultivate a refined identity built around music, coffee-house culture, and a deep relationship with their alpine landscape.",
   "complexity": "Austria continues to work through the nuances of its twentieth-century history, including the long-debated question of its role during the Nazi annexation, which thoughtful visitors will find addressed with increasing candor in its museums and public discourse.",
   "bestFor": [
    "Classical music heritage",
@@ -18661,7 +18661,7 @@ const COUNTRY_INTEL = {
  "BY": {
   "iso2": "BY",
   "origin": "Belarus declared independence in 1991 following the dissolution of the Soviet Union, having previously been a constituent Soviet republic that bore catastrophic losses in the Second World War. A strong continuity with Soviet-era institutions and close ties with Russia shape its governance and economy today.",
-  "character": "Belarusians often describe themselves as measured, resilient, and quietly proud, with a culture of orderly cities, well-kept public spaces, and deep forests and wetlands. Visitors are frequently surprised by the cleanliness and calm of Minsk and the extent of preserved primeval woodland in the countryside.",
+  "character": "Belarusians often describe themselves as measured, resilient, and quietly proud, with a culture of orderly cities, well-kept public spaces, and deep forests and wetlands.",
   "complexity": "Belarus has experienced significant political contestation, and visitors should understand that public discussion of governance and recent elections remains sensitive, with differing accounts inside and outside the country.",
   "bestFor": [
    "Primeval forest in Belavezhskaya Pushcha",
@@ -18673,10 +18673,10 @@ const COUNTRY_INTEL = {
  "BE": {
   "iso2": "BE",
   "origin": "Belgium gained independence from the Netherlands in 1830 and was constructed as a constitutional monarchy bridging Dutch-speaking and French-speaking populations. Successive state reforms have transformed it into a complex federal system, which together with its hosting of major European Union institutions shapes its identity today.",
-  "character": "Belgians tend toward understatement, pragmatism, and a wry sense of humor, taking deep pride in beer, chocolate, and a remarkable density of medieval and Art Nouveau architecture. Visitors are often surprised that a small country contains such distinct linguistic regions, each with its own media, parties, and cultural life.",
+  "character": "Belgians tend toward understatement, pragmatism, and a wry sense of humor, taking deep pride in beer, chocolate, and a remarkable density of medieval and Art Nouveau architecture.",
   "complexity": "The relationship between Dutch-speaking Flanders, French-speaking Wallonia, and bilingual Brussels involves long-standing debates over autonomy and identity that thoughtful visitors will find shape much of national politics.",
   "bestFor": [
-   "World-class beer culture",
+   "Beer culture",
    "Medieval city centers like Bruges and Ghent",
    "Chocolate and fine cuisine"
   ],
@@ -18685,7 +18685,7 @@ const COUNTRY_INTEL = {
  "BA": {
   "iso2": "BA",
   "origin": "Bosnia and Herzegovina emerged as an independent state from the breakup of Yugoslavia in 1992 and endured a devastating war until the 1995 Dayton Agreement, which established its current structure of two entities and a tripartite presidency. That post-war constitutional framework and a layered Ottoman and Austro-Hungarian heritage shape the country today.",
-  "character": "Bosnians are known for warm sociability, strong coffee rituals, and a blended cultural landscape where mosques, churches, and synagogues stand within sight of one another. Visitors are often surprised by Sarajevo's atmospheric mix of Ottoman bazaar and Habsburg boulevards, and by the dramatic green river canyons of the interior.",
+  "character": "Bosnians are known for warm sociability, strong coffee rituals, and a blended cultural landscape where mosques, churches, and synagogues stand within sight of one another.",
   "complexity": "The country's complex post-war political structure reflects unresolved questions among its constituent peoples, and visitors will encounter differing memories and narratives of the 1990s conflict that deserve to be heard with care.",
   "bestFor": [
    "Ottoman heritage in Sarajevo and Mostar",
@@ -18697,7 +18697,7 @@ const COUNTRY_INTEL = {
  "BG": {
   "iso2": "BG",
   "origin": "Bulgaria traces its statehood to the founding of the First Bulgarian Empire in 681, endured nearly five centuries of Ottoman rule, and re-emerged as a modern state in the late nineteenth century before a Communist period that ended in 1989. Its deep Thracian, Byzantine, and Ottoman layers, along with EU membership since 2007, shape the country today.",
-  "character": "Bulgarians blend a strong Orthodox cultural heritage with a relaxed, hospitable temperament and a renowned culinary and folk-music tradition. Visitors are often surprised by the diversity of landscapes, from Black Sea beaches to high Balkan and Rila mountain ranges, and by the head-shake that conventionally signals yes.",
+  "character": "Bulgarians blend a strong Orthodox cultural heritage with a relaxed, hospitable temperament and a renowned culinary and folk-music tradition.",
   "complexity": "Bulgaria carries both pride in its medieval golden ages and a candid reckoning with its Ottoman and Communist periods, leaving visitors to navigate layered and sometimes competing historical memories.",
   "bestFor": [
    "Rila and Pirin mountain monasteries",
@@ -18709,7 +18709,7 @@ const COUNTRY_INTEL = {
  "HR": {
   "iso2": "HR",
   "origin": "Croatia declared independence from Yugoslavia in 1991 and secured it after a war that lasted until 1995, having earlier histories within the Habsburg Empire and a medieval kingdom. EU membership since 2013, adoption of the euro, and a tourism-driven economy shape the country today.",
-  "character": "Croatians take pride in a long Adriatic seafaring tradition, Mediterranean cuisine, and a cultural identity that bridges Central Europe and the Balkans. Visitors are often surprised by the sheer number of islands, the clarity of the sea, and the contrast between coastal Venetian-influenced towns and a green, castle-dotted interior.",
+  "character": "Croatians take pride in a long Adriatic seafaring tradition, Mediterranean cuisine, and a cultural identity that bridges Central Europe and the Balkans.",
   "complexity": "The 1990s war remains within living memory, and visitors will find that its legacy and differing regional narratives are addressed openly in some places and more quietly in others.",
   "bestFor": [
    "Adriatic islands and sailing",
@@ -18721,7 +18721,7 @@ const COUNTRY_INTEL = {
  "CY": {
   "iso2": "CY",
   "origin": "Cyprus gained independence from Britain in 1960, and since 1974 the island has been effectively divided, with the Republic of Cyprus in the south, internationally recognized, and a Turkish-administered north recognized only by Turkey. This division, alongside Greek and Turkish Cypriot heritage and EU membership since 2004, shapes the island today.",
-  "character": "Cypriots are known for relaxed Mediterranean hospitality, a strong cafe and meze food culture, and pride in an island layered with Greek, Roman, Byzantine, Venetian, and Ottoman history. Visitors are often surprised by year-round warmth, mountain villages within easy reach of beaches, and ancient sites woven into everyday life.",
+  "character": "Cypriots are known for relaxed Mediterranean hospitality, a strong cafe and meze food culture, and pride in an island layered with Greek, Roman, Byzantine, Venetian, and Ottoman history.",
   "complexity": "The island remains divided by a UN-monitored buffer zone, and visitors should understand the situation as an unresolved international dispute, describing it factually rather than endorsing the position of any party.",
   "bestFor": [
    "Ancient archaeology and mosaics",
@@ -18733,7 +18733,7 @@ const COUNTRY_INTEL = {
  "CZ": {
   "iso2": "CZ",
   "origin": "The Czech Republic emerged from the peaceful 1993 dissolution of Czechoslovakia, itself created in 1918 from lands of the former Austro-Hungarian Empire with a deep Bohemian and Moravian heritage. The legacy of the 1989 Velvet Revolution that ended Communist rule, and EU membership since 2004, shape the country today.",
-  "character": "Czechs are often characterized by dry wit, a love of beer and the pub as a social institution, and pride in a rich tradition of literature, music, and craftsmanship. Visitors are frequently surprised by the architectural depth beyond Prague, the world-leading per-capita beer consumption, and the country's strong design and puppetry traditions.",
+  "character": "Czechs are often characterized by dry wit, a love of beer and the pub as a social institution, and pride in a rich tradition of literature, music, and craftsmanship.",
   "complexity": "The Czech Republic balances pride in its democratic revival with a candid reckoning over its twentieth-century upheavals, including the wartime expulsions and the Communist era, which thoughtful visitors will find present in its museums and memorials.",
   "bestFor": [
    "Pilsner and pub culture",
@@ -18745,7 +18745,7 @@ const COUNTRY_INTEL = {
  "DK": {
   "iso2": "DK",
   "origin": "Denmark is one of Europe's oldest continuous monarchies, with roots in the Viking Age and a unified kingdom dating back over a thousand years, later contracting to its present borders through nineteenth and twentieth-century conflicts. A strong welfare-state model and consensus-oriented politics shape the country today.",
-  "character": "Danes prize egalitarianism, design, cycling, and the cozy social warmth they call hygge, while maintaining a famously direct and informal manner. Visitors are often surprised by how thoroughly cycling, good design, and trust permeate daily life, and by the understated rather than showy nature of Danish affluence.",
+  "character": "Danes prize egalitarianism, design, cycling, and the cozy social warmth they call hygge, while maintaining a famously direct and informal manner.",
   "complexity": "Denmark's relationship with its autonomous territories, Greenland and the Faroe Islands, involves ongoing and respectful debates about self-governance that a thoughtful visitor may wish to understand.",
   "bestFor": [
    "Design and architecture",
@@ -18757,7 +18757,7 @@ const COUNTRY_INTEL = {
  "EE": {
   "iso2": "EE",
   "origin": "Estonia first gained independence in 1918, was annexed by the Soviet Union in 1940, and restored its sovereignty in 1991 through the peaceful Singing Revolution. A Finnic linguistic identity, Baltic and Hanseatic heritage, and a celebrated leap into digital governance shape the country today.",
-  "character": "Estonians are known for reserve, a deep bond with nature and song, and a pragmatic embrace of technology that earned the nickname e-Estonia. Visitors are often surprised by the contrast between Tallinn's medieval Old Town and one of the world's most advanced digital societies, and by the vast, quiet forests and bogs beyond the cities.",
+  "character": "Estonians are known for reserve, a deep bond with nature and song, and a pragmatic embrace of technology that earned the nickname e-Estonia.",
   "complexity": "Estonia is home to a significant Russian-speaking minority, and questions of language, integration, and competing historical memory are nuances that a thoughtful visitor should approach with sensitivity.",
   "bestFor": [
    "Medieval Tallinn Old Town",
@@ -18769,7 +18769,7 @@ const COUNTRY_INTEL = {
  "FI": {
   "iso2": "FI",
   "origin": "Finland declared independence from Russia in 1917 after centuries under Swedish and then Russian rule, and defended its sovereignty during the Second World War before charting a careful neutral course through the Cold War. A distinctive Finnic language, social trust, and a recent shift in security alignment shape the country today.",
-  "character": "Finns are known for quiet self-reliance, honesty, a deep relationship with forests and lakes, and the near-sacred ritual of the sauna. Visitors are often surprised by the comfort Finns take in silence, the prevalence of saunas, and the seasonal extremes from the midnight sun to the polar night.",
+  "character": "Finns are known for quiet self-reliance, honesty, a deep relationship with forests and lakes, and the near-sacred ritual of the sauna.",
   "complexity": "Finland balances pride in its independence with awareness of its long border and complex history with Russia, a context a thoughtful visitor will find informs much of national life.",
   "bestFor": [
    "Sauna culture",
@@ -18781,7 +18781,7 @@ const COUNTRY_INTEL = {
  "FR": {
   "iso2": "FR",
   "origin": "France's identity coalesced over centuries from a medieval kingdom into a centralized state, decisively reshaped by the 1789 Revolution and the republican ideals of liberty, equality, and fraternity. Five successive republics, a colonial past, and a leading role in the European Union shape the country today.",
-  "character": "The French take deep pride in language, cuisine, intellectual life, and a tradition of public debate and protest as civic expression. Visitors are often surprised by the country's regional diversity, from Breton coasts to Alpine peaks, and by how strongly food, conversation, and the rhythm of daily life are valued over haste.",
+  "character": "The French take deep pride in language, cuisine, intellectual life, and a tradition of public debate and protest as civic expression.",
   "complexity": "France's commitment to a secular, unitary republican model coexists with ongoing public debate about how to integrate a diverse population and reckon with its colonial history, nuances a thoughtful visitor will find woven into contemporary discourse.",
   "bestFor": [
    "Cuisine and wine",
@@ -18793,7 +18793,7 @@ const COUNTRY_INTEL = {
  "DE": {
   "iso2": "DE",
   "origin": "Germany unified as a nation-state in 1871, endured division into West and East after the Second World War, and reunified in 1990 following the fall of the Berlin Wall. A federal structure, a strong manufacturing economy, and a culture of candid remembrance of its twentieth-century history shape the country today.",
-  "character": "Germans are often characterized by reliability, environmental consciousness, regional pride, and a strong tradition of engineering and craftsmanship. Visitors are frequently surprised by the country's federal diversity, the seriousness with which it confronts its own history, and the contrast between orderly cities and vast forests, vineyards, and castles.",
+  "character": "Germans are often characterized by reliability, environmental consciousness, regional pride, and a strong tradition of engineering and craftsmanship.",
   "complexity": "Germany's culture of remembrance regarding the Nazi era is central to its public identity, and thoughtful visitors will find this reckoning treated with a seriousness and openness that reward respectful engagement.",
   "bestFor": [
    "Christmas markets and festivals",
@@ -18805,7 +18805,7 @@ const COUNTRY_INTEL = {
  "GR": {
   "iso2": "GR",
   "origin": "Modern Greece emerged from the 1821 War of Independence against Ottoman rule, with full sovereignty recognised in 1830, though its borders expanded through the early twentieth century to incorporate Macedonia, Crete and the islands. The legacy of classical antiquity, Byzantine Orthodoxy and a more recent twentieth-century history of war, dictatorship and rapid modernisation continue to shape national life.",
-  "character": "Greek identity blends fierce regional pride with a deep sense of philotimo, an untranslatable ethic of honour and hospitality toward guests. Visitors expecting only ancient ruins are often surprised by how contemporary, urban and intensely social daily life is, with dinners beginning near midnight and conversation treated as a national art.",
+  "character": "Greek identity blends fierce regional pride with a deep sense of philotimo, an untranslatable ethic of honour and hospitality toward guests.",
   "complexity": "The naming dispute with neighbouring North Macedonia, formally settled by the 2018 Prespa Agreement, remains emotionally sensitive for many Greeks, especially in the northern region.",
   "bestFor": [
    "Island-hopping archipelago travel",
@@ -18817,7 +18817,7 @@ const COUNTRY_INTEL = {
  "HU": {
   "iso2": "HU",
   "origin": "The Hungarian state traces to the Magyar tribes who settled the Carpathian Basin around 895 and the crowning of King Stephen I in 1000, anchoring the kingdom in Western Christianity. The 1920 Treaty of Trianon, which reduced the kingdom's territory by roughly two-thirds, remains a defining reference point in the national consciousness.",
-  "character": "Hungarians possess a distinctive Finno-Ugric language unrelated to its Slavic and Germanic neighbours, fostering a strong sense of cultural singularity. Visitors are often surprised by the depth of the café, thermal-bath and classical-music traditions, and by a national temperament that pairs warmth with a famously melancholic streak.",
+  "character": "Hungarians possess a distinctive Finno-Ugric language unrelated to its Slavic and Germanic neighbours, fostering a strong sense of cultural singularity.",
   "complexity": "Memory of lost territories under the Trianon settlement still informs debates about national identity and relations with neighbouring states where Hungarian-speaking minorities live.",
   "bestFor": [
    "Historic thermal spa bathing",
@@ -18829,7 +18829,7 @@ const COUNTRY_INTEL = {
  "IS": {
   "iso2": "IS",
   "origin": "Iceland was settled by Norse and Celtic peoples from the late ninth century and founded the Althing, often cited among the world's oldest parliaments, in 930. It remained under Norwegian then Danish rule for centuries before achieving full independence as a republic in 1944.",
-  "character": "Icelandic identity is bound to a small, tightly connected population, a preserved Old Norse language and a literary heritage rooted in the medieval sagas. Visitors are frequently surprised by how cosmopolitan and design-conscious Reykjavik feels against a backdrop of raw volcanic wilderness.",
+  "character": "Icelandic identity is bound to a small, tightly connected population, a preserved Old Norse language and a literary heritage rooted in the medieval sagas.",
   "complexity": "The tension between record tourism numbers and the protection of fragile geothermal and glacial landscapes is an ongoing, openly debated balancing act.",
   "bestFor": [
    "Volcanic and glacial landscapes",
@@ -18841,7 +18841,7 @@ const COUNTRY_INTEL = {
  "IE": {
   "iso2": "IE",
   "origin": "Ireland's modern state arose from the 1916 Easter Rising and War of Independence, gaining self-government in 1922 and full republican status in 1949, with six northern counties remaining part of the United Kingdom. Centuries of British rule, the Great Famine and large-scale emigration profoundly shaped its society and global diaspora.",
-  "character": "Irish identity prizes storytelling, music and a conversational wit, alongside a literary tradition disproportionate to the island's size. Visitors are often surprised by how rapidly Ireland transformed into a wealthy, globalised technology hub while retaining a strong sense of place and community.",
+  "character": "Irish identity prizes storytelling, music and a conversational wit, alongside a literary tradition disproportionate to the island's size.",
   "complexity": "The legacy of the Northern Ireland conflict and the open border that the Good Friday Agreement enabled remain sensitive matters that thoughtful visitors should approach with care.",
   "bestFor": [
    "Traditional music and pub culture",
@@ -18853,7 +18853,7 @@ const COUNTRY_INTEL = {
  "IT": {
   "iso2": "IT",
   "origin": "Italy was unified as a single kingdom in 1861, completing the process with Rome in 1870, before becoming a republic by referendum in 1946 after the fall of fascism. Its identity remains powerfully regional, shaped by the legacy of independent city-states, the Roman Empire and the Renaissance.",
-  "character": "Italian life elevates everyday rituals of food, family and the evening passeggiata into cornerstones of identity, with intense loyalty to one's home city or region. Visitors are often surprised by how sharply the country divides culturally and economically between north and south, and by how local cuisine varies village to village.",
+  "character": "Italian life elevates everyday rituals of food, family and the evening passeggiata into cornerstones of identity, with intense loyalty to one's home city or region.",
   "complexity": "Persistent economic and developmental disparities between the wealthier north and the south remain a candid subject of national discussion.",
   "bestFor": [
    "Regional culinary traditions",
@@ -18865,7 +18865,7 @@ const COUNTRY_INTEL = {
  "XK": {
   "iso2": "XK",
   "origin": "Kosovo declared independence from Serbia in 2008 following the 1998 to 1999 conflict and a subsequent period of United Nations administration. Its status remains contested: it is recognised by many states but not by Serbia and several others, and it has a young society with one of Europe's youngest populations.",
-  "character": "Kosovo's identity centres on a predominantly Albanian-speaking population alongside Serb and other communities, with strong traditions of hospitality and family. Visitors are often surprised by the energy of Pristina's youthful café scene and by Ottoman-era and Orthodox monastic heritage standing side by side.",
+  "character": "Kosovo's identity centres on a predominantly Albanian-speaking population alongside Serb and other communities, with strong traditions of hospitality and family.",
   "complexity": "Kosovo's sovereignty is recognised by some states and not by others, and relations between Belgrade and Pristina, including the status of Serb-majority communities, remain unresolved and are best described neutrally.",
   "bestFor": [
    "Youthful urban café culture",
@@ -18877,7 +18877,7 @@ const COUNTRY_INTEL = {
  "LV": {
   "iso2": "LV",
   "origin": "Latvia first declared independence in 1918, was occupied and annexed by the Soviet Union and Nazi Germany during the twentieth century, and restored its independence in 1991. It has since integrated firmly into the European Union and NATO while rebuilding its national institutions.",
-  "character": "Latvian identity is anchored in a Baltic language, a deep folk-song tradition and a close relationship with forests and the sea. Visitors are often surprised by Riga's wealth of Art Nouveau architecture and by the quiet, reserved warmth of a culture that expresses itself powerfully through choral singing.",
+  "character": "Latvian identity is anchored in a Baltic language, a deep folk-song tradition and a close relationship with forests and the sea.",
   "complexity": "The status and integration of the sizeable Russian-speaking minority, including questions of language and citizenship, is a real and openly discussed dimension of national life.",
   "bestFor": [
    "Art Nouveau architecture in Riga",
@@ -18889,7 +18889,7 @@ const COUNTRY_INTEL = {
  "LI": {
   "iso2": "LI",
   "origin": "Liechtenstein was created in 1719 within the Holy Roman Empire and became fully sovereign in 1806, remaining a constitutional monarchy under a single princely house. A customs and currency union with Switzerland since the early twentieth century continues to shape its economy today.",
-  "character": "This tiny Alpine principality combines a hereditary monarchy with one of the world's highest standards of living, built on finance and precision manufacturing. Visitors are often surprised that the reigning prince retains substantial constitutional powers, unusual among modern European monarchies.",
+  "character": "This tiny Alpine principality combines a hereditary monarchy with one of the world's highest standards of living, built on finance and precision manufacturing.",
   "complexity": "Its historical reputation as a low-tax financial centre has prompted reforms toward greater transparency that the country continues to navigate.",
   "bestFor": [
    "Alpine hiking and mountain villages",
@@ -18901,7 +18901,7 @@ const COUNTRY_INTEL = {
  "LT": {
   "iso2": "LT",
   "origin": "Lithuania was a powerful medieval grand duchy that later joined Poland in a centuries-long commonwealth, declared modern independence in 1918, and restored it in 1990 as the first Soviet republic to do so. Its history as a once-vast European power and its later occupations strongly inform national memory.",
-  "character": "Lithuanian identity rests on one of Europe's most archaic surviving Indo-European languages and a strong Catholic tradition shaped by resistance to occupation. Visitors are often surprised by Vilnius's expansive Baroque old town and by the country's blend of solemn historical memory with a creative, contemporary spirit.",
+  "character": "Lithuanian identity rests on one of Europe's most archaic surviving Indo-European languages and a strong Catholic tradition shaped by resistance to occupation.",
   "complexity": "The wartime history of Lithuania, including the near-total destruction of its once-large Jewish community, is a difficult past that the country continues to study and commemorate.",
   "bestFor": [
    "Baroque old town of Vilnius",
@@ -18913,7 +18913,7 @@ const COUNTRY_INTEL = {
  "LU": {
   "iso2": "LU",
   "origin": "Luxembourg evolved from a tenth-century fortified county into a grand duchy confirmed by the Congress of Vienna in 1815, achieving full independence by treaty in 1867. A founding member of the European institutions, it has become a major financial and administrative centre of the Union.",
-  "character": "Luxembourg is genuinely trilingual in Luxembourgish, French and German, with a population in which foreign residents form a very large share. Visitors are often surprised by the dramatic ravines and fortifications of the capital and by how a small state functions as a heavyweight in European finance and governance.",
+  "character": "Luxembourg is genuinely trilingual in Luxembourgish, French and German, with a population in which foreign residents form a very large share.",
   "complexity": "The country's prominence as a corporate and financial hub has drawn scrutiny over tax arrangements, prompting ongoing reform and adaptation.",
   "bestFor": [
    "Dramatic fortified capital city",
@@ -18925,7 +18925,7 @@ const COUNTRY_INTEL = {
  "MT": {
   "iso2": "MT",
   "origin": "Malta's strategic position made it a possession of successive powers, from the Knights of St John to Britain, before gaining independence in 1964 and becoming a republic in 1974. Its identity is shaped by this layered history and by Catholicism's central role in public life.",
-  "character": "Maltese identity rests on a unique Semitic language written in Latin script, a fusion reflecting Arab, Italian and British influences. Visitors are often surprised by the density of prehistoric megalithic temples, some older than the Egyptian pyramids, on such a small archipelago.",
+  "character": "Maltese identity rests on a unique Semitic language written in Latin script, a fusion reflecting Arab, Italian and British influences.",
   "complexity": "Rapid growth in tourism, construction and financial services has raised candid debate about overdevelopment and environmental pressure on a small territory.",
   "bestFor": [
    "Prehistoric megalithic temples",
@@ -18937,10 +18937,10 @@ const COUNTRY_INTEL = {
  "MD": {
   "iso2": "MD",
   "origin": "Moldova, historically part of the principality of Moldavia and later the Russian and Soviet empires, declared independence in 1991 amid the Soviet collapse. Its development is shaped by a strong Romanian linguistic and cultural heritage alongside Soviet-era legacies.",
-  "character": "Moldovan life centres on rural traditions, a deep winemaking culture and close-knit village hospitality. Visitors are often surprised by the scale of the country's wine cellars and by the warmth extended in one of Europe's least-visited nations.",
+  "character": "Moldovan life centres on rural traditions, a deep winemaking culture and close-knit village hospitality.",
   "complexity": "The breakaway region of Transnistria operates outside central government control and remains an unresolved situation that visitors should understand is governed differently and described without taking sides.",
   "bestFor": [
-   "World-class underground wine cellars",
+   "Underground wine cellars",
    "Authentic rural village life",
    "Off-the-beaten-path travel"
   ],
@@ -18949,7 +18949,7 @@ const COUNTRY_INTEL = {
  "MC": {
   "iso2": "MC",
   "origin": "The Principality of Monaco has been ruled by the Grimaldi family since 1297 and secured its modern sovereignty through treaties with France in the nineteenth and twentieth centuries. The development of its casino and later its status as a tax haven transformed it into a centre of wealth and glamour.",
-  "character": "Monaco packs extraordinary density and affluence into barely two square kilometres, with a constitutional monarchy and a population in which actual Monégasque citizens are a minority. Visitors are often surprised by how compact and vertical the principality is, and by the survival of an old town and Monégasque dialect amid the high-rises.",
+  "character": "Monaco packs extraordinary density and affluence into barely two square kilometres, with a constitutional monarchy and a population in which actual Monégasque citizens are a minority.",
   "complexity": "Monaco's role as a low-tax residence for the very wealthy generates ongoing international discussion about financial transparency.",
   "bestFor": [
    "Grand Prix motor racing",
@@ -18961,7 +18961,7 @@ const COUNTRY_INTEL = {
  "ME": {
   "iso2": "ME",
   "origin": "Montenegro maintained long periods of autonomy under Ottoman pressure and was an independent kingdom before joining Yugoslavia, then a union with Serbia, finally restoring independence by referendum in 2006. Its rugged mountains and Adriatic coast have long shaped a culture of clan loyalty and resilience.",
-  "character": "Montenegrin identity blends Orthodox, Catholic and Muslim influences with a fierce highland tradition of honour and hospitality. Visitors are often surprised by the dramatic contrast between fjord-like coastal bays and the stark interior massifs within such a small country.",
+  "character": "Montenegrin identity blends Orthodox, Catholic and Muslim influences with a fierce highland tradition of honour and hospitality.",
   "complexity": "Questions of national and religious identity, including the relationship between Montenegrin and Serbian self-identification, remain sensitive and are best described neutrally.",
   "bestFor": [
    "The Bay of Kotor",
@@ -18973,7 +18973,7 @@ const COUNTRY_INTEL = {
  "NL": {
   "iso2": "NL",
   "origin": "The Netherlands emerged as an independent republic after the Dutch Revolt against Spanish rule in the late sixteenth century, formalised in 1648, and became a constitutional monarchy in the nineteenth century. Its golden age of trade, finance and seafaring, alongside a continuous struggle to reclaim land from the sea, profoundly shapes the nation.",
-  "character": "Dutch identity prizes pragmatism, directness, tolerance and consensus-driven decision-making, captured in the polder tradition of negotiation. Visitors are often surprised by how thoroughly the landscape is engineered, with much of the country lying below sea level behind an intricate system of dikes.",
+  "character": "Dutch identity prizes pragmatism, directness, tolerance and consensus-driven decision-making, captured in the polder tradition of negotiation.",
   "complexity": "The country's history as a global trading and colonial power, including its role in the transatlantic slave trade, is the subject of ongoing public reckoning.",
   "bestFor": [
    "Cycling-first urban design",
@@ -18985,7 +18985,7 @@ const COUNTRY_INTEL = {
  "MK": {
   "iso2": "MK",
   "origin": "North Macedonia emerged as an independent state in 1991 from the dissolution of Yugoslavia, building on a distinct Slavic-speaking identity that crystallised in the 20th century. A 2018 agreement with Greece resolved a long-running name dispute, after which the country adopted its current name and advanced its Euro-Atlantic integration, joining NATO in 2020.",
-  "character": "Macedonians blend Balkan, Mediterranean and Ottoman-era influences into a warm, hospitable culture where coffee, conversation and shared meals set the daily rhythm. Visitors are often surprised by the depth of antiquity layered with vibrant frescoed monasteries and a relaxed, unhurried pace far from mass tourism.",
+  "character": "Macedonians blend Balkan, Mediterranean and Ottoman-era influences into a warm, hospitable culture where coffee, conversation and shared meals set the daily rhythm.",
   "complexity": "The country's name, history and symbols have been the subject of sensitive disputes with neighbouring states, and visitors will find that questions of identity and heritage are deeply felt and best approached with curiosity rather than assumptions.",
   "bestFor": [
    "Lake Ohrid heritage",
@@ -18997,7 +18997,7 @@ const COUNTRY_INTEL = {
  "NO": {
   "iso2": "NO",
   "origin": "Norway's modern statehood developed through centuries of union with Denmark and later Sweden, achieving full independence in 1905 under a constitutional monarchy. North Sea oil discovered in the late 1960s transformed it into one of the world's wealthiest nations, with a sovereign wealth fund that shapes its economic security today.",
-  "character": "Norwegians prize egalitarianism, outdoor life and the cultural concept of friluftsliv, an embrace of the open air in all seasons. Visitors are often surprised by how unpretentious affluence appears here, alongside genuinely dark winters and luminous midnight-sun summers.",
+  "character": "Norwegians prize egalitarianism, outdoor life and the cultural concept of friluftsliv, an embrace of the open air in all seasons.",
   "complexity": "Norway balances enormous wealth derived from fossil-fuel exports with a strong national self-image as an environmental leader, a tension that thoughtful visitors will notice in public debate.",
   "bestFor": [
    "Fjord landscapes",
@@ -19009,7 +19009,7 @@ const COUNTRY_INTEL = {
  "PL": {
   "iso2": "PL",
   "origin": "Poland traces its statehood to the 10th-century baptism of its first ruler and reached great power as the Polish-Lithuanian Commonwealth before being partitioned out of existence in the late 18th century. It regained independence in 1918, endured devastating occupation in the Second World War, and emerged from communist rule in 1989 to become a fast-growing member of the European Union.",
-  "character": "Poles combine deep Catholic tradition, fierce patriotism and a resilient, dryly humorous outlook forged by a turbulent history. Visitors are frequently surprised by the dynamism and modernity of cities like Warsaw and Krakow, painstakingly rebuilt from wartime ruins.",
+  "character": "Poles combine deep Catholic tradition, fierce patriotism and a resilient, dryly humorous outlook forged by a turbulent history.",
   "complexity": "Poland's memory of foreign occupation and partition profoundly shapes its politics and its sensitivities around sovereignty, history and its place within Europe.",
   "bestFor": [
    "Medieval old towns",
@@ -19021,7 +19021,7 @@ const COUNTRY_INTEL = {
  "PT": {
   "iso2": "PT",
   "origin": "Portugal is among Europe's oldest nation-states, with borders largely settled in the 13th century, and it launched the European Age of Discovery with maritime voyages across Africa, Asia and the Americas. A peaceful 1974 revolution ended decades of dictatorship and ushered in democracy and later European Union membership.",
-  "character": "The Portuguese carry a reflective, melancholic sensibility captured in fado music and the untranslatable feeling of saudade, paired with genuine warmth toward visitors. Travellers are often surprised by how affordable, safe and unhurried the country feels relative to its Western European neighbours.",
+  "character": "The Portuguese carry a reflective, melancholic sensibility captured in fado music and the untranslatable feeling of saudade, paired with genuine warmth toward visitors.",
   "complexity": "Portugal's seafaring golden age is a source of immense pride, yet it is increasingly examined alongside the legacy of colonialism and the transatlantic slave trade in honest public conversation.",
   "bestFor": [
    "Atlantic coastline",
@@ -19033,7 +19033,7 @@ const COUNTRY_INTEL = {
  "RO": {
   "iso2": "RO",
   "origin": "Romania formed in the 19th century through the union of the principalities of Wallachia and Moldavia, gaining full independence from Ottoman suzerainty in 1878. After a harsh communist era that ended with the violent 1989 revolution, it transitioned to democracy and joined the European Union in 2007.",
-  "character": "Romanians take pride in their Latin linguistic heritage amid Slavic neighbours, blending Orthodox tradition with a warm, expressive hospitality. Visitors are often surprised by the dramatic Carpathian wilderness and the survival of some of Europe's last truly traditional rural communities.",
+  "character": "Romanians take pride in their Latin linguistic heritage amid Slavic neighbours, blending Orthodox tradition with a warm, expressive hospitality.",
   "complexity": "Romania has made significant strides against corruption and toward European integration, yet visitors will notice ongoing tension between rapid modernisation and persistent governance challenges.",
   "bestFor": [
    "Carpathian mountains",
@@ -19045,7 +19045,7 @@ const COUNTRY_INTEL = {
  "RU": {
   "iso2": "RU",
   "origin": "Russia grew from the medieval state of Kievan Rus and the principality of Moscow into a vast empire, then the Soviet Union, before the Russian Federation emerged with the USSR's dissolution in 1991. Its immense geography spanning eleven time zones and both Europe and Asia continues to shape its self-understanding as a distinct civilisation.",
-  "character": "Russians often pair an outward reserve with profound warmth and generosity once trust is established, alongside deep reverence for literature, music and endurance. Visitors are frequently surprised by the imperial grandeur of the cities and the sheer scale of the land.",
+  "character": "Russians often pair an outward reserve with profound warmth and generosity once trust is established, alongside deep reverence for literature, music and endurance.",
   "complexity": "Russia's relations with many Western states are currently strained amid the war in Ukraine, and visitors should be aware of significant travel advisories, practical restrictions and sensitivities surrounding political topics.",
   "bestFor": [
    "Imperial architecture",
@@ -19057,7 +19057,7 @@ const COUNTRY_INTEL = {
  "SM": {
   "iso2": "SM",
   "origin": "San Marino claims to be the world's oldest surviving republic, traditionally founded in the early 4th century by a stonemason fleeing persecution. This tiny landlocked microstate, entirely surrounded by Italy, has preserved its independence and republican institutions across more than seventeen centuries.",
-  "character": "Sammarinese share Italian language and cuisine while maintaining a fierce sense of their distinct sovereignty and ancient self-governing tradition. Visitors are often surprised that this medieval hilltop fortress is a fully independent country with its own head-of-state system rotating twice yearly.",
+  "character": "Sammarinese share Italian language and cuisine while maintaining a fierce sense of their distinct sovereignty and ancient self-governing tradition.",
   "complexity": "San Marino's economy and daily life are deeply intertwined with surrounding Italy, raising quiet questions about how a microstate sustains genuine autonomy in a modern integrated Europe.",
   "bestFor": [
    "Medieval hilltop fortresses",
@@ -19069,7 +19069,7 @@ const COUNTRY_INTEL = {
  "RS": {
   "iso2": "RS",
   "origin": "Serbia traces a proud medieval kingdom and Orthodox church before centuries of Ottoman rule, re-emerging as an independent state in the 19th century and a core of the former Yugoslavia. Following the breakup of Yugoslavia and the separation of Montenegro in 2006, Serbia became an independent republic now pursuing European Union membership.",
-  "character": "Serbs are known for exuberant hospitality, a passionate musical and cafe culture, and a resilient, self-deprecating humour. Visitors are often surprised by Belgrade's vibrant nightlife and the country's lush, underexplored countryside.",
+  "character": "Serbs are known for exuberant hospitality, a passionate musical and cafe culture, and a resilient, self-deprecating humour.",
   "complexity": "The status of Kosovo, which declared independence in 2008 and is recognised by many but not all states including Serbia, remains a deeply sensitive matter that visitors should treat with neutrality and care.",
   "bestFor": [
    "Belgrade nightlife",
@@ -19081,7 +19081,7 @@ const COUNTRY_INTEL = {
  "SK": {
   "iso2": "SK",
   "origin": "Slovakia spent most of the past millennium within the Kingdom of Hungary and later Czechoslovakia, becoming a fully independent state in 1993 through the peaceful Velvet Divorce. It adopted the euro and integrated into the European Union, developing one of the region's stronger manufacturing economies.",
-  "character": "Slovaks blend Central European reserve with warm rural traditions, folk music and a strong attachment to their mountainous homeland. Visitors are often surprised by the compact charm of the capital Bratislava and the rugged beauty of the High Tatras.",
+  "character": "Slovaks blend Central European reserve with warm rural traditions, folk music and a strong attachment to their mountainous homeland.",
   "complexity": "Slovakia's relatively recent independence and its evolving sense of national identity, distinct from both Czech and Hungarian history, are nuances a thoughtful visitor will come to appreciate.",
   "bestFor": [
    "High Tatras hiking",
@@ -19093,7 +19093,7 @@ const COUNTRY_INTEL = {
  "SI": {
   "iso2": "SI",
   "origin": "Slovenia was long part of the Habsburg lands before joining Yugoslavia, then declared independence in 1991 after a brief ten-day conflict. It moved swiftly toward Western integration, joining the European Union and adopting the euro, and is now among the most prosperous of the former Yugoslav republics.",
-  "character": "Slovenes combine Alpine, Mediterranean and Slavic influences with a strong environmental ethic and quiet pride in their green landscapes. Visitors are often surprised by how much diversity, from mountains to coast to caves, fits within such a small and walkable country.",
+  "character": "Slovenes combine Alpine, Mediterranean and Slavic influences with a strong environmental ethic and quiet pride in their green landscapes.",
   "complexity": "Slovenia carefully distinguishes its identity from the broader Yugoslav narrative, and visitors will find it values being understood as a distinct Alpine-Central European nation rather than a Balkan one.",
   "bestFor": [
    "Alpine lakes",
@@ -19105,19 +19105,19 @@ const COUNTRY_INTEL = {
  "ES": {
   "iso2": "ES",
   "origin": "Spain unified in the late 15th century through the marriage of the Catholic Monarchs and the completion of the Reconquista, then built a global empire. After the long Franco dictatorship ended in 1975, the country transitioned to a democratic constitutional monarchy and joined the European community.",
-  "character": "Spaniards embrace a sociable, late-running rhythm of life centred on shared food, festivals and family, with strong regional identities across its diverse territories. Visitors are often surprised by how distinct each region feels, from Basque to Andalusian to Catalan, within one nation.",
+  "character": "Spaniards embrace a sociable, late-running rhythm of life centred on shared food, festivals and family, with strong regional identities across its diverse territories.",
   "complexity": "Spain encompasses strong regional identities and movements, particularly in Catalonia and the Basque Country, where questions of autonomy and self-government remain live and should be discussed with sensitivity.",
   "bestFor": [
    "Regional cuisine and tapas",
    "Moorish and Gothic architecture",
-   "Vibrant festivals"
+   "Festivals"
   ],
   "notKnown": "Spain has more UNESCO-recognised intangible cultural heritage and a deeper Islamic architectural legacy than many visitors expect, treasured especially across Andalusia."
  },
  "SE": {
   "iso2": "SE",
   "origin": "Sweden coalesced as a kingdom in the medieval period and was once a dominant Baltic power before adopting a long-standing policy of military non-alignment. Modern Sweden built a renowned social-welfare model, and after the war in Ukraine it joined NATO in 2024, marking a historic strategic shift.",
-  "character": "Swedes value consensus, modesty and work-life balance, captured in the concept of lagom, meaning just the right amount. Visitors are often surprised by the blend of polished design and accessible wilderness, where the right of public access opens nature to all.",
+  "character": "Swedes value consensus, modesty and work-life balance, captured in the concept of lagom, meaning just the right amount.",
   "complexity": "Sweden's long tradition of openness and generous immigration policy has become a subject of active national debate around integration, a nuance visitors may encounter in public discourse.",
   "bestFor": [
    "Scandinavian design",
@@ -19129,7 +19129,7 @@ const COUNTRY_INTEL = {
  "CH": {
   "iso2": "CH",
   "origin": "Switzerland's confederation traces to a 1291 alliance of cantons and grew into a federal state in 1848, built on direct democracy and armed neutrality. Its longstanding political neutrality and decentralised governance continue to define its stability and prosperity today.",
-  "character": "The Swiss prize precision, privacy, multilingualism and local autonomy, with four national languages and strong cantonal identities. Visitors are often surprised by how seamlessly efficiency coexists with spectacular, accessible Alpine landscapes.",
+  "character": "The Swiss prize precision, privacy, multilingualism and local autonomy, with four national languages and strong cantonal identities.",
   "complexity": "Switzerland's tradition of banking secrecy and neutrality has drawn scrutiny over the years, prompting reforms that visitors may find reflect ongoing tension between privacy and transparency.",
   "bestFor": [
    "Alpine scenery",
@@ -19153,7 +19153,7 @@ const COUNTRY_INTEL = {
  "GB": {
   "iso2": "GB",
   "origin": "The United Kingdom formed through the gradual union of England, Wales, Scotland and Ireland, with the present configuration including Northern Ireland dating to the early 20th century. Once the centre of a global empire, it remains a constitutional monarchy and parliamentary democracy that left the European Union in 2020.",
-  "character": "British identity blends understatement, irony, deep regard for tradition and a famously layered class and regional consciousness across its four nations. Visitors are often surprised by the genuine cultural distinctness of England, Scotland, Wales and Northern Ireland within one state.",
+  "character": "British identity blends understatement, irony, deep regard for tradition and a famously layered class and regional consciousness across its four nations.",
   "complexity": "The United Kingdom continues to navigate the consequences of leaving the European Union alongside questions of Scottish self-government and the delicate constitutional arrangements in Northern Ireland.",
   "bestFor": [
    "Historic London",
@@ -19165,7 +19165,7 @@ const COUNTRY_INTEL = {
  "VA": {
   "iso2": "VA",
   "origin": "Vatican City became a sovereign state in 1929 through the Lateran Treaty, which resolved decades of tension between the papacy and the Italian state after Italy absorbed the former Papal States in 1870. It functions today as an absolute elective monarchy under the pope, serving as the spiritual and administrative center of the Roman Catholic Church.",
-  "character": "Though it is the world's smallest sovereign state, the Vatican projects an outsized cultural and diplomatic presence, blending the gravity of religious authority with one of humanity's greatest art collections. Visitors are often surprised by how compact it is, and by the contrast between the meditative basilica and the crowded, fast-moving museum corridors.",
+  "character": "Though it is the world's smallest sovereign state, the Vatican projects an outsized cultural and diplomatic presence, blending the gravity of religious authority with one of humanity's greatest art collections.",
   "complexity": "The Vatican is simultaneously a religious institution and a temporal state, so visitors should recognize that its art, governance, and finances are intertwined with the global Catholic Church and the lives of well over a billion believers.",
   "bestFor": [
    "Renaissance art",
@@ -19177,7 +19177,7 @@ const COUNTRY_INTEL = {
  "AG": {
   "iso2": "AG",
   "origin": "Antigua and Barbuda was settled by Indigenous Arawak and Carib peoples before British colonization beginning in 1632, with sugar plantations worked by enslaved Africans shaping its society. It gained full independence within the Commonwealth in 1981 and remains a parliamentary democracy with the British monarch as head of state.",
-  "character": "The twin-island nation projects an easygoing maritime confidence, famously claiming a beach for every day of the year. Visitors are often surprised by the depth of its sailing heritage and the well-preserved Georgian naval architecture at English Harbour.",
+  "character": "The twin-island nation projects an easygoing maritime confidence, famously claiming a beach for every day of the year.",
   "complexity": "Tourism dominates the economy, which brings prosperity but also leaves the islands sensitive to external shocks and to debates over offshore finance and economic citizenship programs.",
   "bestFor": [
    "Yacht sailing",
@@ -19189,7 +19189,7 @@ const COUNTRY_INTEL = {
  "AR": {
   "iso2": "AR",
   "origin": "Argentina emerged from the Spanish Viceroyalty of the Rio de la Plata, declaring independence in 1816 after the May Revolution of 1810. Waves of European immigration, particularly Italian and Spanish, profoundly shaped its modern population, language, and culture.",
-  "character": "Argentina carries a distinctive European-tinged Latin identity, expressed through tango, a deep cafe culture, and intense devotion to football. Visitors are frequently surprised by the vastness and ecological range of the country, from subtropical wetlands to Patagonian glaciers.",
+  "character": "Argentina carries a distinctive European-tinged Latin identity, expressed through tango, a deep cafe culture, and intense devotion to football.",
   "complexity": "Recurring cycles of economic instability and inflation have shaped daily life and national outlook, and visitors will encounter the practical effects in currency and pricing.",
   "bestFor": [
    "Patagonian wilderness",
@@ -19201,7 +19201,7 @@ const COUNTRY_INTEL = {
  "BS": {
   "iso2": "BS",
   "origin": "The Bahamas, an archipelago of hundreds of islands and cays, was the site of Columbus's first 1492 landfall in the Americas and was later settled by British colonists and Loyalists after the American Revolution. It became independent within the Commonwealth in 1973 and retains the British monarch as head of state.",
-  "character": "The nation blends a relaxed island rhythm with a cosmopolitan financial and tourism sector centered on Nassau and the cruise trade. Visitors are often surprised that beyond the resort islands lie sparsely populated Out Islands with a quieter, more traditional Bahamian life.",
+  "character": "The nation blends a relaxed island rhythm with a cosmopolitan financial and tourism sector centered on Nassau and the cruise trade.",
   "complexity": "The economy leans heavily on tourism and offshore financial services, leaving it exposed to hurricanes and to international scrutiny of its banking sector.",
   "bestFor": [
    "Shallow-water diving",
@@ -19213,7 +19213,7 @@ const COUNTRY_INTEL = {
  "BB": {
   "iso2": "BB",
   "origin": "Barbados was an uninhabited island when English settlers arrived in 1627 and built a sugar economy reliant on enslaved African labor. It gained independence in 1966 and, in 2021, became a parliamentary republic, replacing the British monarch with a Barbadian head of state.",
-  "character": "Often called Little England for its enduring British institutional legacy, Barbados pairs that heritage with a confident Afro-Caribbean culture expressed in cricket, music, and cuisine. Visitors are often surprised by the island's strong literacy, civic stability, and the warmth of its rural parishes away from the coast.",
+  "character": "Often called Little England for its enduring British institutional legacy, Barbados pairs that heritage with a confident Afro-Caribbean culture expressed in cricket, music, and cuisine.",
   "complexity": "The island is navigating a deliberate redefinition of national identity following its transition to a republic, a process that reflects on its colonial past while charting an independent course.",
   "bestFor": [
    "Cricket culture",
@@ -19225,7 +19225,7 @@ const COUNTRY_INTEL = {
  "BZ": {
   "iso2": "BZ",
   "origin": "Belize was settled by the Maya for millennia before British logging interests established the colony of British Honduras in the 18th and 19th centuries. It became fully independent in 1981 and remains the only officially English-speaking country in Central America, with a parliamentary system under the British monarch.",
-  "character": "Belize is strikingly multicultural, blending Creole, Maya, Garifuna, Mestizo, and Mennonite communities within a small population. Visitors are often surprised by its Caribbean orientation, which sets it apart culturally from its Spanish-speaking Central American neighbors.",
+  "character": "Belize is strikingly multicultural, blending Creole, Maya, Garifuna, Mestizo, and Mennonite communities within a small population.",
   "complexity": "A long-standing territorial dispute with Guatemala over Belizean land remains formally unresolved and is the subject of ongoing international legal proceedings, a matter best discussed neutrally.",
   "bestFor": [
    "Barrier-reef diving",
@@ -19237,7 +19237,7 @@ const COUNTRY_INTEL = {
  "BO": {
   "iso2": "BO",
   "origin": "Bolivia was the heart of the Spanish silver empire centered on Potosi before achieving independence in 1825, named for the liberator Simon Bolivar. It is today a plurinational state in which Indigenous Aymara and Quechua identities are constitutionally central.",
-  "character": "Bolivia retains one of the strongest Indigenous cultural presences in the Americas, visible in language, dress, festivals, and governance. Visitors are often surprised by its extreme altitudes and the surreal landscapes of the high Andean altiplano.",
+  "character": "Bolivia retains one of the strongest Indigenous cultural presences in the Americas, visible in language, dress, festivals, and governance.",
   "complexity": "The country has navigated significant political and regional tensions, including debates over resource control and the balance of power between the highlands and lowlands.",
   "bestFor": [
    "Salt flat landscapes",
@@ -19249,7 +19249,7 @@ const COUNTRY_INTEL = {
  "BR": {
   "iso2": "BR",
   "origin": "Brazil was colonized by Portugal beginning in 1500 and uniquely became the seat of the Portuguese empire before declaring independence in 1822 as a monarchy, later transitioning to a republic in 1889. Its modern identity is shaped by Indigenous, African, and European heritage across a continental-scale territory.",
-  "character": "Brazil projects a vibrant, music-driven national identity centered on Portuguese language, football, and a famously sociable culture. Visitors are often surprised by its sheer scale and regional diversity, from the Amazon to the southern pampas to the northeastern coast.",
+  "character": "Brazil projects a music-driven national identity centered on Portuguese language, football, and a famously sociable culture.",
   "complexity": "Brazil contends with pronounced social and economic inequality alongside the global responsibility and domestic debate surrounding stewardship of the Amazon rainforest.",
   "bestFor": [
    "Amazon biodiversity",
@@ -19261,7 +19261,7 @@ const COUNTRY_INTEL = {
  "CA": {
   "iso2": "CA",
   "origin": "Canada was formed through Confederation in 1867, uniting British colonies, and gradually gained full sovereignty over the following century, with the patriation of its constitution completed in 1982. It is a bilingual federal parliamentary democracy shaped by Indigenous peoples, French and British settlement, and large-scale immigration.",
-  "character": "Canada cultivates an identity built on multiculturalism, civility, and a deep relationship with its vast northern wilderness. Visitors are often surprised by the distinctiveness of Quebec's French-speaking culture and by how concentrated the population is along the southern border.",
+  "character": "Canada cultivates an identity built on multiculturalism, civility, and a deep relationship with its vast northern wilderness.",
   "complexity": "Canada is engaged in an ongoing process of reconciliation with First Nations, Metis, and Inuit peoples, addressing the legacy of residential schools and treaty obligations.",
   "bestFor": [
    "Wilderness and national parks",
@@ -19273,7 +19273,7 @@ const COUNTRY_INTEL = {
  "CL": {
   "iso2": "CL",
   "origin": "Chile gained independence from Spain in 1818 and developed within a remarkably long, narrow geography stretching along the Pacific coast of South America. Its modern identity is shaped by mining wealth, strong institutions, and a recovery of democratic governance after the late-20th-century military period.",
-  "character": "Chile combines a reputation for stability and orderliness with a fierce attachment to its dramatic geography and poetic tradition, having produced two Nobel laureates in literature. Visitors are often surprised by the country's environmental extremes, from the world's driest desert to Patagonian fjords and glaciers.",
+  "character": "Chile combines a reputation for stability and orderliness with a fierce attachment to its dramatic geography and poetic tradition, having produced two Nobel laureates in literature.",
   "complexity": "Chile continues to debate the legacy of its dictatorship era and to revisit its constitutional framework, reflecting unresolved questions about social equity and national direction.",
   "bestFor": [
    "Atacama desert astronomy",
@@ -19285,7 +19285,7 @@ const COUNTRY_INTEL = {
  "CO": {
   "iso2": "CO",
   "origin": "Colombia emerged from the Spanish colonial territory of New Granada, achieving independence in the 1810s under leaders including Simon Bolivar. Its modern character is shaped by remarkable biodiversity, regional diversity, and a long path toward internal peace.",
-  "character": "Colombia is known for its warmth, music, and strong regional identities spanning Caribbean, Andean, Pacific, and Amazonian zones. Visitors are often surprised by the country's transformation in recent decades and the cosmopolitan vibrancy of cities such as Medellin and Bogota.",
+  "character": "Colombia is known for its warmth, music, and strong regional identities spanning Caribbean, Andean, Pacific, and Amazonian zones.",
   "complexity": "Colombia has worked to consolidate peace after a prolonged internal armed conflict, and the process of reintegration and rural development remains ongoing in some regions.",
   "bestFor": [
    "Coffee-region landscapes",
@@ -19297,7 +19297,7 @@ const COUNTRY_INTEL = {
  "CR": {
   "iso2": "CR",
   "origin": "Costa Rica gained independence from Spain in 1821 and developed a comparatively egalitarian society without the large plantation aristocracy of some neighbors. It famously abolished its standing army in 1948 and has since invested heavily in education, health, and environmental conservation.",
-  "character": "Costa Rica embodies the ethos of pura vida, a relaxed and optimistic outlook paired with a pioneering commitment to conservation. Visitors are often surprised by the concentration of biodiversity protected across an extensive network of national parks.",
+  "character": "Costa Rica embodies the ethos of pura vida, a relaxed and optimistic outlook paired with a pioneering commitment to conservation.",
   "complexity": "The success of nature-based tourism creates ongoing tension between economic development and the preservation of the very ecosystems that draw visitors.",
   "bestFor": [
    "Rainforest wildlife",
@@ -19309,7 +19309,7 @@ const COUNTRY_INTEL = {
  "CU": {
   "iso2": "CU",
   "origin": "Cuba won independence from Spain following the 1898 conflict and a subsequent period of US influence, then underwent a revolution in 1959 that established a one-party socialist state. Its identity today is shaped by that revolutionary history, a rich Afro-Cuban heritage, and a distinctive cultural confidence.",
-  "character": "Cuba is celebrated for its music, dance, and architectural grandeur, with Havana's faded colonial and mid-century streetscapes leaving a strong impression. Visitors are often surprised by the warmth and resourcefulness of Cubans amid material constraints.",
+  "character": "Cuba is celebrated for its music, dance, and architectural grandeur, with Havana's faded colonial and mid-century streetscapes leaving a strong impression.",
   "complexity": "Cuba's economy operates under longstanding external sanctions and a centralised system, and visitors should approach political topics with sensitivity and neutrality.",
   "bestFor": [
    "Live music and dance",
@@ -19321,7 +19321,7 @@ const COUNTRY_INTEL = {
  "DM": {
   "iso2": "DM",
   "origin": "Dominica was home to the Indigenous Kalinago people, who resisted European settlement longer than on most Caribbean islands, before British control was consolidated in the late 18th century. It became an independent republic within the Commonwealth in 1978.",
-  "character": "Known as the Nature Island, Dominica offers a rugged, mountainous interior rather than the beach tourism of its neighbors. Visitors are often surprised by its volcanic peaks, rainforests, rivers, and the second-largest hot spring lake in the world.",
+  "character": "Known as the Nature Island, Dominica offers a rugged, mountainous interior rather than the beach tourism of its neighbors.",
   "complexity": "The island's economy and infrastructure are highly vulnerable to hurricanes, and it has pursued resilience and citizenship-by-investment programs to fund recovery and development.",
   "bestFor": [
    "Rainforest hiking",
@@ -19333,7 +19333,7 @@ const COUNTRY_INTEL = {
  "DO": {
   "iso2": "DO",
   "origin": "The Dominican Republic occupies the eastern two-thirds of Hispaniola, the island where Spain established the first permanent European settlement in the Americas in 1496. It gained independence in 1844, notably from neighboring Haiti rather than directly from a European power, an unusual origin that shapes its national narrative.",
-  "character": "The country blends Spanish colonial heritage with a vibrant Afro-Caribbean culture expressed through merengue and bachata music. Visitors are often surprised that beyond the all-inclusive resorts lie historic Santo Domingo, mountain ranges, and the highest peak in the Caribbean.",
+  "character": "The country blends Spanish colonial heritage with an Afro-Caribbean culture expressed through merengue and bachata music.",
   "complexity": "Relations and migration dynamics with neighboring Haiti are a sensitive matter with deep historical roots that visitors should approach with care and neutrality.",
   "bestFor": [
    "Caribbean beach resorts",
@@ -19345,7 +19345,7 @@ const COUNTRY_INTEL = {
  "EC": {
   "iso2": "EC",
   "origin": "Ecuador emerged from the dissolution of Gran Colombia in 1830, taking its name from the equator that bisects the country. Its identity today is shaped by a striking geographic compression of Andean highlands, Amazon basin, Pacific coast, and the Galapagos into one small nation, alongside a large Indigenous population whose movements reshaped modern politics.",
-  "character": "Ecuadorians often describe a quiet regionalism between the coastal Guayaquil mentality and the Andean Quito sensibility, yet share a warm, family-centred and unhurried social rhythm. Visitors are frequently surprised by how compact the country is: one can move from snow-capped volcanoes to cloud forest to beach within a single day.",
+  "character": "Ecuadorians often describe a quiet regionalism between the coastal Guayaquil mentality and the Andean Quito sensibility, yet share a warm, family-centred and unhurried social rhythm.",
   "complexity": "The expansion of oil and mining into Amazonian territories remains a genuine point of tension between economic development and the rights and lands of Indigenous communities, and visitors will encounter strongly held views on both sides.",
   "bestFor": [
    "Galapagos wildlife encounters",
@@ -19357,10 +19357,10 @@ const COUNTRY_INTEL = {
  "SV": {
   "iso2": "SV",
   "origin": "El Salvador gained independence from Spain in 1821 and, after a period within the Central American Federation, became fully sovereign in 1841. The country today is profoundly shaped by the legacy of its 1980-1992 civil war and by a vast diaspora whose remittances anchor the economy.",
-  "character": "Salvadorans are known for resilience, hard work, and a notably welcoming disposition toward the few travellers who arrive. Visitors are often surprised by the country's compact beauty, volcanic lakes, surf-class Pacific breaks, and colonial towns, set against a reputation that has shifted dramatically in recent years.",
+  "character": "Salvadorans are known for resilience, hard work, and a notably welcoming disposition toward the few travellers who arrive.",
   "complexity": "The sweeping security measures that sharply reduced gang violence have drawn both strong domestic approval and international concern over civil liberties and due process, a nuance worth understanding before forming conclusions.",
   "bestFor": [
-   "World-class Pacific surf",
+   "Pacific surf",
    "Ruta de las Flores towns",
    "Volcanic lake landscapes"
   ],
@@ -19369,7 +19369,7 @@ const COUNTRY_INTEL = {
  "GD": {
   "iso2": "GD",
   "origin": "Grenada, colonised in turn by France and Britain, gained full independence from the United Kingdom in 1974. Its modern identity was marked by a 1979 revolution and a 1983 intervention, after which the island returned to a stable parliamentary path that defines its politics today.",
-  "character": "Grenadians carry a relaxed, deeply community-oriented culture infused with the aroma of the spices that grow across the island. Visitors are often surprised that this small nation produces a significant share of the world's nutmeg, with the scent woven into food, drink, and daily life.",
+  "character": "Grenadians carry a relaxed, deeply community-oriented culture infused with the aroma of the spices that grow across the island.",
   "complexity": "The events surrounding the 1983 revolution and external intervention remain a sensitive chapter, and locals hold varied and deeply personal perspectives that merit a respectful, listening approach.",
   "bestFor": [
    "Spice-scented cuisine",
@@ -19381,7 +19381,7 @@ const COUNTRY_INTEL = {
  "GT": {
   "iso2": "GT",
   "origin": "Guatemala became independent from Spain in 1821 and emerged as a separate republic after the Central American Federation dissolved in the 1840s. The nation is profoundly shaped by its Maya heritage, with a larger Indigenous population share than almost any other country in the Americas, and by the long aftermath of a 1960-1996 civil war.",
-  "character": "Guatemalans sustain one of the most vibrant living Indigenous cultures in the hemisphere, expressed in dozens of Maya languages, textiles, and markets. Visitors are often surprised by the depth of this continuity, where ancient traditions are not museum pieces but part of everyday life.",
+  "character": "Guatemalans sustain living Indigenous cultures, expressed in dozens of Maya languages, textiles, and markets.",
   "complexity": "The long civil war left unresolved questions of justice and reconciliation, and disparities between Indigenous communities and the wider economy remain a real social undercurrent visitors should approach with sensitivity.",
   "bestFor": [
    "Living Maya culture",
@@ -19393,7 +19393,7 @@ const COUNTRY_INTEL = {
  "GY": {
   "iso2": "GY",
   "origin": "Guyana, the only English-speaking nation in South America, gained independence from Britain in 1966. Its identity is shaped by a uniquely diverse population descended from Indigenous peoples, enslaved Africans, and indentured South Asian labourers, and most recently by a transformative offshore oil discovery.",
-  "character": "Guyanese culture looks more toward the Caribbean than the South American mainland, blending cricket, calypso, and curry into a singular identity. Visitors are often surprised that the vast majority of the country is pristine rainforest, with one of the highest proportions of intact forest cover on Earth.",
+  "character": "Guyanese culture looks more toward the Caribbean than the South American mainland, blending cricket, calypso, and curry into a singular identity.",
   "complexity": "The rapid wealth from newly developed offshore oil has raised genuine questions about how to balance environmental stewardship with equitable distribution of the gains, a debate very much alive in public life.",
   "bestFor": [
    "Pristine rainforest expeditions",
@@ -19405,11 +19405,11 @@ const COUNTRY_INTEL = {
  "HT": {
   "iso2": "HT",
   "origin": "Haiti became the world's first independent Black republic in 1804 after a successful revolution by enslaved people against French colonial rule. That founding remains the cornerstone of national identity, even as the country contends with the long economic consequences of its early isolation and recurring political and natural crises.",
-  "character": "Haitians sustain an extraordinarily rich artistic and spiritual culture, with a globally influential painting tradition, music, and the practice of Vodou as a genuine faith rather than the caricature outsiders imagine. Visitors are often surprised by the strength of pride Haitians take in their revolutionary history.",
+  "character": "Haitians sustain an extraordinarily rich artistic and spiritual culture, with a globally influential painting tradition, music, and the practice of Vodou as a genuine faith rather than the caricature outsiders imagine.",
   "complexity": "Periods of political instability and insecurity have made parts of the country difficult to travel, and visitors should seek current, reliable guidance while recognising the dignity and resilience of the people they meet.",
   "bestFor": [
    "Revolutionary history",
-   "Vibrant naive-art tradition",
+   "Naive-art tradition",
    "Citadelle Laferriere fortress"
   ],
   "notKnown": "Haiti's Citadelle Laferriere is one of the largest fortresses in the Americas, built to defend hard-won independence and a source of immense national pride."
@@ -19417,7 +19417,7 @@ const COUNTRY_INTEL = {
  "HN": {
   "iso2": "HN",
   "origin": "Honduras gained independence from Spain in 1821 and became a fully separate republic after the Central American Federation broke apart in 1838. Its identity is shaped by a long history as an agricultural exporter and by deep Maya and Lenca roots in its interior highlands.",
-  "character": "Hondurans are known for a easygoing warmth and strong regional pride, particularly along the distinct Caribbean coast with its Garifuna communities. Visitors are often surprised by the Bay Islands, where some of the most affordable world-class diving sits just offshore from a largely rural mainland.",
+  "character": "Hondurans are known for a easygoing warmth and strong regional pride, particularly along the distinct Caribbean coast with its Garifuna communities.",
   "complexity": "Economic inequality and migration pressures shape much of daily life, and travellers benefit from current local guidance on which regions are well-suited to visit.",
   "bestFor": [
    "Affordable Caribbean diving",
@@ -19429,7 +19429,7 @@ const COUNTRY_INTEL = {
  "JM": {
   "iso2": "JM",
   "origin": "Jamaica gained independence from Britain in 1962 after centuries as a sugar colony built on enslaved African labour. Its identity is shaped by that African heritage and by an outsized global cultural influence, particularly through music, that far exceeds the island's size.",
-  "character": "Jamaicans project a confident, expressive identity captured in the national motto 'Out of Many, One People' and in a creativity that birthed reggae, ska, and dancehall. Visitors are often surprised by the rugged interior of the Blue Mountains and Cockpit Country, a world away from the resort coastline.",
+  "character": "Jamaicans project a confident, expressive identity captured in the national motto 'Out of Many, One People' and in a creativity that birthed reggae, ska, and dancehall.",
   "complexity": "The tourist enclaves and everyday Jamaican life can feel like separate worlds, and travellers gain far more by engaging respectfully beyond the resort gates.",
   "bestFor": [
    "Reggae music heritage",
@@ -19441,7 +19441,7 @@ const COUNTRY_INTEL = {
  "MX": {
   "iso2": "MX",
   "origin": "Mexico won independence from Spain in 1821 and forged its modern identity through the transformative Revolution of 1910. The nation is shaped by a profound fusion of Indigenous civilisations and Spanish colonial heritage, expressed in everything from language to cuisine to its constitutional order.",
-  "character": "Mexicans hold a deep, layered relationship with history, family, and ritual, perhaps most visible in the genuine reverence of Dia de los Muertos. Visitors are often surprised by the country's sheer scale and diversity, with dozens of distinct regional cuisines, ecosystems, and Indigenous languages.",
+  "character": "Mexicans hold a deep, layered relationship with history, family, and ritual, perhaps most visible in the genuine reverence of Dia de los Muertos.",
   "complexity": "Security conditions vary enormously by region, and thoughtful travellers distinguish between specific localised concerns and the warmth and safety of the vast areas where life proceeds normally.",
   "bestFor": [
    "UNESCO-recognised cuisine",
@@ -19453,7 +19453,7 @@ const COUNTRY_INTEL = {
  "NI": {
   "iso2": "NI",
   "origin": "Nicaragua became independent from Spain in 1821 and a separate republic after the Central American Federation dissolved in 1838. Its modern identity is marked by the Sandinista revolution of 1979 and the subsequent conflict, the reverberations of which still shape its politics.",
-  "character": "Nicaraguans are known for poetic tradition, gentle hospitality, and pride in being the land of lakes and volcanoes. Visitors are often surprised by the colonial elegance of Granada and Leon and by Ometepe, an island formed by two volcanoes rising from a vast freshwater lake.",
+  "character": "Nicaraguans are known for poetic tradition, gentle hospitality, and pride in being the land of lakes and volcanoes.",
   "complexity": "The political environment has been a source of both domestic and international contention in recent years, and visitors do well to stay informed through current sources while respecting that locals hold a wide range of views.",
   "bestFor": [
    "Volcano boarding and hiking",
@@ -19465,7 +19465,7 @@ const COUNTRY_INTEL = {
  "PA": {
   "iso2": "PA",
   "origin": "Panama was part of Colombia until it separated in 1903, an event closely tied to the construction of the interoceanic canal. The country's identity remains profoundly shaped by its role as a global crossroads of trade, shipping, and finance.",
-  "character": "Panamanians embrace a cosmopolitan, service-oriented outlook befitting a nation built around a global waterway, while sustaining vibrant Indigenous cultures in regions like Guna Yala. Visitors are often surprised by the contrast between Panama City's modern skyline and the untouched rainforest and islands a short distance away.",
+  "character": "Panamanians embrace a cosmopolitan, service-oriented outlook befitting a nation built around a global waterway, while sustaining Indigenous cultures in regions like Guna Yala.",
   "complexity": "Panama's prominence as an international financial centre has at times drawn external scrutiny over transparency, a matter the country continues to navigate in its global relationships.",
   "bestFor": [
    "The interoceanic canal",
@@ -19477,7 +19477,7 @@ const COUNTRY_INTEL = {
  "PY": {
   "iso2": "PY",
   "origin": "Paraguay gained independence from Spain in 1811 and was reshaped by the devastating War of the Triple Alliance in the 1860s. Its identity is distinguished by the widespread everyday use of Guarani alongside Spanish, making it one of the most genuinely bilingual nations in the Americas.",
-  "character": "Paraguayans take quiet pride in a strong, unpretentious cultural independence, expressed through harp music, the shared ritual of terere, and a deeply rooted rural tradition. Visitors are often surprised that an Indigenous language is spoken fluently by the majority of the population, including in cities and government.",
+  "character": "Paraguayans take quiet pride in a strong, unpretentious cultural independence, expressed through harp music, the shared ritual of terere, and a deeply rooted rural tradition.",
   "complexity": "Paraguay remains one of South America's lesser-visited and less internationally understood countries, and travellers benefit from setting aside preconceptions and approaching it on its own terms.",
   "bestFor": [
    "Living Guarani language",
@@ -19489,7 +19489,7 @@ const COUNTRY_INTEL = {
  "PE": {
   "iso2": "PE",
   "origin": "Peru declared independence from Spain in 1821 and consolidated it by 1824, building on the heartland of the former Inca Empire. The nation's identity is anchored in a continuous thread from ancient Andean civilisations through the colonial era to a celebrated modern culinary renaissance.",
-  "character": "Peruvians hold deep pride in both their Inca ancestry and a gastronomy now ranked among the world's finest. Visitors are often surprised by the country's geographic range, encompassing coastal desert, high Andes, and Amazon rainforest within a single nation.",
+  "character": "Peruvians hold deep pride in both their Inca ancestry and their cooking.",
   "complexity": "Recent years have seen recurring political turbulence and protests, particularly affecting the Andean south, and travellers benefit from checking current conditions while engaging respectfully with regional grievances.",
   "bestFor": [
    "Machu Picchu and Inca trails",
@@ -19501,7 +19501,7 @@ const COUNTRY_INTEL = {
  "KN": {
   "iso2": "KN",
   "origin": "Saint Kitts and Nevis, a two-island federation, became fully independent from Britain in 1983, making it one of the youngest sovereign states in the Americas. Its identity is shaped by a sugar-plantation past and the smallness that fosters a tightly knit national community.",
-  "character": "Citizens of this federation carry an easy, unhurried Caribbean warmth alongside a strong sense of place tied to their two distinct islands. Visitors are often surprised by the scenic railway that once served the sugar estates and by the unspoiled, low-key character compared with busier neighbours.",
+  "character": "Citizens of this federation carry an easy, unhurried Caribbean warmth alongside a strong sense of place tied to their two distinct islands.",
   "complexity": "Nevis retains its own assembly and a long-discussed right to consider greater autonomy, a constitutional nuance reflecting the distinct identities of the two islands.",
   "bestFor": [
    "Brimstone Hill fortress",
@@ -19513,10 +19513,10 @@ const COUNTRY_INTEL = {
  "LC": {
   "iso2": "LC",
   "origin": "Saint Lucia, which changed hands repeatedly between France and Britain before becoming British, gained full independence in 1979. That dual colonial heritage shapes a culture blending English institutions with a French-based Creole language and Catholic traditions.",
-  "character": "Saint Lucians take pride in a lush, dramatically beautiful island and a creative spirit that has produced two Nobel laureates from a tiny population. Visitors are often surprised by the iconic twin Pitons rising sheer from the sea, an image that defines the island's volcanic landscape.",
+  "character": "Saint Lucians take pride in a lush, dramatically beautiful island and a creative spirit that has produced two Nobel laureates from a tiny population.",
   "complexity": "Like much of the eastern Caribbean, Saint Lucia balances the economic importance of tourism with the preservation of its Creole identity and natural environment, a tension residents navigate thoughtfully.",
   "bestFor": [
-   "The iconic Pitons",
+   "The Pitons",
    "Creole culture and cuisine",
    "Volcanic hot springs"
   ],
@@ -19525,7 +19525,7 @@ const COUNTRY_INTEL = {
  "VC": {
   "iso2": "VC",
   "origin": "Saint Vincent and the Grenadines, a Caribbean archipelago contested between Britain and France through the 18th century and shaped by the long resistance of the indigenous Garifuna, became fully independent from the United Kingdom in 1979. The young multi-island state today balances agriculture, fishing, and a growing high-end yachting economy.",
-  "character": "National identity is rooted in Vincentian Creole culture, a strong attachment to the land, and pride in the unconquered Garifuna legacy. Visitors expecting a single resort island are surprised to find a chain of small, intimate cays and a volcanic main island with little mass tourism.",
+  "character": "National identity is rooted in Vincentian Creole culture, a strong attachment to the land, and pride in the unconquered Garifuna legacy.",
   "complexity": "The 2021 eruption of La Soufriere displaced thousands and remains a live reality, so volcanic risk and recovery are part of everyday planning rather than abstract history.",
   "bestFor": [
    "Sailing the Grenadine cays",
@@ -19537,7 +19537,7 @@ const COUNTRY_INTEL = {
  "SR": {
   "iso2": "SR",
   "origin": "Suriname grew from a Dutch plantation colony built on enslaved African and later indentured Asian labour, gaining independence from the Netherlands in 1975. Its modern character is defined by one of the most ethnically and religiously plural societies in the Americas and by vast, sparsely populated rainforest.",
-  "character": "National identity is consciously multicultural, with Hindustani, Javanese, Creole, Maroon, indigenous, and Chinese communities sharing public life, and Dutch as the unifying language. Visitors are surprised to find a South American country that feels culturally Caribbean and Asian at once, with mosques and synagogues standing side by side.",
+  "character": "National identity is consciously multicultural, with Hindustani, Javanese, Creole, Maroon, indigenous, and Chinese communities sharing public life, and Dutch as the unifying language.",
   "complexity": "Resource extraction and gold mining in the interior generate national income while raising real questions about the rights and lands of Maroon and indigenous communities.",
   "bestFor": [
    "Pristine Amazon rainforest",
@@ -19549,22 +19549,22 @@ const COUNTRY_INTEL = {
  "TT": {
   "iso2": "TT",
   "origin": "Trinidad and Tobago, two islands with distinct colonial paths under Spanish, French, and British influence, federated and became independent in 1962 and a republic in 1976. An energy-rich economy and a famously diverse population of African and Indian descent shape the nation today.",
-  "character": "National identity centres on Carnival, calypso, soca, and the steelpan, alongside an easygoing cosmopolitan confidence. Visitors are often surprised by how industrial and business-minded Trinidad is, in contrast to the quieter, beach-focused rhythm of Tobago.",
+  "character": "National identity centres on Carnival, calypso, soca, and the steelpan, alongside an easygoing cosmopolitan confidence.",
   "complexity": "The roughly even balance between Afro-Trinidadian and Indo-Trinidadian communities enriches the culture but also shapes electoral politics in ways a visitor should understand without taking sides.",
   "bestFor": [
    "The original Carnival",
    "Birth of the steelpan",
-   "World-class birdwatching"
+   "Birdwatching"
   ],
   "notKnown": "Locals take pride that the steelpan is widely recognised as one of the only acoustic musical instruments invented in the 20th century."
  },
  "US": {
   "iso2": "US",
   "origin": "The United States declared independence from Britain in 1776 and forged a federal constitutional republic that expanded across the continent through purchase, war, treaty, and settlement. It is shaped today by its scale, its founding ideals of liberty and self-government, and a continuous history of immigration.",
-  "character": "National identity rests on individualism, regional pride, and an optimistic belief in reinvention, expressed very differently from New England to the Deep South to the Pacific coast. Visitors are often surprised by how vast the distances are and how sharply culture, climate, and law change from one state to the next.",
+  "character": "National identity rests on individualism, regional pride, and an optimistic belief in reinvention, expressed very differently from New England to the Deep South to the Pacific coast.",
   "complexity": "Deep regional and political divisions coexist with shared national symbols, and a thoughtful visitor will encounter strongly held, opposing views best met with curiosity rather than judgment.",
   "bestFor": [
-   "Epic national parks",
+   "Large national parks",
    "Cultural and culinary range",
    "Defining global pop culture"
   ],
@@ -19573,7 +19573,7 @@ const COUNTRY_INTEL = {
  "UY": {
   "iso2": "UY",
   "origin": "Uruguay emerged as a buffer state between Argentina and Brazil, winning recognition of its independence in 1828 after years of regional struggle. A strong tradition of secular democracy, social welfare, and progressive legislation defines it today.",
-  "character": "National identity blends gaucho heritage, European immigration, and a reserved, egalitarian temperament that prizes stability over spectacle. Visitors are surprised by how calm, safe, and socially liberal the country feels relative to its neighbours, and by the near-universal devotion to mate and football.",
+  "character": "National identity blends gaucho heritage, European immigration, and a reserved, egalitarian temperament that prizes stability over spectacle.",
   "complexity": "Uruguay's pioneering social reforms, including early legalisation of cannabis, are points of national debate as well as pride, and views among Uruguayans themselves vary.",
   "bestFor": [
    "Relaxed safe travel",
@@ -19585,19 +19585,19 @@ const COUNTRY_INTEL = {
  "VE": {
   "iso2": "VE",
   "origin": "Venezuela won independence from Spain in the early 19th century in a movement associated with Simon Bolivar and later became a major oil exporter that reshaped its economy and politics. Today it is defined by extraordinary natural wealth alongside a prolonged economic and political crisis.",
-  "character": "National identity is warm, expressive, and intensely proud, woven from Caribbean, Andean, and llanero traditions and a deep love of music and baseball. Visitors are struck by the contrast between breathtaking landscapes and the hardships of daily life that have driven large-scale emigration.",
+  "character": "National identity is warm, expressive, and intensely proud, woven from Caribbean, Andean, and llanero traditions and a deep love of music and baseball.",
   "complexity": "The country's governance and economic situation are deeply contested both internationally and among Venezuelans, and a visitor should approach the subject with care and neutrality.",
   "bestFor": [
    "Angel Falls and the tepuis",
    "Caribbean and Andes in one country",
-   "Vibrant music and baseball culture"
+   "Music and baseball culture"
   ],
   "notKnown": "Locals take pride that Angel Falls, plunging from the Auyantepui, is the highest uninterrupted waterfall on Earth."
  },
  "DZ": {
   "iso2": "DZ",
   "origin": "Algeria, after more than a century of French colonial rule, won independence in 1962 following a long and costly war that remains central to national memory. A vast country shaped by the Sahara, hydrocarbon wealth, and an Amazigh and Arab heritage defines it today.",
-  "character": "National identity fuses Arab, Amazigh, Mediterranean, and Islamic strands with a strong sense of hard-won sovereignty. Visitors are surprised by the scale and beauty of the Saharan interior and by how little mass tourism reaches a country of Roman ruins and dramatic desert.",
+  "character": "National identity fuses Arab, Amazigh, Mediterranean, and Islamic strands with a strong sense of hard-won sovereignty.",
   "complexity": "The relationship between Arab and Amazigh identity, including language and cultural recognition, is an evolving internal matter best observed respectfully.",
   "bestFor": [
    "The deep Sahara and Tassili rock art",
@@ -19609,7 +19609,7 @@ const COUNTRY_INTEL = {
  "BH": {
   "iso2": "BH",
   "origin": "Bahrain, an archipelago in the Gulf ruled by the Al Khalifa family since the late 18th century, was a British protectorate before gaining full independence in 1971. An early oil producer that has diversified into finance, it is one of the region's most established commercial hubs.",
-  "character": "National identity blends a long maritime and pearling heritage with cosmopolitan Gulf modernity and a relatively open social atmosphere. Visitors are surprised by the depth of history layered on a small island, from the ancient Dilmun civilisation to Portuguese-era forts.",
+  "character": "National identity blends a long maritime and pearling heritage with cosmopolitan Gulf modernity and a relatively open social atmosphere.",
   "complexity": "Bahraini society includes both Sunni and Shia communities, and questions of representation are a sensitive domestic matter that a visitor should treat with discretion.",
   "bestFor": [
    "Ancient Dilmun heritage",
@@ -19621,7 +19621,7 @@ const COUNTRY_INTEL = {
  "EG": {
   "iso2": "EG",
   "origin": "Egypt's identity rests on millennia of continuous civilisation along the Nile, layered with Greco-Roman, Coptic Christian, and Islamic eras, culminating in the 1952 revolution and full independence from British influence. A young, populous, and predominantly urban society shapes the modern republic.",
-  "character": "National identity combines immense pride in pharaonic heritage with a vibrant, humour-rich Arab and Islamic culture centred on Cairo. Visitors are often surprised by how alive and chaotic the modern country is, far beyond the antiquities they came to see.",
+  "character": "National identity combines immense pride in pharaonic heritage with a humour-rich Arab and Islamic culture centred on Cairo.",
   "complexity": "Egypt balances a Muslim majority with an ancient Coptic Christian minority, a coexistence that is mostly harmonious but carries sensitivities worth understanding.",
   "bestFor": [
    "Pharaonic monuments",
@@ -19633,11 +19633,11 @@ const COUNTRY_INTEL = {
  "IR": {
   "iso2": "IR",
   "origin": "Iran is heir to one of the world's oldest continuous civilisations, with imperial Persian roots reaching back over two and a half millennia, transformed by the 1979 revolution into an Islamic republic. Ancient cultural depth and a relatively young population shape it today.",
-  "character": "National identity centres on Persian language, poetry, and refined hospitality that often astonishes guests, distinct from the wider Arab world. Visitors are repeatedly surprised by the warmth of ordinary Iranians, which contrasts with the country's external political image.",
+  "character": "National identity centres on Persian language, poetry, and refined hospitality that often astonishes guests, distinct from the wider Arab world.",
   "complexity": "Iran's social norms, including dress codes and the gap between public rules and private life, are a live internal reality that travellers should respect without judgment.",
   "bestFor": [
    "Persian architecture and gardens",
-   "Legendary hospitality",
+   "Hospitality",
    "Bazaars and Persian cuisine"
   ],
   "notKnown": "Locals take pride that classical poets such as Hafez and Ferdowsi remain woven into everyday speech and family life."
@@ -19645,7 +19645,7 @@ const COUNTRY_INTEL = {
  "IQ": {
   "iso2": "IQ",
   "origin": "Iraq encompasses ancient Mesopotamia, the land of Sumer, Babylon, and Assyria, and was assembled as a modern state under British mandate before gaining independence in 1932. Decades of conflict and a rich ethnic and religious mosaic shape the country today.",
-  "character": "National identity draws on profound historical heritage, Arab and Kurdish traditions, and renowned generosity toward guests. Visitors are surprised by the resilience and warmth of people in a land often known abroad only through news of conflict.",
+  "character": "National identity draws on profound historical heritage, Arab and Kurdish traditions, and renowned generosity toward guests.",
   "complexity": "Iraq is home to Arabs and Kurds and to Sunni, Shia, Christian, and other communities, and the autonomy of the Kurdistan Region is a defining feature best described neutrally.",
   "bestFor": [
    "Cradle-of-civilisation sites",
@@ -19657,7 +19657,7 @@ const COUNTRY_INTEL = {
  "IL": {
   "iso2": "IL",
   "origin": "The State of Israel was established in 1948, drawing on Jewish historical and religious ties to the land and the movement for a Jewish homeland, amid conflict that continues to shape the region. A society of immigrants from many countries defines its modern character.",
-  "character": "National identity blends ancient religious heritage with a fast-paced, innovative, and direct contemporary culture. Visitors are surprised by the density of history and the diversity of communities within a very small geographic area.",
+  "character": "National identity blends ancient religious heritage with a fast-paced, innovative, and direct contemporary culture.",
   "complexity": "The Israeli-Palestinian conflict is unresolved and deeply felt by all parties, and a thoughtful visitor should listen to multiple perspectives without assuming any single narrative.",
   "bestFor": [
    "Layered religious heritage",
@@ -19669,7 +19669,7 @@ const COUNTRY_INTEL = {
  "JO": {
   "iso2": "JO",
   "origin": "Jordan emerged from the post-Ottoman settlement as the Emirate of Transjordan under British mandate and became a fully independent kingdom in 1946. Hashemite rule and a role as a stable haven amid regional turbulence shape it today.",
-  "character": "National identity combines Bedouin heritage, Arab hospitality, and a reputation for moderation and stability. Visitors are surprised by how much lies beyond Petra, from desert canyons to Roman cities to the lowest point on Earth.",
+  "character": "National identity combines Bedouin heritage, Arab hospitality, and a reputation for moderation and stability.",
   "complexity": "Jordan has absorbed large refugee populations over generations, a humanitarian commitment that also places real strain on water and public services.",
   "bestFor": [
    "Petra and Wadi Rum",
@@ -19681,7 +19681,7 @@ const COUNTRY_INTEL = {
  "KW": {
   "iso2": "KW",
   "origin": "Kuwait, long a trading and pearling port at the head of the Gulf, was a British protectorate before gaining independence in 1961 and rebuilding after the 1990 to 1991 invasion and liberation. Vast oil reserves and a strong merchant tradition shape it today.",
-  "character": "National identity rests on seafaring and trading heritage, a comparatively vocal elected parliament, and close-knit family and diwaniya culture. Visitors are surprised by the active political debate and the strong sense of civic memory surrounding the Gulf War.",
+  "character": "National identity rests on seafaring and trading heritage, a comparatively vocal elected parliament, and close-knit family and diwaniya culture.",
   "complexity": "A large expatriate workforce outnumbers Kuwaiti citizens, raising questions of demographics and labour that shape national conversation.",
   "bestFor": [
    "Gulf merchant heritage",
@@ -19693,7 +19693,7 @@ const COUNTRY_INTEL = {
  "LB": {
   "iso2": "LB",
   "origin": "Lebanon, carved from Ottoman lands under French mandate, became independent in 1943 under a power-sharing system designed to balance its many religious communities. A legacy of civil war, regional pressures, and a vast global diaspora shape it today.",
-  "character": "National identity celebrates cosmopolitan flair, legendary cuisine, and a resilient, entrepreneurial spirit spanning mountain, coast, and city. Visitors are surprised that one can ski in the morning and swim in the Mediterranean the same afternoon.",
+  "character": "National identity celebrates cosmopolitan flair, cuisine, and a resilient, entrepreneurial spirit spanning mountain, coast, and city.",
   "complexity": "Lebanon's confessional power-sharing system underpins its diversity while also complicating governance, a balance best understood without taking any sectarian side.",
   "bestFor": [
    "Eastern Mediterranean cuisine",
@@ -19705,7 +19705,7 @@ const COUNTRY_INTEL = {
  "LY": {
   "iso2": "LY",
   "origin": "Modern Libya emerged from three historically distinct Ottoman and later Italian-administered regions (Tripolitania, Cyrenaica, and Fezzan) unified under independence in 1951. Decades under Muammar Gaddafi ended with the 2011 uprising, and the country's politics have since been shaped by competing administrations and a gradual, uneven push toward national reconciliation.",
-  "character": "Libyan identity blends Arab, Amazigh (Berber), and Mediterranean influences with strong tribal and regional loyalties. Visitors are often surprised by the scale and preservation of Roman cities such as Leptis Magna and Sabratha, which rank among the finest classical sites anywhere.",
+  "character": "Libyan identity blends Arab, Amazigh (Berber), and Mediterranean influences with strong tribal and regional loyalties.",
   "complexity": "Governance has been divided between rival authorities based in the west and east, and any travel requires careful attention to which institutions hold practical control in a given area.",
   "bestFor": [
    "Roman archaeological sites",
@@ -19717,7 +19717,7 @@ const COUNTRY_INTEL = {
  "MA": {
   "iso2": "MA",
   "origin": "Morocco traces a continuous statehood through successive dynasties since the eighth century, making its monarchy among the world's oldest, and it secured independence from French and Spanish protectorates in 1956. Its identity is shaped by Amazigh, Arab, Andalusian, and Saharan threads woven over more than a millennium.",
-  "character": "Moroccans pair deep hospitality with a pragmatic, entrepreneurial culture spanning ancient medinas and fast-modernizing cities. Visitors are frequently surprised by the country's geographic range, from Atlantic surf and the Rif and Atlas mountains to the dunes of the Sahara, often within a single trip.",
+  "character": "Moroccans pair deep hospitality with a pragmatic, entrepreneurial culture spanning ancient medinas and fast-modernizing cities.",
   "complexity": "The status of Western Sahara remains internationally contested, with Morocco administering most of the territory while a UN-recognized dispute over self-determination continues.",
   "bestFor": [
    "Medina and souk culture",
@@ -19729,7 +19729,7 @@ const COUNTRY_INTEL = {
  "OM": {
   "iso2": "OM",
   "origin": "Oman's identity is rooted in a centuries-old maritime and trading empire that once extended to East Africa and the Indian Ocean, and the modern state was reshaped after 1970 under a wide-ranging modernization program. The Ibadi school of Islam, distinct from both Sunni and Shia traditions, has long shaped its measured, consensus-oriented public life.",
-  "character": "Omanis are known for understated courtesy and a strong sense of heritage that coexists with modern infrastructure. Visitors are often surprised by the dramatic landscape variety: fjord-like coastlines, desert sands, and the monsoon-green hills of Dhofar.",
+  "character": "Omanis are known for understated courtesy and a strong sense of heritage that coexists with modern infrastructure.",
   "complexity": "Oman has historically positioned itself as a discreet regional mediator, and visitors should appreciate its preference for quiet diplomacy over public alignment in a tense neighborhood.",
   "bestFor": [
    "Wadi and mountain exploration",
@@ -19741,7 +19741,7 @@ const COUNTRY_INTEL = {
  "PS": {
   "iso2": "PS",
   "origin": "The Palestinian Territories comprise the West Bank and the Gaza Strip, areas whose status traces to the aftermath of the 1948 and 1967 conflicts and remains the subject of an unresolved international dispute. The Palestinian Authority administers parts of the West Bank under arrangements established in the 1990s Oslo framework.",
-  "character": "Palestinian identity is anchored in deep attachment to land, family, and a celebrated tradition of hospitality, poetry, and cuisine. Visitors are often struck by the layered religious heritage of cities such as Bethlehem and the warmth extended despite difficult circumstances.",
+  "character": "Palestinian identity is anchored in deep attachment to land, family, and a celebrated tradition of hospitality, poetry, and cuisine.",
   "complexity": "The territories sit at the centre of one of the world's most sensitive disputes over borders, governance, and movement, and a thoughtful visitor should approach the situation with care and without presuming any single narrative.",
   "bestFor": [
    "Religious and pilgrimage sites",
@@ -19753,10 +19753,10 @@ const COUNTRY_INTEL = {
  "QA": {
   "iso2": "QA",
   "origin": "Qatar grew from a pearling and fishing society into an independent state in 1971, with its trajectory transformed by the discovery of vast natural gas reserves. The ruling Al Thani family has guided a rapid shift from a modest peninsula economy into one of the world's wealthiest and most globally connected nations.",
-  "character": "Qatari society balances conservative Gulf traditions with an outward-facing role in media, aviation, and global events. Visitors are often surprised by the cultural ambition on display, from the Museum of Islamic Art to a thriving arts and education sector.",
+  "character": "Qatari society balances conservative Gulf traditions with an outward-facing role in media, aviation, and global events.",
   "complexity": "Qatar's population is overwhelmingly composed of expatriate workers, and visitors benefit from understanding the labor-migration dynamics that underpin daily life and ongoing reform efforts.",
   "bestFor": [
-   "World-class museums",
+   "Museums",
    "Desert and inland sea excursions",
    "Global aviation hub access"
   ],
@@ -19765,7 +19765,7 @@ const COUNTRY_INTEL = {
  "SA": {
   "iso2": "SA",
   "origin": "The Kingdom of Saudi Arabia was unified in 1932 under Abdulaziz Al Saud, consolidating the central Najd and Hejaz regions into a single state. As custodian of Islam's two holiest cities, Mecca and Medina, the kingdom occupies a singular place in the Muslim world while undergoing sweeping economic and social change under its Vision 2030 program.",
-  "character": "Saudi identity combines deep Islamic devotion, Bedouin heritage, and a recently energetic openness to tourism and entertainment. Visitors are often surprised by the country's archaeological depth, including the Nabataean tombs of AlUla, and by the pace of contemporary transformation.",
+  "character": "Saudi identity combines deep Islamic devotion, Bedouin heritage, and a recently energetic openness to tourism and entertainment.",
   "complexity": "The kingdom is undergoing rapid social reform from a conservative baseline, and visitors should remain attentive to evolving local norms that can vary by region and setting.",
   "bestFor": [
    "Nabataean heritage at AlUla",
@@ -19789,7 +19789,7 @@ const COUNTRY_INTEL = {
  "TN": {
   "iso2": "TN",
   "origin": "Tunisia occupies the site of ancient Carthage and was successively shaped by Phoenician, Roman, Arab, and Ottoman rule before independence from France in 1956. It became the birthplace of the 2011 regional uprisings and has since navigated a closely watched path of political transition.",
-  "character": "Tunisians are known for a cosmopolitan Mediterranean outlook, a strong educational tradition, and pride in social progressiveness within the region. Visitors are often surprised by how compactly the country packs Roman ruins, Saharan gateways, and beach resorts together.",
+  "character": "Tunisians are known for a cosmopolitan Mediterranean outlook, a strong educational tradition, and pride in social progressiveness within the region.",
   "complexity": "Tunisia continues to work through political and economic transition since 2011, and visitors will encounter a society engaged in ongoing debate about its future direction.",
   "bestFor": [
    "Roman sites like Dougga and El Djem",
@@ -19801,7 +19801,7 @@ const COUNTRY_INTEL = {
  "TR": {
   "iso2": "TR",
   "origin": "The Republic of Turkey was founded in 1923 by Mustafa Kemal Ataturk from the core of the former Ottoman Empire, establishing a secular state on lands bridging Europe and Asia. Its identity today is shaped by this transcontinental position and a long lineage of Anatolian, Byzantine, and Ottoman civilizations.",
-  "character": "Turkish culture fuses European and Middle Eastern influences with intense regional diversity and a celebrated tradition of hospitality and cuisine. Visitors are frequently surprised by the sheer historical density, from Hittite and Greek sites to Cappadocia's rock landscapes and Istanbul's living layers.",
+  "character": "Turkish culture fuses European and Middle Eastern influences with intense regional diversity and a celebrated tradition of hospitality and cuisine.",
   "complexity": "Turkey balances secular and religious currents and complex relations with neighbors, and visitors will find a society engaged in vigorous debate over its identity and direction.",
   "bestFor": [
    "Istanbul's cross-continental heritage",
@@ -19813,7 +19813,7 @@ const COUNTRY_INTEL = {
  "AE": {
   "iso2": "AE",
   "origin": "The United Arab Emirates was formed in 1971 as a federation of seven emirates, each retaining considerable autonomy under a shared union led by Abu Dhabi and Dubai. Within a single generation it transformed from a pearling and trading society into a global hub for finance, logistics, and tourism.",
-  "character": "Emirati society pairs Gulf Arab heritage with one of the world's most internationalized populations and a taste for architectural ambition. Visitors are often surprised that beyond the skylines lie traditional souks, desert culture, and the quieter heritage of the northern emirates.",
+  "character": "Emirati society pairs Gulf Arab heritage with one of the world's most internationalized populations and a taste for architectural ambition.",
   "complexity": "The UAE's residents are predominantly expatriates from many nations, and visitors benefit from understanding the labor and demographic dynamics that shape its cosmopolitan daily life.",
   "bestFor": [
    "Modern architecture and luxury",
@@ -19837,7 +19837,7 @@ const COUNTRY_INTEL = {
  "AO": {
   "iso2": "AO",
   "origin": "Angola was a Portuguese colony for nearly five centuries before gaining independence in 1975, after which it endured a prolonged civil war that ended in 2002. Reconstruction and an oil-driven economy have since shaped a nation working to diversify and rebuild.",
-  "character": "Angolan identity blends Portuguese-influenced urban culture with rich Bantu traditions and a vibrant music scene that gave the world kizomba and semba. Visitors are often surprised by the dramatic coastline, the scale of the capital Luanda, and the country's relative obscurity given its size.",
+  "character": "Angolan identity blends Portuguese-influenced urban culture with rich Bantu traditions and a music scene that gave the world kizomba and semba.",
   "complexity": "Angola is recovering from decades of civil conflict, and visitors will notice the contrast between oil wealth and the uneven pace of development across the country.",
   "bestFor": [
    "Music and dance heritage",
@@ -19849,7 +19849,7 @@ const COUNTRY_INTEL = {
  "BJ": {
   "iso2": "BJ",
   "origin": "Benin was home to the powerful Kingdom of Dahomey before French colonization, and it gained independence in 1960, later adopting its current name in 1975. It is widely regarded as the birthplace of Vodun (Voodoo), which remains an officially recognized and openly practiced religion.",
-  "character": "Beninese culture is defined by the living legacy of Dahomey, deep spiritual traditions, and a reputation for stable, peaceful civic life. Visitors are often surprised by the lake village of Ganvie, built on stilts, and the openness with which Vodun heritage is celebrated.",
+  "character": "Beninese culture is defined by the living legacy of Dahomey, deep spiritual traditions, and a reputation for stable, peaceful civic life.",
   "complexity": "Benin is confronting the difficult legacy of its central historical role in the transatlantic slave trade, a subject it now engages through memorial and heritage work.",
   "bestFor": [
    "Vodun cultural heritage",
@@ -19861,7 +19861,7 @@ const COUNTRY_INTEL = {
  "BW": {
   "iso2": "BW",
   "origin": "Botswana gained independence from Britain in 1966 and transformed from one of the poorest countries in the world into a stable, diamond-driven economy with a strong governance record. Its trajectory has been shaped by prudent resource management and enduring democratic institutions.",
-  "character": "Botswana is known for political stability, a culture of consensus rooted in the kgotla assembly tradition, and a strong conservation ethic. Visitors are often surprised by the country's commitment to low-volume, high-value tourism that keeps its wildernesses pristine.",
+  "character": "Botswana is known for political stability, a culture of consensus rooted in the kgotla assembly tradition, and a strong conservation ethic.",
   "complexity": "Botswana balances lucrative wildlife tourism with the land rights and livelihoods of communities such as the San, an ongoing conversation about heritage and development.",
   "bestFor": [
    "Okavango Delta safaris",
@@ -19873,7 +19873,7 @@ const COUNTRY_INTEL = {
  "BF": {
   "iso2": "BF",
   "origin": "Burkina Faso, formerly Upper Volta, gained independence from France in 1960 and was renamed in 1984 to mean 'land of the upright people.' Its identity draws on the historic Mossi kingdoms and a mosaic of more than sixty ethnic groups.",
-  "character": "Burkinabe culture is celebrated for its arts, cinema, and a strong tradition of social integrity and craftsmanship. Visitors are often surprised by the country's outsized cultural footprint, including FESPACO, the continent's largest pan-African film festival.",
+  "character": "Burkinabe culture is celebrated for its arts, cinema, and a strong tradition of social integrity and craftsmanship.",
   "complexity": "Parts of Burkina Faso face significant security challenges linked to wider Sahel instability, and conditions differ markedly between regions.",
   "bestFor": [
    "Pan-African cinema and arts",
@@ -19885,7 +19885,7 @@ const COUNTRY_INTEL = {
  "BI": {
   "iso2": "BI",
   "origin": "Burundi emerged from the centuries-old Kingdom of Burundi, ruled by a mwami (king) over Hutu, Tutsi and Twa communities, before German and then Belgian colonial administration tied it to neighbouring Rwanda. It gained independence in 1962 as a monarchy, became a republic in 1966, and remains shaped by the legacy of cyclical conflict, agrarian poverty and a strong attachment to land in one of Africa's most densely populated states.",
-  "character": "Burundians are known for understated dignity, a deep oral and musical tradition, and a society organised around hills, family and community rather than cities. Visitors are often surprised by the lush highland scenery, the calm warmth of daily encounters, and the cultural centrality of cattle as symbols of wealth and respect.",
+  "character": "Burundians are known for understated dignity, a deep oral and musical tradition, and a society organised around hills, family and community rather than cities.",
   "complexity": "The relationship between Hutu and Tutsi identities, hardened by colonial classification and later violence, remains a sensitive subject that thoughtful visitors should approach with care rather than casual curiosity.",
   "bestFor": [
    "Lake Tanganyika shoreline",
@@ -19897,7 +19897,7 @@ const COUNTRY_INTEL = {
  "CV": {
   "iso2": "CV",
   "origin": "Cabo Verde was uninhabited until Portuguese navigators settled the Atlantic archipelago in the 15th century, making it an early hub of the transatlantic slave trade and a meeting point of European and West African peoples. Independent since 1975, it has developed into one of Africa's more stable democracies, its identity rooted in a Creole culture forged from that mingling and from generations of emigration.",
-  "character": "Cabo Verdeans embody a famously easygoing spirit captured in the word morabeza, a blend of hospitality and warmth, and in morna music made globally beloved by Cesaria Evora. Visitors are often surprised by the islands' dramatic volcanic and desert landscapes, which contrast sharply with the soulful, melancholic sweetness of the local sound.",
+  "character": "Cabo Verdeans embody a famously easygoing spirit captured in the word morabeza, a blend of hospitality and warmth, and in morna music made globally beloved by Cesaria Evora.",
   "complexity": "Heavy reliance on tourism, remittances and imported goods leaves this resource-scarce archipelago economically vulnerable, a quiet fragility behind its relaxed beach-resort image.",
   "bestFor": [
    "Morna and Creole music",
@@ -19909,7 +19909,7 @@ const COUNTRY_INTEL = {
  "CM": {
   "iso2": "CM",
   "origin": "Cameroon was formed from German Kamerun, later partitioned into British and French mandates after the First World War, and reunified at independence in the early 1960s. Today it is shaped by that dual colonial legacy, with both French and English as official languages and a remarkable mosaic of more than two hundred ethnic groups.",
-  "character": "Often called 'Africa in miniature', Cameroon spans rainforest, savanna, mountains and coastline, and its people balance strong regional identities with a shared passion for football and music. Visitors are frequently surprised by the sheer ecological and cultural range packed into a single country, from the volcanic slopes of Mount Cameroon to the Sahelian north.",
+  "character": "Often called 'Africa in miniature', Cameroon spans rainforest, savanna, mountains and coastline, and its people balance strong regional identities with a shared passion for football and music.",
   "complexity": "Tensions between the French-speaking majority and English-speaking minority regions have led to ongoing unrest in the Northwest and Southwest, an issue visitors should understand as a serious and unresolved matter rather than a curiosity.",
   "bestFor": [
    "Ecological diversity",
@@ -19921,7 +19921,7 @@ const COUNTRY_INTEL = {
  "CF": {
   "iso2": "CF",
   "origin": "The Central African Republic took shape from the French colonial territory of Ubangi-Shari, becoming independent in 1960 at the heart of the continent. Landlocked and sparsely populated, it has been shaped by recurring instability, immense natural wealth in diamonds and timber, and the resilience of its rural communities.",
-  "character": "Despite hardship, Central Africans maintain rich traditions of music, dance and forest knowledge, with the Sangha basin home to some of Africa's most extraordinary wildlife. Visitors who reach its remote reserves are surprised by pristine rainforest, lowland gorillas and elephants gathering at forest clearings far from any crowd.",
+  "character": "Despite hardship, Central Africans maintain rich traditions of music, dance and forest knowledge, with the Sangha basin home to some of Africa's most extraordinary wildlife.",
   "complexity": "Long-running armed conflict and the presence of various external actors mean security across much of the country remains genuinely precarious, requiring sober, well-informed planning rather than spontaneity.",
   "bestFor": [
    "Dzanga-Sangha rainforest",
@@ -19933,7 +19933,7 @@ const COUNTRY_INTEL = {
  "TD": {
   "iso2": "TD",
   "origin": "Chad became independent from France in 1960, inheriting borders that span the Sahara in the north and fertile Sahelian and Sudanian zones in the south. Its modern character is shaped by this geographic and cultural divide, by competition over the shrinking waters of Lake Chad, and by a long history of trans-Saharan trade.",
-  "character": "Chadians draw on deep traditions of nomadic and oasis cultures in the north and settled agricultural societies in the south, bound by remarkable endurance in a demanding environment. Visitors are often surprised by the otherworldly beauty of the Ennedi Plateau and the Zakouma wildlife that has recovered dramatically through dedicated conservation.",
+  "character": "Chadians draw on deep traditions of nomadic and oasis cultures in the north and settled agricultural societies in the south, bound by remarkable endurance in a demanding environment.",
   "complexity": "Differences between the predominantly Muslim north and the more Christian and animist south have historically influenced national politics, a dynamic best understood with nuance rather than reduced to simple division.",
   "bestFor": [
    "Ennedi rock formations",
@@ -19945,7 +19945,7 @@ const COUNTRY_INTEL = {
  "KM": {
   "iso2": "KM",
   "origin": "The Comoros archipelago, settled over centuries by Bantu, Arab, Persian and Malagasy peoples, became a French colony before three of its four main islands voted for independence in 1975. The fourth island, Mayotte, chose to remain under French administration, a status that the Comoros disputes and that international bodies have addressed in differing ways.",
-  "character": "Comorian culture is a fragrant blend of Swahili, Arab and African influences, reflected in its Islamic faith, elaborate wedding traditions and the spice-laden air of its islands. Visitors are surprised by the intimacy of the place, its volcanic Mount Karthala, and the ylang-ylang plantations that perfume the breeze.",
+  "character": "Comorian culture is a fragrant blend of Swahili, Arab and African influences, reflected in its Islamic faith, elaborate wedding traditions and the spice-laden air of its islands.",
   "complexity": "The status of Mayotte remains contested between France and the Comoros, a sensitive sovereignty question that visitors should describe factually and without endorsing either side.",
   "bestFor": [
    "Ylang-ylang perfume country",
@@ -19957,7 +19957,7 @@ const COUNTRY_INTEL = {
  "CG": {
   "iso2": "CG",
   "origin": "The Republic of the Congo emerged from French Equatorial Africa, gaining independence in 1960 with its capital at Brazzaville on the river facing Kinshasa. Its identity is shaped by the great Congo River, extensive rainforests, oil wealth concentrated around the coast, and a strongly urbanised population.",
-  "character": "Congolese culture is known for vibrant rumba and the flamboyant style of the sapeurs, elegant dressers who turn fashion into an art of dignity. Visitors are often surprised by the country's vast untouched forests in the north, where lowland gorillas and forest elephants thrive in places like Odzala.",
+  "character": "Congolese culture is known for rumba and the flamboyant style of the sapeurs, elegant dressers who turn fashion into an art of dignity.",
   "complexity": "The economy's heavy dependence on oil revenue creates pronounced disparities between the developed coastal and capital corridor and the sparsely served forested interior, a contrast worth understanding.",
   "bestFor": [
    "Odzala rainforest",
@@ -19969,7 +19969,7 @@ const COUNTRY_INTEL = {
  "CD": {
   "iso2": "CD",
   "origin": "The Democratic Republic of the Congo grew from the brutally exploited Congo Free State and later Belgian Congo, achieving independence in 1960 amid immediate political turmoil. Vast and immensely rich in minerals, it is shaped by the Congo River, extraordinary biodiversity, and a history of conflict over its resources.",
-  "character": "Congolese society pulses with creativity, from globally influential rumba and soukous music to a deep entrepreneurial energy in cities like Kinshasa, one of Africa's largest. Visitors are surprised by the scale of everything here, from the second-largest rainforest on earth to volcanoes, vast rivers and unique wildlife such as the bonobo and okapi.",
+  "character": "Congolese society pulses with creativity, from globally influential rumba and soukous music to a deep entrepreneurial energy in cities like Kinshasa, one of Africa's largest.",
   "complexity": "The mineral-rich eastern provinces have endured prolonged and complex armed conflict involving many actors, a grave situation that should be acknowledged seriously rather than overlooked.",
   "bestFor": [
    "Virunga's volcanoes",
@@ -19981,7 +19981,7 @@ const COUNTRY_INTEL = {
  "CI": {
   "iso2": "CI",
   "origin": "Cote d'Ivoire became independent from France in 1960 and grew, under its first president, into one of West Africa's most prosperous economies built on cocoa and coffee. Its modern identity reflects this agricultural wealth, rapid urbanisation around Abidjan, and a diverse population drawn from many ethnic groups and decades of regional migration.",
-  "character": "Ivorians are known for a cosmopolitan, fashion-conscious culture and for coupe-decale, a music and dance phenomenon that has swept across the continent. Visitors are often surprised by Abidjan's modern skyline and lagoon setting, alongside the monumental basilica at Yamoussoukro, one of the largest churches in the world.",
+  "character": "Ivorians are known for a cosmopolitan, fashion-conscious culture and for coupe-decale, a music and dance phenomenon that has swept across the continent.",
   "complexity": "Questions of national belonging and citizenship, which fuelled past political division, remain a delicate topic that rewards sensitivity and avoidance of simplistic framing.",
   "bestFor": [
    "Abidjan urban culture",
@@ -19993,7 +19993,7 @@ const COUNTRY_INTEL = {
  "DJ": {
   "iso2": "DJ",
   "origin": "Djibouti, long a crossroads of trade at the mouth of the Red Sea, became independent from France in 1977 at a strategically vital location beside the Bab-el-Mandeb strait. Its identity is shaped by this maritime gateway position, its Afar and Somali communities, and its role as a major regional port and logistics hub.",
-  "character": "Djiboutian life blends Afar, Somali, Arab and French influences in a small, intensely strategic nation where the harsh volcanic landscape borders some of the world's saltiest waters. Visitors are surprised by the surreal scenery of Lake Assal and Lake Abbe and by the seasonal gathering of whale sharks in the Gulf of Tadjoura.",
+  "character": "Djiboutian life blends Afar, Somali, Arab and French influences in a small, intensely strategic nation where the harsh volcanic landscape borders some of the world's saltiest waters.",
   "complexity": "The country hosts several foreign military bases owing to its strategic position, a reality of great-power presence that visitors will notice and should regard neutrally.",
   "bestFor": [
    "Whale shark encounters",
@@ -20005,7 +20005,7 @@ const COUNTRY_INTEL = {
  "GQ": {
   "iso2": "GQ",
   "origin": "Equatorial Guinea, comprising a mainland region and several islands including Bioko, was a Spanish colony until independence in 1968, making it the only sovereign African state with Spanish as an official language. Its modern trajectory has been transformed by the discovery of offshore oil, which reshaped its economy while much of the population remained outside the resulting wealth.",
-  "character": "The country carries a distinctive Hispanic-African heritage, audible in language and visible in the colonial architecture of Malabo on volcanic Bioko Island. Visitors are surprised by the lush rainforests, nesting sea turtles, and primate-rich reserves of a place that sees very few travellers.",
+  "character": "The country carries a distinctive Hispanic-African heritage, audible in language and visible in the colonial architecture of Malabo on volcanic Bioko Island.",
   "complexity": "Despite substantial oil revenues, the gap between national wealth and everyday living conditions is pronounced, a disparity thoughtful visitors should note with discretion.",
   "bestFor": [
    "Bioko Island rainforest",
@@ -20017,31 +20017,31 @@ const COUNTRY_INTEL = {
  "ER": {
   "iso2": "ER",
   "origin": "Eritrea won independence in 1993 after a thirty-year struggle, having been an Italian colony, a British administration and then federated and annexed by Ethiopia. That long fight for self-determination, along with Italian and Ottoman-era influences along the Red Sea, profoundly shapes its national identity and self-reliant ethos.",
-  "character": "Eritreans take pride in a culture of resilience, discipline and hospitality, expressed in the relaxed cafe life and Art Deco streetscapes of the capital, Asmara. Visitors are often surprised by Asmara's astonishingly intact modernist architecture and by the country's blend of highland Christian and coastal Muslim traditions.",
+  "character": "Eritreans take pride in a culture of resilience, discipline and hospitality, expressed in the relaxed cafe life and Art Deco streetscapes of the capital, Asmara.",
   "complexity": "National service obligations and restricted movement affect daily life and travel, realities best understood factually and with respect for residents' circumstances.",
   "bestFor": [
    "Asmara Art Deco architecture",
    "Red Sea Dahlak islands",
    "Highland coffee culture"
   ],
-  "notKnown": "Asmara is a UNESCO World Heritage city celebrated for one of the world's best-preserved collections of early-20th-century modernist architecture, a source of immense local pride."
+  "notKnown": "Asmara is a UNESCO World Heritage city listed for its early-20th-century modernist architecture, a source of immense local pride."
  },
  "SZ": {
   "iso2": "SZ",
   "origin": "Eswatini, known until 2018 as Swaziland, traces its modern state to the consolidation of the Swazi nation in the 19th century under its royal Dlamini dynasty, becoming a British protectorate before independence in 1968. It remains one of the world's few absolute monarchies, with kingship and tradition central to its national life.",
-  "character": "Swazi identity is strongly tied to enduring ceremonies, deference to the monarchy, and a warm, close-knit rural society set amid scenic mountains and valleys. Visitors are surprised by the accessibility of its wildlife reserves and by the colour and scale of cultural festivals like the Umhlanga reed dance and the Incwala kingship ceremony.",
+  "character": "Swazi identity is strongly tied to enduring ceremonies, deference to the monarchy, and a warm, close-knit rural society set amid scenic mountains and valleys.",
   "complexity": "The role of the absolute monarchy is a subject of internal debate and occasional protest, a contested matter best presented even-handedly without taking sides.",
   "bestFor": [
    "Living royal ceremonies",
    "Compact wildlife reserves",
    "Swazi craft traditions"
   ],
-  "notKnown": "Eswatini sustains some of Africa's most vibrant living cultural festivals, and locals take pride in handicraft cooperatives, particularly candle and glass workshops, that have earned international recognition."
+  "notKnown": "Eswatini sustains some of Africa's living cultural festivals, and locals take pride in handicraft cooperatives, particularly candle and glass workshops, that have earned international recognition."
  },
  "ET": {
   "iso2": "ET",
   "origin": "Ethiopia is among the world's oldest continuous nations, with ancient roots in the Kingdom of Aksum and a rare distinction as an African state that was never formally colonised. This long independent history, its own calendar and script, and its early adoption of Christianity and Islam deeply shape its proud and distinctive identity.",
-  "character": "Ethiopians embrace a culture of profound antiquity, from the coffee ceremony they regard as their gift to the world to a cuisine and music unlike any other on the continent. Visitors are surprised by the rock-hewn churches of Lalibela, the highland scenery of the Simien Mountains, and the sheer diversity of peoples and languages.",
+  "character": "Ethiopians embrace a culture of profound antiquity, from the coffee ceremony they regard as their gift to the world to a cuisine and music unlike any other on the continent.",
   "complexity": "Ethiopia's federation of many ethnic groups involves real internal tensions over regional autonomy and representation, a complexity visitors should appreciate without oversimplifying.",
   "bestFor": [
    "Lalibela rock churches",
@@ -20053,7 +20053,7 @@ const COUNTRY_INTEL = {
  "GA": {
   "iso2": "GA",
   "origin": "Gabon emerged from French Equatorial Africa to independence in 1960, its development funded substantially by offshore oil and one of the lower population densities in Africa. Its identity is shaped by vast equatorial rainforest covering most of the country and a strong recent commitment to conservation.",
-  "character": "Gabonese culture combines Francophone influences with deep-rooted traditions such as the Bwiti spiritual practice and intricate mask-making of peoples like the Fang and Punu. Visitors are surprised that nearly half the nation falls within protected areas, where forest elephants and even surfing hippos appear on Atlantic beaches at Loango.",
+  "character": "Gabonese culture combines Francophone influences with deep-rooted traditions such as the Bwiti spiritual practice and intricate mask-making of peoples like the Fang and Punu.",
   "complexity": "Long dependence on oil revenue and concentrated wealth amid extensive untouched wilderness create economic contrasts that reward thoughtful observation.",
   "bestFor": [
    "Loango coastal wildlife",
@@ -20065,7 +20065,7 @@ const COUNTRY_INTEL = {
  "GM": {
   "iso2": "GM",
   "origin": "The Gambia was shaped by British control of the Gambia River trading corridor, gaining independence in 1965 and forming a narrow state that follows the river deep inside Senegal. Its borders, drawn around navigable water, give it one of the most distinctive shapes of any nation and a population still tied closely to the river economy and to Senegalese kin across the frontier.",
-  "character": "Gambians cultivate a reputation for warmth that gives the country its informal billing as a friendly meeting point, and Wolof, Mandinka, and Fula identities coexist with notable ease. Visitors are often surprised by how compact and walkable the riverine heartland is, and by the depth of birdlife packed into so small a territory.",
+  "character": "Gambians cultivate a reputation for warmth that gives the country its informal billing as a friendly meeting point, and Wolof, Mandinka, and Fula identities coexist with notable ease.",
   "complexity": "The country emerged from more than two decades of authoritarian rule in 2017 and is still consolidating democratic institutions and accountability, a transition that informs much local political conversation.",
   "bestFor": [
    "River and mangrove birding",
@@ -20077,7 +20077,7 @@ const COUNTRY_INTEL = {
  "GH": {
   "iso2": "GH",
   "origin": "Ghana grew from the powerful Akan states and the coastal forts of the Atlantic trade, and in 1957 it became the first sub-Saharan colony to gain independence, under Kwame Nkrumah. That pioneering role anchors a strong national self-image and a long, if uneven, experience of constitutional politics that shapes the country today.",
-  "character": "Ghanaians blend formality and exuberance, expressed in highlife and gospel music, vivid kente cloth, and a deep culture of hospitality summed up in the word akwaaba. Visitors are frequently surprised by the stability of civic life and the seriousness with which chieftaincy and traditional authority still operate alongside the modern state.",
+  "character": "Ghanaians blend formality and exuberance, expressed in highlife and gospel music, vivid kente cloth, and a deep culture of hospitality summed up in the word akwaaba.",
   "complexity": "Ghana's coastal slave-trade forts draw emotional diaspora pilgrimage, and conversations about heritage, return, and historical memory are handled with care rather than as mere tourism.",
   "bestFor": [
    "Atlantic heritage and history",
@@ -20089,7 +20089,7 @@ const COUNTRY_INTEL = {
  "GN": {
   "iso2": "GN",
   "origin": "Guinea, a French colony, made a dramatic break in 1958 as the only territory to reject continued association and choose immediate independence under Sekou Toure. Decades of single-party and then military rule followed, and the country's enormous mineral wealth, especially bauxite, continues to shape its economy and politics.",
-  "character": "Guinea is a cultural heartland of Mande music and dance, home to renowned djembe and ballet traditions that have influenced performers worldwide. Visitors are often surprised by the dramatic highland scenery of the Fouta Djallon, the source region for several of West Africa's great rivers.",
+  "character": "Guinea is a cultural heartland of Mande music and dance, home to renowned djembe and ballet traditions that have influenced performers worldwide.",
   "complexity": "The country has experienced repeated unconstitutional changes of government, and political transitions remain a sensitive and closely watched matter best discussed without partisanship.",
   "bestFor": [
    "Fouta Djallon highland trekking",
@@ -20101,7 +20101,7 @@ const COUNTRY_INTEL = {
  "GW": {
   "iso2": "GW",
   "origin": "Guinea-Bissau won independence from Portugal in 1974 after a long liberation war led by the PAIGC and the figure of Amilcar Cabral, whose intellectual legacy still resonates. The young state's identity is bound up with that struggle, with Crioulo as a unifying language, and with strong cultural ties to Cabo Verde.",
-  "character": "The nation has a relaxed, syncretic Atlantic culture in which Crioulo language, gumbe music, and a mix of faiths blend across the mainland and the islands. Visitors are surprised by the Bijagos Archipelago, a remote cluster of islands with matrilineal Bijago communities and exceptional marine life.",
+  "character": "The nation has a relaxed, syncretic Atlantic culture in which Crioulo language, gumbe music, and a mix of faiths blend across the mainland and the islands.",
   "complexity": "Guinea-Bissau has faced chronic political instability and external pressures linked to its position on trafficking routes, realities locals navigate pragmatically and that visitors should understand without sensationalizing.",
   "bestFor": [
    "Bijagos island ecology",
@@ -20113,7 +20113,7 @@ const COUNTRY_INTEL = {
  "KE": {
   "iso2": "KE",
   "origin": "Kenya took shape under British rule around the Mombasa-to-Uganda railway and gained independence in 1963 after the Mau Mau uprising and a negotiated transition led by Jomo Kenyatta. A diverse federation of communities anchored by Nairobi, it has become one of East Africa's principal economic and technological hubs.",
-  "character": "Kenyan identity spans Swahili coastal culture, highland farming communities, and pastoralist peoples, unified by Swahili and a confident entrepreneurial spirit. Visitors are often surprised that Nairobi is a fast-moving tech and finance center as much as a safari gateway, and that wildlife and dense urban life sit so close together.",
+  "character": "Kenyan identity spans Swahili coastal culture, highland farming communities, and pastoralist peoples, unified by Swahili and a confident entrepreneurial spirit.",
   "complexity": "Politics and land are sometimes organized along ethnic and regional lines, a dynamic that surfaces especially around elections and is best understood with sensitivity.",
   "bestFor": [
    "Great Rift wildlife safari",
@@ -20125,7 +20125,7 @@ const COUNTRY_INTEL = {
  "LS": {
   "iso2": "LS",
   "origin": "Lesotho originated in the early nineteenth century when King Moshoeshoe I united Basotho communities in the mountains for protection during regional upheavals, later becoming the British protectorate of Basutoland and gaining independence in 1966. It remains a sovereign kingdom entirely surrounded by South Africa, with its mountain geography central to its identity.",
-  "character": "The Basotho project a strong, cohesive national identity symbolized by the conical mokorotlo hat, the Basotho blanket, and a tradition of sure-footed mountain horsemanship. Visitors are surprised by the alpine character of the country, including snow, ski slopes, and the highest lowland point of any nation.",
+  "character": "The Basotho project a strong, cohesive national identity symbolized by the conical mokorotlo hat, the Basotho blanket, and a tradition of sure-footed mountain horsemanship.",
   "complexity": "Lesotho's economy is closely interlinked with South Africa through labor migration, trade, and water exports, a dependence that shapes everyday life and national planning.",
   "bestFor": [
    "High-altitude mountain trekking",
@@ -20137,7 +20137,7 @@ const COUNTRY_INTEL = {
  "LR": {
   "iso2": "LR",
   "origin": "Liberia was founded in the early nineteenth century as a settlement for freed African Americans and declared itself a republic in 1847, making it Africa's first modern republic and one never formally colonized. Its history fuses Americo-Liberian settler heritage with the many indigenous peoples of the interior, a duality that still informs national life.",
-  "character": "Liberia has a distinctive Atlantic-meets-American character visible in its flag, place names, and English creole, layered over rich indigenous cultures and secret-society traditions. Visitors are often surprised by the lush coastal rainforest and surf breaks, and by the resilience of a society that rebuilt after civil conflict.",
+  "character": "Liberia has a distinctive Atlantic-meets-American character visible in its flag, place names, and English creole, layered over rich indigenous cultures and secret-society traditions.",
   "complexity": "The country is recovering from devastating civil wars that ended in 2003 and from the 2014 Ebola epidemic, and reconciliation and reconstruction remain live and sensitive themes.",
   "bestFor": [
    "Atlantic surf and beaches",
@@ -20149,7 +20149,7 @@ const COUNTRY_INTEL = {
  "MG": {
   "iso2": "MG",
   "origin": "Madagascar was settled by seafarers of Austronesian and African origin and unified under the Merina monarchy before French colonization, regaining independence in 1960. This deep blend of Asian and African roots, expressed in the Malagasy language and culture, sets the island apart from the mainland.",
-  "character": "Malagasy identity is unusually cohesive for so large an island, bound by a shared language and by ancestral reverence expressed in customs surrounding family tombs. Visitors are continually surprised by the island's biological singularity, where the overwhelming majority of species, including lemurs and baobabs, exist nowhere else on Earth.",
+  "character": "Malagasy identity is unusually cohesive for so large an island, bound by a shared language and by ancestral reverence expressed in customs surrounding family tombs.",
   "complexity": "Tension between conservation imperatives and the livelihood pressures driving deforestation is a real and difficult balance the country continues to negotiate.",
   "bestFor": [
    "Endemic wildlife and lemurs",
@@ -20161,7 +20161,7 @@ const COUNTRY_INTEL = {
  "MW": {
   "iso2": "MW",
   "origin": "Malawi emerged from the British protectorate of Nyasaland, gaining independence in 1964 under Hastings Banda, with its long, narrow form defined by the great lake along its eastern edge. The lake and the surrounding highlands shape both the economy and the national imagination.",
-  "character": "Malawi's enduring nickname, the warm heart of Africa, reflects a reputation for gentle hospitality and a largely rural, agrarian way of life. Visitors are surprised by the scale and clarity of Lake Malawi, which feels more like an inland sea and harbors hundreds of endemic fish species.",
+  "character": "Malawi's enduring nickname, the warm heart of Africa, reflects a reputation for gentle hospitality and a largely rural, agrarian way of life.",
   "complexity": "Malawi is one of the world's more economically constrained countries and depends heavily on rain-fed agriculture, leaving it sensitive to climate shocks that visitors should appreciate with respect.",
   "bestFor": [
    "Lake Malawi freshwater diving",
@@ -20173,7 +20173,7 @@ const COUNTRY_INTEL = {
  "ML": {
   "iso2": "ML",
   "origin": "Mali inherits the legacy of the great medieval Sahelian empires of Ghana, Mali, and Songhai, whose wealth flowed through Timbuktu and Djenne, and it gained independence from France in 1960. That imperial and scholarly heritage remains central to how the nation understands itself.",
-  "character": "Mali is a cultural powerhouse, the source of globally celebrated music traditions and of the mud-brick architecture epitomized by the Great Mosque of Djenne. Visitors are struck by the depth of Islamic scholarship preserved in historic manuscripts and by the artistry of the Niger River's trading towns.",
+  "character": "Mali is a cultural powerhouse, the source of globally celebrated music traditions and of the mud-brick architecture epitomized by the Great Mosque of Djenne.",
   "complexity": "Insecurity across parts of the north and center has restricted travel and displaced communities in recent years, a serious situation that should be acknowledged factually and without oversimplification.",
   "bestFor": [
    "Sahelian empire heritage",
@@ -20185,7 +20185,7 @@ const COUNTRY_INTEL = {
  "MR": {
   "iso2": "MR",
   "origin": "Mauritania sits at the meeting point of the Arab-Berber Maghreb and Sub-Saharan Africa, and it gained independence from France in 1960, joining the Arab League while remaining culturally bridged between the two worlds. Vast Saharan space and a nomadic heritage define its character and settlement patterns.",
-  "character": "Mauritanian identity blends Moorish, Haratin, and West African Sahelian peoples, with a strong tradition of desert nomadism, tea ritual, and oral poetry. Visitors are surprised by the ancient Saharan caravan towns and by the iron-ore train, one of the longest and heaviest trains in the world.",
+  "character": "Mauritanian identity blends Moorish, Haratin, and West African Sahelian peoples, with a strong tradition of desert nomadism, tea ritual, and oral poetry.",
   "complexity": "Mauritania confronts an enduring legacy of hereditary servitude and social stratification that the state has formally outlawed but that civil-society groups continue to address, a matter best discussed with care.",
   "bestFor": [
    "Saharan caravan towns",
@@ -20197,7 +20197,7 @@ const COUNTRY_INTEL = {
  "MU": {
   "iso2": "MU",
   "origin": "Mauritius had no indigenous population and was settled successively by the Dutch, French, and British, becoming independent in 1968 and a republic in 1992. Its society was formed by sugar-plantation labor migration, producing a multi-origin population whose harmony is a point of national identity.",
-  "character": "Mauritian identity is genuinely plural, weaving Indian, African, Chinese, and European heritage into a Creole-speaking culture with a remarkable mix of temples, mosques, and churches. Visitors are surprised that beyond the resort coastline lies a mountainous, culturally layered interior with a sophisticated, diversified economy.",
+  "character": "Mauritian identity is genuinely plural, weaving Indian, African, Chinese, and European heritage into a Creole-speaking culture with a remarkable mix of temples, mosques, and churches.",
   "complexity": "The Chagos Archipelago, administered separately as the British Indian Ocean Territory, is the subject of a long-running sovereignty question that Mauritius pursues through international forums and that is best stated neutrally.",
   "bestFor": [
    "Multicultural Creole cuisine",
@@ -20209,7 +20209,7 @@ const COUNTRY_INTEL = {
  "MZ": {
   "iso2": "MZ",
   "origin": "Mozambique was shaped by centuries of Swahili coast trade and Portuguese presence, gaining independence in 1975 after a liberation war led by FRELIMO and then enduring a long civil conflict that ended in 1992. Its long Indian Ocean coastline and Lusophone heritage define its outlook today.",
-  "character": "Mozambican culture fuses Bantu, Swahili, Arab, and Portuguese influences, audible in marrabenta music and visible in the coral-stone architecture of Ilha de Mozambique. Visitors are surprised by the extraordinary length of pristine coastline, coral reefs, and archipelagos along the Indian Ocean.",
+  "character": "Mozambican culture fuses Bantu, Swahili, Arab, and Portuguese influences, audible in marrabenta music and visible in the coral-stone architecture of Ilha de Mozambique.",
   "complexity": "Parts of the northern Cabo Delgado province have experienced an armed insurgency in recent years, a security situation that should be understood factually when considering regional travel.",
   "bestFor": [
    "Indian Ocean diving and reefs",
@@ -20221,7 +20221,7 @@ const COUNTRY_INTEL = {
  "NA": {
   "iso2": "NA",
   "origin": "Namibia was a German colony and then administered by South Africa, achieving independence only in 1990 after a prolonged liberation struggle, making it one of Africa's youngest nations. Its tiny population spread across vast desert terrain shapes both its environment and its national psyche.",
-  "character": "Namibia combines a striking diversity of peoples, including Himba, Herero, Nama, San, and German-speaking communities, with a reputation for orderly governance and conservation. Visitors are surprised by the surreal desert scenery, from the towering dunes of Sossusvlei to the wildlife-rich Etosha pan and the Skeleton Coast.",
+  "character": "Namibia combines a striking diversity of peoples, including Himba, Herero, Nama, San, and German-speaking communities, with a reputation for orderly governance and conservation.",
   "complexity": "The early-twentieth-century colonial-era atrocities against the Herero and Nama are increasingly acknowledged, and the dialogue over recognition and redress is a sensitive matter to approach respectfully.",
   "bestFor": [
    "Desert and dune landscapes",
@@ -20233,7 +20233,7 @@ const COUNTRY_INTEL = {
  "NE": {
   "iso2": "NE",
   "origin": "Niger, a landlocked Sahelian state, gained independence from France in 1960 and takes its name from the great river that arcs through its southwest. Much of its territory lies within the Sahara, and the Niger River valley together with the southern Sahel concentrates most of its population.",
-  "character": "Niger is home to diverse peoples including the Hausa, Zarma, and the desert Tuareg and Fulani, whose festivals and craftsmanship are renowned across the Sahel. Visitors are surprised by the Air Mountains and Tenere desert, and by the dinosaur and prehistoric record preserved in the sands.",
+  "character": "Niger is home to diverse peoples including the Hausa, Zarma, and the desert Tuareg and Fulani, whose festivals and craftsmanship are renowned across the Sahel.",
   "complexity": "Niger has faced regional insecurity and a recent change of government, and its political and security situation is a serious matter best stated neutrally and kept current.",
   "bestFor": [
    "Saharan desert expeditions",
@@ -20245,7 +20245,7 @@ const COUNTRY_INTEL = {
  "NG": {
   "iso2": "NG",
   "origin": "Nigeria was assembled from hundreds of distinct kingdoms and societies under British colonial administration, achieving independence in 1960 and weathering a civil war later that decade. Today it is shaped by its scale as Africa's most populous nation and its dynamism as an economic and cultural powerhouse spanning more than 250 ethnic groups.",
-  "character": "Nigerians are famously enterprising, expressive, and unsentimental about ambition, with an outsized influence on global music, film, and literature. Visitors are often surprised by the sheer creative velocity of cities like Lagos, where commerce, art, and faith coexist at full volume.",
+  "character": "Nigerians are famously enterprising, expressive, and unsentimental about ambition, with an outsized influence on global music, film, and literature.",
   "complexity": "Regional, religious, and ethnic identities run deep, and the distribution of oil revenue and political power among them remains a sensitive and long-running national conversation.",
   "bestFor": [
    "Afrobeats and live music",
@@ -20257,7 +20257,7 @@ const COUNTRY_INTEL = {
  "RW": {
   "iso2": "RW",
   "origin": "Rwanda is a small, densely populated highland nation whose modern identity was forged in the aftermath of the 1994 genocide against the Tutsi, which killed hundreds of thousands within weeks. The decades since have been defined by a state-led project of reconstruction, reconciliation, and rapid development.",
-  "character": "Rwandans project a notable sense of order, cleanliness, and forward focus, with Kigali frequently cited as one of Africa's tidiest capitals. Visitors are surprised by the calm, the hills, and the deliberate national emphasis on unity over division.",
+  "character": "Rwandans project a notable sense of order, cleanliness, and forward focus, with Kigali frequently cited as one of Africa's tidiest capitals.",
   "complexity": "The stability and progress are real, yet the balance between this disciplined governance and space for open political dissent is a nuance thoughtful visitors should understand.",
   "bestFor": [
    "mountain gorilla trekking",
@@ -20269,7 +20269,7 @@ const COUNTRY_INTEL = {
  "ST": {
   "iso2": "ST",
   "origin": "Sao Tome and Principe is an equatorial two-island nation in the Gulf of Guinea, uninhabited until Portuguese settlement in the late fifteenth century established a plantation economy. It gained independence in 1975 and today remains one of Africa's smallest and least-visited states.",
-  "character": "Life moves at an unhurried, intimate pace shaped by Creole-Portuguese culture and a deep cocoa heritage. Visitors are surprised by the lush volcanic interior, near-empty beaches, and the easy warmth of an island society where almost everyone is connected.",
+  "character": "Life moves at an unhurried, intimate pace shaped by Creole-Portuguese culture and a deep cocoa heritage.",
   "complexity": "The economy is small and heavily reliant on aid and a narrow set of exports, leaving the islands sensitive to external shocks despite their tranquility.",
   "bestFor": [
    "bean-to-bar cocoa",
@@ -20280,8 +20280,8 @@ const COUNTRY_INTEL = {
  },
  "SN": {
   "iso2": "SN",
-  "origin": "Senegal lies at Africa's westernmost point and was a hub of French colonial West Africa before independence in 1960. It is shaped today by a reputation for political stability, a strong Sufi Muslim tradition, and a vibrant cultural life centered on Dakar.",
-  "character": "Senegalese culture prizes teranga, a deeply held ethic of hospitality, alongside a rich musical and intellectual heritage. Visitors are surprised by the sophistication of Dakar's arts scene and the seamless blend of Islamic devotion with cosmopolitan openness.",
+  "origin": "Senegal lies at Africa's westernmost point and was a hub of French colonial West Africa before independence in 1960. It is shaped today by a reputation for political stability, a strong Sufi Muslim tradition, and a cultural life centered on Dakar.",
+  "character": "Senegalese culture prizes teranga, a deeply held ethic of hospitality, alongside a rich musical and intellectual heritage.",
   "complexity": "Senegal is widely regarded as one of West Africa's most stable democracies, though recent contests over political participation and term limits have tested that reputation.",
   "bestFor": [
    "mbalax music and dance",
@@ -20293,7 +20293,7 @@ const COUNTRY_INTEL = {
  "SC": {
   "iso2": "SC",
   "origin": "The Seychelles is an archipelago of more than a hundred granite and coral islands in the western Indian Ocean, settled by the French in the eighteenth century and later held by Britain before independence in 1976. Its Creole society and economy are built on tourism, fishing, and the protection of an extraordinary marine environment.",
-  "character": "Seychellois life blends African, French, and Asian influences into a relaxed Creole identity centered on the sea. Visitors are surprised that beyond the luxury beaches lies a serious conservation ethos, with vast areas of land and ocean formally protected.",
+  "character": "Seychellois life blends African, French, and Asian influences into a relaxed Creole identity centered on the sea.",
   "complexity": "An economy concentrated in high-end tourism brings prosperity but also exposure, making the nation acutely attentive to climate change and ocean health.",
   "bestFor": [
    "pristine beaches",
@@ -20305,7 +20305,7 @@ const COUNTRY_INTEL = {
  "SL": {
   "iso2": "SL",
   "origin": "Sierra Leone was founded in part as a settlement for freed and formerly enslaved Africans, giving Freetown its name and distinctive Krio heritage, and gained independence from Britain in 1961. It rebuilt steadily after a devastating civil war ended in 2002, weathering the 2014 Ebola epidemic along the way.",
-  "character": "Sierra Leoneans are known for resilience, humor, and a strong communal spirit despite hard recent history. Visitors are often surprised by the beauty of the Freetown peninsula's beaches and the genuine friendliness they encounter.",
+  "character": "Sierra Leoneans are known for resilience, humor, and a strong communal spirit despite hard recent history.",
   "complexity": "The country has made real progress in stability, yet poverty and the legacy of its conflict and resource economy remain part of daily life.",
   "bestFor": [
    "uncrowded peninsula beaches",
@@ -20317,7 +20317,7 @@ const COUNTRY_INTEL = {
  "SO": {
   "iso2": "SO",
   "origin": "Somalia occupies the Horn of Africa and unites a population that is unusually homogeneous in language and religion, formed from former British and Italian territories that joined at independence in 1960. The collapse of central government in 1991 reshaped the nation, and it has been rebuilding federal institutions since.",
-  "character": "Somali culture is rooted in a renowned oral poetic tradition, strong clan kinship, and a far-flung, tightly networked diaspora. Visitors are surprised by the depth of this poetic heritage and the entrepreneurial vitality that persists despite decades of instability.",
+  "character": "Somali culture is rooted in a renowned oral poetic tradition, strong clan kinship, and a far-flung, tightly networked diaspora.",
   "complexity": "Security conditions vary sharply by region and remain serious in parts of the country, and the status of self-declared Somaliland is a matter that should be described neutrally.",
   "bestFor": [
    "oral poetry heritage",
@@ -20329,7 +20329,7 @@ const COUNTRY_INTEL = {
  "ZA": {
   "iso2": "ZA",
   "origin": "South Africa's modern state emerged from Dutch and British colonization, the consolidation of 1910, and the system of apartheid that ended with the first fully democratic elections in 1994. The negotiated transition and the legacy of that era continue to shape the country profoundly.",
-  "character": "Often called the Rainbow Nation, South Africa contains striking diversity in its eleven official languages, landscapes, and cultures. Visitors are surprised by the sophistication of its cities and wine country alongside world-class wildlife, all within a single country.",
+  "character": "Often called the Rainbow Nation, South Africa contains striking diversity in its eleven official languages, landscapes, and cultures.",
   "complexity": "Democracy is robust and the constitution celebrated, yet deep economic inequality rooted in the apartheid era remains the country's central unresolved challenge.",
   "bestFor": [
    "safari and wildlife",
@@ -20353,7 +20353,7 @@ const COUNTRY_INTEL = {
  "SD": {
   "iso2": "SD",
   "origin": "Sudan, once Africa's largest country by area before South Sudan's 2011 secession, sits at the meeting point of the Arab and African worlds along the Nile. Its identity is shaped by ancient Nubian and Kushite civilisations and by recurring cycles of political upheaval.",
-  "character": "Sudanese are widely noted for exceptional hospitality and a strong tradition of generosity toward travellers. Visitors are surprised to learn the country holds more ancient pyramids than Egypt, set in quiet desert with few crowds.",
+  "character": "Sudanese are widely noted for exceptional hospitality and a strong tradition of generosity toward travellers.",
   "complexity": "Ongoing armed conflict and humanitarian crisis affect much of the country, and any discussion of the situation should remain factual and non-partisan.",
   "bestFor": [
    "Nubian pyramids of Meroe",
@@ -20365,7 +20365,7 @@ const COUNTRY_INTEL = {
  "TZ": {
   "iso2": "TZ",
   "origin": "Tanzania was formed in 1964 by the union of mainland Tanganyika and the Indian Ocean archipelago of Zanzibar, both former colonial territories. A founding policy of national unity over ethnic identity has given the country a reputation for unusual social cohesion among its many groups.",
-  "character": "Tanzanians are known for a calm, courteous sensibility and the unifying role of Swahili across more than a hundred ethnic communities. Visitors are surprised by the cultural depth of the Swahili coast and Zanzibar alongside the famous savanna parks.",
+  "character": "Tanzanians are known for a calm, courteous sensibility and the unifying role of Swahili across more than a hundred ethnic communities.",
   "complexity": "Mainland and Zanzibari political relations within the union are a long-standing and sensitive feature of national life that thoughtful visitors should appreciate.",
   "bestFor": [
    "Serengeti and Ngorongoro safari",
@@ -20377,7 +20377,7 @@ const COUNTRY_INTEL = {
  "TG": {
   "iso2": "TG",
   "origin": "Togo is a slender West African nation stretching from a short Atlantic coast to the northern savanna, formerly a German and then French-administered territory before independence in 1960. Its compact geography packs in remarkable ethnic and ecological diversity.",
-  "character": "Togolese culture blends coastal cosmopolitanism in Lome with strong traditional and Vodun spiritual practices inland. Visitors are surprised by the country's lush hill regions and the vibrancy of its markets and festivals.",
+  "character": "Togolese culture blends coastal cosmopolitanism in Lome with strong traditional and Vodun spiritual practices inland.",
   "complexity": "Political life has long been dominated by a single ruling family, and questions of governance and succession form part of the national backdrop.",
   "bestFor": [
    "Vodun spiritual heritage",
@@ -20389,7 +20389,7 @@ const COUNTRY_INTEL = {
  "UG": {
   "iso2": "UG",
   "origin": "Uganda lies at the source of the Nile and the heart of Africa's Great Lakes region, formed from several powerful kingdoms brought under British protection before independence in 1962. It recovered from severe upheaval in the 1970s and 1980s to become a comparatively stable regional anchor.",
-  "character": "Ugandans are often described among the friendliest people in Africa, with a youthful, music-loving energy and enduring traditional kingdoms. Visitors are surprised by the greenness of the landscape and the extraordinary biodiversity packed into a relatively small area.",
+  "character": "Ugandans are often described among the friendliest people in Africa, with a youthful, music-loving energy and enduring traditional kingdoms.",
   "complexity": "Long political continuity under one leadership and ongoing debates over civil liberties are aspects a thoughtful visitor should understand neutrally.",
   "bestFor": [
    "mountain gorilla and chimp trekking",
@@ -20401,7 +20401,7 @@ const COUNTRY_INTEL = {
  "ZM": {
   "iso2": "ZM",
   "origin": "Zambia, landlocked in south-central Africa, gained independence from Britain in 1964 and was shaped by its copper wealth and the unifying leadership of its founding era. A tradition of relatively peaceful political transitions has given it a reputation as one of the region's more stable democracies.",
-  "character": "Zambians are known for a gentle, welcoming manner and a strong national identity that transcends more than seventy ethnic groups. Visitors are surprised by the country's vast, uncrowded wilderness and the thunder of Victoria Falls on its southern border.",
+  "character": "Zambians are known for a gentle, welcoming manner and a strong national identity that transcends more than seventy ethnic groups.",
   "complexity": "The economy's heavy dependence on copper exposes Zambia to commodity price swings that ripple through public finances and daily life.",
   "bestFor": [
    "Victoria Falls",
@@ -20413,7 +20413,7 @@ const COUNTRY_INTEL = {
  "ZW": {
   "iso2": "ZW",
   "origin": "Zimbabwe takes its name from the medieval stone city of Great Zimbabwe and gained independence from white-minority rule in 1980. Its modern path has been shaped by a turbulent land-reform era and the economic volatility that followed.",
-  "character": "Zimbabweans are widely noted for high literacy, articulate humor, and remarkable resilience through hard times. Visitors are surprised by the warmth of the welcome and the grandeur of sites from Victoria Falls to the ancient ruins themselves.",
+  "character": "Zimbabweans are widely noted for high literacy, articulate humor, and remarkable resilience through hard times.",
   "complexity": "Years of economic instability and currency disruption have profoundly affected ordinary life, a reality best understood with empathy rather than judgment.",
   "bestFor": [
    "Victoria Falls",
@@ -20425,7 +20425,7 @@ const COUNTRY_INTEL = {
  "AF": {
   "iso2": "AF",
   "origin": "Afghanistan emerged as a distinct polity in 1747 under Ahmad Shah Durrani, consolidating Pashtun, Tajik, Hazara, Uzbek and other peoples across a strategic crossroads of Central, South and West Asia. Decades of conflict since 1979, Soviet intervention, civil war, and the post-2001 and post-2021 transitions, continue to shape governance, displacement and daily life.",
-  "character": "Afghan identity rests on deep traditions of hospitality, family honour, poetry and resilience that have endured through generations of upheaval. Visitors are often struck by the warmth extended to guests and by landscapes ranging from the high Hindu Kush to fertile river valleys.",
+  "character": "Afghan identity rests on deep traditions of hospitality, family honour, poetry and resilience that have endured through generations of upheaval.",
   "complexity": "Governance, the status of women and girls, and access to education and work remain matters of intense international and domestic concern, and conditions vary significantly by region and over time.",
   "bestFor": [
    "High-altitude mountain landscapes",
@@ -20437,7 +20437,7 @@ const COUNTRY_INTEL = {
  "BD": {
   "iso2": "BD",
   "origin": "Bangladesh became independent in 1971 after a war of liberation separated it from Pakistan, building on a strong Bengali linguistic and cultural identity rooted in the 1952 Language Movement. Today it is one of the world's most densely populated nations, shaped by the great delta of the Ganges and Brahmaputra and by rapid economic growth.",
-  "character": "Bengali identity centres on language, literature, music and a celebrated tradition of intellectual and artistic life. Visitors are frequently surprised by the country's lush green landscapes, the energy of Dhaka, and the depth of pride in poets such as Rabindranath Tagore and Kazi Nazrul Islam.",
+  "character": "Bengali identity centres on language, literature, music and a celebrated tradition of intellectual and artistic life.",
   "complexity": "As a low-lying delta nation, Bangladesh is acutely exposed to flooding and climate change, a reality that informs much of its planning and public conversation.",
   "bestFor": [
    "World's largest mangrove forest",
@@ -20449,7 +20449,7 @@ const COUNTRY_INTEL = {
  "BT": {
   "iso2": "BT",
   "origin": "Bhutan unified as a Buddhist kingdom in the 17th century under Zhabdrung Ngawang Namgyal and was consolidated under the Wangchuck monarchy from 1907. It transitioned to constitutional monarchy and parliamentary democracy in 2008 while retaining strong cultural and religious traditions.",
-  "character": "Bhutanese identity is closely tied to Vajrayana Buddhism, dzong architecture, and a national philosophy that weighs Gross National Happiness alongside economic growth. Visitors are often surprised by the scale of pristine forests, the prevalence of traditional dress, and the deliberate, measured pace of tourism.",
+  "character": "Bhutanese identity is closely tied to Vajrayana Buddhism, dzong architecture, and a national philosophy that weighs Gross National Happiness alongside economic growth.",
   "complexity": "Bhutan balances careful cultural preservation and a high-value tourism policy with the aspirations of a young, increasingly connected generation.",
   "bestFor": [
    "Himalayan Buddhist monasteries",
@@ -20461,7 +20461,7 @@ const COUNTRY_INTEL = {
  "IN": {
   "iso2": "IN",
   "origin": "India's civilisational roots stretch back millennia, and the modern republic was founded upon independence in 1947 and the adoption of its constitution in 1950. It is the world's most populous nation and a federal, multilingual democracy whose diversity shapes its politics, economy and culture.",
-  "character": "Indian identity is a tapestry of languages, religions, regional cuisines and artistic traditions held together by a shared sense of plurality. Visitors are often surprised by the sheer range of experiences across regions, from Himalayan north to coastal south, and by the coexistence of ancient ritual and cutting-edge technology.",
+  "character": "Indian identity is a tapestry of languages, religions, regional cuisines and artistic traditions held together by a shared sense of plurality.",
   "complexity": "India's vast diversity of languages, faiths and regional identities is a source of strength and also of periodic tension, and visitors benefit from approaching regional differences with sensitivity.",
   "bestFor": [
    "Extraordinary regional diversity",
@@ -20473,7 +20473,7 @@ const COUNTRY_INTEL = {
  "KZ": {
   "iso2": "KZ",
   "origin": "Kazakhstan, the world's largest landlocked country, became independent in 1991 with the dissolution of the Soviet Union, drawing on a heritage of nomadic Turkic peoples of the great steppe. It has since built a resource-driven economy and a distinct national identity blending Kazakh traditions with a multi-ethnic society.",
-  "character": "Kazakh identity honours its nomadic past through music, horsemanship, the dombra and a strong tradition of hospitality, alongside a modern, urban outlook. Visitors are often surprised by the vastness of the steppe, the futuristic architecture of Astana, and the country's ethnic and religious plurality.",
+  "character": "Kazakh identity honours its nomadic past through music, horsemanship, the dombra and a strong tradition of hospitality, alongside a modern, urban outlook.",
   "complexity": "Kazakhstan balances its Soviet legacy, a multi-ethnic population, and an evolving national identity as it navigates relations with larger neighbours.",
   "bestFor": [
    "Vast open steppe",
@@ -20485,7 +20485,7 @@ const COUNTRY_INTEL = {
  "KG": {
   "iso2": "KG",
   "origin": "Kyrgyzstan gained independence in 1991 after the breakup of the Soviet Union, rooted in a heritage of Kyrgyz nomadic clans of the Tian Shan mountains. Its mountainous geography and tradition of community decision-making continue to shape its society and politics.",
-  "character": "Kyrgyz identity is bound to the mountains, to nomadic customs such as yurt-dwelling and eagle hunting, and to the epic poem of Manas. Visitors are often surprised by the accessibility of alpine wilderness, the warmth of homestay hospitality, and the living practice of summer pasture migration.",
+  "character": "Kyrgyz identity is bound to the mountains, to nomadic customs such as yurt-dwelling and eagle hunting, and to the epic poem of Manas.",
   "complexity": "Kyrgyzstan has experienced periodic political transitions, and inter-ethnic and border questions in the densely settled Fergana Valley call for sensitivity.",
   "bestFor": [
    "High alpine lakes and pastures",
@@ -20497,7 +20497,7 @@ const COUNTRY_INTEL = {
  "MV": {
   "iso2": "MV",
   "origin": "The Maldives, an archipelago of roughly 1,200 coral islands, developed as a seafaring sultanate along Indian Ocean trade routes and converted to Islam in the 12th century. It became fully independent in 1965 and a republic in 1968, with an economy now anchored in tourism and fishing.",
-  "character": "Maldivian identity reflects centuries of maritime exchange, expressed in the Dhivehi language, boat-building and a distinctive island culture. Visitors are often surprised that beyond the resort islands lies a long-inhabited nation with its own capital, Malé, among the most densely populated cities in the world.",
+  "character": "Maldivian identity reflects centuries of maritime exchange, expressed in the Dhivehi language, boat-building and a distinctive island culture.",
   "complexity": "As the world's lowest-lying nation, the Maldives faces existential exposure to sea-level rise, a concern central to its national and international advocacy.",
   "bestFor": [
    "Coral-reef diving and snorkelling",
@@ -20509,7 +20509,7 @@ const COUNTRY_INTEL = {
  "NP": {
   "iso2": "NP",
   "origin": "Nepal was unified in the 18th century under King Prithvi Narayan Shah and remained an independent kingdom, never formally colonised. It abolished its monarchy and became a federal democratic republic in 2008 after a decade-long internal conflict and major political transition.",
-  "character": "Nepali identity weaves together Hindu and Buddhist traditions, dozens of ethnic communities, and a profound relationship with the Himalaya. Visitors are often surprised by the cultural richness of the Kathmandu Valley and the diversity of peoples encountered between the lowland Terai and the high mountains.",
+  "character": "Nepali identity weaves together Hindu and Buddhist traditions, dozens of ethnic communities, and a profound relationship with the Himalaya.",
   "complexity": "Nepal's transition to a federal republic continues to work through questions of regional and ethnic representation across a highly varied geography.",
   "bestFor": [
    "Himalayan trekking and peaks",
@@ -20521,7 +20521,7 @@ const COUNTRY_INTEL = {
  "PK": {
   "iso2": "PK",
   "origin": "Pakistan was established in 1947 upon the partition of British India as a homeland for the subcontinent's Muslims, with its present form dating from the separation of Bangladesh in 1971. Its territory spans the Indus Valley, one of the world's earliest urban civilisations, shaping a deep historical identity.",
-  "character": "Pakistani identity blends Islamic culture with strong regional traditions across Punjab, Sindh, Khyber Pakhtunkhwa and Balochistan, expressed in music, cuisine and renowned hospitality. Visitors are often surprised by the dramatic mountain scenery of the north, where several of the world's highest peaks rise.",
+  "character": "Pakistani identity blends Islamic culture with strong regional traditions across Punjab, Sindh, Khyber Pakhtunkhwa and Balochistan, expressed in music, cuisine and renowned hospitality.",
   "complexity": "Pakistan encompasses considerable regional and linguistic diversity, and the status of Kashmir remains a long-standing matter of dispute that visitors should treat neutrally.",
   "bestFor": [
    "Karakoram and Himalayan peaks",
@@ -20533,7 +20533,7 @@ const COUNTRY_INTEL = {
  "LK": {
   "iso2": "LK",
   "origin": "Sri Lanka, an island with more than two millennia of recorded history, was shaped by Sinhalese and Tamil kingdoms and successive Portuguese, Dutch and British colonial periods before gaining independence in 1948. Its strategic Indian Ocean location has long made it a centre of trade and cultural exchange.",
-  "character": "Sri Lankan identity spans Buddhist, Hindu, Muslim and Christian communities and a celebrated tradition of tea, cuisine and ancient cities. Visitors are often surprised by the island's compact diversity, from highland tea estates to coastal reefs and well-preserved royal capitals.",
+  "character": "Sri Lankan identity spans Buddhist, Hindu, Muslim and Christian communities and a celebrated tradition of tea, cuisine and ancient cities.",
   "complexity": "Sri Lanka experienced a prolonged internal conflict that ended in 2009, and reconciliation among its communities remains an ongoing and sensitive process.",
   "bestFor": [
    "Ancient royal cities",
@@ -20545,7 +20545,7 @@ const COUNTRY_INTEL = {
  "TJ": {
   "iso2": "TJ",
   "origin": "Tajikistan became independent in 1991 with the collapse of the Soviet Union and is the only Persian-speaking state in Central Asia, drawing on a heritage shared with the wider Persianate world. A civil war in the 1990s gave way to reconstruction, with the mountainous Pamir region defining much of the country.",
-  "character": "Tajik identity is grounded in the Persian language, classical poetry, and traditions of music and craft, alongside the cultures of the high Pamir. Visitors are often surprised by the scale of the Pamir Mountains, known as the Roof of the World, and by the warmth of remote mountain communities.",
+  "character": "Tajik identity is grounded in the Persian language, classical poetry, and traditions of music and craft, alongside the cultures of the high Pamir.",
   "complexity": "Tajikistan's rugged terrain and post-Soviet development path shape regional disparities, and parts of the Pamir and border areas call for awareness of local conditions.",
   "bestFor": [
    "Pamir Highway road journeys",
@@ -20557,7 +20557,7 @@ const COUNTRY_INTEL = {
  "TM": {
   "iso2": "TM",
   "origin": "Turkmenistan declared independence in 1991 following the dissolution of the Soviet Union, building a national identity on the heritage of Turkmen tribes, horse-breeding and the Karakum Desert. Its economy is dominated by vast natural gas reserves.",
-  "character": "Turkmen identity is expressed through renowned carpet-weaving, the prized Akhal-Teke horse, and traditions of the desert and oasis. Visitors are often surprised by the marble-clad capital Ashgabat and by ancient Silk Road sites such as Merv.",
+  "character": "Turkmen identity is expressed through renowned carpet-weaving, the prized Akhal-Teke horse, and traditions of the desert and oasis.",
   "complexity": "Turkmenistan is among the world's more closed countries, and independent travel generally requires advance arrangements and official guidance.",
   "bestFor": [
    "Silk Road desert ruins",
@@ -20569,7 +20569,7 @@ const COUNTRY_INTEL = {
  "UZ": {
   "iso2": "UZ",
   "origin": "Uzbekistan became independent in 1991 after Soviet rule, but its territory contains some of the most storied cities of the Silk Road, including Samarkand, Bukhara and Khiva. Centuries of Timurid and earlier civilisations underpin a rich architectural and intellectual heritage.",
-  "character": "Uzbek identity centres on a legacy of trade, scholarship, Islamic architecture and a vibrant tradition of crafts, cuisine and hospitality. Visitors are often surprised by the breathtaking scale and tilework of the Registan in Samarkand and the living old town of Bukhara.",
+  "character": "Uzbek identity centres on a legacy of trade, scholarship, Islamic architecture and a tradition of crafts, cuisine and hospitality.",
   "complexity": "Uzbekistan has been gradually opening to the wider world in recent years, and visitors will encounter both rapid change and enduring traditions.",
   "bestFor": [
    "Silk Road monumental cities",
@@ -20581,7 +20581,7 @@ const COUNTRY_INTEL = {
  "BN": {
   "iso2": "BN",
   "origin": "Brunei is a Malay Islamic sultanate on the island of Borneo whose monarchy traces its lineage back centuries, with the country reaching the height of its regional power in the 15th and 16th centuries. It became a British protectorate and gained full independence in 1984, retaining one of the world's oldest continuous monarchies.",
-  "character": "Bruneian identity is defined by the national philosophy of Malay Islamic Monarchy, expressed in grand mosques, royal ceremony and a strong sense of order. Visitors are often surprised by the country's wealth, its extensive rainforest reserves, and the water village of Kampong Ayer built over the river.",
+  "character": "Bruneian identity is defined by the national philosophy of Malay Islamic Monarchy, expressed in grand mosques, royal ceremony and a strong sense of order.",
   "complexity": "Brunei applies Islamic law as part of its legal system, and visitors should familiarise themselves with local norms and expectations regarding conduct.",
   "bestFor": [
    "Pristine Bornean rainforest",
@@ -20593,7 +20593,7 @@ const COUNTRY_INTEL = {
  "KH": {
   "iso2": "KH",
   "origin": "Cambodia is heir to the Khmer Empire, which dominated mainland Southeast Asia from the 9th to the 15th centuries and built Angkor. After French colonial rule, independence in 1953, and the devastating Khmer Rouge period of the 1970s, the country has rebuilt over recent decades.",
-  "character": "Cambodian identity is rooted in Theravada Buddhism, the Khmer language, and immense pride in the artistic achievements of the Angkorian era. Visitors are often surprised by the gentleness and resilience of everyday life given the country's traumatic recent history, and by the scale of the Angkor temple complex.",
+  "character": "Cambodian identity is rooted in Theravada Buddhism, the Khmer language, and immense pride in the artistic achievements of the Angkorian era.",
   "complexity": "The legacy of the Khmer Rouge era remains deeply felt, and visitors should engage memorial sites and survivor histories with care and respect.",
   "bestFor": [
    "Angkor temple complex",
@@ -20605,7 +20605,7 @@ const COUNTRY_INTEL = {
  "CN": {
   "iso2": "CN",
   "origin": "China traces a continuous statehood across dynastic cycles spanning more than two millennia, unified first under the Qin in 221 BCE and reconstituted as the People's Republic in 1949 after civil war. Rapid reform since the late 1970s transformed it into the world's manufacturing core and second-largest economy, a trajectory that still anchors its national priorities.",
-  "character": "Identity blends deep Confucian and regional traditions with a future-facing pragmatism that prizes scale, education and family advancement. Visitors are often surprised by how cashless and digitally seamless daily life is, and by the sheer regional diversity behind the singular label of 'China'.",
+  "character": "Identity blends deep Confucian and regional traditions with a future-facing pragmatism that prizes scale, education and family advancement.",
   "complexity": "China governs a vast, ethnically and linguistically varied territory under a single-party system, and topics such as Taiwan, Tibet, Xinjiang and Hong Kong are sensitive and contested, best approached with listening rather than assertion.",
   "bestFor": [
    "ancient-to-hypermodern contrasts",
@@ -20617,10 +20617,10 @@ const COUNTRY_INTEL = {
  "TL": {
   "iso2": "TL",
   "origin": "Timor-Leste was a Portuguese colony for over four centuries before a brief 1975 independence declaration was followed by occupation, and it became fully sovereign in 2002 after a UN-administered transition. That hard-won independence, confirmed by a 1999 referendum, remains the defining reference point of national life.",
-  "character": "The country fuses Southeast Asian, Melanesian and Lusophone influences, with Catholicism and the Tetum and Portuguese languages woven through daily life. Visitors are often surprised by the warmth of welcome, the pristine coral reefs, and how young and resilient the nation feels.",
+  "character": "The country fuses Southeast Asian, Melanesian and Lusophone influences, with Catholicism and the Tetum and Portuguese languages woven through daily life.",
   "complexity": "As one of Asia's youngest and least-developed states, Timor-Leste balances oil-revenue dependence against the urgent need to diversify, and the legacy of past conflict is still present in living memory.",
   "bestFor": [
-   "world-class scuba diving",
+   "scuba diving",
    "off-the-beaten-path travel",
    "Portuguese-Asian cultural fusion"
   ],
@@ -20629,7 +20629,7 @@ const COUNTRY_INTEL = {
  "ID": {
   "iso2": "ID",
   "origin": "Indonesia emerged as a unified republic after declaring independence from Dutch colonial rule in 1945, binding together a sprawling archipelago of over 17,000 islands. The national motto 'Bhinneka Tunggal Ika' (Unity in Diversity) reflects the founding project of forging one nation from hundreds of ethnic groups and languages.",
-  "character": "Identity rests on tolerant pluralism, communal cooperation (gotong royong) and the world's largest Muslim population coexisting with vibrant Hindu, Christian and animist traditions. Visitors are often surprised that Bali, however iconic, represents only a sliver of a country whose cultures shift dramatically island to island.",
+  "character": "Identity rests on tolerant pluralism, communal cooperation (gotong royong) and the world's largest Muslim population coexisting with Hindu, Christian and animist traditions.",
   "complexity": "Holding together such vast geographic and cultural diversity involves ongoing negotiation over regional autonomy and resources, including in provinces such as Papua where the situation is sensitive and viewed differently by different parties.",
   "bestFor": [
    "volcanic and marine landscapes",
@@ -20641,7 +20641,7 @@ const COUNTRY_INTEL = {
  "JP": {
   "iso2": "JP",
   "origin": "Japan unified as a centralised state across successive feudal eras, opened to the world after 1868's Meiji Restoration, and rebuilt into a global economic power following the Second World War. A long history of selective adaptation, absorbing outside influences while refining them, continues to shape the nation today.",
-  "character": "Japanese identity values craftsmanship, social harmony, attention to detail and a refined sense of seasonality. Visitors are often surprised by how effortlessly ultramodern technology coexists with deeply preserved ritual, and by the quiet emphasis on consideration for others in public life.",
+  "character": "Japanese identity values craftsmanship, social harmony, attention to detail and a refined sense of seasonality.",
   "complexity": "Japan navigates the tension between a rapidly ageing, shrinking population and a strong cultural preference for social cohesion, which shapes debates over immigration and the future workforce.",
   "bestFor": [
    "seamless rail and service culture",
@@ -20653,7 +20653,7 @@ const COUNTRY_INTEL = {
  "LA": {
   "iso2": "LA",
   "origin": "Laos descends from the 14th-century kingdom of Lan Xang, became a French protectorate, and gained full independence in 1953 before a communist government took power in 1975. As Southeast Asia's only landlocked nation, its mountainous geography and Mekong lifeline strongly shape its development today.",
-  "character": "Identity is rooted in Theravada Buddhism, an unhurried rhythm of life, and a strong attachment to community and ritual. Visitors are often surprised by the gentle pace, the enduring French-Lao culinary legacy, and the country's quiet, understated charm.",
+  "character": "Identity is rooted in Theravada Buddhism, an unhurried rhythm of life, and a strong attachment to community and ritual.",
   "complexity": "Laos carries the unexploded-ordnance legacy of intense wartime bombing decades ago, and clearance work remains an ongoing humanitarian and developmental concern.",
   "bestFor": [
    "Mekong river journeys",
@@ -20665,7 +20665,7 @@ const COUNTRY_INTEL = {
  "MY": {
   "iso2": "MY",
   "origin": "Malaysia formed in 1963 by uniting Malaya, which gained independence in 1957, with territories on Borneo, creating a federation spanning the peninsula and East Malaysia. Its position astride historic maritime trade routes shaped a multi-ethnic society of Malay, Chinese, Indian and indigenous peoples.",
-  "character": "National life is defined by a genuinely multicultural and multireligious fabric, expressed nowhere more vividly than in its celebrated food culture. Visitors are often surprised by how seamlessly mosques, temples and churches share streetscapes, and by the contrast between cosmopolitan Kuala Lumpur and Borneo's rainforests.",
+  "character": "National life is defined by a genuinely multicultural and multireligious fabric, expressed nowhere more vividly than in its celebrated food culture.",
   "complexity": "Malaysia balances policies that address historical economic disparities among ethnic communities, a long-debated framework that thoughtful visitors should understand is viewed in varied ways by Malaysians themselves.",
   "bestFor": [
    "multicultural street food",
@@ -20677,7 +20677,7 @@ const COUNTRY_INTEL = {
  "MM": {
   "iso2": "MM",
   "origin": "Myanmar unified under successive Burmese kingdoms before British colonisation, gaining independence in 1948 and experiencing long stretches of military-led governance since. Its strategic position between South and Southeast Asia, and a mosaic of more than one hundred ethnic groups, continue to shape the nation.",
-  "character": "Identity is anchored in Theravada Buddhism, expressed through gilded pagodas and a deep tradition of merit-making and hospitality. Visitors have long been struck by the warmth of its people and the extraordinary plain of Bagan, though access has varied with circumstances.",
+  "character": "Identity is anchored in Theravada Buddhism, expressed through gilded pagodas and a deep tradition of merit-making and hospitality.",
   "complexity": "Myanmar's political situation is unsettled and relations among the central state and various ethnic communities are contested, so travellers should monitor current conditions and reputable guidance carefully.",
   "bestFor": [
    "the temple plain of Bagan",
@@ -20689,7 +20689,7 @@ const COUNTRY_INTEL = {
  "MN": {
   "iso2": "MN",
   "origin": "Mongolia is heir to the 13th-century empire of Genghis Khan, the largest contiguous land empire in history, and re-emerged as a democratic state in 1990 after decades as a socialist republic. Its vast steppe geography and nomadic heritage remain central to how the nation sees itself.",
-  "character": "Identity celebrates horsemanship, hospitality to travellers, and an enduring pastoral way of life alongside a fast-modernising capital. Visitors are often surprised that roughly a quarter of the population still herds livestock, and by the immense emptiness of its open landscapes.",
+  "character": "Identity celebrates horsemanship, hospitality to travellers, and an enduring pastoral way of life alongside a fast-modernising capital.",
   "complexity": "Mongolia manages its development and foreign relations carefully between two large neighbours while balancing mining-driven growth against the preservation of fragile grasslands and nomadic livelihoods.",
   "bestFor": [
    "nomadic steppe immersion",
@@ -20713,7 +20713,7 @@ const COUNTRY_INTEL = {
  "KR": {
   "iso2": "KR",
   "origin": "South Korea was founded in 1948 after the peninsula's division and rebuilt from the devastation of the Korean War into a high-income democracy and technology leader within a single generation. This 'Miracle on the Han River', alongside democratisation in the late 1980s, defines its modern self-image.",
-  "character": "Identity blends Confucian respect for education and family with a globally influential pop culture and a restless drive for excellence. Visitors are often surprised by how seamlessly serene palaces and mountain temples coexist with one of the world's most wired, fast-moving urban cultures.",
+  "character": "Identity blends Confucian respect for education and family with a globally influential pop culture and a restless drive for excellence.",
   "complexity": "South Korea lives with the unresolved division of the peninsula and an armistice rather than a formal peace, a reality that quietly informs national life without dominating daily routine.",
   "bestFor": [
    "dynamic food and cafe culture",
@@ -20725,11 +20725,11 @@ const COUNTRY_INTEL = {
  "PH": {
   "iso2": "PH",
   "origin": "The Philippines was shaped by more than three centuries of Spanish rule followed by an American period, gaining full independence in 1946. This layered colonial history, atop a maritime archipelago of over 7,000 islands, produced a uniquely cross-cultural Asian nation.",
-  "character": "Identity is warm, family-centred, predominantly Catholic and famously hospitable, with English widely spoken alongside Filipino and dozens of regional languages. Visitors are often surprised by the depth of musical talent, the festive spirit, and how distinct island cultures feel from one another.",
+  "character": "Identity is warm, family-centred, predominantly Catholic and famously hospitable, with English widely spoken alongside Filipino and dozens of regional languages.",
   "complexity": "Spread across thousands of islands, the country contends with regional disparities and a sensitive disposition over maritime claims in the surrounding seas that involves several parties.",
   "bestFor": [
    "island and beach diversity",
-   "world-class diving and reefs",
+   "diving and reefs",
    "exceptional hospitality"
   ],
   "notKnown": "Outsiders rarely know that the Banaue and Ifugao rice terraces, carved into the Cordillera mountains, are roughly two thousand years old and a profound source of indigenous pride."
@@ -20737,7 +20737,7 @@ const COUNTRY_INTEL = {
  "SG": {
   "iso2": "SG",
   "origin": "Singapore became independent in 1965 after separating from Malaysia, transforming from a trading port into one of the world's wealthiest financial and logistics hubs within decades. Its founding constraint, a small island with no natural resources, drove a pragmatic, planning-intensive model of statehood.",
-  "character": "Identity rests on multiracial harmony among Chinese, Malay, Indian and other communities, meritocracy and a famously clean, orderly civic life. Visitors are often surprised by the lush 'city in a garden' greenery and by the extraordinary diversity of its hawker-centre cuisine.",
+  "character": "Identity rests on multiracial harmony among Chinese, Malay, Indian and other communities, meritocracy and a famously clean, orderly civic life.",
   "complexity": "Singapore's celebrated efficiency and order rest on a distinctive governance model and strict laws that visitors should respect, and which observers describe in differing terms.",
   "bestFor": [
    "hawker-centre food culture",
@@ -20749,7 +20749,7 @@ const COUNTRY_INTEL = {
  "TH": {
   "iso2": "TH",
   "origin": "Thailand, historically Siam, is notable as the only Southeast Asian nation never colonised by a European power, preserving continuity through its monarchy and skilled diplomacy. The modern constitutional monarchy and Theravada Buddhism remain central pillars of national life.",
-  "character": "Identity blends warm hospitality, reverence for monarchy and Buddhism, and the cultural ideal of 'sanuk', finding joy and ease in daily life. Visitors are often surprised by the depth of regional cuisine and the contrast between Bangkok's intensity and the calm of the north and islands.",
+  "character": "Identity blends warm hospitality, reverence for monarchy and Buddhism, and the cultural ideal of 'sanuk', finding joy and ease in daily life.",
   "complexity": "Thailand holds the monarchy in deep reverence, protected by law, so visitors should understand that public discussion of the institution is a sensitive matter handled with care.",
   "bestFor": [
    "celebrated street cuisine",
@@ -20761,19 +20761,19 @@ const COUNTRY_INTEL = {
  "VN": {
   "iso2": "VN",
   "origin": "Vietnam reunified in 1976 after decades of conflict and the end of war the previous year, building on a long history of resilience against larger powers. Market reforms launched in 1986 (Doi Moi) propelled it into one of Asia's fastest-growing economies, which shapes its outlook today.",
-  "character": "Identity combines entrepreneurial energy, strong family bonds and pride in a long history of perseverance. Visitors are often surprised by the dynamism of street life, the sophistication of regional cuisines, and the forward-looking optimism of a young population.",
+  "character": "Identity combines entrepreneurial energy, strong family bonds and pride in a long history of perseverance.",
   "complexity": "Vietnam's modern history includes a war remembered very differently inside and outside the country, and thoughtful visitors benefit from engaging with local perspectives respectfully.",
   "bestFor": [
    "regional Vietnamese cuisine",
    "dramatic karst landscapes",
-   "vibrant urban street life"
+   "urban street life"
   ],
   "notKnown": "Outsiders rarely know that Vietnam is among the world's largest coffee producers, with a distinctive robusta-based coffee culture that locals take great pride in."
  },
  "TW": {
   "iso2": "TW",
-  "origin": "Taiwan's modern political order took shape after 1949, when the Republic of China government relocated to the island following the Chinese civil war, and it later democratised in the 1980s and 1990s. Today it has a vibrant democratic system and is a critical node in the global technology supply chain.",
-  "character": "Identity blends Chinese cultural heritage, indigenous Austronesian roots, Japanese-era influences and a thriving open civil society. Visitors are often surprised by the exceptional friendliness, the celebrated night-market food scene, and how mountainous and green the island is beyond its cities.",
+  "origin": "Taiwan's modern political order took shape after 1949, when the Republic of China government relocated to the island following the Chinese civil war, and it later democratised in the 1980s and 1990s. Today it has a democratic system and is a critical node in the global technology supply chain.",
+  "character": "Identity blends Chinese cultural heritage, indigenous Austronesian roots, Japanese-era influences and a thriving open civil society.",
   "complexity": "Taiwan's political status is contested and described differently by different parties, and visitors should recognise that questions of identity and cross-strait relations are deeply felt and best approached with sensitivity.",
   "bestFor": [
    "night-market street food",
@@ -20785,7 +20785,7 @@ const COUNTRY_INTEL = {
  "HK": {
   "iso2": "HK",
   "origin": "Hong Kong grew from a cluster of fishing and trading communities into a major port after Britain acquired Hong Kong Island in 1842 and later the New Territories on a 99-year lease; sovereignty transferred to the People's Republic of China in 1997. It is today administered as a Special Administrative Region under a 'one country, two systems' framework that provides for a distinct legal and economic structure.",
-  "character": "Hong Kong fuses dense, vertical urbanism with a Cantonese cultural core, world-class finance, and a deep tradition of street food, temples, and family-run businesses. Visitors are often surprised that within minutes of the skyline they can reach forested hiking trails, quiet outlying islands, and protected country parks covering much of the territory.",
+  "character": "Hong Kong fuses dense, vertical urbanism with a Cantonese cultural core, finance, and a deep tradition of street food, temples, and family-run businesses.",
   "complexity": "The scope and future of Hong Kong's autonomy, civil liberties, and electoral arrangements under 'one country, two systems' are a subject of ongoing debate among residents, officials, and outside observers, and visitors will encounter a range of views.",
   "bestFor": [
    "High-density urban dining",
@@ -20797,7 +20797,7 @@ const COUNTRY_INTEL = {
  "AU": {
   "iso2": "AU",
   "origin": "Australia's First Peoples have inhabited the continent for tens of thousands of years, sustaining some of the world's oldest continuous cultures, before British colonisation began in 1788; the six self-governing colonies federated into the Commonwealth of Australia in 1901. It remains a constitutional monarchy and parliamentary democracy with a diverse, largely urban, immigrant-shaped society.",
-  "character": "Australians cultivate an egalitarian, informal, outdoor-oriented identity with a dry sense of humour and a strong sporting culture. Visitors are often surprised by the sheer scale and emptiness of the interior, and by how concentrated the population is along the coastal fringe.",
+  "character": "Australians cultivate an egalitarian, informal, outdoor-oriented identity with a dry sense of humour and a strong sporting culture.",
   "complexity": "The relationship between the Australian state and Aboriginal and Torres Strait Islander peoples, including questions of land, recognition, and historical injustice, remains an active and openly discussed national conversation.",
   "bestFor": [
    "Reef and marine life",
@@ -20809,7 +20809,7 @@ const COUNTRY_INTEL = {
  "FJ": {
   "iso2": "FJ",
   "origin": "Settled by Austronesian and later Melanesian peoples over three millennia ago, Fiji became a British colony in 1874 and gained independence in 1970. Its modern society is shaped by the interaction of Indigenous iTaukei Fijians and a substantial Indo-Fijian population descended from indentured labourers brought during the colonial era.",
-  "character": "Fijians are known for warm communal hospitality, expressed through ceremonies such as the sharing of kava, and a strong village-based social structure. Visitors are often surprised that beyond the resort islands lies a culturally layered nation with a rich blend of Pacific and South Asian traditions.",
+  "character": "Fijians are known for warm communal hospitality, expressed through ceremonies such as the sharing of kava, and a strong village-based social structure.",
   "complexity": "Questions of land ownership, electoral representation, and the political balance between the iTaukei and Indo-Fijian communities have shaped Fiji's history and are best understood with sensitivity and neutrality.",
   "bestFor": [
    "Island and reef diving",
@@ -20821,11 +20821,11 @@ const COUNTRY_INTEL = {
  "KI": {
   "iso2": "KI",
   "origin": "The islands of Kiribati were settled by Micronesian peoples and later joined with the Ellice Islands under British administration as the Gilbert and Ellice Islands; Kiribati gained independence in 1979. Spread across a vast expanse of the central Pacific, it is one of the most geographically dispersed nations on Earth, straddling both the equator and the International Date Line.",
-  "character": "I-Kiribati society is rooted in extended-family obligation, oral tradition, and the rhythms of atoll and ocean life. Visitors are often struck by the remoteness, the limited footprint of tourism, and the resilience of communities living on narrow, low-lying coral atolls.",
+  "character": "I-Kiribati society is rooted in extended-family obligation, oral tradition, and the rhythms of atoll and ocean life.",
   "complexity": "As a low-lying atoll nation, Kiribati faces acute exposure to sea-level rise and freshwater scarcity, and discussions of long-term habitability and migration are a serious part of national life.",
   "bestFor": [
    "Remote atoll travel",
-   "World-class bonefishing",
+   "Bonefishing",
    "Living Micronesian culture"
   ],
   "notKnown": "Kiribati administers the Phoenix Islands Protected Area, one of the largest marine protected areas in the world."
@@ -20833,7 +20833,7 @@ const COUNTRY_INTEL = {
  "MH": {
   "iso2": "MH",
   "origin": "The Marshall Islands were settled by Micronesian navigators around two thousand years ago and passed through Spanish, German, and Japanese control before becoming part of a United Nations trust territory administered by the United States; the nation became fully self-governing in free association with the United States by 1986. Its identity is shaped by exceptional traditional navigation skills and a complex modern relationship with the United States.",
-  "character": "Marshallese culture centres on clan ties, matrilineal land inheritance, and an extraordinary heritage of open-ocean wayfinding. Visitors are often surprised by the scale of the lagoons, among the largest in the world, and the warmth of small-island community life.",
+  "character": "Marshallese culture centres on clan ties, matrilineal land inheritance, and an extraordinary heritage of open-ocean wayfinding.",
   "complexity": "The legacy of mid-twentieth-century nuclear testing on certain atolls continues to affect health, land use, and relations with the United States, and remains a sensitive subject for many Marshallese.",
   "bestFor": [
    "Lagoon and wreck diving",
@@ -20845,7 +20845,7 @@ const COUNTRY_INTEL = {
  "FM": {
   "iso2": "FM",
   "origin": "The Federated States of Micronesia comprises the island groups of Yap, Chuuk, Pohnpei, and Kosrae, settled by Micronesian and related peoples over millennia and later administered successively by Spain, Germany, Japan, and the United States. It became an independent nation in free association with the United States in 1986, retaining considerable cultural and linguistic diversity across its four states.",
-  "character": "Each of the four states maintains distinct languages, customs, and identities, united by deep respect for tradition, kinship, and the sea. Visitors are often surprised by the diversity within such a small federation, from Yap's stone-money culture to Pohnpei's rainforest-clad ruins.",
+  "character": "Each of the four states maintains distinct languages, customs, and identities, united by deep respect for tradition, kinship, and the sea.",
   "complexity": "Balancing the autonomy of four culturally distinct states with national cohesion, and managing the terms of the Compact with the United States, are ongoing matters of governance.",
   "bestFor": [
    "Pristine wreck diving",
@@ -20857,7 +20857,7 @@ const COUNTRY_INTEL = {
  "NR": {
   "iso2": "NR",
   "origin": "Nauru was settled by Micronesian and Polynesian peoples organised into traditional clans, then administered under German, Australian, and United Nations mandates before gaining independence in 1968. Once among the wealthiest nations per capita due to extensive phosphate mining, it has since navigated the economic and environmental consequences of that legacy.",
-  "character": "Nauruan society retains a strong sense of clan identity and community on one of the world's smallest island nations. Visitors are often surprised by the contrast between the narrow coastal ring of life and the mined interior plateau, and by the island's quiet, untouristed atmosphere.",
+  "character": "Nauruan society retains a strong sense of clan identity and community on one of the world's smallest island nations.",
   "complexity": "Decades of phosphate extraction reshaped much of the island's interior, and economic diversification and land rehabilitation remain significant challenges that are openly acknowledged.",
   "bestFor": [
    "Off-the-map travel",
@@ -20869,7 +20869,7 @@ const COUNTRY_INTEL = {
  "NZ": {
   "iso2": "NZ",
   "origin": "Aotearoa New Zealand was settled by Polynesian Maori from around the thirteenth century, followed by European, principally British, settlement; the Treaty of Waitangi, signed in 1840, remains the country's foundational document. It is today a parliamentary democracy with a bicultural foundation and an increasingly multicultural society.",
-  "character": "New Zealanders balance an outdoorsy, understated practicality with a growing pride in Maori language and culture woven into national life. Visitors are often surprised by the compactness and variety of the landscape, where glaciers, rainforest, volcanoes, and coastline lie within short distances.",
+  "character": "New Zealanders balance an outdoorsy, understated practicality with a growing pride in Maori language and culture woven into national life.",
   "complexity": "Interpretation of the Treaty of Waitangi and the place of Maori rights and partnership within the modern state are matters of genuine, ongoing national discussion.",
   "bestFor": [
    "Adventure and the outdoors",
@@ -20881,10 +20881,10 @@ const COUNTRY_INTEL = {
  "PW": {
   "iso2": "PW",
   "origin": "Palau was settled by Austronesian peoples thousands of years ago and passed through Spanish, German, Japanese, and United States administration before becoming independent in free association with the United States in 1994. Its identity blends ancient matrilineal traditions with a modern reputation as a global leader in marine conservation.",
-  "character": "Palauan culture is organised around matrilineal clans, customary chiefs, and elaborate communal traditions centred on the bai meeting house. Visitors are often surprised by the country's pioneering environmental ethic, including a pledge stamped into every passport committing travellers to protect the islands.",
+  "character": "Palauan culture is organised around matrilineal clans, customary chiefs, and elaborate communal traditions centred on the bai meeting house.",
   "complexity": "Palau balances the economic importance of tourism against strong commitments to environmental protection, a tension it navigates more openly than most destinations.",
   "bestFor": [
-   "Iconic Rock Islands",
+   "Rock Islands",
    "Marine conservation diving",
    "Matrilineal cultural depth"
   ],
@@ -20893,19 +20893,19 @@ const COUNTRY_INTEL = {
  "PG": {
   "iso2": "PG",
   "origin": "Papua New Guinea has been inhabited for tens of thousands of years and is among the most linguistically and culturally diverse places on Earth, with over 800 languages; it was administered by Germany, Britain, and Australia before gaining independence in 1975. Its modern state unites highland, coastal, and island societies that retain strong local identities.",
-  "character": "Papua New Guineans maintain vibrant clan-based cultures expressed through elaborate sing-sings, distinctive art, and deep ties to land and ancestry. Visitors are often surprised by the extraordinary cultural variety and by how much of the interior remains rugged, remote, and traditionally governed.",
+  "character": "Papua New Guineans maintain clan-based cultures expressed through elaborate sing-sings, distinctive art, and deep ties to land and ancestry.",
   "complexity": "Reconciling hundreds of distinct cultural and linguistic groups, customary land tenure, and a modern national framework is a continual and openly recognised undertaking.",
   "bestFor": [
    "Highland cultural festivals",
    "Remote trekking and birding",
-   "World-class reef diving"
+   "Reef diving"
   ],
   "notKnown": "Papua New Guinea is home to more than 800 living languages, the highest linguistic diversity of any country in the world."
  },
  "WS": {
   "iso2": "WS",
   "origin": "Samoa was settled by Polynesians some three thousand years ago and is considered a cultural heartland of Polynesia; after a period of German and then New Zealand administration, it became the first Pacific island nation to gain independence in 1962. Traditional governance through the fa'a Samoa, or Samoan way, continues to structure daily life.",
-  "character": "Samoan identity rests on the fa'a Samoa, an enduring system of extended family, chiefly titles, and communal obligation. Visitors are often surprised by how strongly customary life governs villages, from communal land to the central role of the church and the matai chief system.",
+  "character": "Samoan identity rests on the fa'a Samoa, an enduring system of extended family, chiefly titles, and communal obligation.",
   "complexity": "Samoa balances deeply rooted customary authority and Christian observance with the expectations of modern individual rights, a nuance visitors should approach respectfully.",
   "bestFor": [
    "Authentic Polynesian culture",
@@ -20917,7 +20917,7 @@ const COUNTRY_INTEL = {
  "SB": {
   "iso2": "SB",
   "origin": "The Solomon Islands were settled by Melanesian and later Polynesian peoples thousands of years ago, became a British protectorate in the late nineteenth century, and gained independence in 1978. The nation spans hundreds of islands with great linguistic diversity and a history marked by significant World War II campaigns.",
-  "character": "Solomon Islanders maintain strong wantok kinship networks, custom (kastom) traditions, and a largely rural, subsistence-based way of life. Visitors are often surprised by the abundant World War II history, the pristine reefs, and the warmth of communities far from any tourist circuit.",
+  "character": "Solomon Islanders maintain strong wantok kinship networks, custom (kastom) traditions, and a largely rural, subsistence-based way of life.",
   "complexity": "Relations among the country's many island and language groups have at times been strained, and visitors benefit from understanding this diversity with care and neutrality.",
   "bestFor": [
    "WWII history and wrecks",
@@ -20929,7 +20929,7 @@ const COUNTRY_INTEL = {
  "TO": {
   "iso2": "TO",
   "origin": "Tonga was settled by Polynesians around three thousand years ago and developed a powerful maritime chiefdom; it is the only Pacific nation never formally colonised, retaining its monarchy through a period as a British-protected state until full sovereignty was reaffirmed in 1970. The Tongan monarchy and noble system remain central to national identity today.",
-  "character": "Tongans take deep pride in their unbroken monarchy, strong Christian faith, and rich traditions of dance, tapa cloth, and communal feasting. Visitors are often surprised by the formality and reverence surrounding the royal family and church, and by the seasonal opportunity to swim with migrating humpback whales.",
+  "character": "Tongans take deep pride in their unbroken monarchy, strong Christian faith, and rich traditions of dance, tapa cloth, and communal feasting.",
   "complexity": "Tonga has been gradually evolving from an absolute toward a more representative monarchy, and discussions of constitutional reform are part of contemporary national life.",
   "bestFor": [
    "Swimming with whales",
@@ -20941,7 +20941,7 @@ const COUNTRY_INTEL = {
  "TV": {
   "iso2": "TV",
   "origin": "Tuvalu was settled by Polynesian peoples and administered as part of the British Gilbert and Ellice Islands before separating and gaining independence in 1978. One of the world's smallest and most remote nations, it consists of nine low-lying atolls and reef islands in the central Pacific.",
-  "character": "Tuvaluan society is built on close-knit island communities, communal land, and a strong Christian and traditional cultural life. Visitors are often surprised by the extreme remoteness, the rarity of tourism, and the gentle pace of life on islands only a few metres above sea level.",
+  "character": "Tuvaluan society is built on close-knit island communities, communal land, and a strong Christian and traditional cultural life.",
   "complexity": "As one of the lowest-lying nations on Earth, Tuvalu faces serious exposure to sea-level rise, and questions of long-term habitability and statehood are central to its diplomacy.",
   "bestFor": [
    "Truly remote travel",
@@ -20953,7 +20953,7 @@ const COUNTRY_INTEL = {
  "VU": {
   "iso2": "VU",
   "origin": "Vanuatu was settled by Melanesian peoples some three thousand years ago and was jointly administered by Britain and France as the New Hebrides Condominium before gaining independence in 1980. Its modern identity reflects this dual colonial heritage layered over exceptional Indigenous cultural and linguistic diversity.",
-  "character": "Ni-Vanuatu maintain vibrant kastom traditions, including distinctive ceremonies, dances, and the famous land-diving ritual of Pentecost Island. Visitors are often surprised by the country's accessible active volcanoes and by its consistent ranking among the world's happiest and most community-oriented societies.",
+  "character": "Ni-Vanuatu maintain kastom traditions, including distinctive ceremonies, dances, and the famous land-diving ritual of Pentecost Island.",
   "complexity": "Vanuatu's dual British and French colonial legacy left lasting effects on language and institutions, and balancing this with strong customary authority is part of the national fabric.",
   "bestFor": [
    "Accessible active volcanoes",

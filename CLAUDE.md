@@ -46,6 +46,7 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
   with the stdlib drivers in `~/Library/Caches/nomadic-audit/` (outside the repo, survives wipes).
   They need the tool sandbox off and `--no-sandbox`.
 - Smoke suite in CI (NA-P1, 2026-12-12): `scripts/smoke/interact.py URL 1440|375` runs in `smoke.yml` on every PR and push to main (third-party tile checks are WARN in CI, strict locally). Same workflow, NA-T1: `slow_labels.py` (label texts 3 s late or missing: no code names) and `health_notes.py` (every stored health note is shown). NA-T2: `no_dead_ends.py` (search, Back, close buttons, focus). Secret scan: `python3 -I scripts/check_secrets.py --history`.
+- Text and honesty (NA-T3): `contrast.py 375 --list` (WCAG AA, both themes, in CI), `test_honest_text.py` (labels, praise, holiday months), `fact_sample.py SEED` (26 facts, by hand). Text colours use the `--tx-*` tokens and `naInk(colour)`, never a raw colour. A new panel section needs `{est: true}` or its own source line.
 - Keep the display on during local Chrome runs (`caffeinate -u -d -t SECONDS &`): when it switches off, page timers stall and a healthy release times out (measured 2026-12-17, release 107, 3 of 3).
 - Smoke suite: serve the folder (`python3 -m http.server PORT --bind 127.0.0.1`), then
   `python3 scripts/smoke/interact.py http://127.0.0.1:PORT/ 1440|375 TAG` (the copy in the cache folder is older: do not use it).
@@ -54,7 +55,7 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
 - Parse-check edited JS: `jsc -m FILE` (no Node here; full path
   `/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc`). A runtime `document` error is expected.
 - Guards and tests: `python3 -I scripts/test_*.py`, `python3 -I scripts/check_update_delivery.py`.
-  `scripts/` holds 25 `test_*.py` files (counted 2026-12-09); all 20 then present passed on `main` (2026-12-04), not re-run on release 99. The full run takes over 2 minutes: run it in the background.
+  `scripts/` holds 31 `test_*.py` files (counted 2026-12-17). The full run takes over 2 minutes: run it in the background.
 - The drivers do NOT block the GoatCounter hosts on a live URL: a run against production would
   count a visit. Local runs are safe. Wrap live runs with `--host-resolver-rules`.
 - Timing: single TBT readings are noise (A/A sd about 0.55 s). Use 4+ interleaved runs, medians,
@@ -62,7 +63,7 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
 - DevTools throttling is blind to the service worker; use server-side shaping for link tests.
 
 ## Known facts worth keeping
-- Release number: read `version.json` (108 on 2026-12-17). Release 100 (NA-UPD1: `app-17-data.js` persist, export and import; worker deletes only `nomadic-v*` caches). Counts below are from release 99 (2026-12-09). Line counts, `wc -l` on `main` at 1c33859 (2026-12-09):
+- Release number: read `version.json` (109 on 2026-12-17). Release 100 (NA-UPD1: `app-17-data.js` persist, export and import; worker deletes only `nomadic-v*` caches). Counts below are from release 99 (2026-12-09). Line counts, `wc -l` on `main` at 1c33859 (2026-12-09):
   `app.js` 895, largest `app-NN-*.js` 1,464 (`app-09-boot.js`), `style.css` 1,181, `index.html` 1,191,
   `sw.js` 97; data tables 4,520, 5,319, 24,234, 41,144 (ceilings in `scripts/check_file_sizes.py`).
 - Speed, UNKNOWN on release 99: no measurement file exists for LCP or TBT. The older lab figures

@@ -55,3 +55,7 @@ jobs:
       # NA-T2: find a country, read it, close it, find another: by touch at 375, by keyboard at 1440.
       - name: No dead ends (search, Back, close buttons, focus)
         run: python3 -I scripts/smoke/no_dead_ends.py 375 1440
+
+      # NA-T3: every text on the main screen, in the country panel (also with layers active), on the sheets, the legend and the filled comparison, dark and light.
+      - name: Text contrast (WCAG 2.2 AA, both themes)
+        run: python3 -I scripts/smoke/contrast.py 375 --list

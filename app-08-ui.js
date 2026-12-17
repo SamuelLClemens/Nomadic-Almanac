@@ -561,7 +561,7 @@ function renderComparePanel() {
     return;
   }
   var countries = pinnedCountries.slice(0, 4);
-  var RCOL = ['#43A047','#FDD835','#EF6C00','#C62828'];
+  var RCOL = ['#43A047','#FDD835','#EF6C00','#C62828'], RINK = ['#140d02','#140d02','#140d02','#fff'];   // ink with AA contrast on each
 
   // ── Layer rating helpers ──────────────────────────────────────────────────
 
@@ -572,10 +572,10 @@ function renderComparePanel() {
     var r = getCountryRating(iso2);
     activeLayers.clear();
     prev.forEach(function(k){ activeLayers.add(k); });
-    if (r === null || r === undefined) return '<span data-nas="color:rgba(255,255,255,0.2);font-size:8px">n/a</span>';
+    if (r === null || r === undefined) return '<span data-nas="color:var(--tx-soft);font-size:8px">n/a</span>';
     var idx = Math.min(3, Math.max(0, r));
     var lbl = (labels && labels[idx]) ? labels[idx] : String(r);
-    return '<span data-nas="background:' + RCOL[idx] + ';color:#fff;font-size:7px;padding:1px 5px;border-radius:3px;font-weight:700">' + _esc(lbl) + '</span>';
+    return '<span data-nas="background:' + RCOL[idx] + ';color:' + RINK[idx] + ';font-size:7px;padding:1px 5px;border-radius:3px;font-weight:700">' + _esc(lbl) + '</span>';
   }
 
   function tempCell(iso2) {
@@ -657,7 +657,7 @@ function renderComparePanel() {
     // Single cell spanning all country columns + label column
     var colSpan = countries.length + 1;
     verdictRow = '<tr class="tt-verdict-row" data-nas="background:rgba(201,168,76,0.10);border-top:2px solid #c9a84c">' +
-      '<td colspan="' + colSpan + '" data-nas="padding:5px 10px;font-size:7.5px;color:rgba(255,255,255,0.35);font-style:italic;text-align:center">' +
+      '<td colspan="' + colSpan + '" data-nas="padding:5px 10px;font-size:7.5px;color:var(--tx-soft);font-style:italic;text-align:center">' +
       'Activate 2 or more layers to compare' +
       '</td></tr>';
   } else {
@@ -666,21 +666,21 @@ function renderComparePanel() {
     var winner = ranked[0];
 
     // Label cell
-    var verdictLabel = '<td data-nas="padding:5px 8px;font-size:7.5px;font-variant:small-caps;color:#c9a84c;font-weight:700;border-bottom:1px solid rgba(201,168,76,0.15);white-space:nowrap">Verdict</td>';
+    var verdictLabel = '<td data-nas="padding:5px 8px;font-size:7.5px;font-variant:small-caps;color:var(--tx-gold);font-weight:700;border-bottom:1px solid rgba(201,168,76,0.15);white-space:nowrap">Verdict</td>';
 
     // Per-country cells
     var verdictCells = countries.map(function(iso2) {
       var entry = countryAverages.find(function(c){ return c.iso2 === iso2; });
       if (!entry || entry.avg === null) {
-        return '<td data-nas="padding:5px 8px;text-align:center;border-bottom:1px solid rgba(201,168,76,0.15);font-size:7.5px;color:rgba(255,255,255,0.25)">n/a</td>';
+        return '<td data-nas="padding:5px 8px;text-align:center;border-bottom:1px solid rgba(201,168,76,0.15);font-size:7.5px;color:var(--tx-soft)">n/a</td>';
       }
       if (iso2 === winner.iso2) {
         return '<td class="tt-verdict-winner" data-nas="padding:5px 8px;text-align:center;border-bottom:1px solid rgba(201,168,76,0.15)">' +
-          '<span data-nas="background:rgba(201,168,76,0.20);border:1px solid #c9a84c;border-radius:4px;color:#c9a84c;font-size:7px;padding:2px 6px;font-weight:700;letter-spacing:0.5px">BEST MATCH</span>' +
+          '<span data-nas="background:rgba(201,168,76,0.20);border:1px solid #c9a84c;border-radius:4px;color:var(--tx-gold);font-size:7px;padding:2px 6px;font-weight:700;letter-spacing:0.5px">BEST MATCH</span>' +
           '</td>';
       }
       var diff = entry.avg - winner.avg;
-      return '<td class="tt-verdict-behind" data-nas="padding:5px 8px;text-align:center;border-bottom:1px solid rgba(201,168,76,0.15);font-size:8px;color:rgba(255,255,255,0.45)">+' + diff.toFixed(1) + ' pts</td>';
+      return '<td class="tt-verdict-behind" data-nas="padding:5px 8px;text-align:center;border-bottom:1px solid rgba(201,168,76,0.15);font-size:8px;color:var(--tx-soft)">+' + diff.toFixed(1) + ' pts</td>';
     }).join('');
 
     verdictRow = '<tr class="tt-verdict-row" data-nas="background:rgba(201,168,76,0.10);border-top:2px solid #c9a84c">' +
@@ -732,11 +732,11 @@ function renderComparePanel() {
       insightParts.push(_esc(cName) + ' scores best on ' + layerList + '.');
     });
 
-    var insightText = natNote + (insightParts.length > 0 ? insightParts.join(' ') : _esc(winnerName) + ' is the strongest overall match.');
+    var insightText = natNote + (insightParts.length > 0 ? insightParts.join(' ') : _esc(winnerName) + ' rates best overall on the layers shown.');
 
     var insightColSpan = countries.length + 1;
     verdictInsightRow = '<tr class="tt-verdict-insight">' +
-      '<td colspan="' + insightColSpan + '" data-nas="padding:4px 10px 6px;font-size:7.5px;color:rgba(255,255,255,0.45);font-style:italic;border-bottom:1px solid rgba(201,168,76,0.08)">' +
+      '<td colspan="' + insightColSpan + '" data-nas="padding:4px 10px 6px;font-size:7.5px;color:var(--tx-soft);font-style:italic;border-bottom:1px solid rgba(201,168,76,0.08)">' +
       insightText +
       '</td></tr>';
   }
@@ -757,33 +757,33 @@ function renderComparePanel() {
     { key:'scam',     label:'Scam Risk',      labels: typeof LAYER_LABELS!=='undefined'?LAYER_LABELS.scam:null },
   ];
 
-  var heads = '<th data-nas="padding:5px 8px;font-size:7px;color:var(--dim);text-align:left;border-bottom:1px solid rgba(201,168,76,0.15)">Metric</th>' +
+  var heads = '<th data-nas="padding:5px 8px;font-size:7px;color:var(--tx-quiet);text-align:left;border-bottom:1px solid rgba(201,168,76,0.15)">Metric</th>' +
     countries.map(function(iso2){
       var flag = typeof getFlag==='function'?getFlag(iso2):'';
       var name = (typeof countryNames!=='undefined'&&countryNames[iso2])||iso2;
-      return '<th data-nas="padding:5px 8px;font-size:8px;font-weight:700;color:var(--sand);text-align:center;border-bottom:1px solid rgba(201,168,76,0.15)">' + (flag||'') + ' ' + _esc(name.length>12?iso2:name) + '<br><button data-na-act="togglePin" data-na-arg="' + _esc(iso2) + '" data-nas="font-size:7px;color:var(--dim);background:none;border:none;cursor:pointer;margin-top:2px">✕ remove</button></th>';
+      return '<th data-nas="padding:5px 8px;font-size:8px;font-weight:700;color:var(--tx-sand);text-align:center;border-bottom:1px solid rgba(201,168,76,0.15)">' + (flag||'') + ' ' + _esc(name.length>12?iso2:name) + '<br><button data-na-act="togglePin" data-na-arg="' + _esc(iso2) + '" data-nas="font-size:7px;color:var(--tx-quiet);background:none;border:none;cursor:pointer;margin-top:2px">✕ remove</button></th>';
     }).join('');
 
   var dataRows = ROWS.map(function(row){
     var cells = countries.map(function(iso2){
       return '<td data-nas="padding:4px 8px;text-align:center;border-bottom:1px solid rgba(255,255,255,0.04)">' + ratingChip(iso2, row.key, row.labels) + '</td>';
     }).join('');
-    return '<tr><td data-nas="padding:4px 8px;font-size:7.5px;color:var(--dim);border-bottom:1px solid rgba(255,255,255,0.04)">' + row.label + '</td>' + cells + '</tr>';
+    return '<tr><td data-nas="padding:4px 8px;font-size:7.5px;color:var(--tx-quiet);border-bottom:1px solid rgba(255,255,255,0.04)">' + row.label + '</td>' + cells + '</tr>';
   }).join('');
 
-  var climateRow = '<tr><td data-nas="padding:4px 8px;font-size:7.5px;color:var(--dim)">Temp (' + ((typeof MONTHS_F!=='undefined'&&MONTHS_F[activeMonth])||'') + ')</td>' +
-    countries.map(function(iso2){ return '<td data-nas="padding:4px 8px;text-align:center;font-size:9px;color:var(--sand)">' + tempCell(iso2) + '</td>'; }).join('') + '</tr>';
+  var climateRow = '<tr><td data-nas="padding:4px 8px;font-size:7.5px;color:var(--tx-quiet)">Temp (' + ((typeof MONTHS_F!=='undefined'&&MONTHS_F[activeMonth])||'') + ')</td>' +
+    countries.map(function(iso2){ return '<td data-nas="padding:4px 8px;text-align:center;font-size:9px;color:var(--tx-sand)">' + tempCell(iso2) + '</td>'; }).join('') + '</tr>';
 
-  var budgetRow = '<tr><td data-nas="padding:4px 8px;font-size:7.5px;color:var(--dim)">Daily Budget</td>' +
-    countries.map(function(iso2){ return '<td data-nas="padding:4px 8px;text-align:center;font-size:9px;color:#4ade80">' + budgetCell(iso2) + '</td>'; }).join('') + '</tr>';
+  var budgetRow = '<tr><td data-nas="padding:4px 8px;font-size:7.5px;color:var(--tx-quiet)">Daily Budget</td>' +
+    countries.map(function(iso2){ return '<td data-nas="padding:4px 8px;text-align:center;font-size:9px;color:var(--tx-good)">' + budgetCell(iso2) + '</td>'; }).join('') + '</tr>';
 
-  panel.innerHTML = closeBtn + '<div data-nas="padding:6px 10px 4px;font-size:6.5px;color:rgba(201,168,76,0.45);letter-spacing:1.8px;text-transform:uppercase;border-bottom:1px solid rgba(201,168,76,0.12)">⚖ COUNTRY COMPARISON</div>' +
+  panel.innerHTML = closeBtn + '<div data-nas="padding:6px 10px 4px;font-size:6.5px;color:var(--tx-goldq);letter-spacing:1.8px;text-transform:uppercase;border-bottom:1px solid rgba(201,168,76,0.12)">⚖ COUNTRY COMPARISON</div>' +
     '<div data-nas="overflow-x:auto"><table data-nas="width:100%;border-collapse:collapse"><thead><tr>' + heads + '</tr></thead><tbody>' +
     verdictRow + verdictInsightRow +
     dataRows + climateRow + budgetRow +
     '</tbody></table></div>' +
-    '<div data-nas="padding:6px 10px 8px;font-size:7.5px;color:var(--dim);border-top:1px solid rgba(201,168,76,0.08);margin-top:4px">💡 ' + say('cmp.hint') + '</div>' +
-    '<div data-nas="padding:4px 10px 8px;text-align:right"><button data-na-act="shareCompareUrl" data-nas="font-size:7px;background:rgba(201,168,76,0.10);border:1px solid rgba(201,168,76,0.25);border-radius:4px;color:var(--gold);cursor:pointer;padding:3px 8px;font-family:var(--fm)">⎘ Copy Comparison URL</button></div>';
+    '<div data-nas="padding:6px 10px 8px;font-size:7.5px;color:var(--tx-quiet);border-top:1px solid rgba(201,168,76,0.08);margin-top:4px">' + naEst() + '💡 ' + say('cmp.hint') + '</div>' +
+    '<div data-nas="padding:4px 10px 8px;text-align:right"><button data-na-act="shareCompareUrl" data-nas="font-size:7px;background:rgba(201,168,76,0.10);border:1px solid rgba(201,168,76,0.25);border-radius:4px;color:var(--tx-gold);cursor:pointer;padding:3px 8px;font-family:var(--fm)">⎘ Copy Comparison URL</button></div>';
 }
 
 
@@ -1338,13 +1338,13 @@ function showBootError(msg) {
     'position:fixed','top:50%','left:50%','transform:translate(-50%,-50%)',
     'z-index:9990','background:#1a0505','border:2px solid #c62828',
     'border-radius:10px','padding:24px 28px','max-width:420px','width:90vw',
-    "font-family:'IBM Plex Mono',monospace",'color:#e8d5a3','text-align:center',
+    "font-family:'IBM Plex Mono',monospace",'color:var(--tx-sand)','text-align:center',
     'box-shadow:0 16px 48px rgba(0,0,0,.9)',
   ].join(';');
   d.innerHTML = `
-    <div data-nas="font-size:13px;font-weight:700;color:#ef4444;margin-bottom:10px">⚠ Startup Error</div>
-    <div data-nas="font-size:10px;line-height:1.6;color:#c8a0a0;word-break:break-word">${_esc(msg)}</div>
-    <div data-nas="font-size:9px;color:#7a6060;margin-top:12px">Press <strong>Ctrl+Shift+R</strong> (Win/Linux) or <strong>Cmd+Shift+R</strong> (Mac) for a hard refresh</div>`;
+    <div data-nas="font-size:13px;font-weight:700;color:var(--tx-bad);margin-bottom:10px">⚠ Startup Error</div>
+    <div data-nas="font-size:10px;line-height:1.6;color:var(--tx-bad);word-break:break-word">${_esc(msg)}</div>
+    <div data-nas="font-size:9px;color:var(--tx-soft);margin-top:12px">Press <strong>Ctrl+Shift+R</strong> (Win/Linux) or <strong>Cmd+Shift+R</strong> (Mac) for a hard refresh</div>`;
   document.body.appendChild(d);
   setTimeout(() => { if (d.parentNode) d.remove(); }, 12000);
 }
