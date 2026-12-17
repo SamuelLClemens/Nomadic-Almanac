@@ -1,6 +1,6 @@
 // Nomadic Almanac: data-detail.js
 // Heavy prose tables split out of data.js so the first paint does not pay for
-// them (VACCINE_DATA, TIPPING_DETAIL_DATA, COUNTRY_FACTS, PHRASES_BY_LANG,
+// them (VACCINE_DATA, HEALTH_FACTS, TIPPING_DETAIL_DATA, COUNTRY_FACTS, PHRASES_BY_LANG,
 // COUNTRY_INTEL, COUNTRY_EXTRA). Pure literals, no data.js helper calls and no
 // side effects: app.js injects it after boot (_naEnsureDetail) and rebuilds an
 // already-open dossier when it lands (_naDetailArrived). Every consumer in
@@ -8,1725 +8,240 @@
 // interactive before this file exists.
 
 const VACCINE_DATA = {
-  // Countries where Yellow Fever vaccination is required for entry (or endemic)
-  YF_ENDEMIC: ['AO','BJ','BF','BI','CM','CF','TD','CG','CD','CI','GQ','ET','GA','GH','GN','GW','KE','LR','ML','MR','MZ','NE','NG','RW','SN','SL','SS','SD','TZ','TG','UG','ZM'],
-
+  // Vaccines a traveller is often advised to consider. No sources yet: the panel labels them ESTIMATED.
   BY_COUNTRY: {
-    // ── Africa ───────────────────────────────────────────────────────────────
-    AO: {
-      required: ['Yellow Fever'],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Meningitis ACWY'],
-      notes: 'Yellow Fever certificate required for all travellers.'
-    },
-    BJ: {
-      required: ['Yellow Fever'],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Meningitis ACWY'],
-      notes: null
-    },
-    BF: {
-      required: ['Yellow Fever'],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Meningitis ACWY'],
-      notes: null
-    },
-    BI: {
-      required: ['Yellow Fever'],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      notes: null
-    },
-    CM: {
-      required: ['Yellow Fever'],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Meningitis ACWY'],
-      notes: null
-    },
-    CF: {
-      required: ['Yellow Fever'],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Meningitis ACWY'],
-      notes: null
-    },
-    TD: {
-      required: ['Yellow Fever'],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Meningitis ACWY'],
-      notes: null
-    },
-    CG: {
-      required: ['Yellow Fever'],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      notes: null
-    },
-    CD: {
-      required: ['Yellow Fever'],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Meningitis ACWY'],
-      notes: 'DRC has one of the highest malaria burdens globally.'
-    },
-    CI: {
-      required: ['Yellow Fever'],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      notes: null
-    },
-    GQ: {
-      required: ['Yellow Fever'],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      notes: null
-    },
-    ET: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Meningitis ACWY'],
-      notes: 'Malaria risk low at altitude (Addis Ababa > 2000m). Yellow Fever certificate required if arriving from endemic country.'
-    },
-    GA: {
-      required: ['Yellow Fever'],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: null
-    },
-    GH: {
-      required: ['Yellow Fever'],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      notes: null
-    },
-    GN: {
-      required: ['Yellow Fever'],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Meningitis ACWY'],
-      notes: null
-    },
-    GW: {
-      required: ['Yellow Fever'],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      notes: null
-    },
-    KE: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Meningitis ACWY'],
-      notes: 'Yellow Fever certificate required if arriving from endemic country. Malaria risk lower in Nairobi highlands.'
-    },
-    LR: {
-      required: ['Yellow Fever'],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      notes: null
-    },
-    ML: {
-      required: ['Yellow Fever'],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Meningitis ACWY','Rabies'],
-      notes: null
-    },
-    MR: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Meningitis ACWY','Rabies'],
-      notes: null
-    },
-    MZ: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      notes: 'Yellow Fever certificate required if arriving from endemic country.'
-    },
-    NE: {
-      required: ['Yellow Fever'],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Meningitis ACWY','Rabies'],
-      notes: null
-    },
-    NG: {
-      required: ['Yellow Fever'],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Meningitis ACWY','Rabies'],
-      notes: null
-    },
-    RW: {
-      required: ['Yellow Fever'],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: null
-    },
-    SN: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Meningitis ACWY','Rabies'],
-      notes: 'Yellow Fever certificate required if arriving from endemic country.'
-    },
-    SL: {
-      required: ['Yellow Fever'],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      notes: null
-    },
-    SS: {
-      required: ['Yellow Fever'],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Meningitis ACWY','Rabies'],
-      notes: null
-    },
-    SD: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Meningitis ACWY','Rabies'],
-      notes: 'Yellow Fever certificate required if arriving from endemic country.'
-    },
-    TZ: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: 'Yellow Fever certificate required if arriving from endemic country. Kilimanjaro altitude sickness risk.'
-    },
-    TG: {
-      required: ['Yellow Fever'],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Meningitis ACWY'],
-      notes: null
-    },
-    UG: {
-      required: ['Yellow Fever'],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Meningitis ACWY'],
-      notes: null
-    },
-    ZM: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      notes: 'Yellow Fever certificate required if arriving from endemic country.'
-    },
-    DZ: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: null
-    },
-    EG: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: null
-    },
-    LY: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: null
-    },
-    MA: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: null
-    },
-    TN: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: null
-    },
-    ZA: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: 'Malaria risk in Limpopo, Mpumalanga, and KwaZulu-Natal border areas.'
-    },
-    BW: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: 'Malaria risk in northern regions (Okavango, Chobe).'
-    },
-    NA: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: 'Malaria risk in northern Namibia (Caprivi Strip, Kavango).'
-    },
-    ZW: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      notes: 'Yellow Fever certificate required if arriving from endemic country.'
-    },
-    MW: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      notes: null
-    },
-    MG: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      notes: null
-    },
-    SZ: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: null
-    },
-    LS: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: null
-    },
-    SO: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Meningitis ACWY'],
-      notes: null
-    },
-    DJ: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: null
-    },
-    ER: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Meningitis ACWY'],
-      notes: null
-    },
-    SC: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: null
-    },
-    MU: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: null
-    },
-    CV: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: 'Dengue (Dengvaxia) not indicated; risk present for individual travellers.'
-    },
-    ST: {
-      required: ['Yellow Fever'],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: null
-    },
-    KM: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: null
-    },
-    // ── Asia: Southeast ─────────────────────────────────────────────────────
-    TH: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'],
-      notes: 'Malaria mainly in forested border regions. Dengue prevalent nationwide.'
-    },
-    VN: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'],
-      notes: 'Malaria risk in remote highland areas. Dengue prevalent.'
-    },
-    KH: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'],
-      notes: 'Malaria mainly in forested western and northern provinces.'
-    },
-    LA: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Japanese Encephalitis'],
-      notes: null
-    },
-    MM: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Japanese Encephalitis'],
-      notes: 'Malaria risk in rural and forested areas.'
-    },
-    MY: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'],
-      notes: 'Malaria risk in forested areas of Borneo (Sabah, Sarawak). Dengue prevalent.'
-    },
-    SG: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: 'Periodic dengue outbreaks.'
-    },
-    ID: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'],
-      notes: 'Malaria: high risk in Papua; low in Bali, Lombok, Java and Sumatra; none in Jakarta (UK list 2026). Dengue prevalent.'
-    },
-    PH: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'],
-      notes: 'Malaria risk in Palawan and parts of Mindanao. Dengue prevalent.'
-    },
-    TL: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      notes: null
-    },
-    BN: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: null
-    },
-    // ── Asia: South ─────────────────────────────────────────────────────────
-    IN: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Japanese Encephalitis'],
-      notes: 'Japanese Encephalitis risk in rural areas. Dengue prevalent. Malaria varies significantly by region.'
-    },
-    NP: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'],
-      notes: 'Malaria in Terai lowlands. Altitude sickness is a major risk for trekkers above 2500m.'
-    },
-    LK: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'],
-      notes: 'Dengue prevalent.'
-    },
-    BD: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Japanese Encephalitis'],
-      notes: 'Malaria risk in Chittagong Hill Tracts. Dengue prevalent.'
-    },
-    PK: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Polio booster'],
-      notes: 'Polio-endemic country: booster required for long-stay travellers per WHO guidance.'
-    },
-    AF: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Meningitis ACWY','Polio booster'],
-      notes: 'Polio-endemic country.'
-    },
-    MV: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: 'Dengue risk present.'
-    },
-    BT: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'],
-      notes: 'Malaria risk in southern lowland areas.'
-    },
-    // ── Asia: East ──────────────────────────────────────────────────────────
-    CN: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'],
-      notes: 'Japanese Encephalitis risk in rural areas. Altitude sickness risk on Tibetan Plateau.'
-    },
-    JP: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Japanese Encephalitis'],
-      notes: 'Japanese Encephalitis risk mainly in rural areas during summer months.'
-    },
-    KR: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Japanese Encephalitis'],
-      notes: 'Malaria risk in northern border regions.'
-    },
-    KP: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: 'Yellow Fever certificate required if arriving from endemic country.'
-    },
-    MN: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: null
-    },
-    TW: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Japanese Encephalitis'],
-      notes: 'Dengue risk in southern Taiwan.'
-    },
-    // ── Asia: Central ───────────────────────────────────────────────────────
-    KZ: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: null
-    },
-    UZ: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: null
-    },
-    TM: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: null
-    },
-    KG: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: null
-    },
-    TJ: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      notes: null
-    },
-    // ── Middle East ──────────────────────────────────────────────────────────
-    SA: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Meningitis ACWY'],
-      notes: 'Meningitis ACWY required for Hajj and Umrah pilgrims. Malaria risk in south-western Asir province.'
-    },
-    AE: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: null
-    },
-    JO: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: null
-    },
-    IL: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: null
-    },
-    IQ: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      notes: null
-    },
-    IR: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: 'Malaria risk in south-eastern provinces (Sistan va Baluchestan, Hormozgan).'
-    },
-    YE: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      notes: 'Cholera: WHO reported a rise in suspected cases in October 2026. Malaria: risk below 2,000 m; none in Sana\'a city, very low on Socotra (UK list 2026).'
-    },
-    OM: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: 'Malaria: sporadic local cases after imported ones (Canadian list 2025).'
-    },
-    QA: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: null
-    },
-    KW: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B'],
-      notes: null
-    },
-    BH: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B'],
-      notes: null
-    },
-    SY: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: null
-    },
-    LB: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: null
-    },
-    // ── Europe / Caucasus ────────────────────────────────────────────────────
-    TR: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: 'Malaria historically present in southern plains; currently negligible.'
-    },
-    GE: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: null
-    },
-    AM: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: null
-    },
-    AZ: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: null
-    },
-    UA: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: null
-    },
-    BY: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Rabies'],
-      notes: null
-    },
-    MD: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: null
-    },
-    RS: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Rabies'],
-      notes: null
-    },
-    BA: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Rabies'],
-      notes: null
-    },
-    AL: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: null
-    },
-    MK: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Rabies'],
-      notes: null
-    },
-    ME: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Rabies'],
-      notes: null
-    },
-    XK: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Rabies'],
-      notes: null
-    },
-    RU: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: 'Tick-borne encephalitis risk in forested areas of Siberia and the Urals; consider vaccination.'
-    },
-    // ── Americas: Latin America ──────────────────────────────────────────────
-    MX: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: 'Malaria: Chiapas and southern Chihuahua (Canadian list 2025); very low risk overall (UK list 2026). Dengue prevalent in coastal areas.'
-    },
-    GT: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: 'Dengue prevalent. Malaria mainly in rural lowlands.'
-    },
-    BZ: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: null
-    },
-    HN: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      notes: 'Dengue prevalent.'
-    },
-    SV: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: 'Dengue prevalent.'
-    },
-    NI: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      notes: null
-    },
-    CR: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: 'Dengue risk. Malaria in Caribbean lowlands.'
-    },
-    PA: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: 'Malaria risk in Darien, San Blas, Bocas del Toro. Dengue prevalent.'
-    },
-    CO: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: 'Yellow Fever recommended for jungle areas east of the Andes. Dengue prevalent. Malaria in Pacific and Amazon lowlands.'
-    },
-    VE: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: 'Malaria: all areas, highest in Amazonas, Bolívar, Delta Amacuro and Sucre; none in Caracas or on Margarita Island (UK list 2026). Dengue prevalent.'
-    },
-    GY: {
-      required: ['Yellow Fever'],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: null
-    },
-    SR: {
-      required: ['Yellow Fever'],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: null
-    },
-    GF: {
-      required: ['Yellow Fever'],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: 'French Guiana: Yellow Fever required for entry.'
-    },
-    BR: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: 'Yellow Fever recommended for Amazon Basin and centre-west states. Malaria in Amazon region. Dengue prevalent nationwide.'
-    },
-    EC: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: 'Yellow Fever recommended for jungle areas. Malaria in coastal and Amazon lowlands. Altitude risk in Quito and Andes.'
-    },
-    PE: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: 'Yellow Fever recommended for Amazon jungle areas. Malaria in Loreto region. Altitude sickness significant in Cusco and Machu Picchu.'
-    },
-    BO: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: 'Malaria in lowland Amazon and Beni areas. Altitude sickness critical: La Paz 3640m, Uyuni salt flats ~3656m.'
-    },
-    PY: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: 'Dengue prevalent.'
-    },
-    UY: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: null
-    },
-    AR: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: 'Dengue in north-eastern provinces.'
-    },
-    CL: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: null
-    },
-    CU: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: 'Dengue risk present.'
-    },
-    DO: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: 'Malaria (Plasmodium falciparum) present on Hispaniola. Dengue prevalent.'
-    },
-    HT: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'],
-      notes: null
-    },
-    JM: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: 'Dengue risk.'
-    },
-    TT: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: 'Dengue risk.'
-    },
-    BB: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: null
-    },
-    // ── Oceania ───────────────────────────────────────────────────────────────
-    PG: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Japanese Encephalitis'],
-      notes: 'One of the highest malaria burdens in Oceania. Yellow Fever certificate required if arriving from endemic country.'
-    },
-    FJ: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: 'Dengue risk. Typhoid risk in rural areas.'
-    },
-    SB: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'],
-      notes: null
-    },
-    VU: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: null
-    },
-    WS: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: null
-    },
-    TO: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: null
-    },
-    PW: {
-      required: [],
-      recommended: ['Hepatitis A','Hepatitis B','Typhoid'],
-      notes: null
-    },
-    // ── Gap-fill: 25 European + island nations ─────────────────────────────
-    AG: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], notes: null },
-    BG: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'], notes: null },
-    BS: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], notes: null },
-    CY: { required: [], recommended: ['Hepatitis A','Hepatitis B'], notes: null },
-    DM: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], notes: null },
-    EE: { required: [], recommended: ['Hepatitis A','Hepatitis B','Tick-borne Encephalitis'], notes: null },
-    FM: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], notes: null },
-    GD: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], notes: null },
-    GM: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid','Meningococcal'], notes: 'Yellow fever certificate required if arriving from endemic country' },
-    HR: { required: [], recommended: ['Hepatitis A','Hepatitis B','Tick-borne Encephalitis'], notes: null },
-    IS: { required: [], recommended: ['Hepatitis A','Hepatitis B'], notes: null },
-    KI: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], notes: null },
-    KN: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], notes: null },
-    LC: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], notes: null },
-    LI: { required: [], recommended: ['Hepatitis A','Hepatitis B'], notes: null },
-    LT: { required: [], recommended: ['Hepatitis A','Hepatitis B','Tick-borne Encephalitis'], notes: null },
-    LU: { required: [], recommended: ['Hepatitis A','Hepatitis B'], notes: null },
-    LV: { required: [], recommended: ['Hepatitis A','Hepatitis B','Tick-borne Encephalitis'], notes: null },
-    MC: { required: [], recommended: ['Hepatitis A','Hepatitis B'], notes: null },
-    MH: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], notes: null },
-    MT: { required: [], recommended: ['Hepatitis A','Hepatitis B'], notes: null },
-    NR: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], notes: null },
-    PS: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], notes: 'Entry conditions depend on crossing point; confirm current requirements' },
-    SI: { required: [], recommended: ['Hepatitis A','Hepatitis B','Tick-borne Encephalitis'], notes: null },
-    SK: { required: [], recommended: ['Hepatitis A','Hepatitis B','Tick-borne Encephalitis'], notes: null },
-    SM: { required: [], recommended: ['Hepatitis A','Hepatitis B'], notes: null },
-    TV: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], notes: null },
-    VA: { required: [], recommended: ['Hepatitis A','Hepatitis B'], notes: null },
-    VC: { required: [], recommended: ['Hepatitis A','Hepatitis B','Typhoid'], notes: null },
-  }
+    AE: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    AF: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Meningitis ACWY','Polio booster'] },
+    AG: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    AL: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    AM: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    AO: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Meningitis ACWY'] },
+    AR: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    AZ: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    BA: { recommended: ['Hepatitis A','Hepatitis B','Rabies'] },
+    BB: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    BD: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Japanese Encephalitis'] },
+    BF: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Meningitis ACWY'] },
+    BG: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    BH: { recommended: ['Hepatitis A','Hepatitis B'] },
+    BI: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'] },
+    BJ: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Meningitis ACWY'] },
+    BN: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    BO: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    BR: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    BS: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    BT: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'] },
+    BW: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    BY: { recommended: ['Hepatitis A','Hepatitis B','Rabies'] },
+    BZ: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    CD: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Meningitis ACWY'] },
+    CF: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Meningitis ACWY'] },
+    CG: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'] },
+    CI: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'] },
+    CL: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    CM: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Meningitis ACWY'] },
+    CN: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'] },
+    CO: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    CR: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    CU: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    CV: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    CY: { recommended: ['Hepatitis A','Hepatitis B'] },
+    DJ: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    DM: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    DO: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    DZ: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    EC: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    EE: { recommended: ['Hepatitis A','Hepatitis B','Tick-borne Encephalitis'] },
+    EG: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    ER: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Meningitis ACWY'] },
+    ET: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Meningitis ACWY'] },
+    FJ: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    FM: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    GA: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    GD: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    GE: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    GF: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    GH: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'] },
+    GM: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Meningococcal'] },
+    GN: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Meningitis ACWY'] },
+    GQ: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'] },
+    GT: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    GW: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'] },
+    GY: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    HN: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'] },
+    HR: { recommended: ['Hepatitis A','Hepatitis B','Tick-borne Encephalitis'] },
+    HT: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'] },
+    ID: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'] },
+    IL: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    IN: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Japanese Encephalitis'] },
+    IQ: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'] },
+    IR: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    IS: { recommended: ['Hepatitis A','Hepatitis B'] },
+    JM: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    JO: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    JP: { recommended: ['Hepatitis A','Hepatitis B','Japanese Encephalitis'] },
+    KE: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Meningitis ACWY'] },
+    KG: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    KH: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'] },
+    KI: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    KM: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    KN: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    KP: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    KR: { recommended: ['Hepatitis A','Hepatitis B','Japanese Encephalitis'] },
+    KW: { recommended: ['Hepatitis A','Hepatitis B'] },
+    KZ: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    LA: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Japanese Encephalitis'] },
+    LB: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    LC: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    LI: { recommended: ['Hepatitis A','Hepatitis B'] },
+    LK: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'] },
+    LR: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'] },
+    LS: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    LT: { recommended: ['Hepatitis A','Hepatitis B','Tick-borne Encephalitis'] },
+    LU: { recommended: ['Hepatitis A','Hepatitis B'] },
+    LV: { recommended: ['Hepatitis A','Hepatitis B','Tick-borne Encephalitis'] },
+    LY: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    MA: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    MC: { recommended: ['Hepatitis A','Hepatitis B'] },
+    MD: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    ME: { recommended: ['Hepatitis A','Hepatitis B','Rabies'] },
+    MG: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'] },
+    MH: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    MK: { recommended: ['Hepatitis A','Hepatitis B','Rabies'] },
+    ML: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Meningitis ACWY','Rabies'] },
+    MM: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Japanese Encephalitis'] },
+    MN: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    MR: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Meningitis ACWY','Rabies'] },
+    MT: { recommended: ['Hepatitis A','Hepatitis B'] },
+    MU: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    MV: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    MW: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'] },
+    MX: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    MY: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'] },
+    MZ: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'] },
+    NA: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    NE: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Meningitis ACWY','Rabies'] },
+    NG: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Meningitis ACWY','Rabies'] },
+    NI: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'] },
+    NP: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'] },
+    NR: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    OM: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    PA: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    PE: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    PG: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Japanese Encephalitis'] },
+    PH: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'] },
+    PK: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Polio booster'] },
+    PS: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    PW: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    PY: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    QA: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    RS: { recommended: ['Hepatitis A','Hepatitis B','Rabies'] },
+    RU: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    RW: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    SA: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Meningitis ACWY'] },
+    SB: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    SC: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    SD: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Meningitis ACWY','Rabies'] },
+    SG: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    SI: { recommended: ['Hepatitis A','Hepatitis B','Tick-borne Encephalitis'] },
+    SK: { recommended: ['Hepatitis A','Hepatitis B','Tick-borne Encephalitis'] },
+    SL: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'] },
+    SM: { recommended: ['Hepatitis A','Hepatitis B'] },
+    SN: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Meningitis ACWY','Rabies'] },
+    SO: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Meningitis ACWY'] },
+    SR: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    SS: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Meningitis ACWY','Rabies'] },
+    ST: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    SV: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    SY: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    SZ: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    TD: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Meningitis ACWY'] },
+    TG: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Meningitis ACWY'] },
+    TH: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'] },
+    TJ: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'] },
+    TL: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'] },
+    TM: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    TN: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    TO: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    TR: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    TT: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    TV: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    TW: { recommended: ['Hepatitis A','Hepatitis B','Japanese Encephalitis'] },
+    TZ: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    UA: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    UG: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies','Meningitis ACWY'] },
+    UY: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    UZ: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    VA: { recommended: ['Hepatitis A','Hepatitis B'] },
+    VC: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    VE: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    VN: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Japanese Encephalitis'] },
+    VU: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    WS: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
+    XK: { recommended: ['Hepatitis A','Hepatitis B','Rabies'] },
+    YE: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'] },
+    ZA: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies'] },
+    ZM: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'] },
+    ZW: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Cholera','Rabies'] },
+  },
 };
 
-const TIPPING_DETAIL_DATA = {
-  US: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '18-20%', cash: false, note: 'Expected at sit-down restaurants; 15% minimum considered poor' },
-      cafe:         { tip: '10-15%', cash: false, note: 'Tip jars common at counters; optional but appreciated' },
-      bar:          { tip: '$1-2/drink', cash: false, note: 'Per drink or 15-20% on tab; bartenders rely on tips' },
-      taxi:         { tip: '15-20%', cash: true, note: 'Also applies to rideshare; prompts on screen are common' },
-      hotel_porter: { tip: '$2-3/bag', cash: true, note: 'Hand directly; $5 minimum for short stays' },
-      housekeeping: { tip: '$3-5/night', cash: true, note: 'Leave daily with note; staff often changes day to day' },
-      spa:          { tip: '15-20%', cash: false, note: 'Standard for all spa and salon services' },
-      haircut:      { tip: '15-20%', cash: false, note: 'Tip stylist directly; separate tip for shampoo staff' },
-      tour_guide:   { tip: '$10-20/day', cash: true, note: 'Per person per day; more for exceptional service' },
-      delivery:     { tip: '15-20%', cash: false, note: 'App prompts standard; delivery workers depend on tips' },
-    },
-    quickTip: 'Tipping is mandatory in culture; 20% at restaurants is the baseline expectation.'
+const HEALTH_FACTS = {
+  // Built by scripts/build_health.py from docs/health-sources.json. Never edit by hand.
+  READ: '17 December 2026',
+  ENTRY: { all: 'AO BF BI BJ CD CF CG CI CM GA GF GH GW ML NE SL SS TG',
+    risk: 'AE AG AL AU BB BD BH BN BS BW CN CU CV DJ DM DZ EG ER FJ GD GM GQ GT GY HN HT ID IR JM KE KH KN KP KZ LC LK LR MG MM MR MT MV MW MY MZ NA NC NI NP OM PA PG PH PK QA RW SA SB SC SG SN SR ST SZ TD TH TZ VC WS YT ZA ZM ZW',
+    none: 'AF AM AR AZ BA BG BR BT BY BZ CA CL CY EE FM FR GE HR IL IS JP KG KI KM KR KW LA LB LI LS LT LU LV LY MA MC MD ME MH MK MN MX NR NZ PE PW RS RU SD SI SK SM SY TJ TL TM TN TO TR TT TV UA US UY UZ VN VU YE' },
+  ENTRY_PART: { CR: 'From countries with yellow fever risk, also Tanzania and Zambia; not from Argentina or Panama', DO: 'From some states of Brazil', PY: 'From Brazil, Bolivia, Peru or Venezuela', VE: 'From Brazil' },
+  ENTRY_DIFFER: { BO: 'UK: only from countries with yellow fever risk; Canada: only from countries with yellow fever risk; US: all travellers', CO: 'UK: from Angola, Brazil, DR Congo or Uganda; Canada: from Angola, Brazil, DR Congo or Uganda; US: all travellers', EC: 'UK: from Brazil, DR Congo or Uganda; Canada: from DR Congo or Uganda; US: after a stay in DR Congo or Uganda, or more than 10 days in Bolivia, Brazil, Colombia or Peru', ET: 'UK: only from countries with yellow fever risk; Canada: from Brazil, Bolivia, Peru or Venezuela; US: only from countries with yellow fever risk', GN: 'UK: only from countries with yellow fever risk; Canada: only from countries with yellow fever risk; US: all travellers', IN: 'UK: only from countries with yellow fever risk; Canada: only from countries with yellow fever risk; US: from countries on the list of India', IQ: 'UK: not required; Canada: not required; US: only from countries with yellow fever risk', JO: 'UK: not required; Canada: only from countries with yellow fever risk; US: only from countries with yellow fever risk', MU: 'UK: from countries on the list of Mauritius; Canada: not required; US: not required', NG: 'UK: all travellers, on arrival and on leaving; Canada: all travellers; US: only from countries with yellow fever risk', SO: 'UK: not required; Canada: only from countries with yellow fever risk; US: not required', SV: 'UK: not required; Canada: only from countries with yellow fever risk; US: only from countries with yellow fever risk', UG: 'UK: not required; Canada: all travellers; US: all travellers' },
+  YF_AREA: { all: 'AO BF BI BJ CD CF CG CI CM GA GF GH GM GN GQ GW GY LR NG SL SN SR SS TG UG', part: 'AR BO BR CO EC ET KE ML MR NE PA PE PY SD TD TT VE', low: 'ER RW SO ST TZ ZM' },
+  DENGUE: { yes: 'AG BB BD BF BN BO BR BS BT BZ CO CR CU DM DO EG ER ET FJ FM GD GF GT GY HN HT ID IN JM KE KH KN LA LC LK MM MV MX MY NI NP PA PE PG PH PW PY SB SD SG SO SR TH TL TO TT TW TZ VC VE VN YE',
+    sporadic: 'AF AO BJ CD CF CI CV DJ GA GH GN GQ JP KI KM LR MG MH ML MR MU MZ NG NR OM RW SC SL SN ST TD TG TV UG UY VU WS YT',
+    region: 'AR AU CN EC NC PK SA SV' },
+  // [name, metres, 1 for a summit]
+  HEIGHTS: { AD: [['Andorra la Vella', 1020]], AF: [['Kabul', 1790], ['Noshaq', 7492, 1]], AM: [['Yerevan', 990], ['Mount Aragats', 4090, 1]], AR: [['Aconcagua', 6961, 1]], BO: [['El Alto', 4150], ['Potosí', 4090], ['Uyuni', 3660], ['La Paz', 3640]], BT: [['Gangkhar Puensum', 7570, 1]], CA: [['Mount Logan', 5959, 1]], CH: [['Zermatt', 1620], ['Dufourspitze', 4634, 1]], CL: [['San Pedro de Atacama', 2450], ['Ojos del Salado', 6891, 1]], CM: [['Mount Cameroon', 4095, 1]], CO: [['Bogotá', 2640]], CR: [['Cerro Chirripó', 3820, 1]], EC: [['Quito', 2850], ['Cuenca', 2560]], ER: [['Asmara', 2320], ['Emba Soira', 3018, 1]], ES: [['Teide', 3715, 1]], ET: [['Lalibela', 2500], ['Addis Ababa', 2410]], FR: [['Mont Blanc', 4807, 1]], GE: [['Shkhara', 5193, 1]], GT: [['Guatemala City', 1500], ['Volcán Tajumulco', 4220, 1]], ID: [['Mount Rinjani', 3726, 1]], IN: [['Leh', 3500]], IR: [['Tehran', 1190]], IT: [['Gran Paradiso', 4061, 1]], JP: [['Mount Fuji', 3776, 1]], KE: [['Nairobi', 1660], ['Mount Kenya', 5199, 1]], KG: [['Jengish Chokusu', 7439, 1]], KZ: [['Khan Tengri', 7010, 1]], LS: [['Thabana Ntlenyana', 3482, 1]], MA: [['Toubkal', 4167, 1]], MG: [['Antananarivo', 1280]], MN: [['Khüiten Peak', 4374, 1]], MX: [['Mexico City', 2250], ['Pico de Orizaba', 5636, 1]], MY: [['Mount Kinabalu', 4095, 1]], NP: [['Namche Bazaar', 3440], ['Mount Everest', 8849, 1]], NZ: [['Aoraki / Mount Cook', 3724, 1]], PA: [['Volcán Barú', 3474, 1]], PE: [['Puno', 3830], ['Cusco', 3400], ['Huaraz', 3060]], PG: [['Mount Hagen', 1680], ['Mount Wilhelm', 4509, 1]], RW: [['Mount Karisimbi', 4507, 1]], TJ: [['Ismoil Somoni Peak', 7495, 1]], TL: [['Tatamailau', 2963, 1]], TR: [['Mount Ararat', 5137, 1], ['Kaçkar Dağı', 3931, 1]], TW: [['Yushan', 3952, 1]], TZ: [['Kilimanjaro', 5895, 1]], UG: [['Margherita Peak', 5109, 1]], US: [['Breckenridge', 2960], ['Denali', 6190, 1], ['Mount Whitney', 4420, 1]], VE: [['Pico Bolívar', 4978, 1]], VN: [['Fansipan', 3147, 1]], YE: [['Jabal an Nabi Shu\'ayb', 3666, 1]] },
+  NOTES: {
+    AF: 'Polio still circulates. After a stay of more than 4 weeks you may need proof of a polio dose to leave.',
+    BD: 'Malaria occurs mainly in the Chittagong Hill Tracts.',
+    BO: 'Malaria occurs below 2,500 m.',
+    BR: 'Malaria occurs in the Amazon region.',
+    BT: 'Malaria occurs in the southern belt near India.',
+    BW: 'Malaria occurs in the north, including the Okavango Delta and Chobe.',
+    CD: 'Malaria occurs in the whole country.',
+    CN: 'Japanese encephalitis occurs, most of all from May to October. A vaccine is an option for long stays or much time in rural areas.',
+    CO: 'Malaria occurs in rural lowlands below about 1,700 m, not in Bogota.',
+    CR: 'The malaria risk is low. Cases occur in Limon province.',
+    DO: 'The malaria risk is low and limited to parts of the country.',
+    EC: 'Malaria occurs below 1,500 m, not in Quito or on the Galapagos Islands.',
+    ET: 'Malaria occurs below about 2,000 to 2,500 m. Addis Ababa has little or no risk.',
+    FJ: 'Typhoid occurs. Take care with food and water, and ask about the vaccine.',
+    GT: 'Malaria occurs in rural areas below 1,500 m, not in Guatemala City or Antigua.',
+    ID: 'Malaria is most common in Papua and the east. Jakarta has no malaria.',
+    IN: 'Malaria occurs in most of the country below 2,000 m. Japanese encephalitis occurs. A vaccine is an option for long stays or much time in rural areas.',
+    IR: 'Malaria occurs in the south-east: the south of Sistan and Baluchestan, and parts of Hormozgan and Kerman.',
+    JP: 'Japanese encephalitis occurs, mostly in summer and autumn. A vaccine is an option for long stays or much time in rural areas.',
+    KE: 'Malaria occurs in most of the country below 2,500 m. The risk is low in Nairobi.',
+    KH: 'Malaria occurs in rural, forested areas, not in Phnom Penh.',
+    KR: 'Malaria occurs near the demilitarized zone, in the north of Incheon, Gyeonggi and Gangwon.',
+    MM: 'Malaria occurs in rural and forested areas.',
+    MX: 'The malaria risk is very low. Cases occur in rural areas, also in Chiapas.',
+    MY: 'Malaria occurs in rural, forested inland areas.',
+    NA: 'Malaria occurs in the north: Kavango, Zambezi, Kunene, Ohangwena, Omaheke, Omusati, Oshana, Oshikoto and Otjozondjupa.',
+    NP: 'Malaria occurs in the lowlands of the south (Terai), not in Kathmandu or on the usual Himalayan treks.',
+    OM: 'Malaria is rare. Local cases can follow imported ones.',
+    PA: 'Malaria occurs mainly east of the Canal, towards Colombia, including Darien.',
+    PE: 'Malaria occurs in the Amazon basin, mainly in Loreto, not in Cusco, at Machu Picchu or at Lake Titicaca.',
+    PG: 'Malaria occurs in all areas below about 1,800 to 2,000 m.',
+    PH: 'Malaria occurs in rural areas, including Palawan and parts of Mindanao.',
+    PK: 'Polio still circulates. After a stay of more than 4 weeks you may need proof of a polio dose to leave.',
+    RU: 'Tick-borne encephalitis occurs in forest areas. A vaccine is an option for much time outdoors.',
+    SA: 'Malaria occurs in the south-west near the border with Yemen, not in Mecca or Medina. Pilgrims for Hajj and Umrah, and seasonal workers, must prove a meningitis ACWY vaccine.',
+    TH: 'Malaria occurs mainly in rural, forested areas near the borders.',
+    VE: 'Malaria occurs in most areas below about 1,700 m.',
+    VN: 'Malaria occurs in rural areas, not in the large cities.',
+    YE: 'Malaria occurs below about 2,000 to 2,500 m.',
+    ZA: 'Malaria occurs in the low areas of Limpopo and Mpumalanga, including the Kruger National Park, and in north-eastern KwaZulu-Natal.',
   },
-  CA: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '15-20%', cash: false, note: 'Pre-tax or post-tax; POS terminals default to 18-20%' },
-      cafe:         { tip: '10-15%', cash: false, note: 'Counter service tips increasingly expected' },
-      bar:          { tip: '15%', cash: false, note: 'Per round or on tab; similar to restaurant norms' },
-      taxi:         { tip: '10-15%', cash: true, note: 'Rideshare tips also expected; less pressure than US' },
-      hotel_porter: { tip: '$2/bag', cash: true, note: 'Standard; slightly lower expectation than US' },
-      housekeeping: { tip: '$2-3/night', cash: true, note: 'Less common than US but appreciated' },
-      spa:          { tip: '15%', cash: false, note: 'Standard across provinces' },
-      haircut:      { tip: '15%', cash: false, note: 'Consistent with restaurant norms' },
-      tour_guide:   { tip: '$10-15/day', cash: true, note: 'Per person; common in tourism-heavy areas' },
-      delivery:     { tip: '10-15%', cash: false, note: 'App-based tipping standard' },
-    },
-    quickTip: 'Tipping culture mirrors the US; 15-18% at restaurants is the accepted baseline.'
-  },
-  GB: {
-    serviceCharge: true,
-    scNote: 'Optional 12.5% service charge often added; legally you may remove it',
-    industries: {
-      restaurant:   { tip: '10-12.5%', cash: false, note: 'Service charge often included; check bill before tipping extra' },
-      cafe:         { tip: 'none', cash: false, note: 'Tipping at cafes is rare and never expected' },
-      bar:          { tip: 'none', cash: true, note: 'Buying bartender a drink is traditional over cash tip' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round to nearest pound; 10% for helpful drivers' },
-      hotel_porter: { tip: '£1-2/bag', cash: true, note: 'Modest tip expected at upscale hotels' },
-      housekeeping: { tip: '£1-2/night', cash: true, note: 'Less common than in North America' },
-      spa:          { tip: '10%', cash: false, note: 'Appreciated but not mandatory' },
-      haircut:      { tip: '10%', cash: false, note: 'Common but not obligatory' },
-      tour_guide:   { tip: '£5-10/day', cash: true, note: 'Per person for guided tours' },
-      delivery:     { tip: 'none', cash: false, note: 'Not culturally embedded; app prompts exist but rarely used' },
-    },
-    quickTip: 'Check if service charge is already on the bill before adding any extra tip.'
-  },
-  IE: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '10-15%', cash: false, note: 'Appreciated but less pressured than North America' },
-      cafe:         { tip: 'none', cash: false, note: 'Not expected at cafes or coffee shops' },
-      bar:          { tip: 'none', cash: true, note: 'Offering to buy a round is the local custom' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up or add €1-2; not mandatory' },
-      hotel_porter: { tip: '€1-2/bag', cash: true, note: 'Appreciated at upscale properties' },
-      housekeeping: { tip: '€1-2/night', cash: true, note: 'Optional; less expected than in US' },
-      spa:          { tip: '10%', cash: false, note: 'Appreciated for good service' },
-      haircut:      { tip: '10%', cash: false, note: 'Common at upscale salons' },
-      tour_guide:   { tip: '€5-10/day', cash: true, note: 'Standard for guided experiences' },
-      delivery:     { tip: 'none', cash: false, note: 'Not widely practiced' },
-    },
-    quickTip: 'Tipping is appreciated but relaxed; 10-15% at restaurants is generous and sufficient.'
-  },
-  AU: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '10%', cash: false, note: 'Not expected; staff earn minimum wage. Tip for standout service only' },
-      cafe:         { tip: 'none', cash: false, note: 'Virtually never expected; tap-and-go screens may prompt' },
-      bar:          { tip: 'none', cash: false, note: 'Tipping at bars is rare; not part of culture' },
-      taxi:         { tip: 'round up', cash: true, note: 'Rounding up is polite; not obligatory' },
-      hotel_porter: { tip: 'none', cash: true, note: 'Not expected; small tip for exceptional service OK' },
-      housekeeping: { tip: 'none', cash: true, note: 'Not customary; workers paid award wages' },
-      spa:          { tip: 'none', cash: false, note: 'Not expected; leave a positive review instead' },
-      haircut:      { tip: 'none', cash: false, note: 'Not customary in Australia' },
-      tour_guide:   { tip: 'none', cash: true, note: 'Not expected; appreciated for exceptional guides' },
-      delivery:     { tip: 'none', cash: false, note: 'Not customary; platforms may prompt but rarely used' },
-    },
-    quickTip: 'Tipping is not expected in Australia; workers receive regulated minimum wages.'
-  },
-  NZ: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: 'none', cash: false, note: 'Not expected; staff paid living wage. Tip if truly impressed' },
-      cafe:         { tip: 'none', cash: false, note: 'Counter tip jars exist but deposit is entirely optional' },
-      bar:          { tip: 'none', cash: false, note: 'Not part of New Zealand bar culture' },
-      taxi:         { tip: 'round up', cash: true, note: 'Optional; rounding up is a polite gesture' },
-      hotel_porter: { tip: 'none', cash: true, note: 'Not expected; appreciated at luxury properties' },
-      housekeeping: { tip: 'none', cash: true, note: 'Not customary' },
-      spa:          { tip: 'none', cash: false, note: 'Not expected' },
-      haircut:      { tip: 'none', cash: false, note: 'Not customary' },
-      tour_guide:   { tip: 'none', cash: true, note: 'Appreciated for excellent experience but not obligatory' },
-      delivery:     { tip: 'none', cash: false, note: 'Not culturally practiced' },
-    },
-    quickTip: 'Tipping is not expected; New Zealand has strong wage protections for service workers.'
-  },
-  DE: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '5-10%', cash: true, note: 'Round up or say desired amount when paying; never leave on table' },
-      cafe:         { tip: 'round up', cash: true, note: 'Round to nearest euro; not mandatory' },
-      bar:          { tip: 'round up', cash: true, note: 'Leave small change or round up; tipping not heavy' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round to nearest euro; 5-10% for longer rides' },
-      hotel_porter: { tip: '€1-2/bag', cash: true, note: 'Standard at mid-range and luxury hotels' },
-      housekeeping: { tip: '€1-2/night', cash: true, note: 'Leave daily with note' },
-      spa:          { tip: '5-10%', cash: true, note: 'Cash preferred; tip handed directly to therapist' },
-      haircut:      { tip: '5-10%', cash: true, note: 'Round up or add a few euros; give directly' },
-      tour_guide:   { tip: '€5-10/day', cash: true, note: 'Per person for guided tours' },
-      delivery:     { tip: '€1-2', cash: false, note: 'Small tip appreciated; app-based tipping common' },
-    },
-    quickTip: 'Tell the server the total you want to pay (including tip) rather than leaving change on the table.'
-  },
-  FR: {
-    serviceCharge: true,
-    scNote: 'Service compris (15%) is legally included in all restaurant prices',
-    industries: {
-      restaurant:   { tip: 'none', cash: true, note: 'Service is included by law; extra tip optional for good service' },
-      cafe:         { tip: 'none', cash: true, note: 'Leave small coins if you wish; never expected' },
-      bar:          { tip: 'none', cash: true, note: 'Not customary; leave coins at most' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up to nearest euro; 5-10% for helpful drivers' },
-      hotel_porter: { tip: '€1-2/bag', cash: true, note: 'Standard at hotels; give directly' },
-      housekeeping: { tip: '€1-2/night', cash: true, note: 'Leave at end of stay with note' },
-      spa:          { tip: '10%', cash: true, note: 'Appreciated at upscale spas' },
-      haircut:      { tip: '5-10%', cash: true, note: 'Common at salons; given directly to stylist' },
-      tour_guide:   { tip: '€5-10/day', cash: true, note: 'Per person; appreciated for quality guides' },
-      delivery:     { tip: 'none', cash: false, note: 'Not widely expected' },
-    },
-    quickTip: 'Service is legally included in prices; any extra tip is a genuine bonus, not an obligation.'
-  },
-  IT: {
-    serviceCharge: true,
-    scNote: 'Coperto (cover charge) of €1-3 per person is standard; separate from service tip',
-    industries: {
-      restaurant:   { tip: 'none', cash: true, note: 'Coperto covers service; extra tip optional and appreciated' },
-      cafe:         { tip: 'none', cash: true, note: 'Leave small coins on counter; espresso bars rarely tipped' },
-      bar:          { tip: 'none', cash: true, note: 'Not customary; leave coins if you like' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up to nearest euro; not obligatory' },
-      hotel_porter: { tip: '€1-2/bag', cash: true, note: 'Standard at three-star and above' },
-      housekeeping: { tip: '€1-2/night', cash: true, note: 'Leave at end of stay' },
-      spa:          { tip: '10%', cash: true, note: 'Appreciated at resort and hotel spas' },
-      haircut:      { tip: '5-10%', cash: true, note: 'Small tip appreciated; not mandatory' },
-      tour_guide:   { tip: '€5-10/day', cash: true, note: 'Per person; very common for licensed guides' },
-      delivery:     { tip: 'none', cash: false, note: 'Not customary' },
-    },
-    quickTip: 'The coperto cover charge is mandatory; an additional tip is a genuine sign of appreciation.'
-  },
-  ES: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '5-10%', cash: true, note: 'Not obligatory; leaving coins is fine. No guilt for not tipping' },
-      cafe:         { tip: 'none', cash: true, note: 'Leave small change if you wish; not expected' },
-      bar:          { tip: 'none', cash: true, note: 'Leave coins; tapas culture means small tabs anyway' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; 5-10% for longer journeys' },
-      hotel_porter: { tip: '€1-2/bag', cash: true, note: 'Appreciated at hotels' },
-      housekeeping: { tip: '€1-2/night', cash: true, note: 'Leave daily or at end of stay' },
-      spa:          { tip: '10%', cash: true, note: 'Appreciated at upscale spas' },
-      haircut:      { tip: '5%', cash: true, note: 'Small tip appreciated; not mandatory' },
-      tour_guide:   { tip: '€5-10/day', cash: true, note: 'Per person; tourism is major industry' },
-      delivery:     { tip: 'none', cash: false, note: 'Not widely practiced' },
-    },
-    quickTip: 'Tipping is optional and modest; locals leave small change rather than percentage-based amounts.'
-  },
-  PT: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '5-10%', cash: true, note: 'Not obligatory; appreciated for good service' },
-      cafe:         { tip: 'none', cash: true, note: 'Leave small coins; pastelaria tips minimal' },
-      bar:          { tip: 'none', cash: true, note: 'Not customary; leave coins if you like' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; 5-10% acceptable' },
-      hotel_porter: { tip: '€1-2/bag', cash: true, note: 'Standard at hotels' },
-      housekeeping: { tip: '€1-2/night', cash: true, note: 'Appreciated; leave with note' },
-      spa:          { tip: '10%', cash: true, note: 'Appreciated at resort spas' },
-      haircut:      { tip: '5%', cash: true, note: 'Small tip for good service' },
-      tour_guide:   { tip: '€5-10/day', cash: true, note: 'Per person; guides appreciate it' },
-      delivery:     { tip: 'none', cash: false, note: 'Not widely expected' },
-    },
-    quickTip: 'Tipping is appreciated but modest; 5-10% cash at restaurants is more than sufficient.'
-  },
-  NL: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '5-10%', cash: false, note: 'Rounding up is common; percentage tipping less prevalent' },
-      cafe:         { tip: 'round up', cash: false, note: 'Leave small change; not required' },
-      bar:          { tip: 'round up', cash: false, note: 'Rounding up is the norm; heavy tipping uncommon' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up to nearest euro; not obligatory' },
-      hotel_porter: { tip: '€1-2/bag', cash: true, note: 'Standard at full-service hotels' },
-      housekeeping: { tip: '€1-2/night', cash: true, note: 'Not commonly practiced but appreciated' },
-      spa:          { tip: '10%', cash: false, note: 'Appreciated at upscale establishments' },
-      haircut:      { tip: '5-10%', cash: false, note: 'Common at salons' },
-      tour_guide:   { tip: '€5-10/day', cash: true, note: 'Per person for guided tours' },
-      delivery:     { tip: 'none', cash: false, note: 'Not widely expected' },
-    },
-    quickTip: 'Tipping is appreciated but modest; rounding up the bill is the typical Dutch approach.'
-  },
-  BE: {
-    serviceCharge: true,
-    scNote: 'Service charge (16%) is legally included in restaurant bills',
-    industries: {
-      restaurant:   { tip: 'none', cash: true, note: 'Service included by law; round up for extra appreciation' },
-      cafe:         { tip: 'none', cash: true, note: 'Leave small coins if you wish' },
-      bar:          { tip: 'none', cash: true, note: 'Not customary' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round to nearest euro' },
-      hotel_porter: { tip: '€1-2/bag', cash: true, note: 'Standard at hotels' },
-      housekeeping: { tip: '€1-2/night', cash: true, note: 'Appreciated; not obligatory' },
-      spa:          { tip: '10%', cash: true, note: 'Appreciated at upscale spas' },
-      haircut:      { tip: '5-10%', cash: true, note: 'Common practice' },
-      tour_guide:   { tip: '€5-10/day', cash: true, note: 'Per person for quality guides' },
-      delivery:     { tip: 'none', cash: false, note: 'Not widely expected' },
-    },
-    quickTip: 'Service is legally included in restaurant bills; any extra amount is purely optional goodwill.'
-  },
-  CH: {
-    serviceCharge: true,
-    scNote: 'Service charge is included in prices by law; additional tipping is discretionary',
-    industries: {
-      restaurant:   { tip: 'none', cash: true, note: 'Service included; round up or leave CHF 1-5 for good service' },
-      cafe:         { tip: 'none', cash: true, note: 'Leave small coins; not expected' },
-      bar:          { tip: 'round up', cash: true, note: 'Round to nearest franc' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; 5-10% for helpful drivers' },
-      hotel_porter: { tip: 'CHF 2-3/bag', cash: true, note: 'Switzerland is expensive; tips reflect that' },
-      housekeeping: { tip: 'CHF 2-3/night', cash: true, note: 'Leave daily with note' },
-      spa:          { tip: 'CHF 10-20', cash: true, note: 'Appreciated at upscale Alpine spas' },
-      haircut:      { tip: '5-10%', cash: true, note: 'Give directly to stylist' },
-      tour_guide:   { tip: 'CHF 10-20/day', cash: true, note: 'Per person; Switzerland has high cost of living' },
-      delivery:     { tip: 'none', cash: false, note: 'Not widely expected' },
-    },
-    quickTip: 'Service is included by law; round up generously given Switzerland\'s high cost of living.'
-  },
-  AT: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '5-10%', cash: true, note: 'Tell waiter desired total when paying; do not leave on table' },
-      cafe:         { tip: 'round up', cash: true, note: 'Vienna coffee house culture: leave small coins' },
-      bar:          { tip: 'round up', cash: true, note: 'Round up to nearest euro' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; 5-10% for good service' },
-      hotel_porter: { tip: '€1-2/bag', cash: true, note: 'Standard at hotels' },
-      housekeeping: { tip: '€1-2/night', cash: true, note: 'Appreciated; leave daily' },
-      spa:          { tip: '10%', cash: true, note: 'Appreciated at Alpine wellness resorts' },
-      haircut:      { tip: '5-10%', cash: true, note: 'Common practice' },
-      tour_guide:   { tip: '€5-10/day', cash: true, note: 'Per person for guided tours' },
-      delivery:     { tip: '€1-2', cash: false, note: 'Small tip via app appreciated' },
-    },
-    quickTip: 'Tell the server the exact total you want to pay including tip when they come to collect.'
-  },
-  SE: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '5-10%', cash: false, note: 'Not obligatory; Swedes rarely tip but tourists may' },
-      cafe:         { tip: 'none', cash: false, note: 'Not expected; tip prompts on card terminals exist' },
-      bar:          { tip: 'none', cash: false, note: 'Not customary in Sweden' },
-      taxi:         { tip: 'round up', cash: false, note: 'Round up; tipping apps now prompt for tips' },
-      hotel_porter: { tip: 'SEK 20-50/bag', cash: true, note: 'Not common; appreciated at luxury hotels' },
-      housekeeping: { tip: 'SEK 20-50/night', cash: true, note: 'Not widely practiced' },
-      spa:          { tip: '10%', cash: false, note: 'Appreciated but not expected' },
-      haircut:      { tip: '5-10%', cash: false, note: 'Increasingly common with card terminals' },
-      tour_guide:   { tip: 'SEK 50-100/day', cash: true, note: 'Per person; appreciated' },
-      delivery:     { tip: 'none', cash: false, note: 'Not culturally established' },
-    },
-    quickTip: 'Tipping is not expected in Sweden; workers earn living wages and tips are always optional.'
-  },
-  NO: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '5-10%', cash: false, note: 'Not obligatory; staff earn high wages. Tip for great service' },
-      cafe:         { tip: 'none', cash: false, note: 'Not expected' },
-      bar:          { tip: 'none', cash: false, note: 'Not customary' },
-      taxi:         { tip: 'round up', cash: false, note: 'Round up; not obligatory' },
-      hotel_porter: { tip: 'NOK 20-50/bag', cash: true, note: 'Appreciated at upscale hotels' },
-      housekeeping: { tip: 'NOK 20-50/night', cash: true, note: 'Not widely practiced' },
-      spa:          { tip: '10%', cash: false, note: 'Appreciated but not expected' },
-      haircut:      { tip: '5-10%', cash: false, note: 'Becoming more common' },
-      tour_guide:   { tip: 'NOK 50-100/day', cash: true, note: 'Per person; appreciated' },
-      delivery:     { tip: 'none', cash: false, note: 'Not customary' },
-    },
-    quickTip: 'Norway has strong wages; tipping is never obligatory but welcomed for exceptional service.'
-  },
-  DK: {
-    serviceCharge: true,
-    scNote: 'Service charge typically included in restaurant bills',
-    industries: {
-      restaurant:   { tip: 'none', cash: false, note: 'Service included; round up if service was exceptional' },
-      cafe:         { tip: 'none', cash: false, note: 'Not expected' },
-      bar:          { tip: 'none', cash: false, note: 'Not customary' },
-      taxi:         { tip: 'round up', cash: false, note: 'Round to nearest krone; not obligatory' },
-      hotel_porter: { tip: 'DKK 20-40/bag', cash: true, note: 'Appreciated at upscale hotels' },
-      housekeeping: { tip: 'DKK 20-40/night', cash: true, note: 'Not widely expected' },
-      spa:          { tip: '10%', cash: false, note: 'Appreciated' },
-      haircut:      { tip: '5-10%', cash: false, note: 'Becoming more common' },
-      tour_guide:   { tip: 'DKK 50-100/day', cash: true, note: 'Per person' },
-      delivery:     { tip: 'none', cash: false, note: 'Not culturally established' },
-    },
-    quickTip: 'Service is typically included; tipping is optional and any extra is a genuine gift.'
-  },
-  FI: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: 'none', cash: false, note: 'Not expected; Finns rarely tip. Round up to be polite' },
-      cafe:         { tip: 'none', cash: false, note: 'Not expected' },
-      bar:          { tip: 'none', cash: false, note: 'Not customary' },
-      taxi:         { tip: 'none', cash: false, note: 'Not expected; round up occasionally' },
-      hotel_porter: { tip: 'none', cash: true, note: 'Not expected; small tip at luxury hotels' },
-      housekeeping: { tip: 'none', cash: true, note: 'Not customary' },
-      spa:          { tip: 'none', cash: false, note: 'Not expected' },
-      haircut:      { tip: 'none', cash: false, note: 'Not customary in Finland' },
-      tour_guide:   { tip: '€5/day', cash: true, note: 'Per person; increasingly accepted' },
-      delivery:     { tip: 'none', cash: false, note: 'Not expected' },
-    },
-    quickTip: 'Finland has minimal tipping culture; workers earn regulated wages and tips are never expected.'
-  },
-  PL: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '10%', cash: true, note: 'Say kwota when paying to indicate tip; do not leave on table' },
-      cafe:         { tip: 'round up', cash: true, note: 'Leave small change; appreciated' },
-      bar:          { tip: 'round up', cash: true, note: 'Round to nearest zloty' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; 5-10% for longer rides' },
-      hotel_porter: { tip: 'PLN 5-10/bag', cash: true, note: 'Standard at hotels' },
-      housekeeping: { tip: 'PLN 5-10/night', cash: true, note: 'Leave with note' },
-      spa:          { tip: '10%', cash: true, note: 'Appreciated at spas' },
-      haircut:      { tip: '10%', cash: true, note: 'Common practice' },
-      tour_guide:   { tip: 'PLN 20-50/day', cash: true, note: 'Per person' },
-      delivery:     { tip: 'PLN 3-5', cash: false, note: 'App tipping becoming common' },
-    },
-    quickTip: 'Tell the server the total you want to pay including tip; do not leave coins on the table.'
-  },
-  CZ: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '10%', cash: true, note: 'Tell the server the total when paying; don\'t leave on table' },
-      cafe:         { tip: 'round up', cash: true, note: 'Leave small coins; appreciated' },
-      bar:          { tip: 'round up', cash: true, note: 'Round up; common in Prague tourist areas' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; 10% for tourist areas' },
-      hotel_porter: { tip: 'CZK 20-50/bag', cash: true, note: 'Standard at hotels' },
-      housekeeping: { tip: 'CZK 20-50/night', cash: true, note: 'Leave daily' },
-      spa:          { tip: '10%', cash: true, note: 'Appreciated at spa resorts' },
-      haircut:      { tip: '10%', cash: true, note: 'Common practice' },
-      tour_guide:   { tip: 'CZK 100-200/day', cash: true, note: 'Per person; important in tourist industry' },
-      delivery:     { tip: 'CZK 20-30', cash: false, note: 'Appreciated' },
-    },
-    quickTip: 'State the total amount you wish to pay when handing over cash; the change is the tip.'
-  },
-  HU: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '10-15%', cash: true, note: 'State total when paying; never leave on table after waiter collects' },
-      cafe:         { tip: 'round up', cash: true, note: 'Leave small change' },
-      bar:          { tip: 'round up', cash: true, note: 'Round up to nearest hundred forint' },
-      taxi:         { tip: '10%', cash: true, note: '10% expected; Budapest taxis commonly expect tips' },
-      hotel_porter: { tip: 'HUF 500-1000/bag', cash: true, note: 'Standard at hotels' },
-      housekeeping: { tip: 'HUF 500-1000/night', cash: true, note: 'Leave daily' },
-      spa:          { tip: '10-15%', cash: true, note: 'Hungary famous for thermal spas; tip therapists' },
-      haircut:      { tip: '10%', cash: true, note: 'Common practice' },
-      tour_guide:   { tip: 'HUF 1000-2000/day', cash: true, note: 'Per person' },
-      delivery:     { tip: 'HUF 200-500', cash: false, note: 'Appreciated' },
-    },
-    quickTip: 'Always state the full amount including tip when paying; do not leave money on the table.'
-  },
-  RO: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '10%', cash: true, note: 'Tell server the amount when paying; tipping norms growing' },
-      cafe:         { tip: 'round up', cash: true, note: 'Leave small change' },
-      bar:          { tip: 'round up', cash: true, note: 'Round up; appreciated' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; not obligatory' },
-      hotel_porter: { tip: 'RON 5-10/bag', cash: true, note: 'Standard at hotels' },
-      housekeeping: { tip: 'RON 5-10/night', cash: true, note: 'Leave daily' },
-      spa:          { tip: '10%', cash: true, note: 'Appreciated' },
-      haircut:      { tip: '10%', cash: true, note: 'Common practice' },
-      tour_guide:   { tip: 'RON 20-40/day', cash: true, note: 'Per person' },
-      delivery:     { tip: 'RON 5-10', cash: false, note: 'Appreciated' },
-    },
-    quickTip: 'Tipping norms are growing; 10% cash at restaurants is a respectful and appreciated amount.'
-  },
-  GR: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '10%', cash: true, note: 'Leave cash on table; appreciated but not obligatory' },
-      cafe:         { tip: 'round up', cash: true, note: 'Leave small coins; Greek cafe culture is relaxed' },
-      bar:          { tip: 'round up', cash: true, note: 'Leave coins; not mandatory' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; tip for luggage help' },
-      hotel_porter: { tip: '€1-2/bag', cash: true, note: 'Standard especially in tourist areas' },
-      housekeeping: { tip: '€1-2/night', cash: true, note: 'Leave with note daily' },
-      spa:          { tip: '10%', cash: true, note: 'Appreciated at resort spas' },
-      haircut:      { tip: '5-10%', cash: true, note: 'Appreciated' },
-      tour_guide:   { tip: '€5-10/day', cash: true, note: 'Per person; important in Greek tourism economy' },
-      delivery:     { tip: '€1-2', cash: false, note: 'Appreciated' },
-    },
-    quickTip: 'Leave cash on the table at restaurants; tipping is appreciated but the amount is your choice.'
-  },
-  TR: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '10-15%', cash: true, note: 'Leave cash; card tips may not reach staff' },
-      cafe:         { tip: 'round up', cash: true, note: 'Leave small coins; appreciated' },
-      bar:          { tip: '10%', cash: true, note: 'Appreciated; leave cash on table' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; tip for luggage help' },
-      hotel_porter: { tip: 'TRY 20-50/bag', cash: true, note: 'Standard at hotels' },
-      housekeeping: { tip: 'TRY 20-50/night', cash: true, note: 'Leave daily' },
-      spa:          { tip: '10-15%', cash: true, note: 'Hamam attendants expect tips; give cash directly' },
-      haircut:      { tip: '10%', cash: true, note: 'Appreciated' },
-      tour_guide:   { tip: 'TRY 50-100/day', cash: true, note: 'Per person; guides depend on tips' },
-      delivery:     { tip: 'TRY 10-20', cash: false, note: 'Appreciated' },
-    },
-    quickTip: 'Always tip in cash; at Turkish baths (hamam) tip the attendant directly after the service.'
-  },
-  RU: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '10%', cash: true, note: 'Leave cash; tipping culture established in cities' },
-      cafe:         { tip: 'round up', cash: true, note: 'Leave small change; appreciated' },
-      bar:          { tip: '10%', cash: true, note: 'Appreciated in Moscow and St. Petersburg bars' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; app-based services less tip-reliant' },
-      hotel_porter: { tip: 'RUB 100-200/bag', cash: true, note: 'Standard at hotels' },
-      housekeeping: { tip: 'RUB 100-200/night', cash: true, note: 'Leave daily' },
-      spa:          { tip: '10%', cash: true, note: 'Appreciated' },
-      haircut:      { tip: '10%', cash: true, note: 'Common in cities' },
-      tour_guide:   { tip: 'RUB 300-500/day', cash: true, note: 'Per person' },
-      delivery:     { tip: 'RUB 50-100', cash: false, note: 'Appreciated' },
-    },
-    quickTip: 'Tipping is established in major Russian cities; 10% cash is a respectful gesture.'
-  },
-  JP: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: 'none', cash: false, note: 'Tipping is considered rude; staff may chase you to return money' },
-      cafe:         { tip: 'none', cash: false, note: 'Never tip; exceptional service is a cultural standard' },
-      bar:          { tip: 'none', cash: false, note: 'Do not tip; bottle service at clubs has separate pricing' },
-      taxi:         { tip: 'none', cash: false, note: 'Never tip; drivers may be offended by the offer' },
-      hotel_porter: { tip: 'none', cash: false, note: 'Do not tip individual staff; tip via envelope at checkout if staying long' },
-      housekeeping: { tip: 'none', cash: false, note: 'Do not leave loose change; it may be mistaken for forgotten money' },
-      spa:          { tip: 'none', cash: false, note: 'Never tip at onsen or massage establishments' },
-      haircut:      { tip: 'none', cash: false, note: 'Do not tip; it is offensive in Japan' },
-      tour_guide:   { tip: 'none', cash: false, note: 'Do not tip; group tip envelopes for multi-day tours are exception' },
-      delivery:     { tip: 'none', cash: false, note: 'Never tip delivery workers in Japan' },
-    },
-    quickTip: 'Tipping is considered rude in Japan; great service is the cultural baseline, not a bonus.'
-  },
-  KR: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: 'none', cash: false, note: 'Tipping is not practiced and can cause awkwardness' },
-      cafe:         { tip: 'none', cash: false, note: 'Not expected or practiced' },
-      bar:          { tip: 'none', cash: false, note: 'Do not tip; table service is included in pricing' },
-      taxi:         { tip: 'none', cash: false, note: 'Not expected; meters are strictly followed' },
-      hotel_porter: { tip: 'none', cash: false, note: 'Not customary; luxury international hotels may accept' },
-      housekeeping: { tip: 'none', cash: false, note: 'Not practiced' },
-      spa:          { tip: 'none', cash: false, note: 'Not expected' },
-      haircut:      { tip: 'none', cash: false, note: 'Not customary' },
-      tour_guide:   { tip: 'none', cash: false, note: 'Not traditional; some tourist-oriented guides accept' },
-      delivery:     { tip: 'none', cash: false, note: 'Not practiced' },
-    },
-    quickTip: 'Tipping is not part of Korean culture; attempting to tip can create awkwardness for staff.'
-  },
-  CN: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: 'none', cash: false, note: 'Not customary and sometimes refused; high-end hotels differ' },
-      cafe:         { tip: 'none', cash: false, note: 'Not expected' },
-      bar:          { tip: 'none', cash: false, note: 'Not customary except in Western-style bars in Shanghai/Beijing' },
-      taxi:         { tip: 'none', cash: false, note: 'Not expected; DiDi app rides do not prompt for tips' },
-      hotel_porter: { tip: 'none', cash: false, note: 'Not expected; international luxury hotels may accept' },
-      housekeeping: { tip: 'none', cash: false, note: 'Not customary' },
-      spa:          { tip: 'none', cash: false, note: 'Not expected in local spas' },
-      haircut:      { tip: 'none', cash: false, note: 'Not customary' },
-      tour_guide:   { tip: 'none', cash: false, note: 'May be expected on international tourist packages' },
-      delivery:     { tip: 'none', cash: false, note: 'Not practiced' },
-    },
-    quickTip: 'Tipping is not practiced in China and can be refused; international hotels are the main exception.'
-  },
-  TH: {
-    serviceCharge: true,
-    scNote: '10% service charge added at tourist-area restaurants and hotels',
-    industries: {
-      restaurant:   { tip: 'THB 20-50', cash: true, note: 'Leave coins from change; percentage less common' },
-      cafe:         { tip: 'none', cash: true, note: 'Not expected; leave coins if you wish' },
-      bar:          { tip: 'THB 20-50', cash: true, note: 'Leave cash on bar; appreciated' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round to nearest 10-20 baht; for metered taxis' },
-      hotel_porter: { tip: 'THB 20-50/bag', cash: true, note: 'Standard at hotels' },
-      housekeeping: { tip: 'THB 20-50/night', cash: true, note: 'Leave daily on pillow' },
-      spa:          { tip: 'THB 50-100', cash: true, note: 'Give directly to therapist; Thai massage workers rely on tips' },
-      haircut:      { tip: 'THB 50-100', cash: true, note: 'Appreciated; give directly' },
-      tour_guide:   { tip: 'THB 100-200/day', cash: true, note: 'Per person; guides depend on tips' },
-      delivery:     { tip: 'THB 10-20', cash: false, note: 'Appreciated' },
-    },
-    quickTip: 'Always tip Thai massage therapists in cash directly; it forms a significant part of their income.'
-  },
-  VN: {
-    serviceCharge: true,
-    scNote: '5-10% service charge at tourist restaurants and hotels',
-    industries: {
-      restaurant:   { tip: 'VND 10000-50000', cash: true, note: 'Not expected at local pho shops; appreciated at tourist venues' },
-      cafe:         { tip: 'none', cash: true, note: 'Not expected' },
-      bar:          { tip: 'VND 20000-50000', cash: true, note: 'Leave cash; appreciated in tourist bars' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; tip for honest metered service' },
-      hotel_porter: { tip: 'VND 20000-50000/bag', cash: true, note: 'Standard at hotels' },
-      housekeeping: { tip: 'VND 20000-50000/night', cash: true, note: 'Leave daily' },
-      spa:          { tip: 'VND 50000-100000', cash: true, note: 'Give directly to therapist; important for income' },
-      haircut:      { tip: 'VND 20000-50000', cash: true, note: 'Appreciated' },
-      tour_guide:   { tip: 'VND 100000-200000/day', cash: true, note: 'Per person; USD also accepted' },
-      delivery:     { tip: 'VND 10000-20000', cash: false, note: 'Appreciated' },
-    },
-    quickTip: 'Tip spa and massage therapists directly in cash; USD is widely accepted for tips.'
-  },
-  ID: {
-    serviceCharge: true,
-    scNote: '10% service charge plus 10% VAT common at restaurants and hotels',
-    industries: {
-      restaurant:   { tip: '5-10%', cash: true, note: 'Leave cash if service charge not already included' },
-      cafe:         { tip: 'none', cash: true, note: 'Not expected' },
-      bar:          { tip: '10%', cash: true, note: 'Appreciated in tourist bars in Bali and Jakarta' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; tip for Blue Bird metered taxis' },
-      hotel_porter: { tip: 'IDR 10000-20000/bag', cash: true, note: 'Standard' },
-      housekeeping: { tip: 'IDR 10000-20000/night', cash: true, note: 'Leave daily' },
-      spa:          { tip: 'IDR 20000-50000', cash: true, note: 'Give directly; important in Bali spa culture' },
-      haircut:      { tip: 'IDR 10000-20000', cash: true, note: 'Appreciated' },
-      tour_guide:   { tip: 'IDR 50000-100000/day', cash: true, note: 'Per person' },
-      delivery:     { tip: 'IDR 5000-10000', cash: false, note: 'Appreciated' },
-    },
-    quickTip: 'Check if service charge is already added before tipping; in Bali tip spa staff directly in cash.'
-  },
-  MY: {
-    serviceCharge: true,
-    scNote: '10% service charge standard at restaurants; 6% SST also applies',
-    industries: {
-      restaurant:   { tip: 'none', cash: false, note: 'Service charge included; extra tip optional at upscale venues' },
-      cafe:         { tip: 'none', cash: false, note: 'Not expected' },
-      bar:          { tip: '10%', cash: true, note: 'Appreciated; leave cash' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; Grab app less tip-reliant' },
-      hotel_porter: { tip: 'MYR 2-5/bag', cash: true, note: 'Standard' },
-      housekeeping: { tip: 'MYR 2-5/night', cash: true, note: 'Leave daily' },
-      spa:          { tip: '10%', cash: true, note: 'If not included in bill; give directly' },
-      haircut:      { tip: 'MYR 3-5', cash: true, note: 'Appreciated' },
-      tour_guide:   { tip: 'MYR 10-20/day', cash: true, note: 'Per person' },
-      delivery:     { tip: 'MYR 1-2', cash: false, note: 'Appreciated' },
-    },
-    quickTip: 'Service charge is usually included in Malaysia; check your bill before adding anything extra.'
-  },
-  SG: {
-    serviceCharge: true,
-    scNote: '10% service charge plus 9% GST applied at most restaurants and hotels',
-    industries: {
-      restaurant:   { tip: 'none', cash: false, note: 'Service charge legally mandated; additional tipping not expected' },
-      cafe:         { tip: 'none', cash: false, note: 'Not expected' },
-      bar:          { tip: 'none', cash: false, note: 'Service charge covers it; leave cash if impressed' },
-      taxi:         { tip: 'none', cash: false, note: 'Not expected; metered fares are transparent' },
-      hotel_porter: { tip: 'none', cash: false, note: 'Not expected; service charge applies' },
-      housekeeping: { tip: 'none', cash: false, note: 'Not expected' },
-      spa:          { tip: 'none', cash: false, note: 'Service charge covers gratuity' },
-      haircut:      { tip: 'none', cash: false, note: 'Not customary' },
-      tour_guide:   { tip: 'SGD 5-10/day', cash: true, note: 'Per person; appreciated for excellent guides' },
-      delivery:     { tip: 'none', cash: false, note: 'Not practiced' },
-    },
-    quickTip: 'Singapore\'s mandatory 10% service charge means additional tipping is never expected.'
-  },
-  PH: {
-    serviceCharge: true,
-    scNote: '10% service charge common at restaurants and hotels in cities',
-    industries: {
-      restaurant:   { tip: '10%', cash: true, note: 'If no service charge; leave cash for staff directly' },
-      cafe:         { tip: 'none', cash: true, note: 'Not expected' },
-      bar:          { tip: '10%', cash: true, note: 'Appreciated; leave cash' },
-      taxi:         { tip: 'PHP 20-50', cash: true, note: 'Round up; Grab is less tip-reliant but appreciated' },
-      hotel_porter: { tip: 'PHP 50-100/bag', cash: true, note: 'Standard' },
-      housekeeping: { tip: 'PHP 50-100/night', cash: true, note: 'Leave daily' },
-      spa:          { tip: 'PHP 100-200', cash: true, note: 'Give directly; Filipino masseurs rely on tips' },
-      haircut:      { tip: 'PHP 50-100', cash: true, note: 'Appreciated' },
-      tour_guide:   { tip: 'PHP 200-500/day', cash: true, note: 'Per person' },
-      delivery:     { tip: 'PHP 20-50', cash: false, note: 'Appreciated' },
-    },
-    quickTip: 'Tip in cash directly to service staff; gratuity is an important supplement to low base wages.'
-  },
-  IN: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '10%', cash: true, note: 'Leave cash; card tips often do not reach staff' },
-      cafe:         { tip: 'none', cash: true, note: 'Not expected at chain cafes; leave change if you wish' },
-      bar:          { tip: '10%', cash: true, note: 'Appreciated; leave cash on table' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; Ola/Uber users can tip in app' },
-      hotel_porter: { tip: 'INR 50-100/bag', cash: true, note: 'Standard at hotels' },
-      housekeeping: { tip: 'INR 50-100/night', cash: true, note: 'Leave daily' },
-      spa:          { tip: '10-15%', cash: true, note: 'Give directly to therapist; important to their income' },
-      haircut:      { tip: 'INR 20-50', cash: true, note: 'Appreciated; give directly' },
-      tour_guide:   { tip: 'INR 200-500/day', cash: true, note: 'Per person; USD also accepted' },
-      delivery:     { tip: 'INR 20-50', cash: false, note: 'In-app tipping appreciated' },
-    },
-    quickTip: 'Always tip in cash directly to the individual; card or desk tips often do not reach the staff.'
-  },
-  LK: {
-    serviceCharge: true,
-    scNote: '10% service charge common at tourist restaurants and hotels',
-    industries: {
-      restaurant:   { tip: '10%', cash: true, note: 'If not included; leave cash for staff' },
-      cafe:         { tip: 'none', cash: true, note: 'Not expected' },
-      bar:          { tip: '10%', cash: true, note: 'Appreciated' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; tip for helpful drivers' },
-      hotel_porter: { tip: 'LKR 200-500/bag', cash: true, note: 'Standard' },
-      housekeeping: { tip: 'LKR 200-500/night', cash: true, note: 'Leave daily' },
-      spa:          { tip: '10%', cash: true, note: 'Give directly to therapist' },
-      haircut:      { tip: 'LKR 100-200', cash: true, note: 'Appreciated' },
-      tour_guide:   { tip: 'LKR 500-1000/day', cash: true, note: 'Per person; USD welcomed' },
-      delivery:     { tip: 'LKR 100-200', cash: false, note: 'Appreciated' },
-    },
-    quickTip: 'Check your bill for service charge; cash tips given directly to staff are most appreciated.'
-  },
-  NP: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '10%', cash: true, note: 'Standard at tourist restaurants in Kathmandu and Pokhara' },
-      cafe:         { tip: 'none', cash: true, note: 'Not expected; leave change if you wish' },
-      bar:          { tip: '10%', cash: true, note: 'Appreciated in tourist areas' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; tip for helping with luggage' },
-      hotel_porter: { tip: 'NPR 200-500/bag', cash: true, note: 'Standard; trekking porters have higher expectations' },
-      housekeeping: { tip: 'NPR 200-300/night', cash: true, note: 'Leave daily' },
-      spa:          { tip: '10%', cash: true, note: 'Give directly' },
-      haircut:      { tip: 'NPR 100-200', cash: true, note: 'Appreciated' },
-      tour_guide:   { tip: '$5-10/day', cash: true, note: 'Per person; USD preferred. Trekking guides expect more' },
-      delivery:     { tip: 'NPR 50-100', cash: false, note: 'Appreciated' },
-    },
-    quickTip: 'For trekking guides and porters, USD tips are preferred and culturally expected as part of their income.'
-  },
-  AE: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '10-15%', cash: false, note: 'Expected at sit-down restaurants; most staff are migrant workers' },
-      cafe:         { tip: 'none', cash: false, note: 'Not expected at chain cafes; leave change for small venues' },
-      bar:          { tip: '10-15%', cash: false, note: 'Appreciated at licensed venues in Dubai and Abu Dhabi' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; tip for helpful service' },
-      hotel_porter: { tip: 'AED 5-10/bag', cash: true, note: 'Standard at luxury Dubai hotels' },
-      housekeeping: { tip: 'AED 10-20/night', cash: true, note: 'Leave daily; important for low-wage migrant workers' },
-      spa:          { tip: '15%', cash: false, note: 'Expected at hotel spas' },
-      haircut:      { tip: '10-15%', cash: false, note: 'Appreciated at salons' },
-      tour_guide:   { tip: 'AED 30-50/day', cash: true, note: 'Per person' },
-      delivery:     { tip: 'AED 5-10', cash: false, note: 'Appreciated; delivery workers earn very low wages' },
-    },
-    quickTip: 'Tipping is culturally embedded in UAE; service staff are predominantly low-wage migrant workers.'
-  },
-  SA: {
-    serviceCharge: true,
-    scNote: '15% service charge applies at restaurants under Saudi VAT rules',
-    industries: {
-      restaurant:   { tip: 'none', cash: true, note: 'Service charge included; extra tip appreciated but not expected' },
-      cafe:         { tip: 'none', cash: true, note: 'Not expected' },
-      bar:          { tip: 'none', cash: false, note: 'Alcohol is banned; concept does not apply' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; tip for helpful drivers' },
-      hotel_porter: { tip: 'SAR 5-10/bag', cash: true, note: 'Standard at hotels' },
-      housekeeping: { tip: 'SAR 10-20/night', cash: true, note: 'Appreciated; leave daily' },
-      spa:          { tip: '10%', cash: true, note: 'Appreciated at hotel spas' },
-      haircut:      { tip: '10%', cash: true, note: 'Common practice' },
-      tour_guide:   { tip: 'SAR 30-50/day', cash: true, note: 'Per person' },
-      delivery:     { tip: 'SAR 5-10', cash: false, note: 'Appreciated' },
-    },
-    quickTip: 'Service charges are applied at restaurants; additional tipping is a gesture of appreciation, not required.'
-  },
-  IL: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '10-15%', cash: true, note: 'Important to restaurant staff; Israelis tip routinely' },
-      cafe:         { tip: '10%', cash: true, note: 'Appreciated; leave cash' },
-      bar:          { tip: '10-15%', cash: true, note: 'Expected in Tel Aviv bar culture' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; 10% for helpful service' },
-      hotel_porter: { tip: 'ILS 5-10/bag', cash: true, note: 'Standard' },
-      housekeeping: { tip: 'ILS 10-20/night', cash: true, note: 'Leave daily' },
-      spa:          { tip: '10-15%', cash: true, note: 'Expected' },
-      haircut:      { tip: '10-15%', cash: true, note: 'Common practice' },
-      tour_guide:   { tip: 'ILS 30-50/day', cash: true, note: 'Per person; Israeli guides are very professional' },
-      delivery:     { tip: 'ILS 5-10', cash: false, note: 'App tipping appreciated' },
-    },
-    quickTip: 'Tipping is an established Israeli norm; 10-15% at restaurants is expected by staff.'
-  },
-  EG: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '10%', cash: true, note: 'Baksheesh culture; cash essential. Staff wages are very low' },
-      cafe:         { tip: 'EGP 5-10', cash: true, note: 'Leave small change; appreciated' },
-      bar:          { tip: '10%', cash: true, note: 'Appreciated; leave cash' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; tip for AC and helpful service' },
-      hotel_porter: { tip: 'EGP 20-50/bag', cash: true, note: 'Standard; USD also accepted' },
-      housekeeping: { tip: 'EGP 20-50/night', cash: true, note: 'Leave daily; important for low-wage staff' },
-      spa:          { tip: '10-15%', cash: true, note: 'Give directly to therapist' },
-      haircut:      { tip: '10%', cash: true, note: 'Common practice' },
-      tour_guide:   { tip: '$5-10/day', cash: true, note: 'Per person; USD preferred. Essential for guides\' income' },
-      delivery:     { tip: 'EGP 10-20', cash: false, note: 'Appreciated' },
-    },
-    quickTip: 'Baksheesh (small tips) are deeply embedded in Egyptian culture; carry small bills for all services.'
-  },
-  MA: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '10%', cash: true, note: 'Leave cash; restaurant staff earn low wages' },
-      cafe:         { tip: 'MAD 5-10', cash: true, note: 'Leave coins; appreciated' },
-      bar:          { tip: '10%', cash: true, note: 'Appreciated in tourist-area establishments' },
-      taxi:         { tip: 'round up', cash: true, note: 'Petit taxi: round up. Tour drivers tip more generously' },
-      hotel_porter: { tip: 'MAD 10-20/bag', cash: true, note: 'Standard' },
-      housekeeping: { tip: 'MAD 10-20/night', cash: true, note: 'Leave daily' },
-      spa:          { tip: '10-15%', cash: true, note: 'Hammam attendants expect tips; give directly' },
-      haircut:      { tip: 'MAD 10-20', cash: true, note: 'Appreciated' },
-      tour_guide:   { tip: 'MAD 50-100/day', cash: true, note: 'Per person; important in tourism-dependent economy' },
-      delivery:     { tip: 'MAD 5-10', cash: false, note: 'Appreciated' },
-    },
-    quickTip: 'Tip hammam attendants directly in cash; carry small dirhams for all service encounters.'
-  },
-  TN: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '10%', cash: true, note: 'Appreciated; leave cash on table or hand directly' },
-      cafe:         { tip: 'TND 0.5-1', cash: true, note: 'Leave coins; very common in Tunisian cafe culture' },
-      bar:          { tip: '10%', cash: true, note: 'Appreciated' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; common practice' },
-      hotel_porter: { tip: 'TND 1-2/bag', cash: true, note: 'Standard' },
-      housekeeping: { tip: 'TND 1-2/night', cash: true, note: 'Leave daily' },
-      spa:          { tip: '10%', cash: true, note: 'Appreciated; hammam tipping similar to Morocco' },
-      haircut:      { tip: 'TND 1-3', cash: true, note: 'Appreciated' },
-      tour_guide:   { tip: 'TND 5-10/day', cash: true, note: 'Per person' },
-      delivery:     { tip: 'TND 0.5-1', cash: false, note: 'Appreciated' },
-    },
-    quickTip: 'Tipping is part of daily life in Tunisia; keep small dinar notes and coins on hand at all times.'
-  },
-  KE: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '10%', cash: true, note: 'Leave cash; important supplement to low wages' },
-      cafe:         { tip: 'none', cash: true, note: 'Not expected; leave small change if you wish' },
-      bar:          { tip: '10%', cash: true, note: 'Appreciated; leave cash' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; tip for Uber drivers via app' },
-      hotel_porter: { tip: 'KES 100-200/bag', cash: true, note: 'Standard at hotels and lodges' },
-      housekeeping: { tip: 'KES 100-200/night', cash: true, note: 'Leave daily; important for safari lodge staff' },
-      spa:          { tip: '10%', cash: true, note: 'Give directly to therapist' },
-      haircut:      { tip: 'KES 50-100', cash: true, note: 'Appreciated' },
-      tour_guide:   { tip: '$10-20/day', cash: true, note: 'Per person; USD standard in safari industry' },
-      delivery:     { tip: 'KES 50-100', cash: false, note: 'Appreciated' },
-    },
-    quickTip: 'On safari, tip guides and camp staff in USD; it is a critical part of their compensation.'
-  },
-  ZA: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '10-15%', cash: false, note: 'Expected; South Africans tip routinely. Never leave nothing' },
-      cafe:         { tip: 'none', cash: false, note: 'Not expected at coffee shops' },
-      bar:          { tip: '10%', cash: false, note: 'Appreciated; leave tip when paying tab' },
-      taxi:         { tip: 'none', cash: true, note: 'Uber standard; tip car guards in parking lots (ZAR 5-10)' },
-      hotel_porter: { tip: 'ZAR 10-20/bag', cash: true, note: 'Standard' },
-      housekeeping: { tip: 'ZAR 10-20/night', cash: true, note: 'Leave daily' },
-      spa:          { tip: '10-15%', cash: false, note: 'Expected' },
-      haircut:      { tip: '10-15%', cash: false, note: 'Common practice' },
-      tour_guide:   { tip: 'ZAR 100-200/day', cash: true, note: 'Per person; important in tourism economy' },
-      delivery:     { tip: 'ZAR 10-20', cash: false, note: 'App tipping common' },
-    },
-    quickTip: 'Tip 10-15% at restaurants; also tip parking lot car guards (ZAR 5-10): it is culturally expected.'
-  },
-  NG: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '10%', cash: true, note: 'Appreciated at sit-down restaurants in Lagos and Abuja' },
-      cafe:         { tip: 'none', cash: true, note: 'Not expected' },
-      bar:          { tip: '10%', cash: true, note: 'Appreciated; leave cash' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; tip for Bolt/Uber via app' },
-      hotel_porter: { tip: 'NGN 500-1000/bag', cash: true, note: 'Standard at hotels' },
-      housekeeping: { tip: 'NGN 500-1000/night', cash: true, note: 'Leave daily' },
-      spa:          { tip: '10%', cash: true, note: 'Appreciated' },
-      haircut:      { tip: 'NGN 200-500', cash: true, note: 'Appreciated' },
-      tour_guide:   { tip: 'NGN 2000-5000/day', cash: true, note: 'Per person; USD also accepted' },
-      delivery:     { tip: 'NGN 200-500', cash: false, note: 'Appreciated' },
-    },
-    quickTip: 'Tipping is appreciated in urban Nigeria; cash is king and giving directly to staff is the norm.'
-  },
-  ET: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '10%', cash: true, note: 'Appreciated at tourist restaurants in Addis Ababa' },
-      cafe:         { tip: 'none', cash: true, note: 'Coffee ceremony is cultural ritual; tip optional' },
-      bar:          { tip: '10%', cash: true, note: 'Appreciated' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; negotiate fares beforehand' },
-      hotel_porter: { tip: 'ETB 50-100/bag', cash: true, note: 'Standard' },
-      housekeeping: { tip: 'ETB 50-100/night', cash: true, note: 'Leave daily' },
-      spa:          { tip: '10%', cash: true, note: 'Appreciated' },
-      haircut:      { tip: 'ETB 20-50', cash: true, note: 'Appreciated' },
-      tour_guide:   { tip: '$5-10/day', cash: true, note: 'Per person; USD preferred in tourism sector' },
-      delivery:     { tip: 'ETB 20-50', cash: false, note: 'Appreciated' },
-    },
-    quickTip: 'USD tips are preferred by tour guides; carry small birr notes for everyday service encounters.'
-  },
-  MX: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '10-15%', cash: false, note: 'Expected; Mexican dining culture embraces tipping' },
-      cafe:         { tip: '10%', cash: false, note: 'Tip jars common; tip at sit-down cafe service' },
-      bar:          { tip: '10-15%', cash: false, note: 'Appreciated; tab tipping common' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; tip for luggage help. Uber less expected' },
-      hotel_porter: { tip: 'MXN 20-50/bag', cash: true, note: 'Standard' },
-      housekeeping: { tip: 'MXN 20-50/night', cash: true, note: 'Leave daily; important for resort staff' },
-      spa:          { tip: '15%', cash: false, note: 'Expected at resort and hotel spas' },
-      haircut:      { tip: '10-15%', cash: false, note: 'Common practice' },
-      tour_guide:   { tip: 'MXN 100-200/day', cash: true, note: 'Per person; USD also accepted' },
-      delivery:     { tip: 'MXN 20-30', cash: false, note: 'App tipping common' },
-    },
-    quickTip: 'Tipping is culturally ingrained in Mexico; 15% at restaurants is the respectful baseline.'
-  },
-  BR: {
-    serviceCharge: true,
-    scNote: '10% service charge (taxa de servico) is common but voluntary; you may decline it',
-    industries: {
-      restaurant:   { tip: 'none', cash: false, note: 'Taxa de servico covers it; declining is common and acceptable' },
-      cafe:         { tip: 'none', cash: false, note: 'Not expected' },
-      bar:          { tip: '10%', cash: true, note: 'If no service charge; leave cash' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; not obligatory' },
-      hotel_porter: { tip: 'BRL 5-10/bag', cash: true, note: 'Standard' },
-      housekeeping: { tip: 'BRL 5-10/night', cash: true, note: 'Leave daily' },
-      spa:          { tip: '10%', cash: true, note: 'Appreciated; give directly' },
-      haircut:      { tip: '10%', cash: true, note: 'Common practice' },
-      tour_guide:   { tip: 'BRL 30-50/day', cash: true, note: 'Per person' },
-      delivery:     { tip: 'BRL 5-10', cash: false, note: 'App tipping appreciated' },
-    },
-    quickTip: 'The 10% service charge is optional and listed on the bill; you are legally entitled to decline it.'
-  },
-  AR: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '10%', cash: true, note: 'Leave cash due to inflation; card tips may lose value' },
-      cafe:         { tip: 'round up', cash: true, note: 'Leave coins; appreciated' },
-      bar:          { tip: '10%', cash: true, note: 'Appreciated; leave cash' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; tip for helpful service' },
-      hotel_porter: { tip: 'ARS 200-500/bag', cash: true, note: 'Standard; USD also appreciated' },
-      housekeeping: { tip: 'ARS 200-500/night', cash: true, note: 'Leave daily' },
-      spa:          { tip: '10%', cash: true, note: 'Appreciated' },
-      haircut:      { tip: '10%', cash: true, note: 'Common practice' },
-      tour_guide:   { tip: 'ARS 500-1000/day', cash: true, note: 'Per person; USD strongly preferred due to inflation' },
-      delivery:     { tip: 'ARS 100-300', cash: false, note: 'Appreciated' },
-    },
-    quickTip: 'Due to inflation, USD tips are highly valued; always tip in cash rather than on a card.'
-  },
-  CO: {
-    serviceCharge: true,
-    scNote: '10% propina (tip) is added to bills but legally optional: you may ask to remove it',
-    industries: {
-      restaurant:   { tip: 'none', cash: false, note: 'Propina is included; you may legally decline it' },
-      cafe:         { tip: 'none', cash: false, note: 'Not expected' },
-      bar:          { tip: '10%', cash: true, note: 'Appreciated; leave cash' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; Uber tip via app' },
-      hotel_porter: { tip: 'COP 5000-10000/bag', cash: true, note: 'Standard' },
-      housekeeping: { tip: 'COP 5000-10000/night', cash: true, note: 'Leave daily' },
-      spa:          { tip: '10%', cash: true, note: 'Appreciated' },
-      haircut:      { tip: '10%', cash: true, note: 'Common practice' },
-      tour_guide:   { tip: 'COP 20000-50000/day', cash: true, note: 'Per person; USD also accepted' },
-      delivery:     { tip: 'COP 2000-5000', cash: false, note: 'Appreciated' },
-    },
-    quickTip: 'The 10% propina on restaurant bills is optional by law; you may politely ask to remove it.'
-  },
-  PE: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '10%', cash: true, note: 'Not obligatory but common; leave cash for staff' },
-      cafe:         { tip: 'none', cash: true, note: 'Not expected' },
-      bar:          { tip: '10%', cash: true, note: 'Appreciated' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; negotiate price beforehand in Lima' },
-      hotel_porter: { tip: 'PEN 5-10/bag', cash: true, note: 'Standard at hotels' },
-      housekeeping: { tip: 'PEN 5-10/night', cash: true, note: 'Leave daily' },
-      spa:          { tip: '10%', cash: true, note: 'Appreciated' },
-      haircut:      { tip: 'PEN 3-5', cash: true, note: 'Appreciated' },
-      tour_guide:   { tip: 'PEN 30-50/day', cash: true, note: 'Per person; USD also accepted' },
-      delivery:     { tip: 'PEN 3-5', cash: false, note: 'Appreciated' },
-    },
-    quickTip: 'Tipping is appreciated but not obligatory in Peru; 10% cash is a respectful and sufficient gesture.'
-  },
-  CL: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '10%', cash: false, note: 'Common practice; expected at sit-down restaurants in Santiago' },
-      cafe:         { tip: 'none', cash: false, note: 'Not expected' },
-      bar:          { tip: '10%', cash: false, note: 'Appreciated' },
-      taxi:         { tip: 'round up', cash: true, note: 'Round up; Uber tip via app' },
-      hotel_porter: { tip: 'CLP 1000-2000/bag', cash: true, note: 'Standard' },
-      housekeeping: { tip: 'CLP 1000-2000/night', cash: true, note: 'Leave daily' },
-      spa:          { tip: '10%', cash: false, note: 'Appreciated' },
-      haircut:      { tip: '10%', cash: false, note: 'Common practice' },
-      tour_guide:   { tip: 'CLP 5000-10000/day', cash: true, note: 'Per person' },
-      delivery:     { tip: 'CLP 500-1000', cash: false, note: 'Appreciated' },
-    },
-    quickTip: 'A 10% tip at sit-down restaurants is the standard expectation across Chile.'
-  },
-  CU: {
-    serviceCharge: false,
-    scNote: null,
-    industries: {
-      restaurant:   { tip: '10-15%', cash: true, note: 'CUC or USD essential; tips are a primary income source' },
-      cafe:         { tip: 'none', cash: true, note: 'Leave small change; appreciated' },
-      bar:          { tip: '1 CUC/drink', cash: true, note: 'Cash tip per drink; bartenders rely heavily on tips' },
-      taxi:         { tip: '1-2 CUC', cash: true, note: 'Tip for classic car taxis; standard in Havana' },
-      hotel_porter: { tip: '1-2 CUC/bag', cash: true, note: 'Essential; CUC or USD' },
-      housekeeping: { tip: '1-2 CUC/night', cash: true, note: 'Leave daily; very important to staff income' },
-      spa:          { tip: '10-15%', cash: true, note: 'CUC or USD' },
-      haircut:      { tip: '1-2 CUC', cash: true, note: 'Appreciated; hard currency preferred' },
-      tour_guide:   { tip: '5-10 CUC/day', cash: true, note: 'Per person; USD or EUR welcome' },
-      delivery:     { tip: 'none', cash: false, note: 'Delivery infrastructure limited' },
-    },
-    quickTip: 'In Cuba, USD and CUC tips are a critical supplement to state wages; always tip in hard currency.'
-  },
-  JM: {
-    serviceCharge: true,
-    scNote: '10% service charge typically added at tourist hotels and restaurants',
-    industries: {
-      restaurant:   { tip: '10%', cash: true, note: 'If no service charge; leave additional cash for staff' },
-      cafe:         { tip: 'none', cash: true, note: 'Not expected' },
-      bar:          { tip: '10%', cash: true, note: 'Appreciated; leave cash on the bar' },
-      taxi:         { tip: '10-15%', cash: true, note: 'Expected for taxi and shuttle drivers' },
-      hotel_porter: { tip: '$1-2/bag', cash: true, note: 'USD standard at all-inclusive resorts' },
-      housekeeping: { tip: '$2-3/night', cash: true, note: 'Leave daily; USD standard at resorts' },
-      spa:          { tip: '15%', cash: true, note: 'Expected at resort spas' },
-      haircut:      { tip: '10-15%', cash: true, note: 'Common practice' },
-      tour_guide:   { tip: '$5-10/day', cash: true, note: 'Per person; USD standard' },
-      delivery:     { tip: 'none', cash: false, note: 'Not widely practiced' },
-    },
-    quickTip: 'At all-inclusive resorts USD tips are expected and deeply appreciated by resort workers.'
-  }
 };
 
 // ─── COUNTRY_FACTS: enriched per-country reference (population, languages, currency,

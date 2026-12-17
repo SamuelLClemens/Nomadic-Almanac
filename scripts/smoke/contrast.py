@@ -62,7 +62,10 @@ COLLECT = r"""
     const x = r.x + r.width / 2, y = r.y + r.height / 2;
     if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
     // A text half outside its scroll box, or half under a bar, is compared with the border or the map. Its reading counts only if no scroll step shows it whole.
-    const shown = h => { const top = document.elementFromPoint(x, h); return !!top && (top === e || e.contains(top) || top.contains(e)); };
+    // A text that ignores the pointer (the month names of the climate wheel) is invisible to elementFromPoint: it takes the pointer for this one question.
+    const mute = c.pointerEvents === 'none';
+    const shown = h => { const had = e.style.getPropertyValue('pointer-events'), how = e.style.getPropertyPriority('pointer-events'); if (mute) e.style.setProperty('pointer-events', 'auto', 'important');
+      const top = document.elementFromPoint(x, h); if (mute) e.style.setProperty('pointer-events', had, how); return !!top && (top === e || e.contains(top) || top.contains(e)); };
     if (!shown(y)) continue;
     let cut = r.y < 0 || r.bottom > innerHeight || !shown(r.y + 1) || !shown(r.bottom - 1); for (let p = e.parentElement; p && !cut; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY)) {
       const b = p.getBoundingClientRect(); cut = r.y < b.y - 1 || r.bottom > b.bottom + 1; }
@@ -208,7 +211,7 @@ class Screen:
                        "window.__box = [root, ...root.querySelectorAll('*')].filter(e => e.scrollHeight > e.clientHeight + 40 && "
                        "/auto|scroll/.test(getComputedStyle(e).overflowY)).sort((a, b) => b.scrollHeight - a.scrollHeight)[0]; return 1; })()")
         at, end = 0, self.cdp.value("window.__box ? __box.scrollHeight : 0")
-        step = max(200, (self.cdp.value("window.__box ? __box.clientHeight : 0") or 400) - 60)
+        step = max(200, (self.cdp.value("window.__box ? __box.clientHeight : 0") or 400) - 160)  # a fixed header covers part of the overlap
         while True:
             self.cdp.value(f"(() => {{ if (window.__box) __box.scrollTop = {at}; return 1; }})()")
             self.cdp.sleep(200)

@@ -149,8 +149,8 @@ Method note: items marked "partial" where the implementing code was read only in
 
 | Item | Verdict | Evidence (file:line) | Note |
 |---|---|---|---|
-| Vaccine requirements and recommendations | done | 7283-7378, data-detail.js:10 | VACCINE_DATA 173; undated, sources not cited in UI. |
-| Yellow fever endemic flag | done | data-detail.js:10 | 32 countries. |
+| Vaccine requirements and recommendations | done | 7283-7378, data-detail.js:10 | Since release 110: `HEALTH_FACTS`, three sources each, dated and cited in the panel. The "often advised" list (VACCINE_DATA, 173) is ESTIMATED. |
+| Yellow fever and dengue areas | done | `docs/health-sources.json` | Since release 110 built by `scripts/build_health.py`; the old list of 32 countries is gone. |
 | Malaria level and warning | done | 7283-7378 | CD_MALARIA 137. |
 | Tap water | done | 7283-7378 | CD_TAPWATER 120 plus COUNTRY_EXTRA note. |
 | Healthcare quality | partial | 7283-7378 | CD_HEALTHCARE 124, tier only. |

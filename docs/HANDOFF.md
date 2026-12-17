@@ -1,3 +1,32 @@
+# Handoff: 2026-12-17 (NA-T1c, sourced health facts, release 110)
+
+## Shipped
+- `docs/health-sources.json` (new) holds what the WHO, UK, Canadian and US lists say per country. `scripts/build_health.py --write` derives `HEALTH_FACTS` in `data-detail.js`: yellow fever certificate, yellow fever and dengue areas, 40 notes, 69 heights in 49 countries. Three sources each or the builder stops.
+- Where the official lists differ on the certificate (13 countries, for example Bolivia and Colombia), the panel quotes each list. Where they differ on dengue, the panel makes no dengue statement.
+- The panel names its sources with links and the date they were read. "Often advised" vaccines have no sources and say ESTIMATED.
+- Removed: the old list of 32 yellow fever countries, the "Required" chips, `ALTITUDE_DATA` (one city per country) and every old note without three sources.
+- France: the certificate rules of French Guiana and Mayotte are named, and one line says that the other ratings are for the mainland.
+- The "fair" months of the climate wheel have dark text (4.78:1, was 3.11:1).
+- The "Disease zones" line names malaria where the level alone did not ("Malaria: Risk in Some Areas").
+- Countries that never had a row (22, for example Germany and Spain) now say "No entry requirement recorded (ESTIMATED)".
+
+## Verified
+- Headless Chrome on this Mac: `health_notes.py` passes in both themes (184 countries, 40 notes, 176 certificate rules). `interact.py` 16 of 16 at both widths, `slow_labels.py`, `no_dead_ends.py` and `contrast.py 375 1440` (50 surfaces) pass. All guards pass. Fact sample, seed 20261220: 26 of 26, all through the ESTIMATED label.
+- `contrast.py` now measures texts that ignore the pointer. Before, it skipped the 12 month names of the climate wheel (348 texts in the panel, now 360). The release 109 claim that every text passes was wrong for the "fair" months: 3.11:1 by calculation.
+- `scripts/test_health_facts.py` (guard) fails with 6 messages on the data of release 109.
+- Pictures: `docs/audit-shots/na-t1c/`.
+
+## Not done
+- NA-T1d in `docs/PLAN.md`: sources for the "often advised" vaccines, the 22 countries without a row, more heights, the yearly check of the lists.
+- A summit is shown only when two published figures lie within 3 m. Elbrus, Damavand, Lenin Peak and Nevado del Ruiz fail that and are left out.
+- The lists were read by machine, with hand corrections for the pages the parser misread. No health professional has reviewed the texts. They are in English only.
+- No real phone and no screen reader.
+
+## Next
+- Round two of the audit: score again, fun and delight, psychology, lift plan.
+
+---
+
 # Handoff: 2026-12-17 (NA-T3, readable and honest text, release 109)
 
 ## Shipped

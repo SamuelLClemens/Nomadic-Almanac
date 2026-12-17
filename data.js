@@ -4340,68 +4340,7 @@ const CD_CLIMATE_ADDITIONS = {
   TN: { temp:[11,12,14,17,21,26,29,29,25,20,15,12], rain:[ 52, 44, 44, 37, 26, 14,  4,  7, 32, 52, 66, 58] },
 };
 
-if(typeof CD_CLIMATE!=="undefined"&&typeof CD_CLIMATE_ADDITIONS!=="undefined")Object.assign(CD_CLIMATE,CD_CLIMATE_ADDITIONS);// Nomadic Almanac: Health Data
-// ALTITUDE_DATA (VACCINE_DATA lives in data-detail.js)
-// Generated 2026-06-04
-
-
-const ALTITUDE_DATA = {
-  // ── Latin America ─────────────────────────────────────────────────────────
-  BO: 3640,   // La Paz (seat of government); Sucre 2810m; Uyuni 3660m
-  PE: 3399,   // Cusco (primary tourist destination); Lima is at sea level
-  CO: 2625,   // Bogota
-  EC: 2850,   // Quito
-  MX: 2240,   // Mexico City
-  GT: 1500,   // Guatemala City
-  CR: 1161,   // San Jose
-  HN: 1000,   // Tegucigalpa
-  SV: 658,    // San Salvador
-  VE: 900,    // Caracas
-  AR: 1782,   // Mendoza (primary Andes tourist region); Buenos Aires sea level
-  // ── Africa: East & Horn ──────────────────────────────────────────────────
-  ET: 2355,   // Addis Ababa
-  ER: 2325,   // Asmara
-  RW: 1567,   // Kigali
-  KE: 1661,   // Nairobi
-  UG: 1190,   // Kampala
-  BI: 776,    // Bujumbura
-  MG: 1276,   // Antananarivo
-  LS: 1600,   // Maseru
-  ZM: 1280,   // Lusaka
-  ZW: 1490,   // Harare
-  MW: 1030,   // Lilongwe
-  // ── Africa: West & Central ───────────────────────────────────────────────
-  CM: 760,    // Yaounde
-  // ── Africa: North ────────────────────────────────────────────────────────
-  MA: 1750,   // Marrakech (Atlas gateway); Rabat is at sea level
-  DZ: 728,    // Algiers (Tell Atlas; Tamanrasset 1400m)
-  // ── Middle East ───────────────────────────────────────────────────────────
-  YE: 2250,   // Sana'a
-  SA: 950,    // Riyadh; Abha (Asir) ~2200m primary tourist altitude
-  JO: 775,    // Amman
-  // ── Asia: Caucasus ───────────────────────────────────────────────────────
-  AM: 990,    // Yerevan
-  GE: 490,    // Tbilisi (just under threshold; Kazbegi 1700m is primary tourist destination)
-  // ── Asia: Central ────────────────────────────────────────────────────────
-  KG: 760,    // Bishkek (Tian Shan peaks 3000-7000m)
-  TJ: 800,    // Dushanbe (Pamir Highway primary route > 4000m)
-  AF: 1791,   // Kabul
-  KZ: 1050,   // Nur-Sultan (Astana)
-  // ── Asia: South ─────────────────────────────────────────────────────────
-  NP: 1300,   // Kathmandu; trekking areas up to 5000m+
-  BT: 2334,   // Thimphu
-  // ── Asia: East ──────────────────────────────────────────────────────────
-  CN: 3490,   // Lhasa (Tibet; primary high-altitude tourist destination)
-  MN: 1350,   // Ulaanbaatar
-  // ── Europe ────────────────────────────────────────────────────────────────
-  AD: 1023,   // Andorra la Vella
-  ES: 650,    // Madrid
-  CH: 549,    // Bern (Swiss Alps tourist areas much higher)
-  AT: 542,    // Vienna (Alps tourist areas much higher)
-  // ── Oceania ───────────────────────────────────────────────────────────────
-  PG: 1500,   // Papua New Guinea highlands (primary inland tourist destination)
-};
-
+if(typeof CD_CLIMATE!=="undefined"&&typeof CD_CLIMATE_ADDITIONS!=="undefined")Object.assign(CD_CLIMATE,CD_CLIMATE_ADDITIONS);
 // ─── CD_CANNABIS gap-fill: 63 remaining UN member states ────────────────────
 // Sources: HRI Global Drug Policy Index 2024, EMCDDA, individual country legislation
 // Traveller perspective: reflects realistic risk to a foreign visitor.

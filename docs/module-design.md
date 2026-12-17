@@ -119,7 +119,7 @@ owner's setter (for example `na_setFeatureClicked(v)`).
 | markers | `app-04-markers.js` | `_glyphHTMLCache` | core, data, detail (`COUNTRY_INTEL`, `TIPPING_DETAIL_DATA`) | city, beach, border markers; tables by layer |
 | layers | `app-05-layers.js` | `window._distUnit` and the other unit re-exports move to core | core, data | layer switching and preferences; calls the loader before a layer draws |
 | tooltip and dossier | `app-06-tooltip.js` | none | 14 providers, the widest reader | country tooltip and dossier; candidate for lazy load on first open in a later step |
-| sections | `app-07-sections.js` | `_pendingView` | core, data, detail (`VACCINE_DATA`, `COUNTRY_FACTS`) | dossier sections; `updateURLState` moves to core so boot does not depend on it |
+| sections | `app-07-sections.js` | `_pendingView` | core, data, detail (`VACCINE_DATA`, `HEALTH_FACTS`, `COUNTRY_FACTS`) | dossier sections; `updateURLState` moves to core so boot does not depend on it |
 | ui and loader | `app-08-ui.js` | `_naDossierWantsDetail`, `_naSearchStale` | core, data, i18n | panels, search, the post-boot chain and the loader (`NA_LOAD`) |
 | boot | `app-09-boot.js` | none (writes go through setters) | 10 providers | boot order and navigation only |
 | i18n | `app-10-i18n.js` | extends `_I18N` in place | core | one JSON per language under `data/i18n/`; `_STRINGS` (`app.js:661`, A3) deleted |
@@ -410,7 +410,6 @@ layer group; NA-16f decides the grouping from a measurement.
 | `SEASONAL_EVENTS` | 14,272 | 5,746 | 04-markers, 05-layers | layer: events and holidays, or first dossier open |
 | `DESCS` | 11,012 | 4,412 | 05-layers | first use: layer panel or layer description |
 | `CD_A1_ALIAS` | 10,705 | 2,051 | 03-style | first region shading (`initAdmin1Choropleth`) |
-| `ALTITUDE_DATA` | 9,898 | 3,353 | 07-sections | first dossier open |
 | `COUNTRY_EVENTS` | 6,525 | 2,918 | 05-layers | layer: events and holidays, or first dossier open |
 | `COST_DETAILS` | 6,480 | 2,089 | app, 02-map, 05-layers, 07-sections, 08-ui, 13-cost | core: `data/core.json` (boot) |
 | `CD_CLIMATE` | 6,182 | 2,106 | 02-map, 05-layers, 07-sections, 08-ui | core: `data/core.json` (boot) |
