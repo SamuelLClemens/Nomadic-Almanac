@@ -783,6 +783,9 @@ button.na-nav-group-label[aria-expanded="true"] .na-accordion-arrow {
 /* Mobile: keep the Field Guide legend clear of the bottom nav (56px + safe area). */
 @media (max-width: 767px) {
   #legend { bottom: calc(74px + var(--nav-safe-bottom)) !important; }
+  /* NA-T3b: with 12 px text the key grew to 345 px and covered the map centre, where a tap opens a country.
+     The body scrolls inside a short box, so the whole key stays in the lower part of the map. */
+  #legend-body { max-height: min(150px, calc(40vh - 170px)); }
 }
 
 /* Emoji glyphs for the generated all-layer sidebar items + mobile sheet tiles.
