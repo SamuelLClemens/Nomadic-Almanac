@@ -1,3 +1,24 @@
+# Handoff: 2026-12-18 (NA-T3b step 1, pictures of the 12 px text floor, no release)
+
+## Done
+- The 12 px floor for the map and the country panel is built on `feat/na-t3b-text-floor` (pushed, no pull request, not merged, no version bump; `check_update_delivery.py` is red there on purpose).
+- 8 side-by-side pictures and 16 single pictures (Portugal panel and main screen, 375 and 1440 px, both themes, before and after) are in `reports/na-t3b-text-size-2026-12-17/` in the workspace, with a plain entry on the owner desk (`reports/owner-desk-2026-12-17.md`).
+
+## Verified
+- Headless Chrome on this Mac, interleaved before (release 112) and after: 0 texts under 12 px on the map and in the panel, at both widths and both themes, plus German, Arabic and Russian at 375 px. No sideways scroll. 11 languages at 375 and 360 px: no cut label.
+- On the branch: `answer_first.py`, `no_dead_ends.py`, `slow_labels.py`, `health_notes.py`, `suggestions.py`, `contrast.py 375` 0 failed; static guards green except the update-delivery guard (no bump on purpose).
+- `interact.py`: 16 of 16 at 1440 px; 15 of 16 at 375 px, "clicking France" fails 2 of 2 (release 112: 16 of 16, 2 of 2). Cause measured: the phone layer key grows from 277 to 345 px and covers the tap point. Details in `docs/PLAN.md`, NA-T3b.
+
+## Not done
+- Waiting for the owner: approval of the pictures in words (NA-T3-SIZE). Nothing about text size goes live before that.
+- Step 2 (after a yes): make the phone layer key smaller, full suite, version bump, pull request.
+- Stopped at a clean point at the coordinator's request (weekly use 65%, everything stops at 70%).
+
+## Next
+- If the owner says yes: NA-T3b step 2 from `feat/na-t3b-text-floor` (`docs/PLAN.md`, NA-T3b). Otherwise NA-E4, my countries, with the prompt in the entry below. Both only on the coordinator's go.
+
+---
+
 # Handoff: 2026-12-17 (NA-E3, the traveller's answer first, release 112)
 
 ## Shipped
@@ -14,14 +35,21 @@
 - `answer_first.py` reads all 195 countries in three states and looks at eight hard cases on the screen. It fails 30 checks on release 111 at 375 px (6,974 empty rows). It is a new step in `smoke.yml`; the time limit of that job went from 15 to 20 minutes, because the job took about 9 minutes before this step.
 - The text of every country was compared between 111 and 112: no fact was lost. "Other drugs" never held a value (194 of 194 were empty).
 - Pictures: `docs/audit-shots/na-e3/`.
+- Merged as `ba69482` (PR 175), 4 of 4 checks green; the smoke job took 9 min 46 s. This line and the skip link note are committed on `feat/na-e4-my-countries`, not pushed: they travel with NA-E4.
 
 ## Not done
+- The skip link shows a strip under the clock on an iPhone with a tall top edge (since release 108). The fix rides along with NA-E4 (`docs/PLAN.md`).
 - Two lists of the best months disagree for 23 of 48 countries, and tap water records differ for Malta, Mexico and Nicaragua (`docs/PLAN.md`, NA-E3). Both are shown as they are, with a note.
 - No real phone, no screen reader, no native speaker.
-- Waiting for the owner: text size (NA-T3b), wording of the safety line (D5).
+- Text size (NA-T3b): the owner said on 2026-12-17 "Yes, show me first". Pictures come first; nothing goes live until the owner approves them in words.
+- Waiting for the owner: wording of the safety line (D5). Until then it is only a jump.
 
 ## Next
-- NA-E4, my countries (`docs/PLAN.md`, last section).
+- On hold since 2026-12-17: the coordinator gives the go when weekly usage allows it.
+- First NA-T3b step 1, the pictures for the owner (`docs/PLAN.md`, NA-T3b). Then NA-E4, my countries (last section), which also carries the skip link fix.
+- For NA-T3b use the prompt below with this first line and this "Done when"; the other rules stay the same:
+  - `/slice NA-T3b step 1 in The Nomadic Almanac. Sonnet, medium. Read CLAUDE.md, the top entry of docs/HANDOFF.md and NA-T3b in docs/PLAN.md. Build the pictures only.`
+  - Done when: 16 pictures (Portugal panel and main screen, 375 and 1440 px, both themes, before and after) are on the owner desk, and the size change is committed on its own branch, not merged and not released.
 
 Prompt for the next session:
 

@@ -305,7 +305,7 @@ Open items added or confirmed this week:
 ## NA-AUDIT-1 findings, 2026-12-16 (report: `docs/DESIGN-AUDIT-2026-12-16.md`, 12 of 20, release 103)
 Entered here so nothing is lost. Each leaves only when shipped (note the PR) or dropped by the owner. Each shipped fix needs a release bump.
 - A-F1: shipped in release 108 (NA-T2): the active month is scrolled into view; the faded edge is the scroll hint.
-- A-F2 and A-F14 (open: NA-T3b, waits for the owner's yes): smallest text 6.5 to 9 px (bottom nav 8 px, ALL YEAR 8 px, VISA & PASSPORT 7 px); same work as NA-17 fix 1, now with the 148-of-191 declaration count (P2).
+- A-F2 and A-F14 (open: NA-T3b, pictures first, then the owner approves): smallest text 6.5 to 9 px (bottom nav 8 px, ALL YEAR 8 px, VISA & PASSPORT 7 px); same work as NA-17 fix 1, now with the 148-of-191 declaration count (P2).
 - A-F3: shipped in release 109 (NA-T3). Was: dark-theme contrast fails: Health & Safety 3.6:1, Rates as of June 2026 2.7:1, DECEMBER 3.13:1, emergency pills 4.42:1 (P1).
 - A-F4: shipped in release 109 (NA-T3). Was: light-theme country panel contrast: 16 failing text elements at 375, worst DECEMBER 1.4:1 (P1; ratios approximate, see the report's limits).
 - A-F5: 12 px city dots (already open as A6), 361 on the France view.
@@ -340,8 +340,15 @@ Each line leaves only when shipped (note the PR) or dropped by the owner. Each s
 
 **Slice 3, NA-T3: shipped in release 109 (2026-12-17), except the text size.** Text colours reach WCAG AA in both themes on the main screen, in the country panel and on the sheets, the trip planner, the legend, the hover card and the filled comparison. ESTIMATED labels on the panel sections, popups, legend, hover card, ratings and lists that had none. Unsourced praise and repeated template sentences removed; 103 of 563 dated holidays moved to their own month. Guards: `scripts/test_honest_text.py`, `scripts/smoke/contrast.py` (in CI). Sample: `scripts/smoke/fact_sample.py SEED`.
 
-**NA-T3b: text floor of 12 px (needs the owner's yes on the look: NA-T3-SIZE on the owner desk).**
+**NA-T3b: text floor of 12 px.**
+- Owner decision NA-T3-SIZE, 2026-12-17, relayed by the project audits session: "Yes, show me first".
+- Step 1, pictures: build the 12 px floor (map and country panel) on a branch, without a release. Take before and after pictures at 375 and 1440 px of the Portugal panel and the main screen, in both themes (16 pictures). Put them on the owner desk.
+- Step 2, release: only after the owner approves the pictures in words. Until then no pull request with a size change is merged and nothing goes live.
 - Today 337 of 348 texts in the Portugal panel and 27 of 28 on the main screen are below 12 px. Show a before and after picture first.
+- Step 1 done (2026-12-18): branch `feat/na-t3b-text-floor` (pushed, no pull request, no version bump), commits `af23f85` and `2a579e6`. Pictures: `reports/na-t3b-text-size-2026-12-17/` in the workspace (8 side-by-side, 16 single). Portugal panel below 12 px: 344 of 377 at 375 px and 341 of 377 at 1440 px before, 0 after; main screen 13 of 13 and 24 of 41 before, 0 after. Panel about 26% longer on a phone, 32% on a computer. 11 languages at 375 and 360 px: no label cut. 37 small sizes on other screens left alone (trip planner, comparison, settings lists, tour, loading screen).
+- Why `contrast.py` still counts texts under 12 px on the size branch: it reads the CSS size. The 14 in the panel are the climate wheel words (SVG size 11, drawn at about 12 px); the 2 in the legend are suggestion rows and the 5 in the layers list are the traveller-type buttons, both on screens left alone.
+- Step 2 must fix first: on a phone the layer key grows from 277 to 345 px tall (Weather on, France in view) and covers the middle of the map, so `interact.py` at 375 px fails "clicking France" 2 of 2 (release 112 passes, because its tap lands on the key's title row and folds the key). Make the phone key smaller, then run the full suite, then bump the version.
+- Step 2 also checks: the map credit line wraps to two lines on a phone and a small box outline shows behind it (before and after); the "WEAT" badge on the Layers button at 375 px (not compared with release 112).
 
 **Also found, kept for later slices:**
 - Layer readings missing in the country panel: shipped in release 109 (found in NA-T3). With tap water, air quality, malaria, nightlife and other single-value layers active, the map coloured the country, the header could promise "data below", and the panel showed no reading.
@@ -366,6 +373,7 @@ Build order. One slice at a time, each with a release, proven at 375 and 1440 px
    - Kept for later: two sources of "best time" disagree for 23 of 48 countries (the weather model and the hand list `BEST_TRAVEL_RANGE`). The line uses the weather model, like the wheel; the hand list is shown with the wheel and says that it can differ. Three sources per country would settle it.
    - Kept for later: tap water differs between the map level and the health note for Malta, Mexico and Nicaragua. The panel shows both and says that they differ.
    - Kept for later: the month and the country name in the panel header stay English in every language.
+   - Small fault since release 108, ride along with NA-E4: on an iPhone with a 59 px top edge the hidden "Skip to the map" link shows a strip under the clock (centre at y 3, `safe_area_check.py`). `style-touch.css`: the hidden position must also subtract `env(safe-area-inset-top)`.
 4. **NA-E4, my countries.** Visited countries outlined on the map, a message after each mark, a list with undo, kept on the device. Press feedback (`:active`) on every button rides along. Covers the open line "Press feedback".
 5. **NA-E5, a shorter welcome and a reason to return.** One sentence, one main button that gives a first result (needs NA-E1), the tour second, shown once. On return everybody sees one line for the current month. The visit-count notice keeps its exact words. Covers the open line "Return card appears only for people with pins".
 6. **NA-E6, measure what is unknown.** axe-core, Lighthouse (4 or more runs), seconds for three tasks, the other loading states.
