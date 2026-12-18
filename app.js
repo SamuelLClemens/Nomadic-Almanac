@@ -448,8 +448,8 @@ function _renderVisitedControl(iso2, btn) {
   const on = isVisited(iso2);
   btn.setAttribute('aria-pressed', on ? 'true' : 'false');
   btn.style.cssText = on
-    ? 'width:100%;margin-top:8px;padding:5px;background:rgba(34,197,94,0.16);border:1px solid rgba(34,197,94,0.45);border-radius:5px;color:var(--tx-good);font-size:8px;cursor:pointer;font-family:var(--fm);letter-spacing:1px'
-    : 'width:100%;margin-top:8px;padding:5px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.25);border-radius:5px;color:var(--tx-good);font-size:8px;cursor:pointer;font-family:var(--fm);letter-spacing:1px';
+    ? 'width:100%;margin-top:8px;padding:5px;background:rgba(34,197,94,0.16);border:1px solid rgba(34,197,94,0.45);border-radius:5px;color:var(--tx-good);font-size:12px;cursor:pointer;font-family:var(--fm);letter-spacing:0.6px'
+    : 'width:100%;margin-top:8px;padding:5px;background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.25);border-radius:5px;color:var(--tx-good);font-size:12px;cursor:pointer;font-family:var(--fm);letter-spacing:0.6px';
   btn.innerHTML = on
     ? '&#x2713; VISITED: TAP TO UNMARK'
     : '+ MARK AS VISITED';

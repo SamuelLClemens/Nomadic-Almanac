@@ -1006,7 +1006,7 @@ function buildLayerButtons() {
     const catBtn = document.createElement('button');
     catBtn.id = 'cat-btn-' + group.id;
     catBtn.className = 'cat-btn';
-    catBtn.innerHTML = `<span>${group.emoji}</span><span data-i18n="cat.${group.id}">${_catLabel(group.id)}</span><span data-nas="font-size:7px;opacity:0.6">▾</span>`;
+    catBtn.innerHTML = `<span>${group.emoji}</span><span data-i18n="cat.${group.id}">${_catLabel(group.id)}</span><span data-nas="font-size:12px;opacity:0.6">▾</span>`;
     const anyOn = group.keys.some(k => activeLayers.has(k));
     catBtn.classList.toggle('has-active', anyOn);
 
@@ -1089,7 +1089,7 @@ function buildUnitButtons() {
   wrap.id = 'unit-btn-wrap';
   wrap.style.cssText = 'display:flex;align-items:center;gap:4px;margin-left:4px;flex-shrink:0';
 
-  var btnStyle = 'font-size:8px;color:var(--tx-gold);background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.22);border-radius:4px;padding:3px 7px;cursor:pointer;font-family:var(--fm);letter-spacing:0.5px;line-height:1.4;transition:border-color 0.15s,background 0.15s;white-space:nowrap';
+  var btnStyle = 'font-size:12px;color:var(--tx-gold);background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.22);border-radius:4px;padding:3px 7px;cursor:pointer;font-family:var(--fm);letter-spacing:0.5px;line-height:1.4;transition:border-color 0.15s,background 0.15s;white-space:nowrap';
   var hoverIn  = function(e){ e.currentTarget.style.background='rgba(201,168,76,0.18)'; e.currentTarget.style.borderColor='rgba(201,168,76,0.6)'; };
   var hoverOut = function(e){ e.currentTarget.style.background='rgba(201,168,76,0.08)'; e.currentTarget.style.borderColor='rgba(201,168,76,0.22)'; };
 

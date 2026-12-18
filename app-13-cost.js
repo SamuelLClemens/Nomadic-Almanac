@@ -74,7 +74,7 @@ function naCostHomeHtml(iso2) {
   const opts = '<option value="">No home set</option>' + isos.map(k =>
     '<option value="' + _esc(k) + '"' + (k === home ? ' selected' : '') + '>' + _esc(named(k)) + '</option>').join('');
   const id = _esc(iso2);
-  return '<div class="na-cost-home" data-nas="margin-top:8px;padding-top:6px;border-top:1px solid rgba(201,168,76,0.12);font-size:8px;color:var(--tx-sand)">' +
+  return '<div class="na-cost-home" data-nas="margin-top:8px;padding-top:6px;border-top:1px solid rgba(201,168,76,0.12);font-size:12px;color:var(--tx-sand)">' +
     '<label data-nas="display:flex;gap:6px;align-items:center;justify-content:space-between">Compare with home' +
     '<select data-na-input="costhome" data-na-iso="' + id + '" data-nas="font:inherit;max-width:55%;background:transparent;color:inherit;border:1px solid rgba(201,168,76,0.3)">' + opts + '</select></label>' +
     '<div id="na-cost-cmp-' + id + '" aria-live="polite" data-nas="margin:4px 0 8px;line-height:1.5">' + naCostCompareHtml(iso2) + '</div>' +

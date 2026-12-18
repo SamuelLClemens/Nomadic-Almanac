@@ -5,9 +5,9 @@
   #search-wrap { width: 140px; }
   #tb-row2 { padding: 0 12px; }
   /* Thumb-reachable tap targets (was 8px: too small to hit reliably). */
-  .mb { padding: 6px 10px; font-size: 11px; }
-  .lb, .tb { padding: 6px 10px; font-size: 10px; }
-  #map-status { font-size: 9px; }
+  .mb { padding: 6px 10px; font-size: 12px; }
+  .lb, .tb { padding: 6px 10px; font-size: 12px; }
+  #map-status { font-size: 12px; }
   /* iOS Safari zooms viewport on focus if input font-size < 16px.
      Override to 16px on mobile so the map stays in frame. */
   #country-search, #passport-select { font-size: 16px !important; }
@@ -190,16 +190,16 @@
 
 /* ─── Country Intelligence (AI) ─────────────────────────────────────────────── */
 .intel-wrap { margin-top: 10px; border-top: 1px solid rgba(184,150,12,0.3); padding-top: 8px; }
-.intel-hdr { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; color: var(--tx-gold); margin-bottom: 6px; display: flex; align-items: center; gap: 5px; }
-.intel-badge { font-size: 8px; background: var(--na-gold-mid); color: #0F1A2E; padding: 1px 4px; border-radius: 2px; }
+.intel-hdr { font-size: 12px; font-weight: 700; letter-spacing: 0.6px; color: var(--tx-gold); margin-bottom: 6px; display: flex; align-items: center; gap: 5px; }
+.intel-badge { font-size: 12px; background: var(--na-gold-mid); color: #0F1A2E; padding: 1px 4px; border-radius: 2px; }
 .intel-panel { font-size: 12px; line-height: 1.55; }
 .intel-sect { margin-bottom: 8px; }
-.intel-lbl { font-size: 8px; font-weight: 700; letter-spacing: 1.5px; color: var(--tx-gold); margin-bottom: 2px; }
+.intel-lbl { font-size: 12px; font-weight: 700; letter-spacing: 0.6px; color: var(--tx-gold); margin-bottom: 2px; }
 .intel-sect p, .intel-sect ul { margin: 0; color: var(--na-text-primary); }
 .intel-sect ul { padding-left: 14px; }
 .intel-sect li { color: var(--na-text-primary); margin-bottom: 1px; }
 .intel-cx p { color: var(--na-text-secondary); font-style: italic; }
-.intel-loading, .intel-error, .intel-prompt { font-size: 11px; color: var(--na-text-secondary); font-style: italic; padding: 4px 0; }
+.intel-loading, .intel-error, .intel-prompt { font-size: 12px; color: var(--na-text-secondary); font-style: italic; padding: 4px 0; }
 
 /* ═══════════════════════════════════════════════════════════════════════════
    UI MASTER BUILD v2: NAVIGATION & PANEL SYSTEM
@@ -264,7 +264,7 @@ html, body {
 #na-header-months #months::-webkit-scrollbar { display: none; }
 /* Slightly more generous, evenly-weighted month pills inside the top menu. */
 #na-header-months .mb {
-  font-size: 11px;
+  font-size: 12px;
   padding: 6px 11px;
   border-radius: 7px;
 }
@@ -275,7 +275,7 @@ html, body {
   #na-header { gap: var(--sp-2); padding: env(safe-area-inset-top, 0px) var(--sp-2) 0; }
   #na-header-wordmark { display: none; }
   #na-header-actions { gap: 4px; }
-  #na-header-months .mb { padding: 6px 9px; font-size: 10.5px; }
+  #na-header-months .mb { padding: 6px 9px; font-size: 12px; }
   /* Smaller edge fade on phones so fewer pills are visually clipped. */
   #na-header-months #months {
     -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%);
@@ -783,6 +783,10 @@ button.na-nav-group-label[aria-expanded="true"] .na-accordion-arrow {
 /* Mobile: keep the Field Guide legend clear of the bottom nav (56px + safe area). */
 @media (max-width: 767px) {
   #legend { bottom: calc(74px + var(--nav-safe-bottom)) !important; }
+  /* NA-T3b: with 12 px text the key grew to 345 px and covered the map centre, where a tap opens a country.
+     On a phone the whole key scrolls inside a box that ends below the centre (about 220 px on an 812 px screen). */
+  #legend { max-height: calc(47vh - 160px); overflow-y: auto; overscroll-behavior: contain; }
+  #legend-body { max-height: none; }
 }
 
 /* Emoji glyphs for the generated all-layer sidebar items + mobile sheet tiles.
@@ -805,7 +809,7 @@ button.na-nav-group-label[aria-expanded="true"] .na-accordion-arrow {
   border: 1px solid var(--na-glass-border, rgba(200,168,75,0.35));
   color: var(--na-text-primary, #E8D8A0);
   font-family: var(--font-label, 'Cinzel', Georgia, serif);
-  font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase;
+  font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;
   box-shadow: 0 4px 16px rgba(0,0,0,0.45); pointer-events: none; white-space: nowrap;
 }
 @media (min-width: 768px) { #na-crime-status { bottom: 28px; } }
@@ -824,13 +828,13 @@ button.na-nav-group-label[aria-expanded="true"] .na-accordion-arrow {
 
 /* Plan / Book transactional deep-links inside the country/city dossier. */
 .pb-section { padding: 10px 14px 12px; border-top: 1px solid rgba(201,168,76,0.12); }
-.pb-title { font-family: var(--font-label, 'Cinzel', Georgia, serif); font-size: 8px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--tx-gold); margin-bottom: 7px; }
+.pb-title { font-family: var(--font-label, 'Cinzel', Georgia, serif); font-size: 12px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--tx-gold); margin-bottom: 7px; }
 .pb-links { display: flex; flex-wrap: wrap; gap: 6px; }
 .pb-link {
   display: inline-flex; align-items: center; gap: 5px;
   padding: 6px 10px; border-radius: 8px; text-decoration: none;
   background: rgba(201,168,76,0.10); border: 1px solid rgba(201,168,76,0.28);
-  color: var(--na-text-primary, #E8D8A0); font-family: var(--fm); font-size: 10px; letter-spacing: 0.03em;
+  color: var(--na-text-primary, #E8D8A0); font-family: var(--fm); font-size: 12px; letter-spacing: 0.03em;
   transition: background .15s, color .15s, border-color .15s;
 }
 .pb-link:hover { background: rgba(201,168,76,0.22); color: var(--tx-gold); border-color: var(--na-gold-mid, #C8A84B); }
@@ -866,7 +870,7 @@ button.na-nav-group-label[aria-expanded="true"] .na-accordion-arrow {
   border: none;
   cursor: pointer;
   font-family: var(--font-label);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: var(--track-wide);
   text-transform: uppercase;
   /* --na-text-secondary (#A89060): 5.6:1: passes WCAG AA for nav labels */
@@ -884,8 +888,8 @@ button.na-nav-group-label[aria-expanded="true"] .na-accordion-arrow {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-@media (max-width: 380px) {
-  .na-bottom-item { font-size: 8px; letter-spacing: 0.04em; }
+@media (max-width: 480px) {
+  .na-bottom-item { font-family: var(--fm); letter-spacing: 0; text-transform: none; }
 }
 .na-bottom-item:hover  { color: var(--na-text-secondary); }
 .na-bottom-item.active { color: var(--tx-gold); }
@@ -903,7 +907,7 @@ button.na-nav-group-label[aria-expanded="true"] .na-accordion-arrow {
   position: absolute;
   top: 6px; right: calc(50% - 18px);
   font-family: var(--font-label);
-  font-size: 7px;
+  font-size: 12px;
   letter-spacing: 0.05em;
   padding: 1px 4px;
   background: var(--na-gold-mid);

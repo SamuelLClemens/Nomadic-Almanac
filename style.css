@@ -16,8 +16,8 @@
 #loading-overlay svg { width: 64px; height: 64px; animation: lo-spin 8s linear infinite; }
 #loading-overlay .lo-title { font-family: 'Cinzel','Cinzel Decorative',Georgia,serif; font-size: 13px; font-weight: 700; color: var(--tx-sand); letter-spacing: 5px; margin-top: 18px; text-transform: uppercase; }
 #loading-overlay .lo-sub { font-family: 'Cinzel',Georgia,serif; font-size: 8px; color: var(--tx-soft); letter-spacing: 3px; margin-top: 6px; text-transform: uppercase; }
-#legend-region-note { margin: 3px 0 0; padding-top: 2px; border-top: 1px solid rgba(201,168,76,0.08); font-size: 8px; line-height: 1.3; color: var(--tx-goldq); }
-#legend-zoom-note { display: none; font-size: 7px; color: var(--tx-goldq); letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid rgba(201,168,76,0.08); }
+#legend-region-note { margin: 3px 0 0; padding-top: 2px; border-top: 1px solid rgba(201,168,76,0.08); font-size: 12px; line-height: 1.3; color: var(--tx-goldq); }
+#legend-zoom-note { display: none; font-size: 12px; color: var(--tx-goldq); letter-spacing: 0.6px; text-transform: uppercase; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid rgba(201,168,76,0.08); }
 #na-prefs-tour, #na-prefs-tutorial, #na-prefs-faq { flex: 0 0 auto; padding-left: 14px; padding-right: 14px; }
 /* Logo SVG rules (were an inline style element inside the logo). */
 /* Cinzel / Cinzel Decorative are loaded once in <head>; no per-SVG @import needed. */
@@ -168,7 +168,7 @@
   --ts-body:   1rem;
   --ts-small:  0.875rem;
   --ts-label:  0.75rem;
-  --ts-micro:  0.6875rem;
+  --ts-micro:  0.75rem;
 
   /* TRACKING */
   --track-tight:  -0.01em;
@@ -369,8 +369,8 @@ html, body {
   color: var(--tx-gold); letter-spacing: 3px; line-height: 1;
 }
 #logo-sub {
-  font-family: var(--fm); font-size: 6.5px; font-weight: 400;
-  color: var(--tx-quiet); letter-spacing: 2px; margin-top: 4px;
+  font-family: var(--fm); font-size: 12px; font-weight: 400;
+  color: var(--tx-quiet); letter-spacing: 0.6px; margin-top: 4px;
   white-space: nowrap;
 }
 
@@ -382,7 +382,7 @@ html, body {
 }
 
 .mb {
-  font-family: var(--fm); font-size: 11px; font-weight: 500;
+  font-family: var(--fm); font-size: 12px; font-weight: 500;
   padding: 5px 9px; cursor: pointer; border-radius: 6px;
   background: rgba(201,168,76,0.04); border: 1px solid var(--b1);
   color: var(--tx-quiet); transition: all .12s; letter-spacing: .5px;
@@ -399,7 +399,7 @@ html, body {
 .mb.range { background: rgba(155,28,46,0.18); color: var(--tx-sand); border-color: rgba(155,28,46,0.4); }
 
 #btn-year {
-  font-family: var(--fm); font-size: 8px; font-weight: 700;
+  font-family: var(--fm); font-size: 12px; font-weight: 700;
   padding: 4px 9px; cursor: pointer; border-radius: 6px;
   background: rgba(201,168,76,0.06); border: 1px solid rgba(201,168,76,0.22);
   color: var(--tx-gold); transition: all .12s; letter-spacing: .5px; margin-left: 3px;
@@ -415,7 +415,7 @@ html, body {
 }
 
 .lb {
-  font-family: var(--fm); font-size: 10.5px; font-weight: 500;
+  font-family: var(--fm); font-size: 12px; font-weight: 500;
   padding: 5px 11px; cursor: pointer; border-radius: 6px;
   background: rgba(201,168,76,0.04); border: 1px solid var(--b1);
   color: var(--tx-quiet); transition: all .12s;
@@ -436,7 +436,7 @@ html, body {
 .lb.on { padding: 5px 9px; }
 .lb.on .lb-emoji { font-size: 15px; margin-right: 0; }
 
-.lb-emoji { font-size: 11px; line-height: 1; flex-shrink: 0; margin-right: 1px; }
+.lb-emoji { font-size: 12px; line-height: 1; flex-shrink: 0; margin-right: 1px; }
 .lb-name  { font-weight: 700; color: var(--lb-color, var(--tx-quiet)); color: color-mix(in srgb, var(--lb-color, var(--tx-quiet)) 55%, var(--tx-sand)); letter-spacing: .4px; }
 .ldot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
 .ldiamond {
@@ -445,7 +445,7 @@ html, body {
 }
 
 #btn-borders {
-  font-family: var(--fm); font-size: 8.5px; font-weight: 500;
+  font-family: var(--fm); font-size: 12px; font-weight: 500;
   padding: 4px 9px; cursor: pointer; border-radius: 6px;
   background: rgba(34,211,238,0.06); border: 1px solid rgba(34,211,238,0.22);
   color: #6a9aae; transition: all .12s;
@@ -456,7 +456,7 @@ html, body {
 #btn-borders.on    { background: rgba(34,211,238,0.10); color: #b0e0e8; border-color: rgba(34,211,238,0.45); }
 
 #btn-political {
-  font-family: var(--fm); font-size: 8.5px; font-weight: 500;
+  font-family: var(--fm); font-size: 12px; font-weight: 500;
   padding: 4px 9px; cursor: pointer; border-radius: 6px;
   background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.18);
   color: #8a8aaa; transition: all .12s;
@@ -478,7 +478,7 @@ html, body {
 }
 
 .tb {
-  font-family: var(--fm); font-size: 10.5px; font-weight: 500;
+  font-family: var(--fm); font-size: 12px; font-weight: 500;
   padding: 5px 11px; cursor: pointer; border-radius: 6px;
   background: rgba(99,102,241,0.06); border: 1px solid rgba(99,102,241,0.22);
   color: #7a8aaa; transition: all .12s;
@@ -506,7 +506,7 @@ html, body {
   border: 1px solid rgba(232,213,163,0.28);
   border-radius: 5px;
   color: var(--tx-sand);
-  font-family: var(--fm); font-size: 10px;
+  font-family: var(--fm); font-size: 12px;
   padding: 5px 10px;
   outline: none;
   letter-spacing: 0.04em;
@@ -587,7 +587,7 @@ html, body {
   border: 1px solid rgba(201,168,76,0.2);
   border-radius: 5px;
   color: var(--tx-gold);
-  font-size: 11px; font-family: var(--fm);
+  font-size: 12px; font-family: var(--fm);
   display: flex; align-items: center; justify-content: center;
   line-height: 1; user-select: none; z-index: 2001;
   transition: background .12s;
@@ -608,14 +608,14 @@ html, body {
 }
 
 .tth .ts {
-  font-size: 9px; color: var(--tx-gold);
-  letter-spacing: 2px; text-transform: uppercase;
+  font-size: 12px; color: var(--tx-gold);
+  letter-spacing: 0.6px; text-transform: uppercase;
   margin-top: 4px; font-weight: 600;
 }
 
 .tth .tm {
-  font-size: 8px; color: var(--tx-goldq);
-  letter-spacing: 1.5px; margin-top: 3px;
+  font-size: 12px; color: var(--tx-goldq);
+  letter-spacing: 0.6px; margin-top: 3px;
 }
 
 .ttb { padding: 12px 16px 16px; }
@@ -635,8 +635,8 @@ html, body {
 .tti { flex: 1; min-width: 0; }
 
 .ttln {
-  font-size: 8px; color: var(--tx-gold);
-  text-transform: uppercase; letter-spacing: 1.8px;
+  font-size: 12px; color: var(--tx-gold);
+  text-transform: uppercase; letter-spacing: 0.6px;
   margin-bottom: 4px; font-weight: 600;
 }
 
@@ -646,19 +646,19 @@ html, body {
 }
 
 .ttdesc {
-  font-size: 10px; color: var(--tx-soft);
+  font-size: 12px; color: var(--tx-soft);
   line-height: 1.65; margin-top: 3px;
 }
 
 .spark { display: flex; align-items: flex-end; gap: 1.5px; height: 16px; margin-top: 5px; }
 .spark-bar { flex: 1; border-radius: 1px 1px 0 0; }
 .spark-labels { display: flex; justify-content: space-between; margin-top: 2px; }
-.spark-label { font-size: 5.5px; color: var(--tx-goldq); letter-spacing: .3px; }
+.spark-label { font-size: 12px; color: var(--tx-goldq); letter-spacing: .3px; }
 
 /* Border status chips: dark-theme pill badges */
 .tt-status-open {
   display: inline-block; padding: 1px 7px; border-radius: 20px;
-  font-size: 8px; font-weight: 700; letter-spacing: 1px;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.6px;
   text-transform: uppercase;
   background: rgba(8,145,178,0.15);
   border: 1px solid rgba(8,145,178,0.35);
@@ -666,7 +666,7 @@ html, body {
 }
 .tt-status-restricted {
   display: inline-block; padding: 1px 7px; border-radius: 20px;
-  font-size: 8px; font-weight: 700; letter-spacing: 1px;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.6px;
   text-transform: uppercase;
   background: rgba(217,119,6,0.15);
   border: 1px solid rgba(217,119,6,0.35);
@@ -674,7 +674,7 @@ html, body {
 }
 .tt-status-closed {
   display: inline-block; padding: 1px 7px; border-radius: 20px;
-  font-size: 8px; font-weight: 700; letter-spacing: 1px;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.6px;
   text-transform: uppercase;
   background: rgba(220,38,38,0.15);
   border: 1px solid rgba(220,38,38,0.35);
@@ -688,7 +688,7 @@ html, body {
   display: none;
   position: fixed; bottom: 18px; left: calc(var(--sidebar-w) + 14px); z-index: 1000;
   background: rgba(16,12,5,0.82); color: var(--tx-sand);
-  font-family: var(--fm); font-size: 10px;
+  font-family: var(--fm); font-size: 12px;
   padding: 6px 10px; border-radius: 4px;
   pointer-events: none; letter-spacing: 0.04em;
 }
@@ -758,11 +758,11 @@ html, body {
    (the ▾ box on the right is the layer picker, a separate control). */
 #legend-layer-btn::after {
   content: '\25BE'; display: inline-block; margin-left: 6px;
-  font-size: 9px; opacity: 0.6; transition: transform .15s ease;
+  font-size: 12px; opacity: 0.6; transition: transform .15s ease;
 }
 #legend-layer-btn.key-collapsed::after { transform: rotate(-90deg); opacity: 0.9; }
 .llp-item {
-  font-family: var(--fm); font-size: 9px;
+  font-family: var(--fm); font-size: 12px;
   padding: 6px 8px; cursor: pointer; border-radius: 6px;
   color: var(--tx-sand); display: flex; align-items: center; gap: 8px;
   transition: background .1s;
@@ -772,8 +772,8 @@ html, body {
 .ll { margin-bottom: 10px; }
 .ll:last-child { margin-bottom: 0; }
 .ll-name {
-  font-size: 10px; font-weight: 700;
-  color: var(--tx-gold); letter-spacing: 1.5px;
+  font-size: 12px; font-weight: 700;
+  color: var(--tx-gold); letter-spacing: 0.6px;
   text-align: center; text-transform: uppercase;
   margin-bottom: 6px; padding-bottom: 4px;
   border-bottom: 1px solid rgba(201,168,76,0.1);
@@ -792,9 +792,9 @@ html, body {
   border-radius: 1px; flex-shrink: 0;
   margin: 3px 0; opacity: 0.8;
 }
-.llabel { font-size: 11px; color: var(--tx-sand); line-height: 1.45; font-weight: 500; letter-spacing: 0.2px; }
+.llabel { font-size: 12px; color: var(--tx-sand); line-height: 1.45; font-weight: 500; letter-spacing: 0.2px; }
 .llabel-note {
-  font-size: 8px; color: var(--tx-goldq);
+  font-size: 12px; color: var(--tx-goldq);
   letter-spacing: .5px; margin-left: 6px;
 }
 
@@ -853,7 +853,7 @@ html, body {
 .leaflet-control-attribution {
   background: rgba(10,8,3,.85) !important;
   color: var(--tx-sand) !important;
-  font-size: 10px !important;
+  font-size: 12px !important;
   font-family: var(--fm) !important;
 }
 .leaflet-control-attribution a { color: var(--tx-sand) !important; }
@@ -877,7 +877,7 @@ html, body {
   flex: 1; text-align: center;
 }
 #best-toggle-arrow {
-  font-size: 9px; color: var(--tx-gold); opacity: 0.7;
+  font-size: 12px; color: var(--tx-gold); opacity: 0.7;
   transition: transform .18s ease;
 }
 #best-toggle.open #best-toggle-arrow { transform: rotate(180deg); }
@@ -935,7 +935,7 @@ html, body {
 }
 #visa-passport-label {
   position: absolute; top: -8px; left: 8px;
-  font-size: 7px; font-weight: 700; letter-spacing: 1.4px;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.6px;
   color: rgba(104,152,192,0.6); text-transform: uppercase;
   background: var(--panel); padding: 0 3px;
   pointer-events: none;
@@ -948,7 +948,7 @@ html, body {
   border: 1px solid rgba(104,152,192,0.30);
   border-radius: 6px;
   color: rgba(104,152,192,0.85);
-  font-family: var(--fm); font-size: 8.5px; font-weight: 500;
+  font-family: var(--fm); font-size: 12px; font-weight: 500;
   padding: 4px 9px;
   cursor: pointer; letter-spacing: 0.05em;
   outline: none; transition: all .12s;
@@ -990,18 +990,18 @@ html, body {
   margin: 0 0 10px; text-transform: uppercase; font-weight: 600;
 }
 #onboarding-hint p {
-  font-size: 11px; color: var(--tx-sand); letter-spacing: 0.06em;
+  font-size: 12px; color: var(--tx-sand); letter-spacing: 0.06em;
   line-height: 1.7; margin: 0;
 }
 #onboarding-hint .hint-sub {
-  font-size: 8.5px; color: var(--tx-quiet); letter-spacing: 1.2px;
+  font-size: 12px; color: var(--tx-quiet); letter-spacing: 0.6px;
   margin-top: 6px; text-transform: uppercase;
 }
 #onboarding-hint .hint-actions {
   display: flex; gap: 8px; justify-content: center; margin-top: 16px; flex-wrap: wrap;
 }
 #onboarding-hint .hint-btn {
-  font-family: var(--fm); font-size: 10px; letter-spacing: 0.08em;
+  font-family: var(--fm); font-size: 12px; letter-spacing: 0.08em;
   padding: 8px 16px; border-radius: 7px; cursor: pointer;
   background: rgba(201,168,76,0.08); border: 1px solid var(--b2);
   color: var(--tx-sand); transition: background .15s, border-color .15s;
@@ -1129,7 +1129,7 @@ html, body {
 .tt-pin-btn {
   display: inline-flex; align-items: center; gap: 4px;
   margin-top: 8px; padding: 4px 9px; cursor: pointer;
-  font-size: 8px; font-family: var(--fm); letter-spacing: 0.8px;
+  font-size: 12px; font-family: var(--fm); letter-spacing: 0.6px;
   border-radius: 5px;
   border: 1px solid rgba(201,168,76,0.22);
   background: rgba(201,168,76,0.06);

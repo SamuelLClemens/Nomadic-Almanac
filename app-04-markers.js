@@ -385,7 +385,7 @@ function renderEventMarkers() {
     marker.on('click', e => {
       _featureClicked = true;
       toggleTooltip('event:' + ev.country + ':' + ev.month + ':' + ev.name,
-        `<div class="tth"><h3>${ev.emoji} ${ev.name}</h3><div class="ts">SEASONAL EVENT</div><div class="tm">${MONTHS_F[ev.month]}, ESTIMATED</div></div><div class="ttb"><div class="ttdesc" data-nas="font-size:10px;line-height:1.7;color:var(--tx-sand)">${ev.desc}</div></div>`,
+        `<div class="tth"><h3>${ev.emoji} ${ev.name}</h3><div class="ts">SEASONAL EVENT</div><div class="tm">${MONTHS_F[ev.month]}, ESTIMATED</div></div><div class="ttb"><div class="ttdesc" data-nas="font-size:12px;line-height:1.7;color:var(--tx-sand)">${ev.desc}</div></div>`,
         e.originalEvent.clientX, e.originalEvent.clientY);
       setTimeout(() => { _featureClicked = false; }, 10);
     });
@@ -518,7 +518,7 @@ function _buildOsmBeachTooltip(t) {
     <h3 id="tt-name">${_esc(t.name || 'Beach')}</h3>
     <div class="ts" id="tt-sub">${_esc(t['addr:country'] || '')}</div>
     <div class="tm" id="tt-period">PUBLIC BEACH: OSM, ESTIMATED</div>
-  </div><div class="ttb" id="tt-body">${fields || '<div data-nas="color:var(--tx-quiet);font-size:8px;padding:4px 0">No additional OSM data for this beach.</div>'}</div>`;
+  </div><div class="ttb" id="tt-body">${fields || '<div data-nas="color:var(--tx-quiet);font-size:12px;padding:4px 0">No additional OSM data for this beach.</div>'}</div>`;
 }
 
 // ─── Generic Overpass POI Layer (Camping + Parks) ─────────────────────────────
@@ -687,7 +687,7 @@ function _buildCampingTooltip(t) {
     <h3 id="tt-name">${_esc(t.name || 'Camp Site')}</h3>
     <div class="ts" id="tt-sub">${_esc(t.operator || '')}</div>
     <div class="tm" id="tt-period">CAMPING: OSM, ESTIMATED</div>
-  </div><div class="ttb" id="tt-body">${fields || '<div data-nas="color:var(--tx-quiet);font-size:8px;padding:4px 0">No additional OSM data for this campsite.</div>'}</div>`;
+  </div><div class="ttb" id="tt-body">${fields || '<div data-nas="color:var(--tx-quiet);font-size:12px;padding:4px 0">No additional OSM data for this campsite.</div>'}</div>`;
 }
 
 function _buildParkTooltip(t) {
@@ -704,7 +704,7 @@ function _buildParkTooltip(t) {
     <h3 id="tt-name">${_esc(t.name || 'Protected Area')}</h3>
     <div class="ts" id="tt-sub">${_esc(t.operator || '')}</div>
     <div class="tm" id="tt-period">${_esc(kind.toUpperCase())}: OSM, ESTIMATED</div>
-  </div><div class="ttb" id="tt-body">${fields || '<div data-nas="color:var(--tx-quiet);font-size:8px;padding:4px 0">No additional OSM data for this area.</div>'}</div>`;
+  </div><div class="ttb" id="tt-body">${fields || '<div data-nas="color:var(--tx-quiet);font-size:12px;padding:4px 0">No additional OSM data for this area.</div>'}</div>`;
 }
 
 function _buildViewpointTooltip(t) {
@@ -741,7 +741,7 @@ function _buildViewpointTooltip(t) {
     <div class="tm" id="tt-period">VIEWPOINT: OSM, ESTIMATED</div>
   </div>
   <div class="ttb" id="tt-body">
-    ${fields || '<div data-nas="color:var(--tx-quiet);font-size:8px;padding:4px 0">No additional OSM data for this viewpoint.</div>'}
+    ${fields || '<div data-nas="color:var(--tx-quiet);font-size:12px;padding:4px 0">No additional OSM data for this viewpoint.</div>'}
   </div>`;
 }
 
@@ -762,7 +762,7 @@ function _buildClimbingTooltip(t) {
     <h3 id="tt-name">${_esc(t.name || 'Climbing Area')}</h3>
     <div class="ts" id="tt-sub">${_esc(t.operator || t['addr:city'] || '')}</div>
     <div class="tm" id="tt-period">🧗 ROCK CLIMBING: OSM, ESTIMATED</div>
-  </div><div class="ttb" id="tt-body">${fields || '<div data-nas="color:var(--tx-quiet);font-size:8px;padding:4px 0">No additional OSM data for this site.</div>'}</div>`;
+  </div><div class="ttb" id="tt-body">${fields || '<div data-nas="color:var(--tx-quiet);font-size:12px;padding:4px 0">No additional OSM data for this site.</div>'}</div>`;
 }
 
 function _buildHotspringTooltip(t) {
@@ -780,7 +780,7 @@ function _buildHotspringTooltip(t) {
     <h3 id="tt-name">${_esc(t.name || 'Hot Spring')}</h3>
     <div class="ts" id="tt-sub">${_esc(t.operator || t['addr:city'] || '')}</div>
     <div class="tm" id="tt-period">♨ HOT SPRING: OSM, ESTIMATED</div>
-  </div><div class="ttb" id="tt-body">${fields || '<div data-nas="color:var(--tx-quiet);font-size:8px;padding:4px 0">No additional OSM data for this spring.</div>'}</div>`;
+  </div><div class="ttb" id="tt-body">${fields || '<div data-nas="color:var(--tx-quiet);font-size:12px;padding:4px 0">No additional OSM data for this spring.</div>'}</div>`;
 }
 
 function _buildAirportTooltip(t) {
@@ -799,47 +799,47 @@ function _buildAirportTooltip(t) {
     <h3 id="tt-name">${_esc(t.name || 'Airport')}</h3>
     <div class="ts" id="tt-sub">${t.iata ? '✈ ' + _esc(t.iata) : ''} ${_esc(t['addr:city'] || '')}</div>
     <div class="tm" id="tt-period">AIRPORT: OSM, ESTIMATED</div>
-  </div><div class="ttb" id="tt-body">${fields || '<div data-nas="color:var(--tx-quiet);font-size:8px;padding:4px 0">No additional OSM data for this airport.</div>'}</div>`;
+  </div><div class="ttb" id="tt-body">${fields || '<div data-nas="color:var(--tx-quiet);font-size:12px;padding:4px 0">No additional OSM data for this airport.</div>'}</div>`;
 }
 
 function _buildBirdwatchingTooltip(t) {
   const row = (lbl, val) => val ? `<div class="ttr"><div class="tti"><div class="ttln">${lbl}</div><div class="ttrat">${_esc(val)}</div></div></div>` : '';
   const fields = [row('Species',t['species']||t['bird_species']||''),row('Habitat',t['habitat']||t['natural']||''),row('Access',t.access||''),row('Fee',t.fee||''),row('Hours',t['opening_hours']||'')].join('');
-  return `<div class="tth"><h3 id="tt-name">${_esc(t.name||'Bird Watching Site')}</h3><div class="ts" id="tt-sub">${_esc(t.operator||t['addr:city']||'')}</div><div class="tm" id="tt-period">🐦 BIRD WATCHING: OSM, ESTIMATED</div></div><div class="ttb" id="tt-body">${fields||'<div data-nas="color:var(--tx-quiet);font-size:8px;padding:4px 0">No additional data for this site.</div>'}</div>`;
+  return `<div class="tth"><h3 id="tt-name">${_esc(t.name||'Bird Watching Site')}</h3><div class="ts" id="tt-sub">${_esc(t.operator||t['addr:city']||'')}</div><div class="tm" id="tt-period">🐦 BIRD WATCHING: OSM, ESTIMATED</div></div><div class="ttb" id="tt-body">${fields||'<div data-nas="color:var(--tx-quiet);font-size:12px;padding:4px 0">No additional data for this site.</div>'}</div>`;
 }
 function _buildSurfingTooltip(t) {
   const row = (lbl, val) => val ? `<div class="ttr"><div class="tti"><div class="ttln">${lbl}</div><div class="ttrat">${_esc(val)}</div></div></div>` : '';
   const fields = [row('Break Type',t['surfing:break_type']||t['wave_type']||''),row('Difficulty',t['surfing:difficulty']||t['difficulty']||''),row('Best Season',t['surfing:season']||t['opening_hours']||''),row('Access',t.access||''),row('Fee',t.fee||'')].join('');
-  return `<div class="tth"><h3 id="tt-name">${_esc(t.name||'Surf Spot')}</h3><div class="ts" id="tt-sub">${_esc(t.operator||t['addr:city']||'')}</div><div class="tm" id="tt-period">🏄 SURF SPOT: OSM, ESTIMATED</div></div><div class="ttb" id="tt-body">${fields||'<div data-nas="color:var(--tx-quiet);font-size:8px;padding:4px 0">No additional data.</div>'}</div>`;
+  return `<div class="tth"><h3 id="tt-name">${_esc(t.name||'Surf Spot')}</h3><div class="ts" id="tt-sub">${_esc(t.operator||t['addr:city']||'')}</div><div class="tm" id="tt-period">🏄 SURF SPOT: OSM, ESTIMATED</div></div><div class="ttb" id="tt-body">${fields||'<div data-nas="color:var(--tx-quiet);font-size:12px;padding:4px 0">No additional data.</div>'}</div>`;
 }
 function _buildDivingTooltip(t) {
   const row = (lbl, val) => val ? `<div class="ttr"><div class="tti"><div class="ttln">${lbl}</div><div class="ttrat">${_esc(val)}</div></div></div>` : '';
   const fields = [row('Sport',t.sport||t.leisure||''),row('Depth',t['diving:depth']||t['max_depth']||''),row('Visibility',t['diving:visibility']||''),row('Cert.',t['diving:certification']||''),row('Access',t.access||''),row('Fee',t.fee||'')].join('');
-  return `<div class="tth"><h3 id="tt-name">${_esc(t.name||'Dive Site')}</h3><div class="ts" id="tt-sub">${_esc(t.operator||t['addr:city']||'')}</div><div class="tm" id="tt-period">🤿 DIVE / SNORKEL: OSM, ESTIMATED</div></div><div class="ttb" id="tt-body">${fields||'<div data-nas="color:var(--tx-quiet);font-size:8px;padding:4px 0">No additional data.</div>'}</div>`;
+  return `<div class="tth"><h3 id="tt-name">${_esc(t.name||'Dive Site')}</h3><div class="ts" id="tt-sub">${_esc(t.operator||t['addr:city']||'')}</div><div class="tm" id="tt-period">🤿 DIVE / SNORKEL: OSM, ESTIMATED</div></div><div class="ttb" id="tt-body">${fields||'<div data-nas="color:var(--tx-quiet);font-size:12px;padding:4px 0">No additional data.</div>'}</div>`;
 }
 function _buildAttractionsTooltip(t) {
   const row = (lbl, val) => val ? `<div class="ttr"><div class="tti"><div class="ttln">${lbl}</div><div class="ttrat">${_esc(val)}</div></div></div>` : '';  const fields = [row('Type',t.tourism||t.historic||''),row('Hours',t.opening_hours||''),row('Fee',t.fee||''),_websiteRow(t.website||t['contact:website'])].join('');
-  return `<div class="tth"><h3 id="tt-name">${_esc(t.name||'Attraction')}</h3><div class="ts" id="tt-sub">${_esc(t.operator||t['addr:city']||'')}</div><div class="tm" id="tt-period">⭐ ATTRACTION: OSM, ESTIMATED</div></div><div class="ttb" id="tt-body">${fields||'<div data-nas="color:var(--tx-quiet);font-size:8px;padding:4px 0">No additional data.</div>'}</div>`;
+  return `<div class="tth"><h3 id="tt-name">${_esc(t.name||'Attraction')}</h3><div class="ts" id="tt-sub">${_esc(t.operator||t['addr:city']||'')}</div><div class="tm" id="tt-period">⭐ ATTRACTION: OSM, ESTIMATED</div></div><div class="ttb" id="tt-body">${fields||'<div data-nas="color:var(--tx-quiet);font-size:12px;padding:4px 0">No additional data.</div>'}</div>`;
 }
 
 function _buildHospitalsTooltip(t) {
-  var r = function(l,v){return v?'<div data-nas="font-size:8px;color:var(--tx-quiet);margin-top:2px"><span data-nas="color:var(--tx-soft)">'+_esc(l)+': </span>'+_esc(v)+'</div>':'';}
+  var r = function(l,v){return v?'<div data-nas="font-size:12px;color:var(--tx-quiet);margin-top:2px"><span data-nas="color:var(--tx-soft)">'+_esc(l)+': </span>'+_esc(v)+'</div>':'';}
   return '<div data-nas="padding:4px 0">'+r('Type',t.emergency||t.health_facility_type||'Hospital')+r('Beds',t.beds)+r('Phone',t['contact:phone']||t.phone)+r('Emergency',t.emergency)+'</div>';
 }
 function _buildToiletsTooltip(t) {
-  var r = function(l,v){return v?'<div data-nas="font-size:8px;color:var(--tx-quiet);margin-top:2px"><span data-nas="color:var(--tx-soft)">'+_esc(l)+': </span>'+_esc(v)+'</div>':'';}
+  var r = function(l,v){return v?'<div data-nas="font-size:12px;color:var(--tx-quiet);margin-top:2px"><span data-nas="color:var(--tx-soft)">'+_esc(l)+': </span>'+_esc(v)+'</div>':'';}
   return '<div data-nas="padding:4px 0">'+r('Access',t.access)+r('Fee',t.fee)+r('Unisex',t.unisex)+r('Wheelchair',t.wheelchair)+r('Showers',t.shower)+'</div>';
 }
 function _buildDrinkwaterTooltip(t) {
-  var r = function(l,v){return v?'<div data-nas="font-size:8px;color:var(--tx-quiet);margin-top:2px"><span data-nas="color:var(--tx-soft)">'+_esc(l)+': </span>'+_esc(v)+'</div>':'';}
-  return '<div data-nas="padding:4px 0">'+r('Access',t.access)+r('Seasonal',t.seasonal)+r('Fee',t.fee)+'<div data-nas="font-size:8px;color:var(--tx-info);margin-top:3px">💧 Safe drinking water</div></div>';
+  var r = function(l,v){return v?'<div data-nas="font-size:12px;color:var(--tx-quiet);margin-top:2px"><span data-nas="color:var(--tx-soft)">'+_esc(l)+': </span>'+_esc(v)+'</div>':'';}
+  return '<div data-nas="padding:4px 0">'+r('Access',t.access)+r('Seasonal',t.seasonal)+r('Fee',t.fee)+'<div data-nas="font-size:12px;color:var(--tx-info);margin-top:3px">💧 Safe drinking water</div></div>';
 }
 function _buildWildlifeTooltip(t) {
-  var r = function(l,v){return v?'<div data-nas="font-size:8px;color:var(--tx-quiet);margin-top:2px"><span data-nas="color:var(--tx-soft)">'+_esc(l)+': </span>'+_esc(v)+'</div>':'';}
+  var r = function(l,v){return v?'<div data-nas="font-size:12px;color:var(--tx-quiet);margin-top:2px"><span data-nas="color:var(--tx-soft)">'+_esc(l)+': </span>'+_esc(v)+'</div>':'';}
   return '<div data-nas="padding:4px 0">'+r('Species',t.species||t.animal)+r('Type',t.leisure||t.natural)+r('Access',t.access)+r('Website',t.website)+'</div>';
 }
 function _buildGasstationsTooltip(t) {
-  var r = function(l,v){return v?'<div data-nas="font-size:8px;color:var(--tx-quiet);margin-top:2px"><span data-nas="color:var(--tx-soft)">'+_esc(l)+': </span>'+_esc(v)+'</div>':'';}
+  var r = function(l,v){return v?'<div data-nas="font-size:12px;color:var(--tx-quiet);margin-top:2px"><span data-nas="color:var(--tx-soft)">'+_esc(l)+': </span>'+_esc(v)+'</div>':'';}
   return '<div data-nas="padding:4px 0">'+r('Brand',t.brand||t.operator)+r('Fuel',t.fuel||t['fuel:diesel']||'')+r('24h',t.opening_hours)+r('Shop',t.shop)+'</div>';
 }
 
@@ -1006,8 +1006,8 @@ function _buildTippingTooltip(iso2) {
   for (var i = 0; i < industries_fallback.length; i++) {
     var row = industries_fallback[i];
     gridRows += '<div data-nas="display:flex;align-items:center;justify-content:space-between;padding:2px 0;">'
-      + '<span data-nas="font-size:7.5px;color:var(--tx-soft);">' + _esc(row[0]) + " " + _esc(row[1]) + '</span>'
-      + '<span data-nas="font-size:7.5px;font-weight:600;color:var(--tx-sand);text-align:right;">' + _esc(row[2][v]) + '</span>'
+      + '<span data-nas="font-size:12px;color:var(--tx-soft);">' + _esc(row[0]) + " " + _esc(row[1]) + '</span>'
+      + '<span data-nas="font-size:12px;font-weight:600;color:var(--tx-sand);text-align:right;">' + _esc(row[2][v]) + '</span>'
       + '</div>';
   }
   var grid = "";
@@ -1150,7 +1150,7 @@ function _buildRailStopTooltip(t) {
     <h3>🚉 ${_esc(t.name || t['name:en'] || 'Station')}</h3>
     <div class="ts">${_esc(type.toUpperCase())}</div>
     <div class="tm">RAIL STOP: OSM, ESTIMATED</div>
-  </div><div class="ttb">${fields || '<div data-nas="color:var(--tx-soft);font-size:9px;padding:4px 0">No additional data for this stop.</div>'}</div>`;
+  </div><div class="ttb">${fields || '<div data-nas="color:var(--tx-soft);font-size:12px;padding:4px 0">No additional data for this stop.</div>'}</div>`;
 }
 
 // ─── Park Border Vectors ──────────────────────────────────────────────────────
