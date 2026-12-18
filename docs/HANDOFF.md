@@ -1,3 +1,20 @@
+# Handoff: 2026-12-18 (NA-T3b step 2, 12 px text floor, release 113)
+
+## Done
+- Owner decision NA-T3-SIZE, 2026-12-18: "Yes, approve the 12 px text" (recorded in `docs/PLAN.md` and on the owner desk).
+- Phone layer key: at max-width 767 px the whole key scrolls inside a box of `calc(47vh - 160px)` (`style-shell.css`). Weather on, France in view, 375 x 812: the key is 222 px tall (top y 460), before the fix 345 px (top y 337); the map centre tap is at y 434.
+- Release 113 (`bump_version.py`).
+
+## Verified
+- `interact.py` 375 px: 16 of 16 in 3 of 3 runs, France opens on the first tap (machine load average 20 to 31 on 4 cores, other sessions busy). 1440 px: 16 of 16.
+- 11 languages at 375 and 360 px: no cut label after (release 112 cuts "Configuracoes" in Portuguese at 360 px).
+- Phone pictures checked by eye: the key is compact and readable, Best This Month scrolls inside it.
+- Known, not hidden: `contrast.py` still counts the 14 climate wheel words as under 12 px (SVG size 11, drawn at about 12 px).
+
+## Next
+- If this note is the newest and no PR exists for `feat/na-t3b-text-floor`: run every guard, push once, open the PR, merge on green, then `live_check.py nomadicalmanac.com 113` at 375 and 1440 px.
+- No new slice after this (coordinator, weekly use 68% on 2026-12-18, stop line 70%).
+
 # Handoff: 2026-12-18 (NA-T3b step 1, pictures of the 12 px text floor, no release)
 
 ## Done

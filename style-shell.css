@@ -784,8 +784,9 @@ button.na-nav-group-label[aria-expanded="true"] .na-accordion-arrow {
 @media (max-width: 767px) {
   #legend { bottom: calc(74px + var(--nav-safe-bottom)) !important; }
   /* NA-T3b: with 12 px text the key grew to 345 px and covered the map centre, where a tap opens a country.
-     The body scrolls inside a short box, so the whole key stays in the lower part of the map. */
-  #legend-body { max-height: min(150px, calc(40vh - 170px)); }
+     On a phone the whole key scrolls inside a box that ends below the centre (about 220 px on an 812 px screen). */
+  #legend { max-height: calc(47vh - 160px); overflow-y: auto; overscroll-behavior: contain; }
+  #legend-body { max-height: none; }
 }
 
 /* Emoji glyphs for the generated all-layer sidebar items + mobile sheet tiles.
