@@ -42,7 +42,7 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
 - Malaria levels: edit `docs/malaria-sources.json`, then `python3 -I scripts/build_malaria.py --write`. Never edit `CD_MALARIA` by hand, never add a second table (`test_malaria_levels.py`).
 - Health facts (yellow fever certificate, dengue, notes, heights): edit `docs/health-sources.json`, then `python3 -I scripts/build_health.py --write`. Three sources each or the builder stops (`test_health_facts.py`).
 - Safety layer: the owner signs the framing before it merges (decision D5). Never red-dominant.
-- Legal or consent questions go to Omer Hanegbi or Omri Siri, never answered here.
+- Legal or consent questions: the owner decides; Claude gives no legal advice, presents neutral options.
 
 ## Verify (proof, not claims)
 - Real Chrome, not the Browser pane (it is always `document.hidden`). Headless Chrome over CDP

@@ -1,9 +1,13 @@
 # Playbook: The Nomadic Almanac
 
-Loaded at the start of every session through `@docs/PLAYBOOK.md` in `CLAUDE.md`.
-It holds the repeatable procedures. Facts and hard rules stay in `CLAUDE.md`; the next
-slice stays in `docs/PLAN.md`; the last session stays in `docs/HANDOFF.md`.
-Keep this file under 80 lines. Change it in the same PR that changes the procedure.
+Loaded every session through `@docs/PLAYBOOK.md` in `CLAUDE.md`. It is this project's working
+tool: follow it, and add to it. Max 100 lines; move detail into a `docs/` file and link it.
+
+## How to use it
+- Start: it is already in context. Follow section 1, then the read map (section 2). Do not explore.
+- During: the same turn the owner states an idea, decision or rule, write it down (section 9).
+- A trap hit twice, or a command that took trial and error: one dated line in section 7.
+- End: `/handoff` lists what changed in this file. The owner has the final say on every decision.
 
 ## 1. Start of session
 1. Model and effort question first (global rule 2). No reads before the answer.
@@ -11,14 +15,21 @@ Keep this file under 80 lines. Change it in the same PR that changes the procedu
 3. Read `docs/HANDOFF.md` and only the slice entry in `docs/PLAN.md` that the task names.
 4. `git fetch`, `git branch --show-current`, `git status`. Work on a branch, never `main`.
 
-## 2. Run it locally
+## 2. Read map (read only this, skip the rest)
+- A screen or feature: the slice in `docs/PLAN.md` (grep its heading) and the `app-NN-*.js` it names. Skip: `data*.js` tables.
+- Release or update behaviour: `scripts/bump_version.py`, `docs/update-delivery.md`.
+- New host or CSP: the CSP line in `index.html`, `docs/csp.md`.
+- Visitors layer: `docs/visitors-layer.md`. Tiles: `scripts/check_tiles.py`.
+- A later idea: `docs/IDEAS.md`. Skip: `docs/archive/`, the master build prompt.
+
+## 3. Run it locally
 ```bash
 python3 -m http.server 8080 --bind 127.0.0.1
 ```
 Real Chrome over CDP, not the Browser pane (always `document.hidden`). Drivers live in
 `~/Library/Caches/nomadic-audit/` and need the tool sandbox off plus `--no-sandbox`.
 
-## 3. Before any push (local, in this order)
+## 4. Before any push (local, in this order)
 1. Parse-check every edited JS file: `jsc -m FILE` (a runtime `document` error is expected).
 2. `python3 -I scripts/test_*.py` and `python3 -I scripts/check_update_delivery.py`
    (full run is over 2 minutes: run it in the background).
@@ -28,14 +39,14 @@ Real Chrome over CDP, not the Browser pane (always `document.hidden`). Drivers l
    `python3 ~/Library/Caches/nomadic-audit/interact.py http://127.0.0.1:8080/ 1440 TAG`, then `375`.
 6. Screenshot the changed screen at 375 px. A fix is done only when shown on the real screen.
 
-## 4. Release
+## 5. Release
 - Any shipped file change: `python3 scripts/bump_version.py` (raises `version.json`, the `sw.js`
   cache and `na-update.js` together).
 - New root file or folder: add `!/name` to `.gitignore` and an entry in `scripts/test_tracked_paths.py`.
 - New external host: update the CSP line in `index.html` and `docs/csp.md`.
 - Stage named files only. Never `git add -A`.
 
-## 5. Push, PR, merge
+## 6. Push, PR, merge
 1. One push per finished slice (GitHub Actions budget, global rule 5b).
 2. Open the PR. CI must be green and mergeable (`git fetch`, then `gh pr view`).
 3. `gh pr merge N --squash --delete-branch`, plain message. Never bypass a check.
@@ -43,16 +54,29 @@ Real Chrome over CDP, not the Browser pane (always `document.hidden`). Drivers l
 5. Live check after deploy: `live_check.py nomadicalmanac.com RELEASE`. Wrap live runs with
    `--host-resolver-rules` so GoatCounter hosts are blocked and no visit is counted.
 
-## 6. Traps seen before
+## 7. Traps and lessons (dated, newest last)
+- Entries before 2026-12-18 are undated.
 - Pages deploys can stall; only a new commit redeploys.
 - The Write tool turns typed backslash-u escapes into raw characters.
 - Timing: never quote a single TBT reading. 4+ interleaved runs, medians, state the noise.
 - Link values (`#nat`, `#layer`, `#zoom`, `#center`, `#pins`) and stored values are validated before use.
 - Storage only through `NA_LS` / `NA_SS`.
 
-## 7. Needs the owner
-- Safety layer framing (D5), legal or consent items (Omer Hanegbi or Omri Siri), anything not
+## 8. Needs the owner
   decided: write it to the newest `reports/owner-desk-*.md` and keep working.
+- The owner decides everything. Legal, HR or contract points: Claude gives no advice, presents neutral options, and the decision is recorded with its date (section 9).
 
-## 8. End of session
-Run `/handoff`. Add any new lesson to section 6 here, not to a chat message.
+## 9. Keep list (never lose anything)
+- Backlog file: `docs/IDEAS.md`. Every idea or feature the owner mentions is written there in the same
+  turn. An entry leaves only when it ships (note the PR) or the owner drops it in words.
+- Decisions (date, decision):
+  - 2026-12-18: every project has this playbook; the owner has the final say on every decision (global rules).
+  - 2026-12-04: Claude merges its own PR once CI is green (owner rule).
+  - 2026-11-10: speed work stopped; reopen only on real user reports.
+  - D1/D2: keyless tile sources only (CARTO free tiles are dead).
+  - D5: the owner signs the safety-layer framing before it merges.
+- Open threads: none recorded yet.
+
+## 10. End of session
+Run `/handoff`. Put new lessons in section 7, new decisions in section 9, and name each change in
+the handoff under "Playbook changes".
