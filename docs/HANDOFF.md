@@ -8,6 +8,7 @@
 ## Verified
 - `interact.py` 375 px: 16 of 16 in 3 of 3 runs, France opens on the first tap (machine load average 20 to 31 on 4 cores, other sessions busy). 1440 px: 16 of 16.
 - 11 languages at 375 and 360 px: no cut label after (release 112 cuts "Configuracoes" in Portuguese at 360 px).
+- CI smoke on PR 177 (head 0dc716a) failed "375 safety/weather: the list in use stays open and can be pressed". Cause: the Best This Month list opens inside the short phone key box, below the colour rows, so it opened out of view. Reproduced locally 2 of 2. Fix: `_setBestOpen` (`app-07-sections.js`) scrolls the key box to the list when it opens and back to the rows when it closes. With the fix `suggestions.py` 375: 0 failed in 3 of 3, 1440: 0 failed; `interact.py` 375: 16 of 16 in 3 of 3.
 - Phone pictures checked by eye: the key is compact and readable, Best This Month scrolls inside it.
 - Known, not hidden: `contrast.py` still counts the 14 climate wheel words as under 12 px (SVG size 11, drawn at about 12 px).
 

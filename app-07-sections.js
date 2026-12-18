@@ -1192,6 +1192,14 @@ function _setBestOpen(open) {
   const t = document.getElementById('best-toggle'), l = document.getElementById('best-panel-list');
   if (l) l.classList.toggle('open', open);
   if (t) { t.classList.toggle('open', open); t.setAttribute('aria-expanded', String(open)); }
+  // NA-T3b: on a phone the key scrolls inside a short box (style-shell.css), and the list sits below the
+  // colour rows. Bring the opened list into the box, after its 0.25 s opening; back to the rows on close.
+  const lg = document.getElementById('legend');
+  if (!lg || !t) return;
+  setTimeout(() => {
+    if (lg.scrollHeight <= lg.clientHeight + 1) return;
+    lg.scrollTop = open ? lg.scrollTop + t.getBoundingClientRect().top - lg.getBoundingClientRect().top - 6 : 0;
+  }, open ? 280 : 0);
 }
 function initBestPanelToggle() {
   const toggle = document.getElementById('best-toggle');
