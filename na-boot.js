@@ -4,8 +4,8 @@
 (function () {
   'use strict';
 
-  // 1. Service worker registration. The worker's install precaches about 15 MB (country polygons,
-  //    county tables, scripts). Started at window load on a first visit it competed with the page's own
+  // 1. Service worker registration. The worker's install precaches the app shell, the fonts and the
+  //    country polygons (no lazy data table; see CORE in sw.js). Started at window load on a first visit it competed with the page's own
   //    country-polygon download on a slow link, so app.js calls _naSwRegister once the page is quiet
   //    (polygons built, data-detail.js loaded). The timer is only a backstop in case that never
   //    happens (a boot error, say).
