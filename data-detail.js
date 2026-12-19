@@ -8,7 +8,7 @@
 // interactive before this file exists.
 
 const VACCINE_DATA = {
-  // Vaccines a traveller is often advised to consider. No sources yet: the panel labels them ESTIMATED.
+  // Vaccines a traveller is often advised to consider. No sources yet: the panel labels them ESTIMATED and says why.
   BY_COUNTRY: {
     AE: { recommended: ['Hepatitis A','Hepatitis B','Typhoid'] },
     AF: { recommended: ['Hepatitis A','Hepatitis B','Typhoid','Rabies','Meningitis ACWY','Polio booster'] },

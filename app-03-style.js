@@ -1089,12 +1089,11 @@ function renderAdmin2Styles() {
 // Loads Natural Earth 10 m admin-1 GeoJSON and creates the sub-national choropleth.
 // Runs after initChoropleth so _geoData / geojsonLayer already exist.
 async function initAdmin1Choropleth() {
-  // Self-hosted first (data/admin1.geojson), CDN fallbacks for resilience.
+  // Self-hosted first (data/admin1.geojson), one pinned fallback (a fixed Natural Earth commit; the jsDelivr copy is refused above 20 MB, so it was dropped).
   // Each attempt aborts after 20 s so a hanging connection cannot block forever.
   const ADMIN1_URLS = [
     'data/admin1.geojson',
-    'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_1_states_provinces.geojson',
-    'https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@master/geojson/ne_10m_admin_1_states_provinces.geojson',
+    'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson',
   ];
   try {
     let res, lastErr;

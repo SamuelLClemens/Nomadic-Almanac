@@ -963,3 +963,11 @@ html[dir="rtl"] .na-hint-flag-menu .na-lang-opt { justify-content: flex-end; }
   background: rgba(201,168,76,0.15); border: 1px solid rgba(201,168,76,0.4); color: var(--tx-gold);
 }
 @media (pointer: coarse) { .na-sug-row, .na-sim-btn, .bfx-row select, #bfx-run { min-height: 44px; } #bfx-close { width: 44px; height: 44px; } }
+/* Outside services list (NA-D1): one item per feature, hosts in the data font, left to right in every language. */
+.na-outside-list { margin: 6px 0 0; padding-left: 18px; font-family: var(--font-data); font-size: 13px; line-height: 1.5; color: var(--na-text-secondary, rgba(232,213,163,0.75)); }
+.na-outside-list li { margin-bottom: 6px; }
+.na-outside-hosts { display: block; font-size: 12px; opacity: 0.85; overflow-wrap: anywhere; }
+#pref-outside-list .na-outside-list { margin-bottom: 4px; }
+/* Informational-only lines in a country dossier (NA-D1): quiet text, never red. */
+.na-dsec-info { margin: 0 0 6px; font-size: 12px; line-height: 1.4; color: var(--tx-quiet); }
+.na-dossier-foot { margin: 10px 0 4px; padding-top: 8px; border-top: 1px solid rgba(201,168,76,0.12); font-size: 12px; line-height: 1.5; color: var(--tx-quiet); }

@@ -62,7 +62,7 @@ Built from the source (`BASEMAP_CONFIGS`, `TRANSPORT_LAYERS`, `CRIME_SOURCES`, e
 | `https://data.cityofchicago.org`, `data.lacity.org`, `data.seattle.gov`, `data.sfgov.org`, `data.cincinnati-oh.gov`, `data.montgomerycountymd.gov`, `data.buffalony.gov`, `data.nola.gov`, `data.cityofgainesville.org`, `www.dallasopendata.com`, `data.kcmo.org` | Live crime, Socrata city portals (`CRIME_SOURCES`, one host each) |
 | `https://data.boston.gov` | Live crime, Boston (CKAN) |
 | `https://services1.arcgis.com/<org>/` (two), `https://services2.arcgis.com/<org>/` (two), `https://services.arcgis.com/<org>/` (two), `https://utility.arcgis.com/usrsvcs/servers/<id>/`, `https://maps.austintexas.gov/arcgis/rest/services/CrimeViewer_new/` | Live crime, ArcGIS feature services. Each is limited to the city's own path because anyone can publish on these hosts. |
-| `https://raw.githubusercontent.com/nvkelso/natural-earth-vector/`, `https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@master/` | Fallbacks for the admin-1 boundaries, used only if `data/admin1.geojson` fails. Limited to that one repository. |
+| `https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/` | Fallback for the admin-1 boundaries, used only if `data/admin1.geojson` fails. Limited to one repository and pinned to one commit, so the file cannot change under us (2026-12-19). The jsDelivr copy was removed the same day: jsDelivr refuses files above 20 MB and this one is larger, so it never answered. |
 
 ### Wildcards
 

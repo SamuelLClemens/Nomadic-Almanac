@@ -677,6 +677,8 @@ function na_syncPrefsUI() {
   });
   // A browser that already sends Do Not Track or Global Privacy Control is not counted whatever the
   // switch says; show that, so an "Off" switch is not read as "you are being counted".
+  var outside = document.getElementById('pref-outside-list');
+  if (outside && typeof naOutsideHostsHtml === 'function') outside.innerHTML = naOutsideHostsHtml();
   var sig = document.getElementById('pref-optout-signal');
   if (sig) sig.hidden = !_naDoNotTrack();
   // Streets and Terrain print their own place names, so the Place Labels control has nothing

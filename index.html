@@ -70,8 +70,7 @@
         https://services.arcgis.com/v400IkDOw1ad7Yad/
         https://utility.arcgis.com/usrsvcs/servers/4bc28c820ebd45df8a62feae6dc8822d/
         https://maps.austintexas.gov/arcgis/rest/services/CrimeViewer_new/
-        https://raw.githubusercontent.com/nvkelso/natural-earth-vector/
-        https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@master/;
+        https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/;
     worker-src 'self';
     manifest-src 'self';
     object-src 'none';
@@ -1104,6 +1103,8 @@
         <span class="pref-label">🔒 <span data-i18n="prefs.privacy">Privacy</span></span>
         <p class="pref-privacy-note" id="pref-privacy-note" data-i18n="prefs.privacyNote">This site counts visits by country and by state or province with GoatCounter, a privacy-friendly analytics service. No IP address is stored or shown. The counting script is hosted on this site. Browsers that send Do Not Track or Global Privacy Control are not counted. Countries with fewer than 10 visits and states or provinces with fewer than 25 visits are never shown, and counts are rounded down to a multiple of 5. You can switch counting off for your browser below; this covers the count by state or province as well.</p>
         <p class="pref-privacy-note" id="pref-optout-note" data-i18n="prefs.optoutNote">Switching this on stops further counting from this browser. Totals already counted contain no name or address, so one visit cannot be picked out of them.</p>
+        <p class="pref-privacy-note" id="pref-outside-note" data-i18n="prefs.outsideNote">Some features contact outside services directly from your browser. Those services see your IP address and the data named below.</p>
+        <div id="pref-outside-list"></div>
         <div class="pref-privacy-opt">
           <span class="pref-label" id="pref-optout-label" data-i18n="prefs.optout">Do not count my visits</span>
           <div class="pref-toggle-group" id="pref-optout" role="group" aria-labelledby="pref-optout-label">

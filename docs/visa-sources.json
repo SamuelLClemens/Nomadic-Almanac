@@ -1,0 +1,32 @@
+{
+  "about": "Where the visa rows of VISA_DATA (data.js) should be checked, by group of passports. No source below has been read for this table yet: every row stays ESTIMATED (rule: fewer than three sources that agree means ESTIMATED). When a source is read, set its checked date to the day it was read and record what it covered. The app shows a Verified date only when VISA_VERIFIED or a row's v is set (app-06-tooltip.js); do not set either until at least three sources agree for that row.",
+  "status": "estimated",
+  "checked_note": "checked: null means the page was not read for this table. The row-level label in the dossier says ESTIMATED.",
+  "groups": {
+    "english_speaking": {
+      "passports": ["US", "GB", "CA", "AU", "NZ", "IE"],
+      "sources": [
+        {"name": "UK FCDO, foreign travel advice (entry requirements)", "url": "https://www.gov.uk/foreign-travel-advice", "checked": null},
+        {"name": "US Department of State, country information", "url": "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages.html", "checked": null},
+        {"name": "Government of Canada, travel advice and advisories", "url": "https://travel.gc.ca/travelling/advisories", "checked": null},
+        {"name": "Australian Government, Smartraveller destinations", "url": "https://www.smartraveller.gov.au/destinations", "checked": null}
+      ]
+    },
+    "schengen_and_eu": {
+      "passports": ["DE", "FR", "IT", "ES", "PT", "NL", "BE", "AT", "SE", "DK", "FI", "PL", "CZ", "GR", "NO", "CH"],
+      "sources": [
+        {"name": "Your Europe, entry and exit rules for EU citizens", "url": "https://europa.eu/youreurope/citizens/travel/entry-exit/index_en.htm", "checked": null},
+        {"name": "German Federal Foreign Office, travel and safety advice", "url": "https://www.auswaertiges-amt.de/en/ReiseUndSicherheit", "checked": null},
+        {"name": "UK FCDO, foreign travel advice (entry requirements)", "url": "https://www.gov.uk/foreign-travel-advice", "checked": null}
+      ]
+    },
+    "other_passports": {
+      "passports": ["JP", "KR", "SG", "CN", "IN", "BR", "ZA", "IL"],
+      "sources": [
+        {"name": "IATA Travel Centre (Timatic)", "url": "https://www.iatatravelcentre.com/", "checked": null},
+        {"name": "UK FCDO, foreign travel advice (entry requirements)", "url": "https://www.gov.uk/foreign-travel-advice", "checked": null},
+        {"name": "The destination country's own immigration or e-visa site (per destination)", "url": null, "checked": null}
+      ]
+    }
+  }
+}

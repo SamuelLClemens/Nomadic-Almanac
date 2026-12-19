@@ -144,6 +144,7 @@ function buildPhrasebookSection(iso2) {
 // translated header and a chevron. Empty sections render nothing. All sections
 // default to open; the user can minimise/maximise each one independently.
 // opts.est puts the ESTIMATED chip in the header (sections that carry no label of their own).
+// opts.info puts the short informational-only line at the top of the body (visa, health and safety, NA-D1).
 function _dsec(titleKey, inner, opts) {
   if (!inner) return '';
   opts = opts || {};
@@ -152,7 +153,7 @@ function _dsec(titleKey, inner, opts) {
   return '<details class="' + cls + '" data-na-sec="' + titleKey + '"' + open + '>' +
     '<summary class="na-dsec-h"><span class="na-dsec-t">' + _esc(_t(titleKey)) + '</span>' + (opts.est ? NA_EST_CHIP : '') +
     '<svg class="na-dsec-x" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6,9 12,15 18,9" fill="none" stroke="currentColor" stroke-width="2"/></svg>' +
-    '</summary><div class="na-dsec-b">' + inner + '</div></details>';
+    '</summary><div class="na-dsec-b">' + (opts.info ? '<p class="na-dsec-info">' + _esc(_t('doss.infoOnly')) + '</p>' : '') + inner + '</div></details>';
 }
 
 function buildCountryTooltip(iso2) {
@@ -234,9 +235,10 @@ function buildCountryTooltip(iso2) {
     ${scoreChip}
     ${headerActions}
   </div>${naAnswerHtml(iso2)}${ctxBand}
-  <div class="ttb" id="tt-body">${_dsec('doss.glance', factsSection, {est: true})}${_dsec('doss.emergency', emergencySection, {cls:'na-dsec-emg', est: true})}${rows ? _dsec('doss.layers', rows, {est: true}) : ''}${_dsec('doss.cost', costSection)}${_dsec('doss.health', healthSection, {est: true})}${_dsec('doss.language', languageSection, {est: true})}${_dsec('doss.climate', climateSection)}${_dsec('doss.safety', safetySection)}${_dsec('doss.tipping', tippingSection)}${_dsec('doss.visa', visaSection)}${_dsec('doss.timezone', tzSection, {est: true})}${_dsec('doss.holidays', holSection, {est: true})}${_dsec('doss.history', historySection)}${_dsec('doss.goodToKnow', extraSection, {est: true})}${_dsec('doss.phrasebook', phrasebookSection, {est: phrasebookSection.indexOf('na-ph-nodata') < 0})}${_dsec('doss.journal', journalSection)}${visitedBtn}
+  <div class="ttb" id="tt-body">${_dsec('doss.glance', factsSection, {est: true})}${_dsec('doss.emergency', emergencySection, {cls:'na-dsec-emg', est: true})}${rows ? _dsec('doss.layers', rows, {est: true}) : ''}${_dsec('doss.cost', costSection)}${_dsec('doss.health', healthSection, {est: true, info: true})}${_dsec('doss.language', languageSection, {est: true})}${_dsec('doss.climate', climateSection)}${_dsec('doss.safety', safetySection, {info: true})}${_dsec('doss.tipping', tippingSection)}${_dsec('doss.visa', visaSection, {info: true})}${_dsec('doss.timezone', tzSection, {est: true})}${_dsec('doss.holidays', holSection, {est: true})}${_dsec('doss.history', historySection)}${_dsec('doss.goodToKnow', extraSection, {est: true})}${_dsec('doss.phrasebook', phrasebookSection, {est: phrasebookSection.indexOf('na-ph-nodata') < 0})}${_dsec('doss.journal', journalSection)}${visitedBtn}
   ${_dsec('intel.title', '<div id="intel-' + _esc(iso2) + '" class="intel-container"></div>', {cls:'na-dsec-intel', est: typeof COUNTRY_INTEL === 'undefined' || !!COUNTRY_INTEL[iso2]})}
   ${_buildPlanBook(name, _cc && _cc[0], _cc && _cc[1])}
+  <p class="na-dossier-foot">${_esc(_t('doss.footer'))}</p>
   </div>${pinSection}${similarSection}`;
 }
 

@@ -1,7 +1,7 @@
 'use strict';
 
 // ─── Country facts from open data (R8) ───────────────────────────────────────
-// Area, internet domain and form of government come from data/facts.json (Wikidata, CC0), loaded once on
+// Area and internet domain come from data/facts.json (Wikidata, CC0), loaded once on
 // first use. The dossier shows "loading" until it lands, then fills every open value. A row without a value
 // goes away and its name joins one sentence at the end ("Not recorded yet: ..."). National day and the UNESCO
 // site count have no open source in the file yet, so they are in that sentence for every country.
@@ -26,7 +26,7 @@ function naMissing(list, english) {
   return '<div class="na-missing">' + _esc(t.replace('{l}', l.join(', '))) + '</div>';
 }
 
-const NA_FACTS_ROWS = [['a', '📏', 'Area'], ['g', '🏛', 'Government'], ['t', '🌐', 'Internet domain']];
+const NA_FACTS_ROWS = [['a', '📏', 'Area'], ['t', '🌐', 'Internet domain']];
 
 // null: no record. 'loading': the file is on its way.
 function naFactsValue(iso2, key) {
@@ -60,7 +60,7 @@ function naFactsLoad() {
     });
 }
 
-// The rows for the "At a glance" grid that come from the file. Keys: a area, g government, t domain.
+// The rows for the "At a glance" grid that come from the file. Keys: a area, t domain. No government row: the raw Wikidata labels were dropped (2026-12-19).
 function naFactsRows(iso2) {
   if (naFactsState === 'idle') naFactsLoad();
   const id = _esc(iso2);
