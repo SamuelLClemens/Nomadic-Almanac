@@ -189,6 +189,7 @@ function naDataApply(parsed) {
     _visitedSet = new Set(seen.list);
     _persistVisited();
     updateLegend();
+    if (typeof renderChoropleth === 'function') renderChoropleth();
     document.querySelectorAll('[data-na-act="toggleVisited"]').forEach(function (b) { _renderVisitedControl(b.dataset.naArg, b); });
   }
   if (wish.added.length) {
@@ -273,3 +274,94 @@ function naDataMountUI() {
   const hint = document.getElementById('trip-hint');
   if (hint && hint.parentNode === panel) panel.insertBefore(box, hint); else panel.appendChild(box);
 }
+
+// ─── NA-E4: my countries ─────────────────────────────────────────────────────
+// Visited countries are outlined on the map (getCountryStyle), every mark or removal says so in a
+// short message with Undo, and the legend line opens a list where each country can be removed.
+// Everything stays on the device (NA_LS key na_visited, through _persistVisited).
+var _naMineTimer = null, _naMineOpener = null;
+
+function _naMineName(c) { return (typeof countryNames !== 'undefined' && countryNames[c]) || c; }
+
+function naMineChanged(iso2, marked, quiet) {
+  if (typeof renderChoropleth === 'function') renderChoropleth();
+  document.querySelectorAll('[data-na-act="toggleVisited"]').forEach(function (b) {
+    if (b.dataset.naArg === iso2 && typeof _renderVisitedControl === 'function') _renderVisitedControl(iso2, b);
+  });
+  if (document.getElementById('na-mine')) _naMineFill();
+  if (!quiet) _naMineNotice(iso2, marked);
+}
+
+// The message bar: role=status, so the change is spoken as well as shown. Undo reverses the one change.
+function _naMineNotice(iso2, marked, undone) {
+  var bar = document.getElementById('na-mine-notice');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'na-mine-notice'; bar.setAttribute('role', 'status'); bar.setAttribute('aria-live', 'polite');
+    var tx = document.createElement('span'); tx.className = 'na-mine-text';
+    var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'na-mine-undo';
+    bar.appendChild(tx); bar.appendChild(bt); document.body.appendChild(bar);
+    bt.addEventListener('click', function () {
+      var c = bar.dataset.code, was = bar.dataset.marked === '1';
+      if (!/^[A-Z]{2}$/.test(c || '')) return;
+      if (was) unmarkVisited(c, true); else markVisited(c, true);
+      _naMineNotice(c, !was, true);
+    });
+  }
+  var text = bar.firstChild, btn = bar.lastChild;
+  bar.dataset.code = iso2; bar.dataset.marked = marked ? '1' : '0';
+  text.textContent = undone ? _t('mine.undone') : _t(marked ? 'mine.added' : 'mine.removed').replace('{c}', _naMineName(iso2));
+  btn.textContent = _t('mine.undo'); btn.hidden = !!undone;
+  bar.classList.add('on');
+  clearTimeout(_naMineTimer);
+  _naMineTimer = setTimeout(function () { bar.classList.remove('on'); }, undone ? 2500 : 7000);
+}
+
+function _naMineFill() {
+  var list = document.getElementById('na-mine-list');
+  if (!list) return;
+  while (list.firstChild) list.removeChild(list.firstChild);
+  var codes = Array.from(_visitedSet).filter(function (c) { return /^[A-Z]{2}$/.test(c); })
+    .sort(function (a, b) { return _naMineName(a).localeCompare(_naMineName(b)); });
+  if (!codes.length) {
+    var e = document.createElement('li'); e.className = 'na-mine-empty'; e.textContent = _t('mine.empty'); list.appendChild(e);
+    return;
+  }
+  codes.forEach(function (c) {
+    var li = document.createElement('li');
+    var nm = document.createElement('span'); nm.textContent = _naMineName(c);
+    var rm = document.createElement('button'); rm.type = 'button'; rm.className = 'na-mine-rm';
+    rm.addEventListener('click', function () { unmarkVisited(c); });
+    rm.setAttribute('aria-label', _t('mine.removeAria').replace('{c}', _naMineName(c)));
+    rm.textContent = _t('mine.remove');
+    li.appendChild(nm); li.appendChild(rm); list.appendChild(li);
+  });
+}
+
+function naMineOpen(opener) {
+  if (document.getElementById('na-mine')) return;
+  _naMineOpener = opener || document.activeElement;
+  var box = document.createElement('div');
+  box.id = 'na-mine'; box.className = 'glass-panel'; box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', _t('mine.title'));
+  var cl = document.createElement('button'); cl.type = 'button'; cl.className = 'na-sheet-close';
+  cl.addEventListener('click', naMineClose); cl.setAttribute('aria-label', _t('mine.close'));
+  var x = document.createElement('span'); x.setAttribute('aria-hidden', 'true'); x.textContent = '\u2715'; cl.appendChild(x);
+  var h = document.createElement('h2'); h.textContent = _t('mine.title');
+  var ul = document.createElement('ul'); ul.id = 'na-mine-list';
+  box.appendChild(cl); box.appendChild(h); box.appendChild(ul);
+  document.body.appendChild(box);
+  _naMineFill();
+  cl.focus();
+}
+
+function naMineClose() {
+  var box = document.getElementById('na-mine');
+  if (!box) return;
+  box.parentNode.removeChild(box);
+  if (_naMineOpener && document.contains(_naMineOpener) && _naMineOpener.focus) _naMineOpener.focus();
+  _naMineOpener = null;
+}
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && document.getElementById('na-mine')) { naMineClose(); e.stopPropagation(); }
+}, true);

@@ -680,6 +680,7 @@ const NA_ACTIONS = {
   toggleUnits:     () => na_toggleUnitSystem(),
   togglePin:       (el) => togglePinCountry(el.dataset.naArg),
   toggleVisited:   (el) => toggleVisited(el.dataset.naArg, el),
+  openMine:        (el) => naMineOpen(el),
   openCountry:     (el) => na_openCountryDossier(el.dataset.naArg, true),
   journalOpen:     (el) => _openJournalEditor(el.dataset.naArg),
   journalSave:     (el) => _saveJournalEntry(el.dataset.naArg),

@@ -517,7 +517,15 @@ function naSplitOverseas(features) {
   });
 }
 
+// NA-E4: a visited country keeps its normal fill and gains a green outline (not a fill, so the
+// layer colours stay readable). Banned-entry dashes and the hidden admin-1 case are left as they are.
 function getCountryStyle(iso2, hover, subCode) {
+  const st = _naCountryStyleBase(iso2, hover, subCode);
+  if (!st || st.weight === 0 || st.dashArray || typeof _visitedSet === 'undefined' || !_visitedSet.has(iso2)) return st;
+  return Object.assign({}, st, { color: hover ? '#9be7b4' : '#4ade80', weight: Math.max(st.weight || 0, 2.2) });
+}
+
+function _naCountryStyleBase(iso2, hover, subCode) {
   // Hide countries represented in the admin-1 layer ONLY when admin-1 is visible
   if (_admin1Visible && _coveredByAdmin1.has(iso2)) {
     return { fillColor: 'transparent', fillOpacity: 0, color: 'transparent', weight: 0 };

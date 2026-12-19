@@ -971,3 +971,16 @@ html[dir="rtl"] .na-hint-flag-menu .na-lang-opt { justify-content: flex-end; }
 /* Informational-only lines in a country dossier (NA-D1): quiet text, never red. */
 .na-dsec-info { margin: 0 0 6px; font-size: 12px; line-height: 1.4; color: var(--tx-quiet); }
 .na-dossier-foot { margin: 10px 0 4px; padding-top: 8px; border-top: 1px solid rgba(201,168,76,0.12); font-size: 12px; line-height: 1.5; color: var(--tx-quiet); }
+
+/* NA-E4: my countries (list, message bar with Undo, legend button). 44 px targets, logical properties for RTL. */
+.na-mine-open { background: none; border: 0; padding: 8px 4px; min-height: 44px; color: var(--tx-good); font: inherit; font-size: 12px; letter-spacing: 0.6px; cursor: pointer; text-decoration: underline; }
+#na-mine { position: fixed; z-index: 3100; inset-inline: 12px; top: calc(env(safe-area-inset-top, 0px) + 64px); max-width: 420px; margin-inline: auto; max-height: 70vh; overflow-y: auto; padding: 16px; border-radius: 12px; }
+#na-mine h2 { margin: 0 0 8px; padding-inline-end: 52px; font-size: 16px; color: var(--tx-gold); }
+#na-mine > .na-sheet-close { position: absolute; top: 8px; inset-inline-end: 8px; }
+#na-mine-list { list-style: none; margin: 0; padding: 0; }
+#na-mine-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; border-bottom: 1px solid rgba(201,168,76,0.15); font-size: 14px; color: var(--tx-sand); }
+.na-mine-empty { font-size: 14px; }
+.na-mine-rm, .na-mine-undo { min-height: 44px; min-width: 44px; padding: 0 12px; background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.4); border-radius: 8px; color: var(--tx-good); font: inherit; font-size: 13px; cursor: pointer; }
+#na-mine-notice { position: fixed; z-index: 3200; inset-inline: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 136px); max-width: 420px; margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 8px 4px 16px; background: rgba(14,11,6,0.96); border: 1px solid rgba(34,197,94,0.45); border-radius: 10px; color: var(--tx-sand); font-size: 14px; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+#na-mine-notice.on { opacity: 1; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { #na-mine-notice { transition: none; } }

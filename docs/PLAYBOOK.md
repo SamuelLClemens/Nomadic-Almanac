@@ -63,6 +63,7 @@ Real Chrome over CDP, not the Browser pane (always `document.hidden`). Drivers l
 - Storage only through `NA_LS` / `NA_SS`.
 - 2026-12-19: `scripts/test_html_sinks.py` fails on any new `innerHTML =` line until it is added to `scripts/html_sinks_reviewed.json`. `scripts/i18n_completeness.py --write` after new i18n keys.
 - 2026-12-19: smoke at 375 shows 15 of 16 on main too ("clicking a month changes activeMonth", 11 -> 11); not caused by a slice.
+- 2026-12-19: `test_csp_policy.py` fails on a `NA_ACTIONS` entry whose name no literal markup uses; for DOM built with `createElement`, use `addEventListener`, not a new action. `test_check_js_syntax.py` and `test_search_files.py` fail here only because of untracked workspace folders (`BetterVolunteer/.venv`, `Mekong/`), not the repo.
 
 ## 8. Needs the owner
   decided: write it to the newest `reports/owner-desk-*.md` and keep working.

@@ -575,7 +575,7 @@ function updateLegend() {
   if (_visitedSet.size > 0) {
     const vc = _visitedSet.size;
     html += `<div class="ll" data-nas="text-align:center;padding-top:4px;border-top:1px solid rgba(34,197,94,0.15)">
-      <span data-nas="font-size:12px;color:var(--tx-good);letter-spacing:0.6px">&#x2713; ${vc} COUNTR${vc === 1 ? 'Y' : 'IES'} VISITED</span>
+      <button type="button" class="na-mine-open" data-na-act="openMine">&#x2713; ${vc} COUNTR${vc === 1 ? 'Y' : 'IES'} VISITED &middot; ${_esc(_t('mine.open'))}</button>
     </div>`;
   }
 
