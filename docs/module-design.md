@@ -70,7 +70,7 @@ Owners of the 57 reassigned names: `app.js` 49 (for example `map`, `activeMonth`
 `_ttY`, `pinnedCountries`, `_naOpenCompare`), `app-08-ui.js` 2, `app-04-markers.js` 1,
 `app-07-sections.js` 1. Two kinds of "declared twice" are not bugs: `_distUnit`, `_elevUnit`,
 `_rainUnit`, `_tempUnit` are re-exported by `window._x =` in `app-05-layers.js`, and
-`updateURLState` is wrapped by `na_patchURLState` in `app-09-boot.js`.
+`updateURLState` has one definition (`app-07-sections.js`); the no-op wrapper in `app-09-boot.js` was removed (NA-D5).
 
 Bytes (raw / gzip level 6, MEASURED with Python `gzip`): `data.js` 494,576 / 124,355;
 `data-cities.js` 1,258,221 / 121,611; `data-detail.js` 930,093 / 231,690; `data-admin2.js`
