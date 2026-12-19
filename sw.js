@@ -4,9 +4,12 @@
 // deletes every older cache that starts with CACHE_PREFIX (and never any other name), so returning visitors drop stale copies on their next
 // visit; na-update.js uses the same number to tell an open app that a newer release exists.
 const CACHE_PREFIX = 'nomadic-v';
-const CACHE = 'nomadic-v114';
+const CACHE = 'nomadic-v115';
+// CORE is the app shell and the first-paint data only. The three lazy tables (data-cities.js,
+// data-detail.js, data-admin2.js, about 0.8 MB gz together) are cached at runtime by networkFirst below
+// the first time the page asks for them; the page warms them once the worker controls it (app-08-ui.js).
 const CORE = [
-  './', './index.html', './app.js', './app-02-map.js', './app-03-style.js', './app-04-markers.js', './app-05-layers.js', './app-06-tooltip.js', './app-07-sections.js', './app-08-ui.js', './app-09-boot.js', './app-10-i18n.js', './app-11-terrain.js', './app-12-hover.js', './app-13-cost.js', './app-14-tipping.js', './app-15-passport2.js', './app-16-facts.js', './app-17-data.js', './app-18-nav.js', './app-19-suggest.js', './na-boot.js', './na-update.js', './na-viewport.js', './data.js', './data-cities.js', './data-detail.js', './data-admin2.js', './style.css', './style-shell.css', './style-panels.css', './style-touch.css',
+  './', './index.html', './app.js', './app-02-map.js', './app-03-style.js', './app-04-markers.js', './app-05-layers.js', './app-06-tooltip.js', './app-07-sections.js', './app-08-ui.js', './app-09-boot.js', './app-10-i18n.js', './app-11-terrain.js', './app-12-hover.js', './app-13-cost.js', './app-14-tipping.js', './app-15-passport2.js', './app-16-facts.js', './app-17-data.js', './app-18-nav.js', './app-19-suggest.js', './na-boot.js', './na-update.js', './na-viewport.js', './data.js', './style.css', './style-shell.css', './style-panels.css', './style-touch.css',
   './lib/leaflet.js', './lib/leaflet.css',
   './style-fonts.css',
   './assets/fonts/Cinzel-latin-variable.woff2', './assets/fonts/CinzelDecorative-700-latin.woff2', './assets/fonts/EBGaramond-latin-variable.woff2', './assets/fonts/EBGaramond-italic-400-latin.woff2',

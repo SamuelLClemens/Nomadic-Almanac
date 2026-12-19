@@ -948,13 +948,36 @@ function _idlePrefetchHeavyAssets() {
       fetch('data/admin1.geojson', { priority: 'low' }).catch(function () {});
       fetch('data-admin2.js', { priority: 'low' }).catch(function () {});
     } catch (e) {}
-    // The worker's install precaches the same files: start it only now, with them already on the way
-    // (or cached), instead of at window load when it competed with the country polygons.
+    _naAdmin2Asked = true;
+    // Start the worker only now, with these files already on the way (or cached), instead of at window
+    // load when it competed with the country polygons.
     _naRegisterSW();
   });
 }
 // na-boot.js defines window._naSwRegister (and a 20 s backstop timer); it is absent without service workers.
-function _naRegisterSW() { try { if (window._naSwRegister) window._naSwRegister(); } catch (_e) {} }
+function _naRegisterSW() {
+  try { if (window._naSwRegister) window._naSwRegister(); } catch (_e) {}
+  _naWarmLazyCache();
+}
+// The worker's install holds only the shell (sw.js CORE); the lazy tables are cached when a request for
+// them passes through the worker. On a first visit they were fetched before the worker controlled the
+// page, so once it does, ask for the ones the page already holds again. The worker revalidates them
+// (an unchanged file is a 304 with no body) and stores the answer, so a first visit followed by going
+// offline still has the cities, the dossier prose and the counties.
+var _naAdmin2Asked = false;
+function _naWarmLazyCache() {
+  try {
+    if (!('serviceWorker' in navigator) || !window.fetch || navigator.serviceWorker.controller) return;   // a controlled page already caches every request
+    var warm = function () {
+      var files = [];
+      if (_naCitiesDone) files.push('data-cities.js');
+      if (typeof COUNTRY_FACTS !== 'undefined') files.push('data-detail.js');
+      if (_naAdmin2Asked) files.push('data-admin2.js');
+      files.forEach(function (f) { fetch(f, { priority: 'low' }).catch(function () {}); });
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', function () { setTimeout(warm, 3000); }, { once: true });
+  } catch (_e) {}
+}
 // ─── Post-boot loading chain ────────────────────────────────────────────────
 // Only index.html, style.css, leaflet.js, data.js and app.js are on the first-paint path. The rest
 // loads afterwards, one step at a time so no step shares the connection with the 1.2 MB country
