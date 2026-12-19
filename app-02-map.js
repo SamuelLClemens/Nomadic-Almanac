@@ -117,8 +117,8 @@ function _haversineKm(lat1, lng1, lat2, lng2) {
 function _buildBudgetEstimate() {
   if (!_tripPins || _tripPins.length === 0) return '';
   var html = '<div data-nas="margin-top:10px;padding:8px;background:rgba(201,168,76,0.08);border-radius:6px;border:1px solid rgba(201,168,76,0.2)">' +
-    '<div data-nas="font-size:8px;letter-spacing:1.5px;color:var(--tx-goldq);text-transform:uppercase;margin-bottom:6px">Budget Estimator (ESTIMATED)</div>' +
-    '<div data-nas="font-size:8px;color:var(--tx-soft);margin-bottom:6px">Enter days per destination:</div>';
+    '<div data-nas="font-size:12px;letter-spacing:1.5px;color:var(--tx-goldq);text-transform:uppercase;margin-bottom:6px">Budget Estimator (ESTIMATED)</div>' +
+    '<div data-nas="font-size:12px;color:var(--tx-soft);margin-bottom:6px">Enter days per destination:</div>';
   var totalBudget = 0, totalComfort = 0;
   _tripPins.forEach(function(pin, i) {
     var cd = (typeof COST_DETAILS !== 'undefined' && pin.iso2) ? COST_DETAILS[pin.iso2] : null;
@@ -130,15 +130,15 @@ function _buildBudgetEstimate() {
     var flag = typeof _countryFlag === 'function' ? _countryFlag(pin.iso2 || '') : '';
     var name = _esc(pin.name || pin.iso2 || ('Pin ' + (i+1)));
     html += '<div data-nas="display:flex;align-items:center;gap:6px;margin-bottom:4px">' +
-      '<span data-nas="font-size:10px">' + flag + '</span>' +
-      '<span data-nas="font-size:8px;color:var(--tx-sand);flex:1">' + name + '</span>' +
-      '<span data-nas="font-size:8px;color:var(--tx-quiet)">~$' + Math.round(budgetDay) + '/day</span>' +
+      '<span data-nas="font-size:12px">' + flag + '</span>' +
+      '<span data-nas="font-size:12px;color:var(--tx-sand);flex:1">' + name + '</span>' +
+      '<span data-nas="font-size:12px;color:var(--tx-quiet)">~$' + Math.round(budgetDay) + '/day</span>' +
       '</div>';
   });
   html += '<div data-nas="margin-top:8px;padding-top:6px;border-top:1px solid rgba(201,168,76,0.15)">' +
-    '<div data-nas="font-size:8px;color:var(--tx-quiet)">Est. 7 days each:</div>' +
-    '<div data-nas="font-size:10px;color:var(--tx-good);font-weight:700;margin-top:2px">Budget: ~$' + Math.round(totalBudget) + '</div>' +
-    '<div data-nas="font-size:10px;color:var(--tx-warn);font-weight:700">Comfort: ~$' + Math.round(totalComfort) + '</div>' +
+    '<div data-nas="font-size:12px;color:var(--tx-quiet)">Est. 7 days each:</div>' +
+    '<div data-nas="font-size:12px;color:var(--tx-good);font-weight:700;margin-top:2px">Budget: ~$' + Math.round(totalBudget) + '</div>' +
+    '<div data-nas="font-size:12px;color:var(--tx-warn);font-weight:700">Comfort: ~$' + Math.round(totalComfort) + '</div>' +
     '</div></div>';
   return html;
 }
@@ -178,9 +178,9 @@ function _buildPackingList() {
   if (hasActive) items.active.forEach(function(i){pack.add(i);});
   var arr = Array.from(pack);
   return '<div data-nas="margin-top:10px;padding:8px;background:rgba(255,255,255,0.04);border-radius:6px;border:1px solid rgba(255,255,255,0.08)">' +
-    '<div data-nas="font-size:8px;letter-spacing:1.5px;color:var(--tx-goldq);text-transform:uppercase;margin-bottom:6px">Smart Packing List (' + arr.length + ' items)</div>' +
+    '<div data-nas="font-size:12px;letter-spacing:1.5px;color:var(--tx-goldq);text-transform:uppercase;margin-bottom:6px">Smart Packing List (' + arr.length + ' items)</div>' +
     '<div data-nas="columns:2;column-gap:10px">' +
-    arr.map(function(item){return '<div data-nas="font-size:7.5px;color:var(--tx-sand);margin-bottom:2px;break-inside:avoid">✓ ' + _esc(item) + '</div>';}).join('') +
+    arr.map(function(item){return '<div data-nas="font-size:12px;color:var(--tx-sand);margin-bottom:2px;break-inside:avoid">✓ ' + _esc(item) + '</div>';}).join('') +
     '</div></div>';
 }
 
@@ -206,19 +206,19 @@ function _buildRoutePanel() {
   if (_tripPins.length < 2) { el.style.display = 'none'; return; }
   el.style.display = 'block';
   let totalKm = 0;
-  let html = '<div data-nas="font-size:6.5px;color:var(--tx-goldq);letter-spacing:1.4px;text-transform:uppercase;margin-bottom:5px">ROUTE DISTANCES</div>';
+  let html = '<div data-nas="font-size:12px;color:var(--tx-goldq);letter-spacing:1.4px;text-transform:uppercase;margin-bottom:5px">ROUTE DISTANCES</div>';
   for (let i = 1; i < _tripPins.length; i++) {
     const prev = _tripPins[i - 1];
     const cur = _tripPins[i];
     const km = _haversineKm(prev.lat, prev.lng, cur.lat, cur.lng);
     totalKm += km;
-    html += '<div data-nas="display:flex;align-items:center;gap:5px;padding:3px 0;border-bottom:1px solid rgba(201,168,76,0.06);font-size:8px">' +
+    html += '<div data-nas="display:flex;align-items:center;gap:5px;padding:3px 0;border-bottom:1px solid rgba(201,168,76,0.06);font-size:12px">' +
       '<span data-nas="color:var(--tx-bad);font-weight:700;flex-shrink:0">' + i + '→' + (i+1) + '</span>' +
       '<span data-nas="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx-quiet)">' + _esc(prev.name) + ' → ' + _esc(cur.name) + '</span>' +
       '<span data-nas="color:var(--tx-gold);font-weight:600;white-space:nowrap">' + _dist(km) + '</span>' +
       '</div>';
   }
-  html += '<div data-nas="margin-top:5px;text-align:right;font-size:9px;font-weight:700;color:var(--tx-gold)">Total: ' + _dist(totalKm) + '</div>';
+  html += '<div data-nas="margin-top:5px;text-align:right;font-size:12px;font-weight:700;color:var(--tx-gold)">Total: ' + _dist(totalKm) + '</div>';
   html += _buildBudgetEstimate();
   html += _buildPackingList();
   el.innerHTML = html;
@@ -254,8 +254,8 @@ function _renderTripPinMarker(pin, index) {
     </div>
     <div class="ttb" id="tt-body">
       <div id="trip-pin-tooltip-btns" data-nas="display:flex;gap:6px;margin-top:4px">
-        <button id="tp-rename-btn" data-nas="flex:1;padding:5px;font-family:var(--fm);font-size:8px;background:rgba(201,168,76,0.08);border:1px solid var(--b1);border-radius:4px;color:var(--tx-gold);cursor:pointer">Rename</button>
-        <button id="tp-delete-btn" data-nas="flex:1;padding:5px;font-family:var(--fm);font-size:8px;background:rgba(155,28,46,0.08);border:1px solid rgba(155,28,46,0.3);border-radius:4px;color:var(--tx-bad);cursor:pointer">Remove</button>
+        <button id="tp-rename-btn" data-nas="flex:1;padding:5px;font-family:var(--fm);font-size:12px;background:rgba(201,168,76,0.08);border:1px solid var(--b1);border-radius:4px;color:var(--tx-gold);cursor:pointer">Rename</button>
+        <button id="tp-delete-btn" data-nas="flex:1;padding:5px;font-family:var(--fm);font-size:12px;background:rgba(155,28,46,0.08);border:1px solid rgba(155,28,46,0.3);border-radius:4px;color:var(--tx-bad);cursor:pointer">Remove</button>
       </div>
     </div>`;
     toggleTooltip('trip-pin:' + pin.id, html, ev.originalEvent.clientX, ev.originalEvent.clientY);
@@ -393,10 +393,10 @@ function _renameTripPin(id) {
   input.type = 'text';
   input.value = pin.name;
   input.maxLength = 120;
-  input.style.cssText = 'flex:1;background:rgba(14,11,6,0.9);border:1px solid var(--b2);border-radius:4px;color:var(--tx-sand);font-family:var(--fm);font-size:9px;padding:4px 7px;outline:none;min-width:0';
+  input.style.cssText = 'flex:1;background:rgba(14,11,6,0.9);border:1px solid var(--b2);border-radius:4px;color:var(--tx-sand);font-family:var(--fm);font-size:12px;padding:4px 7px;outline:none;min-width:0';
   const saveBtn = document.createElement('button');
   saveBtn.textContent = 'Save';
-  saveBtn.style.cssText = 'padding:4px 9px;font-family:var(--fm);font-size:8px;background:rgba(201,168,76,0.12);border:1px solid var(--b2);border-radius:4px;color:var(--tx-gold);cursor:pointer;white-space:nowrap';
+  saveBtn.style.cssText = 'padding:4px 9px;font-family:var(--fm);font-size:12px;background:rgba(201,168,76,0.12);border:1px solid var(--b2);border-radius:4px;color:var(--tx-gold);cursor:pointer;white-space:nowrap';
   const doSave = () => {
     const v = input.value.trim();
     if (v) {
@@ -427,7 +427,7 @@ function _updateTripPlannerPanel() {
   if (!list) return;
   list.innerHTML = '';
   if (_tripPins.length === 0) {
-    list.innerHTML = '<li data-nas="font-size:8px;color:var(--tx-goldq);text-align:center;padding:8px 0">No pins placed yet.</li>';
+    list.innerHTML = '<li data-nas="font-size:12px;color:var(--tx-goldq);text-align:center;padding:8px 0">No pins placed yet.</li>';
     return;
   }
   _tripPins.forEach((pin, i) => {

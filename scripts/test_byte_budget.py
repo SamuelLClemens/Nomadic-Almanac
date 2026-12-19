@@ -29,7 +29,7 @@ ROOT = os.path.dirname(HERE)
 LAZY_TABLES = ("data-cities.js", "data-detail.js", "data-admin2.js")
 
 CORE_CEILING = 5_950_000          # measured 5,895,996 (45 entries)
-FIRST_PAINT_CEILING = 1_900_000   # measured 1,885,504 (index.html, 6 style sheets, 25 scripts)
+FIRST_PAINT_CEILING = 1_910_000   # measured 1,900,904 on release 117 (NA-D3: 12 px floor, 44 px targets, dossier fit); was 1,900,000
 FILE_CEILINGS = {                 # measured on release 115
     "data.js": 495_000,           # 490,442
     "data-cities.js": 1_270_000,  # 1,258,221

@@ -372,11 +372,11 @@
       <!-- GROUP 1: EXPLORE -->
       <div class="na-nav-group">
         <span class="na-nav-group-label" data-i18n="group.explore">Explore</span>
-        <button class="na-nav-item active" data-nav="worldmap" aria-label="World Map">
+        <button class="na-nav-item active" data-nav="worldmap">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-explore"/></svg>
           <span class="na-nav-item-label" data-i18n="nav.worldMap">World Map</span>
         </button>
-        <button class="na-nav-item" data-nav="bestmonth" aria-label="Best This Month">
+        <button class="na-nav-item" data-nav="bestmonth">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-climate"/></svg>
           <span class="na-nav-item-label" data-i18n="nav.bestMonth">Best This Month</span>
         </button>
@@ -386,15 +386,15 @@
       <!-- GROUP 2: YOUR JOURNEY -->
       <div class="na-nav-group">
         <span class="na-nav-group-label" data-i18n="group.journey">Your Journey</span>
-        <button class="na-nav-item" data-nav="visa" aria-label="Passport &amp; Visa">
+        <button class="na-nav-item" data-nav="visa">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-visa"/></svg>
           <span class="na-nav-item-label" data-i18n="nav.passport">Passport &amp; Visa</span>
         </button>
-        <button class="na-nav-item" data-nav="planner" aria-label="Trip Planner">
+        <button class="na-nav-item" data-nav="planner">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-planner"/></svg>
           <span class="na-nav-item-label" data-i18n="nav.planner">Trip Planner</span>
         </button>
-        <button class="na-nav-item" data-nav="compare" aria-label="Compare Countries">
+        <button class="na-nav-item" data-nav="compare">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-compare"/></svg>
           <span class="na-nav-item-label" data-i18n="nav.compare">Compare Countries</span>
         </button>
@@ -410,35 +410,35 @@
           </svg>
         </button>
         <div id="na-layers-list" class="na-accordion-body open" aria-hidden="false">
-          <button class="na-nav-item na-layer-item" data-layer="safety" aria-label="Safety and Risk">
+          <button class="na-nav-item na-layer-item" data-layer="safety">
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-safety"/></svg>
             <span class="na-nav-item-label">Safety &amp; Risk</span>
           </button>
-          <button class="na-nav-item na-layer-item" data-layer="cost" aria-label="Cost of Living">
+          <button class="na-nav-item na-layer-item" data-layer="cost">
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-cost"/></svg>
             <span class="na-nav-item-label">Cost of Living</span>
           </button>
-          <button class="na-nav-item na-layer-item" data-layer="weather" aria-label="Climate and Seasons">
+          <button class="na-nav-item na-layer-item" data-layer="weather">
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-climate"/></svg>
             <span class="na-nav-item-label">Climate &amp; Seasons</span>
           </button>
-          <button class="na-nav-item na-layer-item" data-layer="health" aria-label="Health and Medical">
+          <button class="na-nav-item na-layer-item" data-layer="health">
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-health"/></svg>
             <span class="na-nav-item-label">Health &amp; Medical</span>
           </button>
-          <button class="na-nav-item na-layer-item" data-layer="tipping" aria-label="Tipping Norms">
+          <button class="na-nav-item na-layer-item" data-layer="tipping">
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-tipping"/></svg>
             <span class="na-nav-item-label">Tipping Norms</span>
           </button>
-          <button class="na-nav-item na-layer-item" data-layer="english" aria-label="Languages">
+          <button class="na-nav-item na-layer-item" data-layer="english">
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-language"/></svg>
             <span class="na-nav-item-label">Languages</span>
           </button>
-          <button class="na-nav-item na-layer-item" data-layer="elevation" aria-label="Terrain">
+          <button class="na-nav-item na-layer-item" data-layer="elevation">
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-terrain"/></svg>
             <span class="na-nav-item-label">Terrain</span>
           </button>
-          <button class="na-nav-item na-layer-item" data-layer="nomad" aria-label="Digital Nomad">
+          <button class="na-nav-item na-layer-item" data-layer="nomad">
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-language"/></svg>
             <span class="na-nav-item-label">Digital Nomad</span>
           </button>
@@ -858,7 +858,7 @@
 </div><!-- /topbar -->
 
 <!-- Map -->
-<div id="map"></div>
+<div id="map" role="region" aria-label="Nomadic Almanac: world travel map" data-i18n-aria="a11y.title"></div>
 
 <!-- Best destinations panel now lives inside the legend: see #best-toggle -->
 
@@ -894,24 +894,24 @@
 
 <!-- ─── Bottom Navigation (mobile only) ──────────────────────────────────── -->
 <nav id="na-bottom-nav" aria-label="Quick navigation" data-i18n-aria="a11y.quicknav" role="navigation">
-  <button class="na-bottom-item active" data-nav="worldmap" aria-label="Explore">
+  <button class="na-bottom-item active" data-nav="worldmap">
     <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-explore"/></svg>
     <span data-i18n="nav.explore">Explore</span>
   </button>
-  <button class="na-bottom-item" data-nav="journey" aria-label="Journey">
+  <button class="na-bottom-item" data-nav="journey">
     <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-journey"/></svg>
     <span data-i18n="nav.journey">Journey</span>
   </button>
-  <button class="na-bottom-item" id="na-layers-toggle" data-nav="layers" aria-label="Layers" aria-haspopup="true" aria-expanded="false">
+  <button class="na-bottom-item" id="na-layers-toggle" data-nav="layers" aria-haspopup="true" aria-expanded="false">
     <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-terrain"/></svg>
     <span data-i18n="nav.layers">Layers</span>
     <span class="na-active-layer-badge" id="na-active-badge" hidden></span>
   </button>
-  <button class="na-bottom-item" data-nav="more" aria-label="More" aria-haspopup="true" aria-expanded="false">
+  <button class="na-bottom-item" data-nav="more" aria-haspopup="true" aria-expanded="false">
     <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-visa"/></svg>
     <span data-i18n="nav.more">More</span>
   </button>
-  <button class="na-bottom-item" data-nav="preferences" aria-label="Settings">
+  <button class="na-bottom-item" data-nav="preferences">
     <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-settings"/></svg>
     <span data-i18n="nav.settings">Settings</span>
   </button>
@@ -958,35 +958,35 @@
     <h2 id="na-sheet-title">Intelligence Layers</h2>
     <hr class="gold-rule">
     <div id="na-sheet-grid">
-      <button class="na-sheet-item" data-layer="safety" aria-label="Safety and Risk">
+      <button class="na-sheet-item" data-layer="safety">
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-safety"/></svg>
         <span>Safety</span>
       </button>
-      <button class="na-sheet-item" data-layer="cost" aria-label="Cost of Living">
+      <button class="na-sheet-item" data-layer="cost">
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-cost"/></svg>
         <span>Cost</span>
       </button>
-      <button class="na-sheet-item" data-layer="weather" aria-label="Climate">
+      <button class="na-sheet-item" data-layer="weather">
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-climate"/></svg>
         <span>Climate</span>
       </button>
-      <button class="na-sheet-item" data-layer="health" aria-label="Health">
+      <button class="na-sheet-item" data-layer="health">
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-health"/></svg>
         <span>Health</span>
       </button>
-      <button class="na-sheet-item" data-layer="tipping" aria-label="Tipping">
+      <button class="na-sheet-item" data-layer="tipping">
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-tipping"/></svg>
         <span>Tipping</span>
       </button>
-      <button class="na-sheet-item" data-layer="english" aria-label="Languages">
+      <button class="na-sheet-item" data-layer="english">
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-language"/></svg>
         <span>Languages</span>
       </button>
-      <button class="na-sheet-item" data-layer="elevation" aria-label="Terrain">
+      <button class="na-sheet-item" data-layer="elevation">
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-terrain"/></svg>
         <span>Terrain</span>
       </button>
-      <button class="na-sheet-item" data-layer="nomad" aria-label="Nomad">
+      <button class="na-sheet-item" data-layer="nomad">
         <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-language"/></svg>
         <span>Nomad</span>
       </button>

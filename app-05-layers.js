@@ -123,7 +123,15 @@ function buildClimateZoneTooltip(props) {
 function positionTooltip(cx, cy) {
   const tt  = document.getElementById('tt');
   const tb  = document.getElementById('topbar');
-  const tbH = tb ? tb.offsetHeight + 6 : 90;
+  const hd  = document.getElementById('na-header');
+  const hdB = hd ? Math.round(hd.getBoundingClientRect().bottom) + 6 : 0;
+  const tbH = Math.max(tb ? tb.offsetHeight + 6 : 90, hdB);
+  // NA-D3: the dossier ends above the bottom navigation (phone bar or desktop pill), so Layers and
+  // More stay tappable while it is open. A taller dossier scrolls inside its own box.
+  const nav = document.getElementById('na-bottom-nav');
+  const nr  = nav ? nav.getBoundingClientRect() : null;
+  const floorY = (nr && nr.height > 0 && nr.top > tbH) ? Math.floor(nr.top) - 8 : window.innerHeight - 10;
+  tt.style.maxHeight = Math.max(160, floorY - tbH) + 'px';
   const W   = tt.offsetWidth  || 260;
   const H   = tt.offsetHeight || 200;
   let left  = cx + 18;
@@ -133,7 +141,7 @@ function positionTooltip(cx, cy) {
   // anchored near the centre of a narrow screen, or opened from search).
   left = Math.max(10, Math.min(left, window.innerWidth - W - 10));
   top = Math.max(tbH, top);
-  top = Math.min(window.innerHeight - H - 10, top);
+  top = Math.min(floorY - H, top);
   top = Math.max(10, top);
   tt.style.left = left + 'px';
   tt.style.top  = top  + 'px';
