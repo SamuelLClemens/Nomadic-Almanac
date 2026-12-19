@@ -1142,6 +1142,8 @@ function getStrengthRating(iso2) {
 // Older than VISA_STALE_DAYS (about six months) the row shows a stale banner instead of a badge.
 const VISA_STALE_DAYS = 183;
 const VISA_VERIFIED = null;
+// Newest date a visa source page was actually read (docs/visa-sources.json). Not a verification date.
+const VISA_SOURCES_READ = '2026-12-19';
 function naVisaFreshness(verified, now) {
   const ok = typeof verified === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(verified);
   const t = ok ? Date.parse(verified + 'T00:00:00Z') : NaN;
@@ -1155,7 +1157,7 @@ function naVisaFreshness(verified, now) {
 function _naVisaFreshnessHtml(entry) {
   const f = naVisaFreshness((entry && entry.v) || VISA_VERIFIED, Date.now());
   const col = f.state === 'verified' ? '#43A047' : (f.state === 'stale' ? '#EF6C00' : '#c9a84c');
-  return `<div class="ttdesc na-visa-fresh" data-state="${f.state}" data-nas="margin-top:4px;color:${naInk(col)}"><strong>${f.label}</strong>${f.note ? ' &middot; ' + f.note : ''}</div>`;
+  return `<div class="ttdesc na-visa-fresh" data-state="${f.state}" data-nas="margin-top:4px;color:${naInk(col)}"><strong>${f.label}</strong>${f.note ? ' &middot; ' + f.note : ''}${f.state === 'estimated' ? ' Official source pages last read ' + VISA_SOURCES_READ + '; none lists this route.' : ''}</div>`;
 }
 
 const NA_VISA_TYPES = {

@@ -29,6 +29,19 @@ class VisaSources(unittest.TestCase):
                 self.assertTrue(src["url"] is None or src["url"].startswith("https://"), src)
                 self.assertTrue(src["checked"] is None or re.fullmatch(r"\d{4}-\d{2}-\d{2}", src["checked"]), src)
 
+    def test_every_source_has_a_check_date_or_a_reason(self):
+        for name, g in self.doc["groups"].items():
+            for src in g["sources"]:
+                self.assertTrue(src["checked"] or src.get("unreadable"), (name, src["name"], "no check date and no reason"))
+                if src["checked"]:
+                    self.assertTrue(src.get("covered"), (name, src["name"], "a read source records what it covered"))
+
+    def test_app_read_date_matches_the_newest_check(self):
+        app = read("app-06-tooltip.js")
+        shown = re.search(r"const VISA_SOURCES_READ = '(\d{4}-\d{2}-\d{2})';", app).group(1)
+        newest = max(s["checked"] for g in self.doc["groups"].values() for s in g["sources"] if s["checked"])
+        self.assertEqual(shown, newest)
+
     def test_the_table_stays_estimated_until_a_check_is_recorded(self):
         app = read("app-06-tooltip.js")
         verified = re.search(r"const VISA_VERIFIED = (null|'[^']*');", app).group(1)
