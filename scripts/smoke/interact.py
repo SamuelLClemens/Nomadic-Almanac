@@ -146,6 +146,19 @@ try:
     check("clicking France opens its tooltip/guide", ok_tt, f"{taps} tap(s): {tt}")
     shot(cdp, out_dir / f"{tag}-{width}-2-france.png", width, height)
 
+    # 4b. NA-D3: with the dossier open, the bottom navigation stays reachable (the dossier ends above it).
+    NAV_JS = """(() => { const tt = document.getElementById('tt'), nav = document.getElementById('na-bottom-nav');
+      const out = {tt: null, nav: null, hit: {}};
+      const a = tt.getBoundingClientRect(), b = nav.getBoundingClientRect();
+      out.tt = [Math.round(a.top), Math.round(a.bottom)]; out.nav = [Math.round(b.top), Math.round(b.bottom)];
+      for (const k of ['layers', 'more']) { const el = nav.querySelector('[data-nav=' + k + ']'); const r = el.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        out.hit[k] = !!hit && (hit === el || el.contains(hit)); }
+      return out; })()"""
+    if ok_tt:
+        nav_state = cdp.value(NAV_JS)
+        check("bottom navigation stays tappable with the dossier open", nav_state and nav_state["hit"]["layers"] and nav_state["hit"]["more"] and nav_state["tt"][1] <= nav_state["nav"][0], nav_state)
+
     # 5. Every basemap loads real tiles
     for style, host in (("streets", "World_Street_Map"), ("terrain", "opentopomap"), ("nightlights", "gibs.earthdata"), ("satellite", "World_Imagery")):
         cdp.value("void map.setView([48.85, 2.35], 5, {animate:false}); void na_setBasemap(%s)" % json.dumps(style))

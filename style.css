@@ -15,7 +15,7 @@
 #na-icons { display: none; }
 #loading-overlay svg { width: 64px; height: 64px; animation: lo-spin 8s linear infinite; }
 #loading-overlay .lo-title { font-family: 'Cinzel','Cinzel Decorative',Georgia,serif; font-size: 13px; font-weight: 700; color: var(--tx-sand); letter-spacing: 5px; margin-top: 18px; text-transform: uppercase; }
-#loading-overlay .lo-sub { font-family: 'Cinzel',Georgia,serif; font-size: 8px; color: var(--tx-soft); letter-spacing: 3px; margin-top: 6px; text-transform: uppercase; }
+#loading-overlay .lo-sub { font-family: 'Cinzel',Georgia,serif; font-size: 0.75rem; color: var(--tx-soft); letter-spacing: 3px; margin-top: 6px; text-transform: uppercase; }
 #legend-region-note { margin: 3px 0 0; padding-top: 2px; border-top: 1px solid rgba(201,168,76,0.08); font-size: 12px; line-height: 1.3; color: var(--tx-goldq); }
 #legend-zoom-note { display: none; font-size: 12px; color: var(--tx-goldq); letter-spacing: 0.6px; text-transform: uppercase; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid rgba(201,168,76,0.08); }
 #na-prefs-tour, #na-prefs-tutorial, #na-prefs-faq { flex: 0 0 auto; padding-left: 14px; padding-right: 14px; }
@@ -526,7 +526,7 @@ html, body {
 }
 #search-results .sr-item {
   padding: 7px 12px;
-  font-family: var(--fm); font-size: 10px;
+  font-family: var(--fm); font-size: 0.75rem;
   color: var(--tx-sand); cursor: pointer; letter-spacing: 0.03em;
 }
 #search-results .sr-item:hover { background: rgba(232,213,163,0.1); }
@@ -901,7 +901,7 @@ html, body {
 
 /* ── Category dropdown buttons (replace single More ▾) ── */
 .cat-btn {
-  font-family: var(--fm); font-size: 10px; font-weight: 600;
+  font-family: var(--fm); font-size: 0.75rem; font-weight: 600;
   padding: 5px 10px; cursor: pointer; border-radius: 6px;
   background: rgba(201,168,76,0.04); border: 1px solid rgba(201,168,76,0.18);
   color: var(--tx-goldq); transition: all .12s;
@@ -918,7 +918,7 @@ html, body {
 .cat-dropdown { display: none; }
 
 .more-dropdown-label {
-  font-size: 7px; font-weight: 700; letter-spacing: 1.6px;
+  font-size: 0.75rem; font-weight: 700; letter-spacing: 1.6px;
   color: var(--tx-goldq); text-transform: uppercase;
   padding-bottom: 4px; border-bottom: 1px solid rgba(201,168,76,0.08);
   width: 100%;
@@ -1037,15 +1037,15 @@ html, body {
   box-shadow: 0 16px 48px rgba(0,0,0,.9);
   transition: top .24s ease, left .24s ease;
 }
-#na-tour-pop .tour-step { font-size: 8px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--tx-quiet); }
+#na-tour-pop .tour-step { font-size: 0.75rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--tx-quiet); }
 #na-tour-pop .tour-title { font-size: 13px; color: var(--tx-gold); letter-spacing: 0.06em; margin: 4px 0 8px; font-weight: 600; }
-#na-tour-pop .tour-body { font-size: 10.5px; color: var(--tx-sand); line-height: 1.65; margin: 0; max-width: 300px; }
+#na-tour-pop .tour-body { font-size: 0.75rem; color: var(--tx-sand); line-height: 1.65; margin: 0; max-width: 300px; }
 #na-tour-pop .tour-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; gap: 10px; }
 #na-tour-pop .tour-dots { display: flex; gap: 4px; }
 #na-tour-pop .tour-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(201,168,76,0.25); }
 #na-tour-pop .tour-dot.on { background: var(--gold); }
 #na-tour-pop .tour-btns { display: flex; gap: 6px; }
-#na-tour-pop .tour-btn { font-family: var(--fm); font-size: 10px; padding: 6px 13px; border-radius: 6px; cursor: pointer; border: 1px solid var(--b2); background: rgba(201,168,76,0.08); color: var(--tx-sand); transition: background .15s, border-color .15s; }
+#na-tour-pop .tour-btn { font-family: var(--fm); font-size: 0.75rem; padding: 6px 13px; border-radius: 6px; cursor: pointer; border: 1px solid var(--b2); background: rgba(201,168,76,0.08); color: var(--tx-sand); transition: background .15s, border-color .15s; }
 #na-tour-pop .tour-btn:hover { background: rgba(201,168,76,0.16); border-color: var(--gold); }
 #na-tour-pop .tour-btn.primary { background: var(--gold); border-color: var(--gold); color: #1a1305; font-weight: 600; }
 #na-tour-pop .tour-skip { position: absolute; top: 8px; right: 10px; background: none; border: none; color: var(--tx-quiet); font-size: 15px; cursor: pointer; line-height: 1; padding: 2px 4px; }
@@ -1083,13 +1083,13 @@ html, body {
   flex-shrink: 0;
 }
 #compare-title {
-  font-size: 11px; font-weight: 700; color: var(--tx-gold);
+  font-size: 0.75rem; font-weight: 700; color: var(--tx-gold);
   letter-spacing: 1.5px; text-transform: uppercase;
 }
 #compare-close-btn {
   cursor: pointer; background: rgba(201,168,76,0.10);
   border: 1px solid rgba(201,168,76,0.22); border-radius: 4px;
-  color: var(--tx-gold); font-size: 11px; font-family: var(--fm);
+  color: var(--tx-gold); font-size: 0.75rem; font-family: var(--fm);
   width: 22px; height: 22px;
   display: flex; align-items: center; justify-content: center;
   transition: background .12s;
@@ -1105,24 +1105,24 @@ html, body {
 .cp-item:hover { background: rgba(201,168,76,0.05); }
 .cp-item:last-child { border-bottom: none; }
 .cp-name {
-  font-size: 11px; font-weight: 700; color: var(--tx-sand);
+  font-size: 0.75rem; font-weight: 700; color: var(--tx-sand);
   display: flex; align-items: center; justify-content: space-between;
 }
 .cp-remove {
-  font-size: 9px; color: var(--tx-goldq); cursor: pointer;
+  font-size: 0.75rem; color: var(--tx-goldq); cursor: pointer;
   padding: 2px 5px; border-radius: 3px;
   transition: background .12s, color .12s;
 }
 .cp-remove:hover { background: rgba(201,168,76,0.12); color: var(--tx-gold); }
 .cp-scores { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
 .cp-score {
-  font-size: 7px; letter-spacing: 0.8px; padding: 2px 5px;
+  font-size: 0.75rem; letter-spacing: 0.8px; padding: 2px 5px;
   border-radius: 3px; background: rgba(255,255,255,0.04);
   border: 1px solid rgba(255,255,255,0.07); color: var(--tx-quiet);
 }
 #compare-empty {
   padding: 32px 20px; text-align: center;
-  font-size: 9px; color: var(--tx-quiet); letter-spacing: 0.05em; line-height: 1.8;
+  font-size: 0.75rem; color: var(--tx-quiet); letter-spacing: 0.05em; line-height: 1.8;
 }
 
 /* Pin button: dark theme */

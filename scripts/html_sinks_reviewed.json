@@ -13,7 +13,7 @@
   },
   {
    "file": "app-02-map.js",
-   "line": "list.innerHTML = '<li data-nas=\"font-size:8px;color:var(--tx-goldq);text-align:center;padding:8px 0\">No pins placed yet.</li>';",
+   "line": "list.innerHTML = '<li data-nas=\"font-size:12px;color:var(--tx-goldq);text-align:center;padding:8px 0\">No pins placed yet.</li>';",
    "reason": "reviewed 2026-12-15 (NA-11): pin names and items through _esc; iso2 checked by _validatePin; rest literals/constants"
   },
   {
@@ -183,7 +183,7 @@
   },
   {
    "file": "app-08-ui.js",
-   "line": "panel.innerHTML = closeBtn + '<div data-nas=\"padding:6px 10px 4px;font-size:6.5px;color:var(--tx-goldq);letter-spacing:1.8px;text-transform:uppercase;border-bottom:1px solid rgba(201,168,76,0.12)\">⚖ COUNTRY COMPARISON</div>' +",
+   "line": "panel.innerHTML = closeBtn + '<div data-nas=\"padding:6px 10px 4px;font-size:12px;color:var(--tx-goldq);letter-spacing:1.8px;text-transform:uppercase;border-bottom:1px solid rgba(201,168,76,0.12)\">⚖ COUNTRY COMPARISON</div>' +",
    "reason": "reviewed 2026-12-15 (NA-11): constants and i18n; compare iso codes match /^[A-Z]{2}$/, names _esc; boot error message _esc"
   },
   {

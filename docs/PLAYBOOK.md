@@ -35,7 +35,7 @@ Real Chrome over CDP, not the Browser pane (always `document.hidden`). Drivers l
    (full run is over 2 minutes: run it in the background).
 3. `python3 -I scripts/check_secrets.py --history`.
 4. Grep the diff for the em dash character (U+2014). None allowed.
-5. Smoke suite at both widths, expected 16 of 16 each:
+5. Smoke suite at both widths, expected 17 of 17 each:
    `python3 ~/Library/Caches/nomadic-audit/interact.py http://127.0.0.1:8080/ 1440 TAG`, then `375`.
 6. Screenshot the changed screen at 375 px. A fix is done only when shown on the real screen.
 
@@ -62,9 +62,10 @@ Real Chrome over CDP, not the Browser pane (always `document.hidden`). Drivers l
 - Link values (`#nat`, `#layer`, `#zoom`, `#center`, `#pins`) and stored values are validated before use.
 - Storage only through `NA_LS` / `NA_SS`.
 - 2026-12-19: `scripts/test_html_sinks.py` fails on any new `innerHTML =` line until it is added to `scripts/html_sinks_reviewed.json`. `scripts/i18n_completeness.py --write` after new i18n keys.
-- 2026-12-19: smoke at 375 shows 15 of 16 on main too ("clicking a month changes activeMonth", 11 -> 11); not caused by a slice.
 - 2026-12-19: `test_csp_policy.py` fails on a `NA_ACTIONS` entry whose name no literal markup uses; for DOM built with `createElement`, use `addEventListener`, not a new action. `test_check_js_syntax.py` and `test_search_files.py` fail here only because of untracked workspace folders (`BetterVolunteer/.venv`, `Mekong/`), not the repo.
 - 2026-12-19: Before launch changes run /security-review. Map app: no Scrollcraft. Slice edge cases: offline and stale data, link and stored values checked first, unsaved input on update. Source: one video (tool radar, global rules section 11), ESTIMATED; vet any plugin before install and ask the owner first.
+- 2026-12-19: smoke at 375 showed 15 of 16 on main in one council run ("clicking a month changes activeMonth", 11 -> 11); not reproduced on release 115 (16 of 16, month strip scrolled first). NA-D3 added a 17th check: the bottom nav stays tappable with a dossier open.
+- 2026-12-19: text floor is 12 px (0.75rem), enforced by `scripts/test_font_floor.py` (style*.css, inline `font-size:` in app*.js and index.html). Never add a smaller size; the allowlist in that file is empty on purpose.
 
 ## 8. Needs the owner
   decided: write it to the newest `reports/owner-desk-*.md` and keep working.

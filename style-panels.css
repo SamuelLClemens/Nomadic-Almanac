@@ -101,7 +101,7 @@
 }
 
 #na-prefs-title {
-  font-family: var(--font-label); font-size: 11px;
+  font-family: var(--font-label); font-size: 0.75rem;
   letter-spacing: 3px; text-transform: uppercase;
   color: var(--tx-gold);
   text-align: center; margin-bottom: var(--sp-2);
@@ -117,7 +117,7 @@
 .pref-row:last-child { border-bottom: none; }
 
 .pref-label {
-  font-family: var(--font-label); font-size: 9px;
+  font-family: var(--font-label); font-size: 0.75rem;
   letter-spacing: 1.5px; text-transform: uppercase;
   color: var(--na-text-secondary, rgba(232,213,163,0.65));
 }
@@ -127,7 +127,7 @@
 }
 
 .pref-opt {
-  font-family: var(--font-label); font-size: 9px;
+  font-family: var(--font-label); font-size: 0.75rem;
   letter-spacing: 1px; text-transform: uppercase;
   color: var(--na-text-secondary, rgba(232,213,163,0.55));
   background: rgba(201,168,76,0.06);
@@ -432,7 +432,7 @@
   padding: 6px 10px; cursor: pointer;
   background: rgba(200,168,75,0.06);
   border: 1px solid rgba(200,168,75,0.22); border-radius: 9px;
-  color: var(--na-text-primary); font-size: 11px; font-weight: 500;
+  color: var(--na-text-primary); font-size: 0.75rem; font-weight: 500;
   transition: background .15s, border-color .15s, color .15s;
 }
 .na-lang-opt:hover { background: rgba(200,168,75,0.16); border-color: var(--na-gold-mid); }
@@ -518,7 +518,7 @@ html[dir="rtl"] .na-hint-flag-menu .na-lang-opt { justify-content: flex-end; }
 /* ─── Preferences picker rows ───────────────────────────────────────────────── */
 .pref-row-stack { flex-direction: column; align-items: stretch; gap: 6px; }
 .pref-picker-wrap { width: 100%; }
-.pref-curr-note { font-size: 9px; color: var(--tx-soft); margin-top: 2px; }
+.pref-curr-note { font-size: 0.75rem; color: var(--tx-soft); margin-top: 2px; }
 /* Privacy row: the visit-count notice and the visitor's opt-out. Body-size text, not the 9px label
    size, because this is a notice people are meant to read. */
 .pref-privacy-note {
@@ -583,7 +583,7 @@ html[dir="rtl"] .na-hint-flag-menu .na-lang-opt { justify-content: flex-end; }
 .pref-version:focus-visible { outline: 2px solid var(--na-gold-bright); outline-offset: 2px; }
 .pref-version:empty { display: none; }
 /* Tapping the release line shows what the phone reports about its screen (na-update.js). */
-.pref-version-detail { margin-top: 0; font-size: 11px; line-height: 1.5; letter-spacing: 0; cursor: auto; }
+.pref-version-detail { margin-top: 0; font-size: 0.75rem; line-height: 1.5; letter-spacing: 0; cursor: auto; }
 /* The ten-second full-height try (na-viewport.js): a bar under the status bar that is always in view, and the
    button in the readout that starts it. */
 #na-vp-bar { position: fixed; left: 8px; right: 8px; top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 10000; }
@@ -598,7 +598,7 @@ html[dir="rtl"] .na-hint-flag-menu .na-lang-opt { justify-content: flex-end; }
 .na-curr-picker { display: flex; flex-wrap: wrap; gap: 5px; max-height: 168px; overflow-y: auto; padding: 2px; }
 .na-curr-opt {
   display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
-  padding: 5px 8px; border-radius: 8px; font-size: 10.5px;
+  padding: 5px 8px; border-radius: 8px; font-size: 0.75rem;
   background: rgba(200,168,75,0.06); border: 1px solid rgba(200,168,75,0.22);
   color: var(--na-text-primary); transition: background .15s, border-color .15s, color .15s;
 }
@@ -802,7 +802,7 @@ html[dir="rtl"] .na-hint-flag-menu .na-lang-opt { justify-content: flex-end; }
   margin: 0 auto var(--sp-3);
 }
 #na-more-title {
-  font-family: var(--font-label); font-size: 11px;
+  font-family: var(--font-label); font-size: 0.75rem;
   letter-spacing: 3px; text-transform: uppercase;
   color: var(--tx-gold);
   text-align: center; margin-bottom: var(--sp-2);
@@ -820,7 +820,7 @@ html[dir="rtl"] .na-hint-flag-menu .na-lang-opt { justify-content: flex-end; }
   display: flex; align-items: center; justify-content: space-between;
   width: 100%; min-height: 48px;
   margin-top: 10px; padding: 12px 14px;
-  font-family: var(--font-label); font-size: 11px;
+  font-family: var(--font-label); font-size: 0.75rem;
   letter-spacing: 1.5px; text-transform: uppercase;
   color: var(--na-text-primary, #e8d5a3);
   background: rgba(201,168,76,0.06);
@@ -926,10 +926,10 @@ html[dir="rtl"] .na-hint-flag-menu .na-lang-opt { justify-content: flex-end; }
   font: 12px/1.35 var(--fm); text-align: start;
 }
 .na-sug-row .best-swatch { margin-top: 4px; }
-.na-sug-row small { display: block; font-size: 11px; color: var(--tx-soft); }
+.na-sug-row small { display: block; font-size: 0.75rem; color: var(--tx-soft); }
 .na-sug-row:hover { background: rgba(232,213,163,0.07); }
 .na-sug-row:focus-visible, .na-sim-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
-.na-sug-line { margin: 0; padding: 6px 4px; font-size: 11px; line-height: 1.4; color: var(--tx-gold); }
+.na-sug-line { margin: 0; padding: 6px 4px; font-size: 0.75rem; line-height: 1.4; color: var(--tx-gold); }
 .na-sim { padding: 6px 14px 8px; border-top: 1px solid rgba(201,168,76,0.1); margin-top: 4px; }
 .na-sim h4 { margin: 0 0 6px; font: 700 12px/1.3 var(--fm); color: var(--tx-goldq); }
 .na-sim p { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: var(--tx-soft); }

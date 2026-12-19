@@ -89,3 +89,26 @@
 
 /* NA-E4: press feedback on every button (touch and mouse). Opacity only: some buttons are placed with transform. */
 button:not(:disabled):active, [role="button"]:active, .na-sheet-item:active { opacity: 0.78; }
+
+/* NA-D3 (2026-12-19): the first screen on a desktop meets 44 px too, so a touch laptop or a tablet in
+   landscape works (measured at 1440: months 29 px, header icons 36 px, layer rows 40 px, zoom 30 px).
+   The header is 56 px tall, so 44 px controls fit without growing it. */
+@media (min-width: 768px) {
+  #na-header-logo { min-height: 44px; display: inline-flex; align-items: center; }
+  .na-header-btn { width: 44px; height: 44px; }
+  #na-header-months .mb, .mb { min-height: 44px; }
+  #btn-political, #btn-trip-planner, #btn-dist-unit, #btn-currency, #btn-lang, #btn-year, #passport-select { min-height: 44px; }
+  .na-layer-item { min-height: 44px; box-sizing: border-box; }
+  .leaflet-control-zoom a { width: 44px !important; height: 44px !important; line-height: 44px !important; }
+  button.na-nav-group-label { min-height: 44px; }
+  /* Dossier header and rows, the same geometry as the touch block above. */
+  #tt-close { width: 44px; height: 44px; top: 4px; right: 4px; font-size: 14px; }
+  .na-unit-master { height: 44px; min-width: 48px; top: 4px; right: 52px; font-size: 12px; }
+  .tth h3 { padding-right: 64px; }
+  html[dir="rtl"] #tt-close { left: 4px; }
+  html[dir="rtl"] .na-unit-master { left: 52px; }
+  html[dir="rtl"] .tth h3 { padding-right: 0; padding-left: 64px; }
+  .tt-hact { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+  .na-dsec-h { min-height: 44px; box-sizing: border-box; }
+  .na-ans-row { min-height: 44px; }
+}

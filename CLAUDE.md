@@ -53,7 +53,7 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
 - Keep the display on during local Chrome runs (`caffeinate -u -d -t SECONDS &`): when it switches off, page timers stall and a healthy release times out (measured 2026-12-17, release 107, 3 of 3).
 - Smoke suite: serve the folder (`python3 -m http.server PORT --bind 127.0.0.1`), then
   `python3 scripts/smoke/interact.py http://127.0.0.1:PORT/ 1440|375 TAG` (the copy in the cache folder is older: do not use it).
-  Expected 16 of 16 at both widths (measured on release 99, 2026-12-09: `docs/NA-01-proof-release-99.md`).
+  Expected 17 of 17 at both widths (the 17th, NA-D3: the bottom nav stays tappable with a dossier open; 16 of 16 on release 99) (measured on release 99, 2026-12-09: `docs/NA-01-proof-release-99.md`).
 - Live: `live_check.py nomadicalmanac.com RELEASE`. Layout with iPhone insets: `safe_area_check.py`.
 - Parse-check edited JS: `jsc -m FILE` (no Node here; full path
   `/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc`). A runtime `document` error is expected.
