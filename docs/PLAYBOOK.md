@@ -61,6 +61,8 @@ Real Chrome over CDP, not the Browser pane (always `document.hidden`). Drivers l
 - Timing: never quote a single TBT reading. 4+ interleaved runs, medians, state the noise.
 - Link values (`#nat`, `#layer`, `#zoom`, `#center`, `#pins`) and stored values are validated before use.
 - Storage only through `NA_LS` / `NA_SS`.
+- 2026-12-19: `scripts/test_html_sinks.py` fails on any new `innerHTML =` line until it is added to `scripts/html_sinks_reviewed.json`. `scripts/i18n_completeness.py --write` after new i18n keys.
+- 2026-12-19: smoke at 375 shows 15 of 16 on main too ("clicking a month changes activeMonth", 11 -> 11); not caused by a slice.
 
 ## 8. Needs the owner
   decided: write it to the newest `reports/owner-desk-*.md` and keep working.
@@ -75,6 +77,9 @@ Real Chrome over CDP, not the Browser pane (always `document.hidden`). Drivers l
   - 2026-11-10: speed work stopped; reopen only on real user reports.
   - D1/D2: keyless tile sources only (CARTO free tiles are dead).
   - D5: the owner signs the safety-layer framing before it merges.
+  - 2026-12-19: privacy text lists each outside host per feature (`NA_OUTSIDE_HOSTS` in `app-08-ui.js`, guard `test_privacy_hosts.py`; a new host in the CSP needs a line there). Claude gives no legal advice; the wording is the owner's to edit.
+  - 2026-12-19: liability line = the FAQ sentence, a footer on every dossier (`doss.footer`) and a short label on visa, health and safety (`doss.infoOnly`). Visit counting stays, with opt-out. The live host is GitHub Pages.
+  - 2026-12-19: no government-form field (raw Wikidata labels dropped); the jsDelivr Natural Earth fallback was removed (it never served a file above 20 MB); raw GitHub is pinned to a commit.
 - Open threads: none recorded yet.
 
 ## 10. End of session

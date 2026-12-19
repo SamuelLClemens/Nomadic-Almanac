@@ -295,6 +295,11 @@
    "file": "app.js",
    "line": "btn.innerHTML = on",
    "reason": "reviewed 2026-12-15 (NA-11): literal only"
+  },
+  {
+   "file": "app-09-boot.js",
+   "line": "if (outside && typeof naOutsideHostsHtml === 'function') outside.innerHTML = naOutsideHostsHtml();",
+   "reason": "reviewed 2026-12-19 (NA-D1): builder naOutsideHostsHtml in app-08-ui.js; every value is _esc'd, strings are i18n keys and the hosts come from a constant table"
   }
  ]
 }

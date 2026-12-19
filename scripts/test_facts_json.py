@@ -26,7 +26,7 @@ class FactsFile(unittest.TestCase):
         self.assertGreater(len(self.data), 180)
         for iso, e in self.data.items():
             self.assertRegex(iso, r"^[A-Z]{2}$")
-            self.assertTrue(set(e) <= {"a", "t", "g"}, iso)
+            self.assertTrue(set(e) <= {"a", "t"}, iso)
             if "a" in e:
                 self.assertGreater(e["a"], 0, iso)
             if "t" in e:
@@ -38,6 +38,12 @@ class FactsFile(unittest.TestCase):
         self.assertTrue(370000 < self.data["JP"]["a"] < 380000)
         self.assertEqual(self.data["FR"]["t"], ".fr")
         self.assertEqual(self.data["JP"]["t"], ".jp")
+
+    def test_no_government_field(self):
+        # Raw Wikidata governance labels were dropped (2026-12-19): none may come back without three sources.
+        self.assertFalse(hasattr(build_facts, "gov_value"))
+        self.assertNotIn("g", self.doc["meta"]["fields"])
+        self.assertFalse([i for i, e in self.data.items() if "g" in e])
 
 
 class Builder(unittest.TestCase):
@@ -51,11 +57,6 @@ class Builder(unittest.TestCase):
         self.assertEqual(build_facts.tld_value(["الاردن.", ".jo"]), ".jo")
         self.assertEqual(build_facts.tld_value([".swiss", ".ch"]), ".ch, .swiss")
         self.assertIsNone(build_facts.tld_value(["AlSaudiah"]))
-
-    def test_government_sorted_capped_capitalised(self):
-        self.assertEqual(build_facts.gov_value(["unitary state", "constitutional monarchy"]), "Constitutional monarchy, Unitary state")
-        self.assertEqual(len(build_facts.gov_value(["a", "b", "c", "d"]).split(", ")), 3)
-        self.assertIsNone(build_facts.gov_value(["Q12345"]))
 
 
 if __name__ == "__main__":

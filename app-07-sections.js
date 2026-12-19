@@ -272,7 +272,7 @@ function buildHealthSection(iso2) {
     const entry = entryText ? entryText + abroad
       : 'No entry requirement recorded (ESTIMATED). A yellow fever certificate may be needed if you arrive from a risk country. Check with a travel clinic.';
     const chips = vEntry && vEntry.recommended.length
-      ? healthRow('Often advised (ESTIMATED)', vEntry.recommended.map(v => `<span class="tt-vaccine-recommended" data-nas="display:inline-block;padding:1px 5px;margin:1px 2px 1px 0;border-radius:3px;background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.30);font-size:12px;color:var(--tx-sand)">${_esc(v)}</span>`).join(' '))
+      ? healthRow('Often advised (ESTIMATED)', vEntry.recommended.map(v => `<span class="tt-vaccine-recommended" data-nas="display:inline-block;padding:1px 5px;margin:1px 2px 1px 0;border-radius:3px;background:rgba(201,168,76,0.12);border:1px solid rgba(201,168,76,0.30);font-size:12px;color:var(--tx-sand)">${_esc(v)}</span>`).join(' ') + '<div class="na-health-note na-vaccine-basis">ESTIMATED: this list is not copied from an official country list, and the UK and Canadian tables checked here cover yellow fever, malaria and dengue only. Ask a travel clinic which vaccines you need.</div>')
       : '';
     const note = HF.NOTES[iso2] ? `<div class="na-health-note na-health-stored"><strong>Health notes</strong><br>${_esc(HF.NOTES[iso2])}</div>` : '';
     vaccineBlock = `<div data-nas="margin-top:8px;padding-top:6px;border-top:1px solid rgba(201,168,76,0.08)">${vaccineHead}

@@ -6,29 +6,29 @@ Each language is counted against the English dictionary (the reference). The cou
 merged `_I18N` table: the base block in `app.js` plus every additive block in `app-10-i18n.js`, as the
 page builds it at run time. A key missing here falls back to English on screen.
 
-Reference (English): **276 keys**.
+Reference (English): **286 keys**.
 
 ## Summary
 
 | Language | Keys present | Missing | Coverage |
 |---|---:|---:|---:|
-| English (reference) (`en`) | 276 | 0 | 100.0% |
-| Spanish (`es`) | 276 | 0 | 100.0% |
-| French (`fr`) | 276 | 0 | 100.0% |
-| German (`de`) | 276 | 0 | 100.0% |
-| Portuguese (`pt`) | 276 | 0 | 100.0% |
-| Arabic (`ar`) | 276 | 0 | 100.0% |
-| Chinese (`zh`) | 276 | 0 | 100.0% |
-| Hindi (`hi`) | 276 | 0 | 100.0% |
-| Japanese (`ja`) | 276 | 0 | 100.0% |
-| Russian (`ru`) | 276 | 0 | 100.0% |
-| Hebrew (`he`) | 276 | 0 | 100.0% |
+| English (reference) (`en`) | 286 | 0 | 100.0% |
+| Spanish (`es`) | 286 | 0 | 100.0% |
+| French (`fr`) | 286 | 0 | 100.0% |
+| German (`de`) | 286 | 0 | 100.0% |
+| Portuguese (`pt`) | 286 | 0 | 100.0% |
+| Arabic (`ar`) | 286 | 0 | 100.0% |
+| Chinese (`zh`) | 286 | 0 | 100.0% |
+| Hindi (`hi`) | 286 | 0 | 100.0% |
+| Japanese (`ja`) | 286 | 0 | 100.0% |
+| Russian (`ru`) | 286 | 0 | 100.0% |
+| Hebrew (`he`) | 286 | 0 | 100.0% |
 
-UK English (`en-GB`, a spelling variant, not counted among the 11): 1 keys present, 275 missing.
+UK English (`en-GB`, a spelling variant, not counted among the 11): 1 keys present, 285 missing.
 
 ## Spanish (`es`)
 
-- Keys present: 276 of 276
+- Keys present: 286 of 286
 - Missing keys: 0
 - Keys not in English: 0
 
@@ -36,7 +36,7 @@ No missing keys.
 
 ## French (`fr`)
 
-- Keys present: 276 of 276
+- Keys present: 286 of 286
 - Missing keys: 0
 - Keys not in English: 0
 
@@ -44,7 +44,7 @@ No missing keys.
 
 ## German (`de`)
 
-- Keys present: 276 of 276
+- Keys present: 286 of 286
 - Missing keys: 0
 - Keys not in English: 0
 
@@ -52,7 +52,7 @@ No missing keys.
 
 ## Portuguese (`pt`)
 
-- Keys present: 276 of 276
+- Keys present: 286 of 286
 - Missing keys: 0
 - Keys not in English: 0
 
@@ -60,7 +60,7 @@ No missing keys.
 
 ## Arabic (`ar`)
 
-- Keys present: 276 of 276
+- Keys present: 286 of 286
 - Missing keys: 0
 - Keys not in English: 0
 
@@ -68,7 +68,7 @@ No missing keys.
 
 ## Chinese (`zh`)
 
-- Keys present: 276 of 276
+- Keys present: 286 of 286
 - Missing keys: 0
 - Keys not in English: 0
 
@@ -76,7 +76,7 @@ No missing keys.
 
 ## Hindi (`hi`)
 
-- Keys present: 276 of 276
+- Keys present: 286 of 286
 - Missing keys: 0
 - Keys not in English: 0
 
@@ -84,7 +84,7 @@ No missing keys.
 
 ## Japanese (`ja`)
 
-- Keys present: 276 of 276
+- Keys present: 286 of 286
 - Missing keys: 0
 - Keys not in English: 0
 
@@ -92,7 +92,7 @@ No missing keys.
 
 ## Russian (`ru`)
 
-- Keys present: 276 of 276
+- Keys present: 286 of 286
 - Missing keys: 0
 - Keys not in English: 0
 
@@ -100,7 +100,7 @@ No missing keys.
 
 ## Hebrew (`he`)
 
-- Keys present: 276 of 276
+- Keys present: 286 of 286
 - Missing keys: 0
 - Keys not in English: 0
 

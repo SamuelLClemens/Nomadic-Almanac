@@ -288,6 +288,25 @@ var _NA_TUTORIAL = [
   { title: 'Make it yours', body: 'Preferences holds your language, currency, units, map view, place labels and the guided tour. Pick your language with the flag on the welcome screen or in Preferences at any time.' },
 ];
 
+// Outside hosts the browser contacts, by feature (NA-D1). The Privacy answer and the Preferences note are built from
+// this table, so it must name every host in the CSP connect-src and img-src: scripts/test_privacy_hosts.py checks it.
+// Each k is the i18n key of the sentence that says what that feature sends.
+var NA_OUTSIDE_HOSTS = [
+  { k: 'privacy.f.tiles',   hosts: ['server.arcgisonline.com', 'gibs.earthdata.nasa.gov', 'tile.opentopomap.org', 'tiles.openrailwaymap.org', 'tile.waymarkedtrails.org', 'openseamap.org'] },
+  { k: 'privacy.f.search',  hosts: ['nominatim.openstreetmap.org'] },
+  { k: 'privacy.f.weather', hosts: ['api.open-meteo.com'] },
+  { k: 'privacy.f.places',  hosts: ['overpass-api.de'] },
+  { k: 'privacy.f.crime',   hosts: ['data.police.uk', 'phl.carto.com', 'data.cityofchicago.org', 'data.lacity.org', 'data.seattle.gov', 'data.sfgov.org', 'data.cincinnati-oh.gov', 'data.montgomerycountymd.gov', 'data.buffalony.gov', 'data.nola.gov', 'data.cityofgainesville.org', 'www.dallasopendata.com', 'data.kcmo.org', 'data.boston.gov', 'services.arcgis.com', 'services1.arcgis.com', 'services2.arcgis.com', 'utility.arcgis.com', 'maps.austintexas.gov'] },
+  { k: 'privacy.f.borders', hosts: ['raw.githubusercontent.com'] },
+  { k: 'privacy.f.count',   hosts: ['nomadicalmanac.goatcounter.com'] }
+];
+// The list as HTML, one item per feature: what it sends, then the hosts. Used in the FAQ and in Preferences.
+function naOutsideHostsHtml() {
+  return '<ul class="na-outside-list">' + NA_OUTSIDE_HOSTS.map(function (f) {
+    return '<li>' + _esc(_t(f.k)) + ' <span class="na-outside-hosts" dir="ltr">' + _esc(f.hosts.join(', ')) + '</span></li>';
+  }).join('') + '</ul>';
+}
+
 var _NA_FAQ = [
   { q: 'Is the Nomadic Almanac free to use?', a: 'Yes. It runs entirely in your browser and no account is required.' },
   { q: 'Does it work offline?', a: 'Largely, yes. Core data is bundled and cached, so the map and country guides keep working without a connection after the first visit. Live overlays such as real-time transit or incident data require a connection.' },
@@ -296,7 +315,7 @@ var _NA_FAQ = [
   { q: 'Can I change the language?', a: 'Yes. Use the flag picker on the welcome screen or in Preferences. The interface defaults to your browser language and falls back to English where a translation is unavailable.' },
   { q: 'Can I change the currency?', a: 'Yes. Set it in Preferences and all cost figures convert to your chosen currency using a dated exchange-rate snapshot.' },
   { q: 'How do I read several layers at once?', a: 'Switch on multiple layers; each country then displays one small coloured chip per active layer, so you can compare them without losing the map underneath.' },
-  { q: 'Is my data private?', a: 'Yes. Your preferences, trip pins and journal entries are stored only in your browser, and your default language is read from your browser, not your IP address. The one thing sent from your browser is an anonymous visit count by country and by state or province (no IP address is stored); you can switch it off in Preferences, under Privacy.' },
+  { q: 'Is my data private?', a: 'Your preferences, trip pins and journal entries are stored only in your browser, and your default language is read from your browser, not your IP address. Some features send a request straight from your browser to an outside service, which then sees your IP address and the data named in the list below. Visits are counted by country and by state or province (no IP address is stored); you can switch that off in Preferences, under Privacy.' },
   { q: 'How do I reopen this help?', a: 'Open Preferences and choose Written tutorial, FAQ, or Replay guided tour whenever you like.' },
 ];
 
@@ -313,7 +332,7 @@ function na_openHelp(kind) {
     bodyHtml += '<div class="na-help-cta"><button type="button" class="hint-btn primary" id="na-help-tour">' + _esc(_t('welcome.tour')) + '</button></div>';
   } else {
     bodyHtml = _NA_FAQ.map(function (f, i) {
-      return '<details class="na-faq-item"><summary>' + _esc(_t('faq.' + i + '.q')) + '</summary><p>' + _esc(_t('faq.' + i + '.a')) + '</p></details>';
+      return '<details class="na-faq-item"><summary>' + _esc(_t('faq.' + i + '.q')) + '</summary><p>' + _esc(_t('faq.' + i + '.a')) + '</p>' + (i === 7 ? naOutsideHostsHtml() : '') + '</details>';
     }).join('');
   }
   var overlay = document.createElement('div');
