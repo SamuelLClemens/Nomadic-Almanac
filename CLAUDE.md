@@ -1,5 +1,7 @@
 # The Nomadic Almanac (project CLAUDE.md)
 
+@docs/PLAYBOOK.md
+
 Single source of truth for this repo. Global rules in `~/.claude/CLAUDE.md` also apply.
 Plan: `docs/PLAN.md`. Last session: `docs/HANDOFF.md`. Master spec (13 gates, June 2026):
 `nomadic-almanac-master-build-prompt.md` at the parent folder (untracked, not part of the repo).

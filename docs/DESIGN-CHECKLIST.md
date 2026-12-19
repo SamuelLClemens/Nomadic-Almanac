@@ -70,6 +70,27 @@ next pass) or P3 (polish). Explain the user impact. Keep P3s few. Note what work
 - Updates never lose typed input; every shipped file change needs `scripts/bump_version.py`.
 - No em dashes in text the owner reads.
 
+## 5b. Apple principles lens (added 2026-12-19, owner request)
+
+Source: a 41-second Short by "Chris | DeepTech" (https://youtube.com/shorts/fQG0YVW3pdg). Only its
+description was readable (no transcript): an "Apple design skill" loads Apple's design principles
+into Claude, audits an existing site's typography, spacing, hierarchy, layout and interactions, then
+applies targeted fixes. Its stated point: use the principles behind Apple's polish, do not copy
+Apple's look. Corroboration: community skills such as https://github.com/dickwu/apple-design-skill
+and https://justbeingresourceful.com/2026/10/25/apple-design-skill-for-claude-how-to-audit-your-website-with-apples-design-rules/,
+and Apple's https://developer.apple.com/design/human-interface-guidelines/design-principles
+(clarity, deference, depth). Third-party skills are not official and nothing is installed (rule 11).
+Status: ESTIMATED (one video, one guide, Apple's own page; the video gives no specifics).
+
+How we use it, as a review pass inside section 2, never a restyle:
+
+- Clarity: text legible at every size, icons precise, decoration minimal.
+- Deference: the map and the data stay the hero; chrome, panels and effects stay quiet.
+- Depth: layers and motion show hierarchy (panel over map), one elevation style per surface.
+- Audit order: typography, spacing, hierarchy, layout, interactions. Propose targeted fixes, each
+  tied to a token or shared component, in a separate polish slice.
+- The dark retro cartographic brand wins over any Apple look. Do not copy Apple visuals.
+
 ## 6. Finish
 
 Walk the whole path again with mouse, keyboard and touch. Check console health and layout
