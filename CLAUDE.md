@@ -13,12 +13,12 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
 
 ## Layout
 - `index.html`, `style-fonts.css` (self-hosted `@font-face`, files in `assets/fonts/`, pinned by `test_font_pins.py`) + `style.css` + `style-shell.css` + `style-panels.css` + `style-touch.css` (one cascade, linked in that order), `app.js` plus `app-02-map.js` .. `app-19-suggest.js` (one program in 19 classic scripts, loaded in that order; guards read them through `scripts/app_source.py`), `sw.js`
-- `data.js`, `data-detail.js`, `data-cities.js`, `data-admin2.js`: eager or post-boot tables
+- `data.js` (eager, in the worker precache), `data-detail.js`, `data-cities.js`, `data-admin2.js` (post-boot, cached on first request)
 - `na-boot.js`, `na-update.js`, `na-viewport.js`: boot, update check on return, iOS viewport
-- `data/*.json`: countries, admin1, admin2, `visitors.json` (generated, never edit by hand)
+- `data/`: `countries.geojson`, `admin1.geojson`, `admin2/`, `connectivity.json`, `facts.json`, `history.json`, `safety.json`, `terrain.json`, `visitors.json` (generated, never edit by hand)
 - `lib/`: self-hosted Leaflet 1.9.4 and GoatCounter `count.js` (both SHA-256 pinned: `test_lib_pins.py`, `test_count_js_pin.py`)
 - `scripts/`: guards, tests, updaters. `.github/workflows/`: guards, secret-scan, smoke, refresh-visitors, tile-check, update-delivery, uptime-check
-- `docs/`: `csp.md`, `update-delivery.md`, `visitors-layer.md`, `ai-chat-design.md` (design only), `audit-2026-12-04.md`
+- `docs/`: `csp.md`, `update-delivery.md`, `visitors-layer.md`, `module-design.md`, `app-split.md`, `health-sources.json`, `malaria-sources.json`, `visa-sources.json`, `MEASURE-2026-12-19.md`, `ai-chat-design.md` (design only), `audit-2026-12-04.md`
 
 ## Hard rules
 - Never commit to `main`. Branch, PR, then Claude merges its own PR once CI is green (owner rule,
@@ -58,7 +58,7 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
 - Parse-check edited JS: `jsc -m FILE` (no Node here; full path
   `/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc`). A runtime `document` error is expected.
 - Guards and tests: `python3 -I scripts/test_*.py`, `python3 -I scripts/check_update_delivery.py`.
-  `scripts/` holds 34 `test_*.py` files (counted 2026-12-17). The full run takes over 2 minutes: run it in the background.
+  `scripts/` holds 39 `test_*.py` files (counted 2026-12-20: 39). The full run takes over 2 minutes: run it in the background.
 - The drivers do NOT block the GoatCounter hosts on a live URL: a run against production would
   count a visit. Local runs are safe. Wrap live runs with `--host-resolver-rules`.
 - Timing: single TBT readings are noise (A/A sd about 0.55 s). Use 4+ interleaved runs, medians,
@@ -66,9 +66,10 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
 - DevTools throttling is blind to the service worker; use server-side shaping for link tests.
 
 ## Known facts worth keeping
-- Release number: read `version.json` (112 on 2026-12-17). Release 100 (NA-UPD1: `app-17-data.js` persist, export and import; worker deletes only `nomadic-v*` caches). Counts below are from release 99 (2026-12-09). Line counts, `wc -l` on `main` at 1c33859 (2026-12-09):
-  `app.js` 895, largest `app-NN-*.js` 1,464 (`app-09-boot.js`), `style.css` 1,181, `index.html` 1,191,
-  `sw.js` 97; data tables 4,520, 5,319, 24,234, 41,144 (ceilings in `scripts/check_file_sizes.py`).
+- Release number: read `version.json` (118 on 2026-12-20). Release 100 (NA-UPD1: `app-17-data.js` persist, export and import; worker deletes only `nomadic-v*` caches). Release 115 (NA-D2): `sw.js` CORE holds the shell and `data.js` only; the other three tables are stored by the worker on first request. Line counts, `wc -l` on `main` at d1bdfbc (2026-12-20):
+  `app.js` 924, largest `app-NN-*.js` 1,400 (`app-09-boot.js`), `style.css` 1,168, `index.html` 1,202,
+  `sw.js` 103; data tables 4,459, 5,319, 22,605, 41,144 (ceilings in `scripts/check_file_sizes.py`).
+- Offline rule: every `data/*` file the app fetches is in `sw.js` CORE, or listed as runtime-cached or online-only in `scripts/test_data_offline.py` (which fails on a new fetched file with no rule).
 - Speed, UNKNOWN on release 99: no measurement file exists for LCP or TBT. The older lab figures
   (375 px LCP about 2.0 s, TBT 666 ms, slow link LCP 4.6 s) predate release 99 and have no file in
   the repo; do not quote them. Measure again before any speed claim (4+ interleaved runs).

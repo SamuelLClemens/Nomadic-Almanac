@@ -1250,16 +1250,9 @@ function na_cleanWillChange() {
 
 // ── URL hash state extension for nav ─────────────────────────────────────
 // Reads 'nav=' param from hash on load; writes it on state changes.
-// Integrates with existing updateURLState() and initURLState().
+// updateURLState() (app-07-sections.js) is the only writer of the link.
 function na_patchURLState() {
-  // Extend existing updateURLState to also write nav state
-  if (typeof updateURLState === 'function') {
-    var _origUpdateURLState = updateURLState;
-    window.updateURLState = function() {
-      _origUpdateURLState.apply(this, arguments);
-      // The existing function writes to window.location.hash; we just let it run.
-    };
-  }
+  // updateURLState has one definition (app-07-sections.js); nothing wraps it.
 
   // Read nav param on load
   try {
