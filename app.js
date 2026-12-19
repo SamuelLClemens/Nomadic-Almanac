@@ -421,18 +421,20 @@ function _persistVisited() {
   } catch (_) { /* quota or private mode: silently ignore */ }
 }
 
-function markVisited(iso2) {
+function markVisited(iso2, quiet) {
   if (!iso2 || iso2 === '-99') return;
   _visitedSet.add(iso2);
   _persistVisited();
   updateLegend();
+  if (typeof naMineChanged === 'function') naMineChanged(iso2, true, quiet);
 }
 
-function unmarkVisited(iso2) {
+function unmarkVisited(iso2, quiet) {
   if (!iso2) return;
   _visitedSet.delete(iso2);
   _persistVisited();
   updateLegend();
+  if (typeof naMineChanged === 'function') naMineChanged(iso2, false, quiet);
 }
 
 // Flip visited state and re-render the dossier button in place so the action is
@@ -719,6 +721,7 @@ var _I18N = {
     'data.err.tooMany':'That file holds more pins or notes than this app allows. Nothing was changed.','data.err.nothing':'That file holds no valid pins, notes or country marks. Nothing was changed.',
     'data.marksSaved':'It also holds your country marks: visited {v}, wish list {w}.','data.marksAdded':'Country marks added: visited {v}, wish list {w}.',
     // Suggestions (app-19-suggest.js): here, not in app-10-i18n.js, so a late or missing text file shows English and never a code name.
+    'mine.title':'My countries','mine.open':'view list','mine.empty':'No countries marked yet. Open a country and tap Mark as visited.','mine.remove':'Remove','mine.removeAria':'Remove {c} from my countries','mine.undo':'Undo','mine.added':'{c} marked as visited.','mine.removed':'{c} removed from visited.','mine.undone':'Undone.','mine.close':'Close',
     'sug.surprise':'Surprise me','sug.loading':'The map is still loading. Try again in a moment.','sug.none':'No country scores well on every layer that is switched on. Switch one off and try again.',
     'sug.needPass':'Choose your passport to use: {l}','sug.similar':'Similar countries','sug.simNote':'Compares only ratings that both countries have.','bfx.title':'Best countries for…',
     'bfx.hint':'Choose up to three things. A country without a rating for one of them, or for safety or cost, is left out.','bfx.pick':'Choice {n}','bfx.level':'how strict','bfx.lim0':'Best level','bfx.lim1':'Best two levels',
