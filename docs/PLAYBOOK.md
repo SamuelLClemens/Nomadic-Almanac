@@ -87,6 +87,7 @@ Real Chrome over CDP, not the Browser pane (always `document.hidden`). Drivers l
   - 2026-12-19: privacy text lists each outside host per feature (`NA_OUTSIDE_HOSTS` in `app-08-ui.js`, guard `test_privacy_hosts.py`; a new host in the CSP needs a line there). Claude gives no legal advice; the wording is the owner's to edit.
   - 2026-12-19: liability line = the FAQ sentence, a footer on every dossier (`doss.footer`) and a short label on visa, health and safety (`doss.infoOnly`). Visit counting stays, with opt-out. The live host is GitHub Pages.
   - 2026-12-19: no government-form field (raw Wikidata labels dropped); the jsDelivr Natural Earth fallback was removed (it never served a file above 20 MB); raw GitHub is pinned to a commit.
+  - 2026-12-22: old score and audit files live in the owner's private folder `reports/old-score-files-2026-12-22/almanac/`, not in this repository. A document that names one means that copy. Never commit a new score or audit report here.
 - Open threads: none recorded yet.
 
 ## 10. End of session

@@ -18,7 +18,7 @@ tiles. Dark retro cartographic look is the brand: new features must match it.
 - `data/`: `countries.geojson`, `admin1.geojson`, `admin2/`, `connectivity.json`, `facts.json`, `history.json`, `safety.json`, `terrain.json`, `visitors.json` (generated, never edit by hand)
 - `lib/`: self-hosted Leaflet 1.9.4 and GoatCounter `count.js` (both SHA-256 pinned: `test_lib_pins.py`, `test_count_js_pin.py`)
 - `scripts/`: guards, tests, updaters. `.github/workflows/`: guards, secret-scan, smoke, refresh-visitors, tile-check, update-delivery, uptime-check
-- `docs/`: `csp.md`, `update-delivery.md`, `visitors-layer.md`, `module-design.md`, `app-split.md`, `health-sources.json`, `malaria-sources.json`, `visa-sources.json`, `MEASURE-2026-12-19.md`, `ai-chat-design.md` (design only), `audit-2026-12-04.md`
+- `docs/`: `csp.md`, `update-delivery.md`, `visitors-layer.md`, `module-design.md`, `app-split.md`, `health-sources.json`, `malaria-sources.json`, `visa-sources.json`, `MEASURE-2026-12-19.md`, `ai-chat-design.md` (design only)
 
 ## Hard rules
 - Never commit to `main`. Branch, PR, then Claude merges its own PR once CI is green (owner rule,
