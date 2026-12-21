@@ -234,6 +234,7 @@ function _naMonthLine() {
   var m;
   try { m = new Intl.DateTimeFormat(_lang, { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, activeMonth, 15))); }
   catch (_e) { m = MONTHS_F[activeMonth]; }
+  window._naMonthShort = m + ': ' + names;
   return _t('ret.month').replace('{m}', m).replace('{c}', names);
 }
 function showReturnCard() {
@@ -288,7 +289,7 @@ function showReturnCard() {
     if (line) {
       var full = (note ? line + ' New since your last visit: ' + note : line);
       if (pins.length) { lineEl.title = tripText + ' ' + full; el.setAttribute('aria-label', 'Your trips. ' + full); return; }
-      lineEl.textContent = line; lineEl.title = full; el.setAttribute('aria-label', 'This month. ' + full); el.hidden = false; return;
+      lineEl.textContent = window._naMonthShort || line; lineEl.title = full; el.setAttribute('aria-label', 'This month. ' + full); el.hidden = false; return;
     }
     if (++tries < 12 && el.parentNode) setTimeout(fill, 600); else if (!pins.length) { el.remove(); }
   })();

@@ -195,7 +195,7 @@ function buildCountryTooltip(iso2) {
   const headerActions = `<div class="tt-head-actions">
     <button class="tt-hact tt-pin-btn${isPinned ? ' pinned' : ''}" data-iso2="${iso2}" title="${_esc(_t('act.compare'))}" aria-label="${_esc(_t('act.compare'))}" aria-pressed="${isPinned ? 'true' : 'false'}" data-na-act="togglePin" data-na-arg="${_esc(iso2)}">&#x21C4;</button>
     <button class="tt-hact tt-wish${_wishlist.has(iso2) ? ' on' : ''}" id="btn-wishlist-${iso2}" title="${_esc(_t('act.wishlist'))}" aria-label="${_esc(_t('act.wishlist'))}" aria-pressed="${_wishlist.has(iso2) ? 'true' : 'false'}">${_wishlist.has(iso2) ? '♥' : '♡'}</button>
-    <button class="tt-hact" title="${_esc(_t('act.addPin'))}" aria-label="${_esc(_t('act.addPin'))}" data-na-act="addTripPin" data-na-arg="${_esc(iso2)}" data-na-name="${_esc(name || '')}">📍</button>
+    <button class="tt-hact" title="${_esc(_t('act.addPin'))}" aria-label="${_esc(_t('act.addPin'))}" data-na-act="addTripPin" data-na-arg="${_esc(iso2)}" data-na-name="${_esc(name || '')}">${naIconHtml('pin')}</button>
   </div>`;
   const pinSection = '';
   const ctx = getActiveContext();
@@ -234,8 +234,9 @@ function buildCountryTooltip(iso2) {
     <div class="tm" id="tt-period">${periodLabel()}</div>
     ${scoreChip}
     ${headerActions}
+    ${visitedBtn}
   </div>${naAnswerHtml(iso2)}${ctxBand}
-  <div class="ttb" id="tt-body">${_dsec('doss.glance', factsSection, {est: true})}${_dsec('doss.emergency', emergencySection, {cls:'na-dsec-emg', est: true})}${rows ? _dsec('doss.layers', rows, {est: true}) : ''}${_dsec('doss.cost', costSection)}${_dsec('doss.health', healthSection, {est: true, info: true})}${_dsec('doss.language', languageSection, {est: true})}${_dsec('doss.climate', climateSection)}${_dsec('doss.safety', safetySection, {info: true})}${_dsec('doss.tipping', tippingSection)}${_dsec('doss.visa', visaSection, {info: true})}${_dsec('doss.timezone', tzSection, {est: true})}${_dsec('doss.holidays', holSection, {est: true})}${_dsec('doss.history', historySection)}${_dsec('doss.goodToKnow', extraSection, {est: true})}${_dsec('doss.phrasebook', phrasebookSection, {est: phrasebookSection.indexOf('na-ph-nodata') < 0})}${_dsec('doss.journal', journalSection)}${visitedBtn}
+  <div class="ttb" id="tt-body">${_dsec('doss.glance', factsSection, {est: true})}${_dsec('doss.emergency', emergencySection, {cls:'na-dsec-emg', est: true})}${rows ? _dsec('doss.layers', rows, {est: true}) : ''}${_dsec('doss.cost', costSection)}${_dsec('doss.health', healthSection, {est: true, info: true})}${_dsec('doss.language', languageSection, {est: true})}${_dsec('doss.climate', climateSection)}${_dsec('doss.safety', safetySection, {info: true})}${_dsec('doss.tipping', tippingSection)}${_dsec('doss.visa', visaSection, {info: true})}${_dsec('doss.timezone', tzSection, {est: true})}${_dsec('doss.holidays', holSection, {est: true})}${_dsec('doss.history', historySection)}${_dsec('doss.goodToKnow', extraSection, {est: true})}${_dsec('doss.phrasebook', phrasebookSection, {est: phrasebookSection.indexOf('na-ph-nodata') < 0})}${_dsec('doss.journal', journalSection)}
   ${_dsec('intel.title', '<div id="intel-' + _esc(iso2) + '" class="intel-container"></div>', {cls:'na-dsec-intel', est: typeof COUNTRY_INTEL === 'undefined' || !!COUNTRY_INTEL[iso2]})}
   ${_buildPlanBook(name, _cc && _cc[0], _cc && _cc[1])}
   <p class="na-dossier-foot">${_esc(_t('doss.footer'))}</p>

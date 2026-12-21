@@ -248,7 +248,7 @@ function _renderTripPinMarker(pin, index) {
     const idx = _tripPins.findIndex(p => p.id === pin.id);
     // Build tooltip HTML: pin.name is escaped to prevent XSS
     const html = `<div class="tth">
-      <h3 id="tt-name">📍 ${_esc(pin.name)}</h3>
+      <h3 id="tt-name">${naIconHtml('pin')} ${_esc(pin.name)}</h3>
       <div class="ts" id="tt-sub">Trip Pin #${idx + 1}</div>
       <div class="tm" id="tt-period">${pin.lat.toFixed(4)}, ${pin.lng.toFixed(4)}</div>
     </div>

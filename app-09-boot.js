@@ -568,8 +568,16 @@ function na_watchBasemap(layer, style) {
   var errs = 0, loaded = 0;
   layer.on('tileload', function () { loaded++; });
   layer.on('tileerror', function () {
-    if (_mapStyle !== style || navigator.onLine === false || _basemapAutoFell || loaded > 0) return;
+    if (_mapStyle !== style || navigator.onLine === false || loaded > 0) return;
     if (++errs < 6) return;
+    if (_basemapAutoFell) {
+      // The fallback style failed too: say so once, plainly, instead of leaving a blank map unexplained.
+      if (!na_watchBasemap._dead) {
+        na_watchBasemap._dead = true;
+        if (typeof na_toast === 'function') na_toast('The map picture is unavailable right now. Countries and their details still work.', 6000);
+      }
+      return;
+    }
     _basemapAutoFell = true;
     var next = (style === 'satellite') ? 'terrain' : 'satellite';
     if (typeof na_toast === 'function') na_toast('That map style is unavailable right now, so the map switched to ' + (next === 'terrain' ? 'Terrain' : 'Satellite') + '.', 4500);

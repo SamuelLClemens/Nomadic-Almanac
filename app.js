@@ -176,7 +176,7 @@ let _admin2CityData = {};   // admin-2 shapeID -> { field:[12] }
 // One self-hosted line-art set: <symbol id="icon-NAME"> in the sprite in index.html. Icons are
 // decorative (aria-hidden); the text label stays next to them or an aria-label names the control.
 var NA_ICON_FOR = {
-  weather:'climate', safety:'safety', cost:'cost', family:'users', solo:'person', remote:'laptop', internet:'wifi',
+  weather:'cloud', safety:'safety', cost:'coin', family:'users', solo:'person', remote:'laptop', internet:'wifi',
   corrupt:'columns', health:'health', crowds:'eye', disaster:'bolt', visa:'visa', strength:'plane', lgbtq:'flag',
   beaches:'umbrella', vaccines:'syringe', road:'road', events:'calendar', kids:'smile', parks:'tree', cannabis:'leaf',
   tipping:'tipping', nomad:'compass', english:'language', healthcare:'cross', tapwater:'drop', airquality:'wind',
