@@ -1166,3 +1166,48 @@ html, body {
 /* No-data hatch pattern host (R4): zero size but still rendered, so url(#na-hatch) resolves everywhere. */
 .na-svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
 .na-hatch-line { stroke: var(--na-rate-nodata, #B0BEC5); }
+
+/* ─── NA-DESIGN3 C: line icons (one self-hosted set, see the sprite in index.html) ─ */
+.na-ic { width: 16px; height: 16px; flex: 0 0 auto; display: inline-block; vertical-align: -3px; color: inherit; }
+.lb .lb-ic, .cat-btn .lb-ic { width: 16px; height: 16px; opacity: 0.72; margin-right: 1px; }
+.lb.on { background: var(--gold); border-color: var(--gold); border-left-width: 1px; box-shadow: none; }
+.lb.on .lb-ic { opacity: 1; width: 18px; height: 18px; color: #1a1305; }
+.cat-btn .na-caret { font-size: 12px; opacity: 0.6; }
+.na-layer-ic { width: 22px; height: 22px; }
+.na-sheet-item .na-layer-ic { width: 26px; height: 26px; opacity: 0.85; }
+.na-persona-ic { width: 22px; height: 22px; }
+.na-theme-ic { width: 20px; height: 20px; vertical-align: middle; }
+.na-extra-h .na-ic, .na-emg-ico .na-ic { width: 15px; height: 15px; vertical-align: -2px; }
+.na-fact-ico .na-ic { width: 12px; height: 12px; vertical-align: 0; }
+
+/* Return strip: one text line under the header, a faint gold hairline, no box. */
+#onboarding-hint.na-return-card {
+  top: var(--header-h); left: 0; right: 0; transform: none; width: auto; max-width: none;
+  display: flex; align-items: center; gap: 4px; min-height: 44px; box-sizing: border-box;
+  padding: 0 max(8px, env(safe-area-inset-right, 0px)) 0 max(14px, env(safe-area-inset-left, 0px));
+  border: 0; border-bottom: 1px solid rgba(201,168,76,0.35); border-radius: 0 !important;
+  background: color-mix(in srgb, var(--panel) 90%, transparent);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  box-shadow: none; text-align: start; animation: none;
+}
+#onboarding-hint.na-return-card[hidden] { display: none; }
+#onboarding-hint.na-return-card .na-ret-line {
+  flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: var(--font-label); font-size: 12px; letter-spacing: 0.04em; color: var(--tx-sand);
+}
+#onboarding-hint.na-return-card .na-ret-link {
+  flex: 0 0 auto; min-height: 44px; padding: 0 8px; background: none; border: 0; border-radius: 0;
+  font-family: var(--font-label); font-size: 12px; letter-spacing: 0.04em; color: var(--tx-gold);
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
+}
+#onboarding-hint.na-return-card .na-ret-link:hover { background: none; color: var(--tx-sand); }
+#onboarding-hint.na-return-card .na-ret-x {
+  flex: 0 0 auto; width: 44px; min-width: 44px; height: 44px; padding: 0; background: none; border: 0;
+  color: var(--tx-goldq); display: inline-flex; align-items: center; justify-content: center;
+}
+#onboarding-hint.na-return-card .na-ret-x .na-ic { width: 16px; height: 16px; vertical-align: 0; }
+#onboarding-hint.na-return-card .hint-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+[data-theme="light"] #onboarding-hint.na-return-card {
+  background: rgba(244, 237, 216, 0.94); border-bottom-color: rgba(120,86,40,0.35);
+  --tx-sand: #2E2008; --tx-gold: #664808; --tx-goldq: #6B4E1E;
+}
