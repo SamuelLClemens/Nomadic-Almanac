@@ -722,6 +722,7 @@ var _I18N = {
     'data.marksSaved':'It also holds your country marks: visited {v}, wish list {w}.','data.marksAdded':'Country marks added: visited {v}, wish list {w}.',
     // Suggestions (app-19-suggest.js): here, not in app-10-i18n.js, so a late or missing text file shows English and never a code name.
     'mine.title':'My countries','mine.open':'view list','mine.empty':'No countries marked yet. Open a country and tap Mark as visited.','mine.remove':'Remove','mine.removeAria':'Remove {c} from my countries','mine.undo':'Undo','mine.added':'{c} marked as visited.','mine.removed':'{c} removed from visited.','mine.undone':'Undone.','mine.close':'Close',
+    'welcome.lead':'Find where to go this month.','welcome.go':'Show me a country','ret.title':'This month','ret.month':'In {m}, rated well on safety, cost and weather: {c}.','ret.show':'Show me one',
     'sug.surprise':'Surprise me','sug.loading':'The map is still loading. Try again in a moment.','sug.none':'No country scores well on every layer that is switched on. Switch one off and try again.',
     'sug.needPass':'Choose your passport to use: {l}','sug.similar':'Similar countries','sug.simNote':'Compares only ratings that both countries have.','bfx.title':'Best countries for…',
     'bfx.hint':'Choose up to three things. A country without a rating for one of them, or for safety or cost, is left out.','bfx.pick':'Choice {n}','bfx.level':'how strict','bfx.lim0':'Best level','bfx.lim1':'Best two levels',

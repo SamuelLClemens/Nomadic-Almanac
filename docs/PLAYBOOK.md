@@ -67,6 +67,8 @@ Real Chrome over CDP, not the Browser pane (always `document.hidden`). Drivers l
 - 2026-12-19: smoke at 375 showed 15 of 16 on main in one council run ("clicking a month changes activeMonth", 11 -> 11); not reproduced on release 115 (16 of 16, month strip scrolled first). NA-D3 added a 17th check: the bottom nav stays tappable with a dossier open.
 - 2026-12-19: text floor is 12 px (0.75rem), enforced by `scripts/test_font_floor.py` (style*.css, inline `font-size:` in app*.js and index.html). Never add a smaller size; the allowlist in that file is empty on purpose.
 
+- 2026-12-21: a `position: fixed` element has `offsetParent === null`; test visibility with `getClientRects().length`. A card that shows on every visit must not take focus (skip link stays the first Tab stop) and must close itself, or `answer_first.py` fails. A byte ceiling in `test_byte_budget.py` is raised in the same PR with the measured value and reason.
+
 ## 8. Needs the owner
   decided: write it to the newest `reports/owner-desk-*.md` and keep working.
 - The owner decides everything. Legal, HR or contract points: Claude gives no advice, presents neutral options, and the decision is recorded with its date (section 9).
