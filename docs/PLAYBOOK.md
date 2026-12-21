@@ -68,6 +68,7 @@ Real Chrome over CDP, not the Browser pane (always `document.hidden`). Drivers l
 - 2026-12-19: text floor is 12 px (0.75rem), enforced by `scripts/test_font_floor.py` (style*.css, inline `font-size:` in app*.js and index.html). Never add a smaller size; the allowlist in that file is empty on purpose.
 
 - 2026-12-21: a `position: fixed` element has `offsetParent === null`; test visibility with `getClientRects().length`. A card that shows on every visit must not take focus (skip link stays the first Tab stop) and must close itself, or `answer_first.py` fails. A byte ceiling in `test_byte_budget.py` is raised in the same PR with the measured value and reason.
+- 2026-12-21: macOS has no `timeout` command. The four text tables load after boot, only when a country opens: measure them after `na_openCountryDossier`. Measurement tools (axe-core, Lighthouse) live in `~/Library/Caches/nomadic-audit/tools/`; results in `docs/MEASURE-2026-12-21.md`; driver `scripts/smoke/measure_e6.py`.
 
 ## 8. Needs the owner
   decided: write it to the newest `reports/owner-desk-*.md` and keep working.
