@@ -1167,7 +1167,7 @@ button.na-nav-group-label[aria-expanded="true"] .na-accordion-arrow {
   --na-text-dim:      #6B5230;
 }
 /* Surfaces that turn to parchment: dark ink for every panel text (NA-T3). Surfaces that stay dark keep the defaults. */
-[data-theme="light"] :is(.glass-panel, #tt, #legend, #na-sidebar, #na-bottom-nav, #na-prefs-launcher, #na-prefs-panel,
+[data-theme="light"] :is(.glass-panel, #tt, #legend, #na-sidebar, #na-bottom-nav, #na-header, #na-prefs-launcher, #na-prefs-panel,
   #na-more-panel, #na-crime-status, #na-hover-card, .na-toast, .na-update-banner) {
   --tx-sand:  #2E2008;  --tx-soft:  #4F3B1C;  --tx-quiet: #47502F;
   --tx-gold:  #664808;  --tx-goldq: #6B4E1E;
@@ -1177,7 +1177,7 @@ button.na-nav-group-label[aria-expanded="true"] .na-accordion-arrow {
   --tx-ground: rgba(244, 237, 216, 0.97);
 }
 /* Surfaces that stay dark in the light theme keep the light text of the dark theme. */
-[data-theme="light"] :is(#na-header, #topbar, #compare-panel, #trip-panel, #best-for-x-panel) {
+[data-theme="light"] :is(#topbar, #compare-panel, #trip-panel, #best-for-x-panel) {
   --na-text-primary:  #E8D8A0;  --na-text-secondary:#BCA677;  --na-text-dim: #A08F66;
 }
 [data-theme="light"] html,

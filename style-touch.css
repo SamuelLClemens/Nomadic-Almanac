@@ -112,3 +112,68 @@ button:not(:disabled):active, [role="button"]:active, .na-sheet-item:active { op
   .na-dsec-h { min-height: 44px; box-sizing: border-box; }
   .na-ans-row { min-height: 44px; }
 }
+
+/* NA-DESIGN2 (2026-12-21): the first screen. Models: Google Maps (search first, one chip for a choice, a
+   place in its own panel, no zoom buttons on a touch screen) and Nomad List (few controls, one score).
+   The brand stays: dark paper, engraved lines, serif labels. */
+
+/* Light theme: the top bar is parchment like the bottom bar (finding A-F13). */
+[data-theme="light"] #na-header {
+  background: linear-gradient(180deg, rgba(250,245,228,0.98) 0%, rgba(240,231,205,0.96) 100%);
+  box-shadow: 0 2px 14px rgba(60,40,10,0.18);
+}
+[data-theme="light"] .na-header-btn { background: rgba(120,86,40,0.08); border-color: rgba(120,86,40,0.30); color: var(--na-text-secondary); }
+[data-theme="light"] .na-header-btn:hover { color: var(--tx-gold); background: rgba(120,86,40,0.16); }
+[data-theme="light"] #na-header .mb { background: rgba(120,86,40,0.06); border-color: rgba(120,86,40,0.28); }
+[data-theme="light"] #na-header .mb.on { background: var(--crimson); border-color: var(--crimson); color: #FFF6DE; }
+
+/* The month pill exists only on a phone. */
+#na-month-pill { display: none; }
+
+@media (max-width: 767px) {
+  /* One search, one month chip, the five bottom tabs. The rest is two taps away: Layers (bottom tab), Share
+     and Compare (More), Theme and units (Settings), Trip Planner (Journey), zoom (pinch or double tap). */
+  #na-theme-btn, #na-layers-btn, #na-share-btn, #topbar, #btn-trip-planner, .leaflet-control-zoom { display: none !important; }
+  #na-header-actions { margin-inline-start: auto; }
+  #na-header-months { flex: 0 1 auto; justify-content: flex-start; }
+  #na-header-logo { pointer-events: none; }
+  #na-month-pill {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0 12px;
+    font-family: var(--font-label); font-size: 14px; letter-spacing: var(--track-wide); text-transform: uppercase;
+    color: var(--tx-gold); background: rgba(200,168,75,0.10); border: var(--na-border-glass); border-radius: var(--na-border-radius);
+    cursor: pointer;
+  }
+  [data-theme="light"] #na-month-pill { background: rgba(120,86,40,0.10); border-color: rgba(120,86,40,0.32); }
+  #na-header-months.open #na-month-pill .na-pill-caret { transform: rotate(180deg); }
+  /* The strip becomes a 4 by 3 grid under the header, same buttons and handlers. */
+  #na-header-months #months { display: none; }
+  #na-header-months.open #months {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; overflow: visible;
+    position: absolute; top: calc(100% + 6px); inset-inline: 8px; padding: 10px; z-index: 1600;
+    -webkit-mask-image: none; mask-image: none;
+    background: var(--tx-ground, rgba(14,11,6,0.97)); border: var(--na-border-glass); border-radius: 14px;
+    box-shadow: var(--na-win-shadow, 0 12px 36px rgba(0,0,0,0.5));
+  }
+  [data-theme="light"] #na-header-months.open #months { background: rgba(250,245,228,0.98); }
+  #na-header-months.open #months .mb { padding: 0; min-width: 0; width: 100%; }
+  #na-header-months.open #months #btn-year { grid-column: 1 / -1; margin: 0; min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { #na-month-pill .na-pill-caret { transition: none; } }
+
+/* The old second row, inside the layers sheet on a phone. */
+#na-sheet-more:empty { display: none; }
+#na-sheet-more #tb-row2 { display: flex !important; flex-direction: column; align-items: stretch; gap: 8px; height: auto; padding: 0 0 12px; overflow: visible; }
+#na-sheet-more #layers, #na-sheet-more #transport, #na-sheet-more #visa-passport-group { display: flex; flex-wrap: wrap; gap: 6px; overflow: visible; }
+#na-sheet-more .tb-div { display: none; }
+#na-sheet-more .lb, #na-sheet-more .cat-btn { min-height: 44px; }
+#transport-dropdown, #explore-dropdown, .cat-dropdown { z-index: 3000 !important; }
+#na-sheet-more #visa-passport-group { margin-top: 14px; }
+#na-sheet-more #visa-passport-label { background: transparent; color: var(--na-text-secondary); }
+
+/* NA-DESIGN2, critic round 1: search is a labelled pill, not a bare icon (Google Maps leads with a visible search). */
+#na-search-btn { width: auto; min-width: 44px; padding: 0 14px; gap: 8px; }
+.na-search-label { font-family: var(--font-label); font-size: 14px; letter-spacing: var(--track-wide); text-transform: uppercase; }
+@media (max-width: 767px) {
+  #na-header-actions { flex: 1 1 auto; margin-inline-start: 0; }
+  #na-search-btn { flex: 1 1 auto; justify-content: flex-start; }
+}

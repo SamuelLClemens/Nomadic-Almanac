@@ -18,7 +18,7 @@
   },
   {
    "file": "app-02-map.js",
-   "line": "floatBtn.innerHTML = '📍 Trip Planner';",
+   "line": "floatBtn.innerHTML = '<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><use href=\"#icon-planner\"/></svg> Trip Planner';",
    "reason": "reviewed 2026-12-15 (NA-11): pin names and items through _esc; iso2 checked by _validatePin; rest literals/constants"
   },
   {

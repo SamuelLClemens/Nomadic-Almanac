@@ -334,12 +334,13 @@
 
   <!-- Month selector lives in the top menu (centred). Populated by buildMonthSelector(). -->
   <div id="na-header-months" class="na-month-row" title="Click a month, or drag across to select a range">
+    <button type="button" id="na-month-pill" aria-haspopup="true" aria-expanded="false" aria-controls="months"><span id="na-month-pill-text"></span><svg class="na-pill-caret" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6,9 12,15 18,9" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button>
     <div id="months"></div>
   </div>
 
   <div id="na-header-actions">
     <button id="na-search-btn" class="na-header-btn" aria-label="Search countries, layers, or features" title="Search (⌘K or /)">
-      <svg width="18" height="18" viewBox="0 0 24 24"><use href="#icon-search"/></svg>
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-search"/></svg><span class="na-search-label" data-i18n="hdr.search">Search</span>
     </button>
     <button id="na-theme-btn" class="na-header-btn" aria-label="Toggle day/night theme" title="Toggle theme (T)">
       <svg width="18" height="18" viewBox="0 0 24 24"><use href="#icon-theme"/></svg>
@@ -849,7 +850,7 @@
     <div id="visa-passport-group">
       <div id="visa-passport-label">VISA & PASSPORT</div>
       <div id="visa-btn-wrap"><!-- visa layer button moved here by initVisaPassportGroup() --></div>
-      <select id="passport-select" title="Select your nationality for visa requirements">
+      <select id="passport-select" title="Select your nationality for visa requirements" aria-label="Passport and visa" data-i18n-aria="nav.passport">
         <option value="">🌍 Nationality&hellip;</option>
       </select>
     </div>
@@ -868,7 +869,7 @@
 <!-- Info tooltip (shown on click) -->
 <div id="tt">
   <div class="tth">
-    <h3 id="tt-name"></h3>
+    <h3 id="tt-name" aria-level="2"></h3>
     <div class="ts" id="tt-sub"></div>
     <div class="tm" id="tt-period"></div>
   </div>
@@ -934,6 +935,7 @@
 
       <button class="na-more-action" id="na-more-best" data-i18n="nav.bestMonth">Best This Month</button>
       <button class="na-more-action" id="na-more-compare" data-i18n="nav.compare">Compare Countries</button>
+      <button class="na-more-action" id="na-more-share" data-i18n="hdr.share">Share</button>
 
       <div class="pref-row">
         <span class="pref-label">🗺 <span data-i18n="prefs.mapView">Map View</span></span>
@@ -991,6 +993,7 @@
         <span>Nomad</span>
       </button>
     </div>
+    <div id="na-sheet-more"></div>
   </div>
 </div>
 
