@@ -246,54 +246,53 @@ function showReturnCard() {
   try { last = parseInt(NA_LS.getItem('na_seen_release') || '0', 10) || 0; } catch (_) {}
   try { if (rel) NA_LS.setItem('na_seen_release', String(rel)); } catch (_) {}
   var note = (pins.length && last && rel > last && _NA_RELEASE_NOTES[rel]) ? _NA_RELEASE_NOTES[rel] : '';
+  // A one-line strip under the header (NA-DESIGN3 A): the line, one text button, a close button. Full text in title and aria-label.
   var el = document.createElement('div');
   el.id = 'onboarding-hint';
   el.className = 'na-return-card';
-  el.setAttribute('role', 'dialog');
-  el.setAttribute('aria-label', pins.length ? 'Your trips' : 'This month');
+  el.setAttribute('role', 'region');
   el.setAttribute('tabindex', '-1');
-  var title = document.createElement('p');
-  title.className = 'hint-title';
-  title.textContent = pins.length ? 'Your trips' : _t('ret.title');
-  el.appendChild(title);
-  if (pins.length) {
-    var body = document.createElement('p');
-    var n = pins.length;
-    body.textContent = n + (n === 1 ? ' saved pin' : ' saved pins') + ' on this device: ' +
-      pins.slice(0, 3).map(function (q) { return q.name; }).join(', ') + (n > 3 ? ' and ' + (n - 3) + ' more.' : '.');
-    el.appendChild(body);
-  }
   var monthP = document.createElement('p');
   monthP.className = 'na-ret-month';
-  el.appendChild(monthP);
-  if (note) {
-    var ch = document.createElement('p');
-    ch.className = 'hint-sub';
-    ch.textContent = 'New since your last visit: ' + note;
-    el.appendChild(ch);
+  var head = pins.length ? 'Your trips' : _t('ret.title');
+  var pinLine = '';
+  if (pins.length) {
+    var n = pins.length;
+    pinLine = n + (n === 1 ? ' saved pin' : ' saved pins') + ' on this device: ' +
+      pins.slice(0, 3).map(function (q) { return q.name; }).join(', ') + (n > 3 ? ' and ' + (n - 3) + ' more.' : '.');
   }
-  var acts = document.createElement('div');
-  acts.className = 'hint-actions';
+  function setLine(t) {
+    var full = (head + (t ? ': ' + t : '') + (note ? ' New since your last visit: ' + note : ''));
+    monthP.textContent = t;
+    var lead = document.createElement('b'); lead.textContent = head + (t ? ': ' : '');
+    monthP.insertBefore(lead, monthP.firstChild);
+    el.title = full; el.setAttribute('aria-label', full);
+  }
+  setLine(pins.length ? pinLine : '');
+  el.appendChild(monthP);
   var open = null;
-  var go = document.createElement('button');
-  go.type = 'button'; go.className = 'hint-btn' + (pins.length ? '' : ' primary'); go.textContent = _t('ret.show');
+  var go = null;
   if (pins.length) {
     open = document.createElement('button');
     open.type = 'button'; open.className = 'hint-btn primary'; open.textContent = 'Open my trip';
-    acts.appendChild(open);
+    el.appendChild(open);
+  } else {
+    go = document.createElement('button');
+    go.type = 'button'; go.className = 'hint-btn primary'; go.textContent = _t('ret.show');
+    el.appendChild(go);
   }
   var close = document.createElement('button');
-  close.type = 'button'; close.className = 'hint-btn'; close.textContent = 'Explore the map';
-  acts.appendChild(go); acts.appendChild(close);
-  el.appendChild(acts);
+  close.type = 'button'; close.className = 'hint-btn na-ret-x'; close.setAttribute('aria-label', 'Explore the map'); close.title = 'Explore the map';
+  close.appendChild(naIcon('close'));
+  el.appendChild(close);
   document.body.appendChild(el);
   // The map tables can arrive after this card: try again for a few seconds, then say nothing rather than something false.
   var tries = 0;
-  (function fill() {
+  if (!pins.length) (function fill() {
     var line = '';
     try { line = _naMonthLine(); } catch (_e) {}
-    if (line) { monthP.textContent = line; return; }
-    if (++tries < 12 && el.parentNode) setTimeout(fill, 600); else monthP.remove();
+    if (line) { setLine(line); return; }
+    if (++tries < 12 && el.parentNode) setTimeout(fill, 600); else setLine('');
   })();
   // It shows on every visit, so it must never stay in the way: a press elsewhere, a map move or an opened country closes it.
   var watch = null;
@@ -312,7 +311,7 @@ function showReturnCard() {
   }
   setTimeout(function () { if (el.parentNode && map && map.on) map.on('movestart zoomstart dragstart', dismiss); }, 450);
   close.addEventListener('click', function (e) { e.stopPropagation(); dismiss(); });
-  go.addEventListener('click', function (e) {
+  if (go) go.addEventListener('click', function (e) {
     e.stopPropagation();
     dismiss();
     if (typeof _surpriseMe === 'function') setTimeout(_surpriseMe, 360);

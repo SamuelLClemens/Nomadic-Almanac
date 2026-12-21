@@ -172,6 +172,44 @@ const _DERIVABLE_FIELDS = ['weather','family','solo','remote','corrupt','health'
 let _admin1CityData = {};   // admin-1 subCode -> { field:[12] }
 let _admin2CityData = {};   // admin-2 shapeID -> { field:[12] }
 
+// ─── Icons (NA-DESIGN3 A) ─────────────────────────────────────────────────────
+// One self-hosted line-icon set: the <symbol id="icon-*"> sprite in index.html. Icons are decorative (aria-hidden);
+// the text label or an aria-label always stays. naIcon() builds the node with createElement, so it adds no HTML sink.
+var NA_SVGNS = 'http://www.w3.org/2000/svg';
+function naIcon(name, cls) {
+  var svg = document.createElementNS(NA_SVGNS, 'svg');
+  svg.setAttribute('class', 'na-ic' + (cls ? ' ' + cls : ''));
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  var use = document.createElementNS(NA_SVGNS, 'use');
+  use.setAttribute('href', '#icon-' + name);
+  svg.appendChild(use);
+  return svg;
+}
+// Which sprite icon stands for each layer, transport overlay, explore point layer and menu group.
+var NA_ICON_OF = {
+  weather: 'cloud-sun', safety: 'shield', cost: 'coin', family: 'users', solo: 'person', remote: 'laptop', internet: 'wifi',
+  corrupt: 'columns', health: 'pill', crowds: 'eye', disaster: 'volcano', visa: 'passport', strength: 'plane', lgbtq: 'rainbow',
+  beaches: 'umbrella', vaccines: 'syringe', road: 'road', events: 'flag', kids: 'baby', parks: 'tree', cannabis: 'leaf',
+  tipping: 'coin', nomad: 'pin', english: 'globe', healthcare: 'cross-box', tapwater: 'drop', airquality: 'wind',
+  femalesafety: 'person', nightlife: 'glass', scam: 'alert', malaria: 'bug', elevation: 'mountain', visitors: 'globe',
+  roads: 'road', rail: 'train', trails: 'path', maritime: 'anchor', wildfires: 'flame', natparks: 'tree',
+  camping: 'tent', holidays: 'flag', viewpoints: 'camera', climbing: 'mountain', hotsprings: 'steam', airports: 'plane',
+  birdwatching: 'bird', surfing: 'wave', diving: 'mask', attractions: 'star', hospitals: 'cross-box', toilets: 'toilet',
+  drinkwater: 'drop', wildlife: 'paw', gasstations: 'fuel',
+  'health-safety': 'pill', lifestyle: 'person', 'local-info': 'info', environment: 'leaf',
+  borders: 'passport', political: 'map', timezones: 'clock'
+};
+// The same icon as a string for the existing HTML builders (name is always a literal from this file, never user data).
+function naIconHtml(name) { return '<svg class="na-ic" aria-hidden="true" focusable="false"><use href="#icon-' + name + '"/></svg>'; }
+function naIconFor(key) { return naIcon(NA_ICON_OF[key] || 'pin'); }
+// An icon-plus-name chip body (.lb buttons): icon span keeps the old class so existing selectors still match.
+function naChipBody(btn, iconKey, name) {
+  var e = document.createElement('span'); e.className = 'lb-emoji'; e.appendChild(naIconFor(iconKey));
+  var n = document.createElement('span'); n.className = 'lb-name'; n.textContent = name;
+  btn.appendChild(e); btn.appendChild(n);
+}
+
 // Transport tile layers: config + runtime state bundled per layer
 const TRANSPORT_LAYERS = {
   roads: {

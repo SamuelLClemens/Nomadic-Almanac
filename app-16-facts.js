@@ -26,7 +26,7 @@ function naMissing(list, english) {
   return '<div class="na-missing">' + _esc(t.replace('{l}', l.join(', '))) + '</div>';
 }
 
-const NA_FACTS_ROWS = [['a', '📏', 'Area'], ['t', '🌐', 'Internet domain']];
+const NA_FACTS_ROWS = [['a', 'ruler', 'Area'], ['t', 'globe', 'Internet domain']];
 
 // null: no record. 'loading': the file is on its way.
 function naFactsValue(iso2, key) {
@@ -66,7 +66,7 @@ function naFactsRows(iso2) {
   const id = _esc(iso2);
   return NA_FACTS_ROWS.map(function (r) {
     const v = naFactsValue(iso2, r[0]);
-    return v === null ? '' : '<div class="na-fact"><span class="na-fact-ico">' + r[1] + '</span><span class="na-fact-body"><span class="na-fact-label">' + r[2] + '</span>' +
+    return v === null ? '' : '<div class="na-fact"><span class="na-fact-ico">' + naIconHtml(r[1]) + '</span><span class="na-fact-body"><span class="na-fact-label">' + r[2] + '</span>' +
       '<span class="na-fact-val na-facts-val" data-na-iso="' + id + '" data-na-key="' + r[0] + '">' + v + '</span></span></div>';
   }).join('');
 }
@@ -87,7 +87,7 @@ function naTapWaterHtml(iso2) {
   const more = (map === null ? '' : ' Rating on this map: ' + NA_TW_LABELS[map] + '.') +
     (differ ? ' The two records differ. Take the more careful one.' : '') +
     (map !== null && map >= 2 ? ' Drink bottled or purified water only.' : '');
-  return '<div class="na-extra-tap ' + cls + '"><span class="na-extra-ico" aria-hidden="true">🚰</span>' +
+  return '<div class="na-extra-tap ' + cls + '"><span class="na-extra-ico" aria-hidden="true">' + naIconHtml('drop') + '</span>' +
     '<div class="na-extra-tc"><div class="na-extra-h">' + _esc(_t('doss.tapwater')) +
     ' <span class="tw-badge">' + ico + ' ' + _esc(st) + '</span></div>' +
     '<div class="na-extra-p">' + _esc((E.note || '') + more) + '</div></div></div>';

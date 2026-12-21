@@ -984,3 +984,57 @@ html[dir="rtl"] .na-hint-flag-menu .na-lang-opt { justify-content: flex-end; }
 #na-mine-notice { position: fixed; z-index: 3200; inset-inline: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 136px); max-width: 420px; margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 8px 4px 16px; background: rgba(14,11,6,0.96); border: 1px solid rgba(34,197,94,0.45); border-radius: 10px; color: var(--tx-sand); font-size: 14px; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
 #na-mine-notice.on { opacity: 1; pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) { #na-mine-notice { transition: none; } }
+
+/* ─── NA-DESIGN3 A: engraved line icons (one sprite set, 1.5 stroke, gold) ──────────────────────────────── */
+.na-ic {
+  width: 1.15em; height: 1.15em; flex: 0 0 auto; vertical-align: -0.2em;
+  fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+  pointer-events: none;
+}
+.na-ic-lg { width: 20px; height: 20px; }
+.pref-label .na-ic { width: 16px; height: 16px; margin-inline-end: 4px; color: var(--tx-gold); }
+.lb-emoji { display: inline-flex; align-items: center; color: var(--tx-gold); }
+.lb-emoji .na-ic { width: 14px; height: 14px; vertical-align: 0; }
+.lb.on .lb-emoji .na-ic { width: 16px; height: 16px; }
+.cat-btn .na-ic { width: 14px; height: 14px; vertical-align: -0.15em; }
+.cat-btn .na-cat-chev .na-ic { width: 12px; height: 12px; opacity: 0.6; }
+.na-layer-emoji { color: var(--tx-gold); }
+.na-layer-item .na-layer-emoji .na-ic { width: 18px; height: 18px; }
+.na-sheet-item .na-layer-emoji { display: flex; align-items: center; justify-content: center; }
+.na-sheet-item .na-layer-emoji .na-ic { width: 24px; height: 24px; stroke-width: 1.4; }
+.na-persona-emoji { display: inline-flex; color: var(--tx-gold); }
+.na-persona-emoji .na-ic { width: 20px; height: 20px; }
+.na-fact-ico { color: var(--tx-gold); }
+.na-fact-ico .na-ic { width: 12px; height: 12px; vertical-align: 0; }
+.na-emg-ico .na-ic, .na-extra-ico .na-ic { width: 16px; height: 16px; }
+.na-extra-h .na-ic { width: 14px; height: 14px; color: var(--tx-gold); vertical-align: -0.15em; }
+#na-theme-btn { color: var(--tx-gold); }
+
+/* The "This month" / "Your trips" return card as a one-line strip just under the header (hairline, 44 px targets). */
+#onboarding-hint.na-return-card {
+  top: var(--header-h); left: 0; right: 0; bottom: auto; transform: none; width: auto; max-width: none;
+  display: flex; align-items: center; gap: 4px; text-align: start;
+  min-height: 44px; padding: 0 4px 0 12px; padding-inline-start: max(12px, env(safe-area-inset-left, 0px));
+  padding-inline-end: max(4px, env(safe-area-inset-right, 0px));
+  background: var(--panel); border: 0; border-bottom: 1px solid var(--b2); border-top: 0;
+  border-radius: 0 !important; box-shadow: 0 3px 10px rgba(0,0,0,0.28); z-index: 1400;
+  animation: na-ret-in .25s ease both;
+}
+#onboarding-hint.na-return-card .na-ret-month {
+  flex: 1 1 auto; min-width: 0; margin: 0; font-size: 12px; line-height: 1.3; letter-spacing: 0.02em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--tx-sand);
+}
+#onboarding-hint.na-return-card .na-ret-month b { color: var(--tx-gold); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+#onboarding-hint.na-return-card .hint-btn {
+  flex: 0 0 auto; min-height: 44px; min-width: 44px; padding: 0 10px; background: transparent; border: 0;
+  border-radius: 0; color: var(--tx-gold); font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+  text-decoration-thickness: 1px; display: inline-flex; align-items: center; justify-content: center;
+}
+#onboarding-hint.na-return-card .hint-btn.primary { background: transparent; color: var(--tx-gold); }
+#onboarding-hint.na-return-card .hint-btn.na-ret-x { text-decoration: none; padding: 0; color: var(--tx-soft); }
+#onboarding-hint.na-return-card .hint-btn.na-ret-x .na-ic { width: 16px; height: 16px; }
+#onboarding-hint.na-return-card .hint-btn:focus-visible { outline: 2px solid var(--tx-gold); outline-offset: -2px; }
+#onboarding-hint.na-return-card.na-hint-out { animation: na-ret-out .25s ease forwards; }
+@keyframes na-ret-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes na-ret-out { from { opacity: 1; } to { opacity: 0; transform: translateY(-6px); } }
+[data-theme="light"] #onboarding-hint.na-return-card { background: rgba(244, 237, 216, 0.97); box-shadow: 0 3px 10px rgba(60,40,10,0.18); }

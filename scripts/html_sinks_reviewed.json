@@ -32,43 +32,13 @@
    "reason": "reviewed 2026-12-15 (NA-11): pin names and items through _esc; iso2 checked by _validatePin; rest literals/constants"
   },
   {
-   "file": "app-02-map.js",
-   "line": "catBtn.innerHTML = `<span>${group.emoji}</span><span data-i18n=\"cat.${group.id}\">${_catLabel(group.id)}</span><span data-nas=\"font-size:12px;opacity:0.6\">▾</span>`;",
-   "reason": "reviewed 2026-12-15 (NA-11): pin names and items through _esc; iso2 checked by _validatePin; rest literals/constants"
-  },
-  {
-   "file": "app-02-map.js",
-   "line": "borderBtn.innerHTML = '<span class=\"lb-emoji\">🛂</span><span class=\"lb-name\">Borders</span>';",
-   "reason": "reviewed 2026-12-15 (NA-11): pin names and items through _esc; iso2 checked by _validatePin; rest literals/constants"
-  },
-  {
-   "file": "app-02-map.js",
-   "line": "politicalBtn.innerHTML = '<span class=\"lb-emoji\">🗺</span><span class=\"lb-name\">Political</span>';",
-   "reason": "reviewed 2026-12-15 (NA-11): pin names and items through _esc; iso2 checked by _validatePin; rest literals/constants"
-  },
-  {
    "file": "app-03-style.js",
    "line": "transpBtn.innerHTML = '<span>🚗</span><span>Transport</span><span data-nas=\"font-size:12px;opacity:0.6\">▾</span>';",
    "reason": "reviewed 2026-12-15 (NA-11): constant layer labels"
   },
   {
    "file": "app-03-style.js",
-   "line": "btn.innerHTML = `<span class=\"lb-emoji\">${def.label.match(/^./u)[0]}</span><span class=\"lb-name\">${def.label.replace(/^.\\s*/u,'')}</span>`;",
-   "reason": "reviewed 2026-12-15 (NA-11): constant layer labels"
-  },
-  {
-   "file": "app-03-style.js",
-   "line": "tzBtn.innerHTML = '<span class=\"lb-emoji\">🕐</span><span class=\"lb-name\">Timezones</span>';",
-   "reason": "reviewed 2026-12-15 (NA-11): constant layer labels"
-  },
-  {
-   "file": "app-03-style.js",
    "line": "exploreBtn.innerHTML = '<span>🔍</span><span>Explore</span><span data-nas=\"font-size:12px;opacity:0.6\">▾</span>';",
-   "reason": "reviewed 2026-12-15 (NA-11): constant layer labels"
-  },
-  {
-   "file": "app-03-style.js",
-   "line": "pbtn.innerHTML = `<span class=\"lb-emoji\">${[...def.label][0]}</span><span class=\"lb-name\">${def.label.replace(/^\\S+\\s*/u, '')}</span>`;",
    "reason": "reviewed 2026-12-15 (NA-11): constant layer labels"
   },
   {
@@ -200,16 +170,6 @@
    "file": "app-08-ui.js",
    "line": "d.innerHTML = `",
    "reason": "reviewed 2026-12-15 (NA-11): constants and i18n; compare iso codes match /^[A-Z]{2}$/, names _esc; boot error message _esc"
-  },
-  {
-   "file": "app-09-boot.js",
-   "line": "btn.innerHTML = '<span aria-hidden=\"true\" data-nas=\"font-size:18px;line-height:1\">' + emoji + '</span>';",
-   "reason": "reviewed 2026-12-15 (NA-11): constant tables and buttons"
-  },
-  {
-   "file": "app-09-boot.js",
-   "line": "b.innerHTML = '<span class=\"na-persona-emoji\" aria-hidden=\"true\">' + p.emoji + '</span>' + p.label;",
-   "reason": "reviewed 2026-12-15 (NA-11): constant tables and buttons"
   },
   {
    "file": "app-09-boot.js",

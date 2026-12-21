@@ -997,7 +997,7 @@ function makeLbButton(key, layer) {
   if (layer.color) btn.style.setProperty('--lb-color', layer.color);
   const emoji = document.createElement('span');
   emoji.className = 'lb-emoji';
-  emoji.textContent = layer.emoji;
+  emoji.appendChild(naIconFor(key));
   const name  = document.createElement('span');
   name.className = 'lb-name';
   name.setAttribute('data-i18n', 'layer.' + key);
@@ -1045,7 +1045,10 @@ function buildLayerButtons() {
     const catBtn = document.createElement('button');
     catBtn.id = 'cat-btn-' + group.id;
     catBtn.className = 'cat-btn';
-    catBtn.innerHTML = `<span>${group.emoji}</span><span data-i18n="cat.${group.id}">${_catLabel(group.id)}</span><span data-nas="font-size:12px;opacity:0.6">▾</span>`;
+    const catIc = document.createElement('span'); catIc.appendChild(naIconFor(group.id));
+    const catNm = document.createElement('span'); catNm.setAttribute('data-i18n', 'cat.' + group.id); catNm.textContent = _catLabel(group.id);
+    const catCh = document.createElement('span'); catCh.className = 'na-cat-chev'; catCh.appendChild(naIcon('chevron'));
+    catBtn.append(catIc, catNm, catCh);
     const anyOn = group.keys.some(k => activeLayers.has(k));
     catBtn.classList.toggle('has-active', anyOn);
 
@@ -1083,7 +1086,7 @@ function buildLayerButtons() {
   const borderBtn = document.createElement('button');
   borderBtn.id = 'btn-borders';
   borderBtn.className = 'lb';
-  borderBtn.innerHTML = '<span class="lb-emoji">🛂</span><span class="lb-name">Borders</span>';
+  naChipBody(borderBtn, 'borders', 'Borders');
   borderBtn.classList.toggle('on', showBorders);
   borderBtn.addEventListener('click', () => {
     showBorders = !showBorders;
@@ -1098,7 +1101,7 @@ function buildLayerButtons() {
   const politicalBtn = document.createElement('button');
   politicalBtn.id = 'btn-political';
   politicalBtn.className = 'lb';
-  politicalBtn.innerHTML = '<span class="lb-emoji">🗺</span><span class="lb-name">Political</span>';
+  naChipBody(politicalBtn, 'political', 'Political');
   politicalBtn.classList.toggle('on', showPolitical);
   politicalBtn.addEventListener('click', () => {
     showPolitical = !showPolitical;

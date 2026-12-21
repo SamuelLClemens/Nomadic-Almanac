@@ -35,14 +35,14 @@ function buildCountryFactsSection(iso2) {
     : null;
   var driveStr = F.drive ? (F.drive === 'left' ? 'Left-hand' : 'Right-hand') : null;
   var callStr  = F.call ? _esc(F.call) : null;
-  var grid = fact('🏛', _esc(_t('doss.capital')), cap ? _esc(cap) : null)
-    + fact('👥', _esc(_t('doss.population')), popStr, popTitle)
-    + fact('💱', _esc(_t('doss.currency')), curStr)
-    + fact('🗣️', _esc(_t('doss.languages')), langStr)
-    + fact('🔌', _esc(_t('doss.power')), plugStr)
-    + fact('📞', _esc(_t('doss.calling')), callStr)
-    + fact('🚗', _esc(_t('doss.driving')), driveStr)
-    + fact('🧭', _esc(_t('doss.region')), F.region ? _esc(F.region) : null);
+  var grid = fact(naIconHtml('columns'), _esc(_t('doss.capital')), cap ? _esc(cap) : null)
+    + fact(naIconHtml('users'), _esc(_t('doss.population')), popStr, popTitle)
+    + fact(naIconHtml('coin'), _esc(_t('doss.currency')), curStr)
+    + fact(naIconHtml('book'), _esc(_t('doss.languages')), langStr)
+    + fact(naIconHtml('plug'), _esc(_t('doss.power')), plugStr)
+    + fact(naIconHtml('phone'), _esc(_t('doss.calling')), callStr)
+    + fact(naIconHtml('car'), _esc(_t('doss.driving')), driveStr)
+    + fact(naIconHtml('compass'), _esc(_t('doss.region')), F.region ? _esc(F.region) : null);
   // R8: area, government and domain from open data (app-16-facts.js). What is not recorded is one sentence below.
   if (typeof naFactsRows === 'function') grid += naFactsRows(iso2);
   if (!grid) return '';
@@ -64,7 +64,7 @@ function buildEmergencySection(iso2) {
   var chips = items.map(function (it) {
     return '<span class="na-emg-chip"><span class="na-emg-k">' + _esc(it[0]) + '</span><span class="na-emg-n">' + _esc(it[1]) + '</span></span>';
   }).join('');
-  return '<div class="na-emergency"><span class="na-emg-ico">🆘</span><div class="na-emg-body">' +
+  return '<div class="na-emergency"><span class="na-emg-ico">' + naIconHtml('alert') + '</span><div class="na-emg-body">' +
     '<div class="na-emg-chips">' + chips + '</div>' +
     '<div class="na-emg-note" data-nas="font-size:12px;color:var(--tx-goldq);margin-top:4px;letter-spacing:0.3px">ESTIMATED: not yet checked against three sources. Confirm locally: emergency numbers can change.</div>' +
     '</div></div>';
@@ -83,12 +83,12 @@ function buildExtraSection(iso2) {
   }
   var blocks = '';
   if (E.etiquette && E.etiquette.length) {
-    blocks += block('doss.etiquette', '🤝', '<ul class="na-extra-ul">' +
+    blocks += block('doss.etiquette', naIconHtml('heart'), '<ul class="na-extra-ul">' +
       E.etiquette.map(function (x) { return '<li>' + _esc(x) + '</li>'; }).join('') + '</ul>');
   }
-  if (E.transport)     blocks += block('doss.transport', '🚕', _esc(E.transport));
-  if (E.connectivity)  blocks += block('doss.connectivity', '📶', _esc(E.connectivity));
-  if (E.payments)      blocks += block('doss.payments', '💳', _esc(E.payments));
+  if (E.transport)     blocks += block('doss.transport', naIconHtml('car'), _esc(E.transport));
+  if (E.connectivity)  blocks += block('doss.connectivity', naIconHtml('wifi'), _esc(E.connectivity));
+  if (E.payments)      blocks += block('doss.payments', naIconHtml('card'), _esc(E.payments));
   if (blocks) h += '<div class="na-extra-grid">' + blocks + '</div>';
   return h ? '<div class="na-extra-wrap">' + h + '</div>' : '';
 }

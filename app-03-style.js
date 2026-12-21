@@ -145,7 +145,7 @@ function buildTransportButtons() {
     const btn = document.createElement('button');
     btn.id = `btn-t-${key}`;
     btn.className = 'lb';
-    btn.innerHTML = `<span class="lb-emoji">${def.label.match(/^./u)[0]}</span><span class="lb-name">${def.label.replace(/^.\s*/u,'')}</span>`;
+    naChipBody(btn, key, def.label.replace(/^.\s*/u,''));
     btn.classList.toggle('on', def.active);
     btn.addEventListener('click', () => {
       def.active = !def.active;
@@ -219,7 +219,7 @@ function buildTransportButtons() {
   const tzBtn = document.createElement('button');
   tzBtn.id = 'btn-timezone-overlay';
   tzBtn.className = 'lb';
-  tzBtn.innerHTML = '<span class="lb-emoji">🕐</span><span class="lb-name">Timezones</span>';
+  naChipBody(tzBtn, 'timezones', 'Timezones');
   tzBtn.addEventListener('click', () => {
     toggleTimezoneLayer(!_tzActive);
     tzBtn.classList.toggle('on', _tzActive);
@@ -263,7 +263,7 @@ function buildTransportButtons() {
       const pbtn = document.createElement('button');
       pbtn.id = `btn-poi-${key}`;
       pbtn.className = 'lb';
-      pbtn.innerHTML = `<span class="lb-emoji">${[...def.label][0]}</span><span class="lb-name">${def.label.replace(/^\S+\s*/u, '')}</span>`;
+      naChipBody(pbtn, key, def.label.replace(/^\S+\s*/u, ''));
       pbtn.classList.toggle('on', def.active);
       pbtn.addEventListener('click', () => {
         def.active = !def.active;

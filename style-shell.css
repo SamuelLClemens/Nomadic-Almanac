@@ -1168,7 +1168,7 @@ button.na-nav-group-label[aria-expanded="true"] .na-accordion-arrow {
 }
 /* Surfaces that turn to parchment: dark ink for every panel text (NA-T3). Surfaces that stay dark keep the defaults. */
 [data-theme="light"] :is(.glass-panel, #tt, #legend, #na-sidebar, #na-bottom-nav, #na-header, #na-prefs-launcher, #na-prefs-panel,
-  #na-more-panel, #na-crime-status, #na-hover-card, .na-toast, .na-update-banner) {
+  #na-more-panel, #na-crime-status, #na-hover-card, .na-toast, .na-update-banner, #onboarding-hint.na-return-card) {
   --tx-sand:  #2E2008;  --tx-soft:  #4F3B1C;  --tx-quiet: #47502F;
   --tx-gold:  #664808;  --tx-goldq: #6B4E1E;
   --tx-good:  #1B5E20;  --tx-warn:  #6F4300;  --tx-bad:   #8E1B1B;
