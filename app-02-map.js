@@ -477,7 +477,7 @@ function initTripPlanner() {
   const panel = document.createElement('div');
   panel.id = 'trip-panel';
   panel.innerHTML = `
-    <div id="trip-panel-title">📍 Trip Planner</div>
+    <div id="trip-panel-title">${naIcon('pin', 18)} Trip Planner</div>
     <ol id="trip-pin-list"></ol>
     <div id="trip-panel-actions">
       <button id="btn-add-pin" class="trip-action-btn">+ Add Pin</button>
@@ -953,10 +953,10 @@ const SECONDARY_LAYER_KEYS = ['health','beaches','family','solo','remote','crowd
 
 // Category groups: each becomes a dropdown button in the topbar row.
 const CAT_GROUPS = [
-  { id:'health-safety', label:'Health & Safety', emoji:'💊', keys:['health','vaccines','road','corrupt','disaster','healthcare','femalesafety','malaria'] },
-  { id:'lifestyle',     label:'Lifestyle',       emoji:'👤', keys:['solo','lgbtq','family','remote','kids','cannabis','nomad','nightlife'] },
-  { id:'local-info',    label:'Local Info',      emoji:'ℹ',  keys:['english','tapwater','airquality','scam','tipping'] },
-  { id:'environment',   label:'Environment',     emoji:'🌿', keys:['parks','beaches','crowds'] },
+  { id:'health-safety', label:'Health & Safety', icon:'health', keys:['health','vaccines','road','corrupt','disaster','healthcare','femalesafety','malaria'] },
+  { id:'lifestyle',     label:'Lifestyle',       icon:'person', keys:['solo','lgbtq','family','remote','kids','cannabis','nomad','nightlife'] },
+  { id:'local-info',    label:'Local Info',      icon:'info', keys:['english','tapwater','airquality','scam','tipping'] },
+  { id:'environment',   label:'Environment',     icon:'leaf', keys:['parks','beaches','crowds'] },
 ];
 
 // Canonical layer toggle: the single entry point every layer surface routes
@@ -995,9 +995,7 @@ function makeLbButton(key, layer) {
   btn.setAttribute('data-i18n-title', 'layer.' + key);
   btn.setAttribute('data-i18n-aria', 'layer.' + key);
   if (layer.color) btn.style.setProperty('--lb-color', layer.color);
-  const emoji = document.createElement('span');
-  emoji.className = 'lb-emoji';
-  emoji.textContent = layer.emoji;
+  const emoji = naMedEl(NA_ICON_OF[key], 'na-med-s');
   const name  = document.createElement('span');
   name.className = 'lb-name';
   name.setAttribute('data-i18n', 'layer.' + key);
@@ -1045,7 +1043,7 @@ function buildLayerButtons() {
     const catBtn = document.createElement('button');
     catBtn.id = 'cat-btn-' + group.id;
     catBtn.className = 'cat-btn';
-    catBtn.innerHTML = `<span>${group.emoji}</span><span data-i18n="cat.${group.id}">${_catLabel(group.id)}</span><span data-nas="font-size:12px;opacity:0.6">▾</span>`;
+    catBtn.innerHTML = `${naMed(group.icon, 'na-med-s')}<span data-i18n="cat.${group.id}">${_catLabel(group.id)}</span><span data-nas="font-size:12px;opacity:0.6">▾</span>`;
     const anyOn = group.keys.some(k => activeLayers.has(k));
     catBtn.classList.toggle('has-active', anyOn);
 
@@ -1083,7 +1081,7 @@ function buildLayerButtons() {
   const borderBtn = document.createElement('button');
   borderBtn.id = 'btn-borders';
   borderBtn.className = 'lb';
-  borderBtn.innerHTML = '<span class="lb-emoji">🛂</span><span class="lb-name">Borders</span>';
+  borderBtn.appendChild(naMedEl('visa', 'na-med-s')); const bn = document.createElement('span'); bn.className = 'lb-name'; bn.textContent = 'Borders'; borderBtn.appendChild(bn);
   borderBtn.classList.toggle('on', showBorders);
   borderBtn.addEventListener('click', () => {
     showBorders = !showBorders;
@@ -1098,7 +1096,7 @@ function buildLayerButtons() {
   const politicalBtn = document.createElement('button');
   politicalBtn.id = 'btn-political';
   politicalBtn.className = 'lb';
-  politicalBtn.innerHTML = '<span class="lb-emoji">🗺</span><span class="lb-name">Political</span>';
+  politicalBtn.appendChild(naMedEl('map', 'na-med-s')); const pon = document.createElement('span'); pon.className = 'lb-name'; pon.textContent = 'Political'; politicalBtn.appendChild(pon);
   politicalBtn.classList.toggle('on', showPolitical);
   politicalBtn.addEventListener('click', () => {
     showPolitical = !showPolitical;

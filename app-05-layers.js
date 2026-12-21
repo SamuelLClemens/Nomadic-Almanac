@@ -609,7 +609,7 @@ function _naVisitorsTooltip(r, name) {
 // privacy note. Called from updateLegend().
 function _naVisitorsLegendHtml() {
   const v = _naVisitors;
-  let h = '<div class="ll" id="legend-visitors"><div class="ll-name">' + _esc(LAYERS.visitors.emoji + ' ' + _layerName('visitors')) + '</div>';
+  let h = '<div class="ll" id="legend-visitors"><div class="ll-name">' + _esc(_layerName('visitors')) + '</div>';
   if (v.state === 'ready') {
     h += '<div class="lr na-vis-scale"><span class="na-vis-dot" data-nas="width:10px;height:10px"></span>'
       + '<span class="llabel">' + v.rows[v.rows.length - 1].count + '</span>'

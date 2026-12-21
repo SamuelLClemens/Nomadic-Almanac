@@ -32,46 +32,6 @@
    "reason": "reviewed 2026-12-15 (NA-11): pin names and items through _esc; iso2 checked by _validatePin; rest literals/constants"
   },
   {
-   "file": "app-02-map.js",
-   "line": "catBtn.innerHTML = `<span>${group.emoji}</span><span data-i18n=\"cat.${group.id}\">${_catLabel(group.id)}</span><span data-nas=\"font-size:12px;opacity:0.6\">▾</span>`;",
-   "reason": "reviewed 2026-12-15 (NA-11): pin names and items through _esc; iso2 checked by _validatePin; rest literals/constants"
-  },
-  {
-   "file": "app-02-map.js",
-   "line": "borderBtn.innerHTML = '<span class=\"lb-emoji\">🛂</span><span class=\"lb-name\">Borders</span>';",
-   "reason": "reviewed 2026-12-15 (NA-11): pin names and items through _esc; iso2 checked by _validatePin; rest literals/constants"
-  },
-  {
-   "file": "app-02-map.js",
-   "line": "politicalBtn.innerHTML = '<span class=\"lb-emoji\">🗺</span><span class=\"lb-name\">Political</span>';",
-   "reason": "reviewed 2026-12-15 (NA-11): pin names and items through _esc; iso2 checked by _validatePin; rest literals/constants"
-  },
-  {
-   "file": "app-03-style.js",
-   "line": "transpBtn.innerHTML = '<span>🚗</span><span>Transport</span><span data-nas=\"font-size:12px;opacity:0.6\">▾</span>';",
-   "reason": "reviewed 2026-12-15 (NA-11): constant layer labels"
-  },
-  {
-   "file": "app-03-style.js",
-   "line": "btn.innerHTML = `<span class=\"lb-emoji\">${def.label.match(/^./u)[0]}</span><span class=\"lb-name\">${def.label.replace(/^.\\s*/u,'')}</span>`;",
-   "reason": "reviewed 2026-12-15 (NA-11): constant layer labels"
-  },
-  {
-   "file": "app-03-style.js",
-   "line": "tzBtn.innerHTML = '<span class=\"lb-emoji\">🕐</span><span class=\"lb-name\">Timezones</span>';",
-   "reason": "reviewed 2026-12-15 (NA-11): constant layer labels"
-  },
-  {
-   "file": "app-03-style.js",
-   "line": "exploreBtn.innerHTML = '<span>🔍</span><span>Explore</span><span data-nas=\"font-size:12px;opacity:0.6\">▾</span>';",
-   "reason": "reviewed 2026-12-15 (NA-11): constant layer labels"
-  },
-  {
-   "file": "app-03-style.js",
-   "line": "pbtn.innerHTML = `<span class=\"lb-emoji\">${[...def.label][0]}</span><span class=\"lb-name\">${def.label.replace(/^\\S+\\s*/u, '')}</span>`;",
-   "reason": "reviewed 2026-12-15 (NA-11): constant layer labels"
-  },
-  {
    "file": "app-04-markers.js",
    "line": "containerEl.innerHTML = h + '</div>';",
    "reason": "reviewed 2026-12-15 (NA-11): shipped intel data, _esc on values"
@@ -129,11 +89,6 @@
   {
    "file": "app-07-sections.js",
    "line": "if (noteEl) noteEl.innerHTML = note",
-   "reason": "reviewed 2026-12-15 (NA-11): journal note _esc, iso validated by regex or from shipped geojson, shipped JSON, constants"
-  },
-  {
-   "file": "app-07-sections.js",
-   "line": "item.innerHTML = `<span data-nas=\"font-size:13px\">${layer.emoji}</span><span>${_layerName(key)}</span>`;",
    "reason": "reviewed 2026-12-15 (NA-11): journal note _esc, iso validated by regex or from shipped geojson, shipped JSON, constants"
   },
   {
@@ -203,16 +158,6 @@
   },
   {
    "file": "app-09-boot.js",
-   "line": "btn.innerHTML = '<span aria-hidden=\"true\" data-nas=\"font-size:18px;line-height:1\">' + emoji + '</span>';",
-   "reason": "reviewed 2026-12-15 (NA-11): constant tables and buttons"
-  },
-  {
-   "file": "app-09-boot.js",
-   "line": "b.innerHTML = '<span class=\"na-persona-emoji\" aria-hidden=\"true\">' + p.emoji + '</span>' + p.label;",
-   "reason": "reviewed 2026-12-15 (NA-11): constant tables and buttons"
-  },
-  {
-   "file": "app-09-boot.js",
    "line": "map.attributionControl.getContainer().innerHTML = parts.join(' &nbsp;|&nbsp; ');",
    "reason": "reviewed 2026-12-15 (NA-11): constant tables and buttons"
   },
@@ -230,16 +175,6 @@
    "file": "app-09-boot.js",
    "line": "if (q.length < 2) { results.innerHTML = ''; _srSay(''); input.setAttribute('aria-expanded', 'false'); return; }",
    "reason": "reviewed 2026-12-15 (NA-11): constant tables and buttons"
-  },
-  {
-   "file": "app-09-boot.js",
-   "line": "b1.innerHTML = '🎯 <span data-i18n=\"bfx.title\">' + _esc(_t('bfx.title')) + '</span>';",
-   "reason": "reviewed 2026-12-17 (NA-E1): constant markup and our own label text through _esc"
-  },
-  {
-   "file": "app-09-boot.js",
-   "line": "b2.innerHTML = '🎲 <span data-i18n=\"sug.surprise\">' + _esc(_t('sug.surprise')) + '</span>';",
-   "reason": "reviewed 2026-12-17 (NA-E1): constant markup and our own label text through _esc"
   },
   {
    "file": "app-11-terrain.js",
@@ -300,6 +235,46 @@
    "file": "app-09-boot.js",
    "line": "if (outside && typeof naOutsideHostsHtml === 'function') outside.innerHTML = naOutsideHostsHtml();",
    "reason": "reviewed 2026-12-19 (NA-D1): builder naOutsideHostsHtml in app-08-ui.js; every value is _esc'd, strings are i18n keys and the hosts come from a constant table"
+  },
+  {
+   "file": "app-02-map.js",
+   "line": "catBtn.innerHTML = `${naMed(group.icon, 'na-med-s')}<span data-i18n=\"cat.${group.id}\">${_catLabel(group.id)}</span><span data-nas=\"font-size:12px;opacity:0.6\">▾</span>`;",
+   "reason": "reviewed 2026-12-21 (NA-DESIGN3 B): the only inserted values are icon names from fixed literals or NA_ICON_OF (naMed/naIcon build a fixed svg string), plus labels from _t/_layerName/_esc as before"
+  },
+  {
+   "file": "app-03-style.js",
+   "line": "transpBtn.innerHTML = naMed('train', 'na-med-s') + '<span>Transport</span><span data-nas=\"font-size:12px;opacity:0.6\">▾</span>';",
+   "reason": "reviewed 2026-12-21 (NA-DESIGN3 B): the only inserted values are icon names from fixed literals or NA_ICON_OF (naMed/naIcon build a fixed svg string), plus labels from _t/_layerName/_esc as before"
+  },
+  {
+   "file": "app-03-style.js",
+   "line": "exploreBtn.innerHTML = naMed('search', 'na-med-s') + '<span>Explore</span><span data-nas=\"font-size:12px;opacity:0.6\">▾</span>';",
+   "reason": "reviewed 2026-12-21 (NA-DESIGN3 B): the only inserted values are icon names from fixed literals or NA_ICON_OF (naMed/naIcon build a fixed svg string), plus labels from _t/_layerName/_esc as before"
+  },
+  {
+   "file": "app-07-sections.js",
+   "line": "item.innerHTML = `${naMedFor(key, 'na-med-s')}<span>${_layerName(key)}</span>`;",
+   "reason": "reviewed 2026-12-21 (NA-DESIGN3 B): the only inserted values are icon names from fixed literals or NA_ICON_OF (naMed/naIcon build a fixed svg string), plus labels from _t/_layerName/_esc as before"
+  },
+  {
+   "file": "app-09-boot.js",
+   "line": "btn.innerHTML = naMed(ico, 'na-med-s');",
+   "reason": "reviewed 2026-12-21 (NA-DESIGN3 B): the only inserted values are icon names from fixed literals or NA_ICON_OF (naMed/naIcon build a fixed svg string), plus labels from _t/_layerName/_esc as before"
+  },
+  {
+   "file": "app-09-boot.js",
+   "line": "b.innerHTML = naMed(p.icon, 'na-med-s') + p.label;",
+   "reason": "reviewed 2026-12-21 (NA-DESIGN3 B): the only inserted values are icon names from fixed literals or NA_ICON_OF (naMed/naIcon build a fixed svg string), plus labels from _t/_layerName/_esc as before"
+  },
+  {
+   "file": "app-09-boot.js",
+   "line": "b1.innerHTML = naMed('compass', 'na-med-s') + ' <span data-i18n=\"bfx.title\">' + _esc(_t('bfx.title')) + '</span>';",
+   "reason": "reviewed 2026-12-21 (NA-DESIGN3 B): the only inserted values are icon names from fixed literals or NA_ICON_OF (naMed/naIcon build a fixed svg string), plus labels from _t/_layerName/_esc as before"
+  },
+  {
+   "file": "app-09-boot.js",
+   "line": "b2.innerHTML = naMed('star', 'na-med-s') + ' <span data-i18n=\"sug.surprise\">' + _esc(_t('sug.surprise')) + '</span>';",
+   "reason": "reviewed 2026-12-21 (NA-DESIGN3 B): the only inserted values are icon names from fixed literals or NA_ICON_OF (naMed/naIcon build a fixed svg string), plus labels from _t/_layerName/_esc as before"
   }
  ]
 }

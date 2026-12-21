@@ -175,7 +175,7 @@ let _admin2CityData = {};   // admin-2 shapeID -> { field:[12] }
 // Transport tile layers: config + runtime state bundled per layer
 const TRANSPORT_LAYERS = {
   roads: {
-    label: '🛣 Roads',
+    label: 'Roads',
     // Vector overlay: road geometries fetched from Overpass, rendered as colored
     // L.polylines on transportPane.  No tile download: fully transparent, every
     // segment is individually clickable.  Requires zoom ≥ 9.
@@ -184,28 +184,28 @@ const TRANSPORT_LAYERS = {
     layer: null, active: false,
   },
   rail: {
-    label: '🚆 Rail & Transit',
+    label: 'Rail & Transit',
     url: 'https://{s}.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png',
     opts: { subdomains: 'abc', maxZoom: 19, opacity: 0.88,
             attribution: '&copy; <a href="https://openrailwaymap.org">OpenRailwayMap</a> &copy; <a href="https://osm.org/copyright">OSM</a>' },
     layer: null, active: false,
   },
   trails: {
-    label: '🥾 Hiking Trails',
+    label: 'Hiking Trails',
     url: 'https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png',
     opts: { maxZoom: 19, opacity: 0.85,
             attribution: '&copy; <a href="https://hiking.waymarkedtrails.org">Waymarked Trails</a> &copy; <a href="https://osm.org/copyright">OSM</a>' },
     layer: null, active: false,
   },
   maritime: {
-    label: '⚓ Maritime',
+    label: 'Maritime',
     url: 'https://t{s}.openseamap.org/seamark/{z}/{x}/{y}.png',
     opts: { subdomains: '123', maxZoom: 18, opacity: 0.85,
             attribution: '&copy; <a href="https://openseamap.org">OpenSeaMap</a>' },
     layer: null, active: false,
   },
   wildfires: {
-    label: '🔥 Wildfires',
+    label: 'Wildfires',
     // NASA GIBS WMTS: public endpoint, no API key required.
     // Layer: VIIRS_SNPP_Thermal_Anomalies_375m_All (Suomi NPP satellite thermal anomalies).
     // TileMatrixSet: GoogleMapsCompatible_Level8 (max zoom 8).
@@ -218,7 +218,7 @@ const TRANSPORT_LAYERS = {
     layer: null, active: false,
   },
   natparks: {
-    label: '🌲 Parks',
+    label: 'Parks',
     // Vector rendering: green polygon borders fetched from Overpass (boundary=national_park
     // + leisure=nature_reserve). The NatGeo tile overlay has been replaced so the basemap
     // satellite imagery remains visible, only the park boundaries are drawn on top.
@@ -232,43 +232,43 @@ const TRANSPORT_LAYERS = {
 // (which are tile-based) because POI layers re-query on every map moveend.
 const POI_LAYERS = {
   camping: {
-    label: '⛺ Camping',
+    label: 'Camping',
     active: false, minZoom: 7, markers: [], bboxCache: {}, debounce: null,
   },
   parks: {
-    label: '🏞 Parks & Forests',
+    label: 'Parks & Forests',
     active: false, minZoom: 6, markers: [], bboxCache: {}, debounce: null,
   },
   holidays: {
-    label: '🎉 Events & Holidays',
+    label: 'Events & Holidays',
     active: false, minZoom: 2,
     markers: [], bboxCache: {}, debounce: null,
   },
   viewpoints: {
-    label: '📷 Viewpoints',
+    label: 'Viewpoints',
     active: false, minZoom: 7, markers: [], bboxCache: {}, debounce: null,
   },
   climbing: {
-    label: '🧗 Rock Climbing',
+    label: 'Rock Climbing',
     active: false, minZoom: 7, markers: [], bboxCache: {}, debounce: null,
   },
   hotsprings: {
-    label: '♨ Hot Springs',
+    label: 'Hot Springs',
     active: false, minZoom: 6, markers: [], bboxCache: {}, debounce: null,
   },
   airports: {
-    label: '✈ Airports',
+    label: 'Airports',
     active: false, minZoom: 4, markers: [], bboxCache: {}, debounce: null,
   },
-  birdwatching: { label: '🐦 Bird Watching', active: false, minZoom: 7, markers: [], bboxCache: {}, debounce: null },
-  surfing:      { label: '🏄 Surf Spots',    active: false, minZoom: 6, markers: [], bboxCache: {}, debounce: null },
-  diving:       { label: '🤿 Dive & Snorkel', active: false, minZoom: 6, markers: [], bboxCache: {}, debounce: null },
-  attractions:  { label: '⭐ Attractions',   active: false, minZoom: 5, markers: [], bboxCache: {}, debounce: null },
-  hospitals:    { label: "🏥 Hospitals",         active: false, minZoom: 8,  markers: [], bboxCache: {}, debounce: null },
-  toilets:      { label: "🚻 Toilets & Showers", active: false, minZoom: 14, markers: [], bboxCache: {}, debounce: null },
-  drinkwater:   { label: "🚰 Drinking Water",    active: false, minZoom: 13, markers: [], bboxCache: {}, debounce: null },
-  wildlife:     { label: "🌿 Wildlife & Nature", active: false, minZoom: 7,  markers: [], bboxCache: {}, debounce: null },
-  gasstations:  { label: "⛽ Gas Stations",       active: false, minZoom: 10, markers: [], bboxCache: {}, debounce: null },
+  birdwatching: { label: 'Bird Watching', active: false, minZoom: 7, markers: [], bboxCache: {}, debounce: null },
+  surfing:      { label: 'Surf Spots',    active: false, minZoom: 6, markers: [], bboxCache: {}, debounce: null },
+  diving:       { label: 'Dive & Snorkel', active: false, minZoom: 6, markers: [], bboxCache: {}, debounce: null },
+  attractions:  { label: 'Attractions',   active: false, minZoom: 5, markers: [], bboxCache: {}, debounce: null },
+  hospitals:    { label: "Hospitals",         active: false, minZoom: 8,  markers: [], bboxCache: {}, debounce: null },
+  toilets:      { label: "Toilets & Showers", active: false, minZoom: 14, markers: [], bboxCache: {}, debounce: null },
+  drinkwater:   { label: "Drinking Water",    active: false, minZoom: 13, markers: [], bboxCache: {}, debounce: null },
+  wildlife:     { label: "Wildlife & Nature", active: false, minZoom: 7,  markers: [], bboxCache: {}, debounce: null },
+  gasstations:  { label: "Gas Stations",       active: false, minZoom: 10, markers: [], bboxCache: {}, debounce: null },
 };
 
 const GEOGRAPHIC_LAYERS = new Set(['weather','beaches','health','disaster','crowds','cost','safety','internet','visa','strength','kids','cannabis','nomad','english','healthcare','tapwater','airquality','femalesafety','nightlife','scam','malaria','tipping','parks']);
@@ -804,6 +804,44 @@ function _layerName(key) {
   var t = _t('layer.' + key);
   if (t !== 'layer.' + key) return t;
   return (typeof LAYERS !== 'undefined' && LAYERS[key] && (LAYERS[key].name || LAYERS[key].label)) || key;
+}
+// Icons (design 3, direction B). One self-hosted sprite in index.html (symbols icon-*), shown inside a small
+// gold-ringed medallion. They are decoration: the text label stays, or the button carries an aria-label.
+var NA_ICON_OF = {
+  weather: 'weather', safety: 'safety', cost: 'cost', family: 'users', solo: 'person', remote: 'laptop', internet: 'signal',
+  corrupt: 'bank', health: 'health', crowds: 'eye', disaster: 'volcano', visa: 'visa', strength: 'plane', lgbtq: 'rainbow',
+  beaches: 'umbrella', vaccines: 'syringe', road: 'road', events: 'tent', kids: 'smile', parks: 'tree', cannabis: 'leaf',
+  tipping: 'tipping', nomad: 'laptop', english: 'globe', healthcare: 'cross', tapwater: 'drop', airquality: 'wind',
+  femalesafety: 'person', nightlife: 'cocktail', scam: 'warning', malaria: 'mosquito', elevation: 'terrain', visitors: 'globe',
+  roads: 'road', rail: 'train', trails: 'route', maritime: 'anchor', wildfires: 'flame', natparks: 'tree',
+  borders: 'visa', political: 'map', timezones: 'clock',
+  camping: 'tent', holidays: 'flag', viewpoints: 'camera', climbing: 'peak', hotsprings: 'steam', airports: 'plane',
+  birdwatching: 'bird', surfing: 'wave', diving: 'mask', attractions: 'star', hospitals: 'cross', toilets: 'door',
+  drinkwater: 'drop', wildlife: 'paw', gasstations: 'pump',
+  'health-safety': 'health', lifestyle: 'person', 'local-info': 'info', environment: 'leaf',
+  solo_p: 'backpack', couple: 'heart', family_p: 'users', nomad_p: 'laptop'
+};
+function naIcon(name, size) {
+  var s = size || 16;
+  return '<svg class="na-ic" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#icon-' + (name || 'dot') + '"/></svg>';
+}
+// A medallion: the icon in a round, gold-ringed seal. cls picks the size (na-med-s, na-med-l).
+function naMed(name, cls) {
+  return '<span class="na-med' + (cls ? ' ' + cls : '') + '" aria-hidden="true">' + naIcon(name, 16) + '</span>';
+}
+function naMedFor(key, cls) { return naMed(NA_ICON_OF[key] || 'dot', cls); }
+// DOM form for code that builds elements (the markup is a fixed string built from an icon name in NA_ICON_OF).
+function naMedEl(name, cls) {
+  var s = document.createElement('span');
+  s.className = 'na-med' + (cls ? ' ' + cls : '');
+  s.setAttribute('aria-hidden', 'true');
+  var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'na-ic'); svg.setAttribute('width', '16'); svg.setAttribute('height', '16');
+  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+  var u = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  u.setAttribute('href', '#icon-' + (name || 'dot'));
+  svg.appendChild(u); s.appendChild(svg);
+  return s;
 }
 function _catLabel(id) {
   var t = _t('cat.' + id);

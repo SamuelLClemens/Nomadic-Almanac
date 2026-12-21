@@ -133,8 +133,8 @@ function _naUpdateThemeBtn() {
   btn.setAttribute('title', label);
   btn.setAttribute('aria-label', label);
   // Emoji glyph reflects the current mode: ☀️ day, 🌙 night, 🌗 sun-aware auto.
-  var emoji = _naThemeMode === 'light' ? '☀️' : _naThemeMode === 'dark' ? '🌙' : '🌗';
-  btn.innerHTML = '<span aria-hidden="true" data-nas="font-size:18px;line-height:1">' + emoji + '</span>';
+  var ico = _naThemeMode === 'light' ? 'sun' : _naThemeMode === 'dark' ? 'moon' : 'theme';
+  btn.innerHTML = naMed(ico, 'na-med-s');
 }
 
 // Apply only the effective theme to the document (shared by setMode + auto-tick).
@@ -271,7 +271,7 @@ function na_populateLayerSurfaces() {
     var em = document.createElement('span');
     em.className = 'na-layer-emoji';
     em.setAttribute('aria-hidden', 'true');
-    em.textContent = L.emoji || '•';
+    em.appendChild(naMedEl(NA_ICON_OF[k], cls === 'na-sheet-item' ? 'na-med-l' : ''));
     var nm = document.createElement('span');
     if (labelCls) nm.className = labelCls;
     nm.setAttribute('data-i18n', 'layer.' + k);
@@ -292,10 +292,10 @@ function na_populateLayerSurfaces() {
 // "Who's travelling?" persona presets: one tap activates a curated layer basket,
 // giving the clean-open map an on-ramp. Only keys present in LAYERS are applied.
 var NA_PERSONAS = [
-  { id: 'solo',   label: 'Solo',   emoji: '🎒', layers: ['safety', 'cost', 'solo', 'nightlife', 'english'] },
-  { id: 'couple', label: 'Couple', emoji: '💞', layers: ['weather', 'safety', 'beaches', 'cost', 'nightlife'] },
-  { id: 'family', label: 'Family', emoji: '👪', layers: ['family', 'safety', 'healthcare', 'malaria', 'weather'] },
-  { id: 'nomad',  label: 'Nomad',  emoji: '💻', layers: ['cost', 'internet', 'safety', 'visa', 'english'] },
+  { id: 'solo',   label: 'Solo',   icon: 'backpack', layers: ['safety', 'cost', 'solo', 'nightlife', 'english'] },
+  { id: 'couple', label: 'Couple', icon: 'heart', layers: ['weather', 'safety', 'beaches', 'cost', 'nightlife'] },
+  { id: 'family', label: 'Family', icon: 'users', layers: ['family', 'safety', 'healthcare', 'malaria', 'weather'] },
+  { id: 'nomad',  label: 'Nomad',  icon: 'laptop', layers: ['cost', 'internet', 'safety', 'visa', 'english'] },
 ];
 function na_applyPersona(id) {
   var p = NA_PERSONAS.find(function (x) { return x.id === id; });
@@ -307,7 +307,7 @@ function na_applyPersona(id) {
   if (typeof updateURLState === 'function') updateURLState();
   if (typeof saveState === 'function') saveState();
   if (typeof na_closeLayersSheet === 'function') na_closeLayersSheet();
-  if (typeof na_toast === 'function') na_toast(p.emoji + ' ' + p.label + ' view: ' + on.length + ' layers on', 2600);
+  if (typeof na_toast === 'function') na_toast(p.label + ' view: ' + on.length + ' layers on', 2600);
 }
 function na_buildPersonaRow() {
   var panel = document.getElementById('na-sheet-panel');
@@ -327,7 +327,7 @@ function na_buildPersonaRow() {
     b.className = 'na-persona-btn';
     b.setAttribute('data-persona', p.id);
     b.setAttribute('aria-label', p.label + ' traveller preset');
-    b.innerHTML = '<span class="na-persona-emoji" aria-hidden="true">' + p.emoji + '</span>' + p.label;
+    b.innerHTML = naMed(p.icon, 'na-med-s') + p.label;
     b.addEventListener('click', function () { na_applyPersona(p.id); });
     btns.appendChild(b);
   });
@@ -1076,11 +1076,11 @@ function na_initSearch() {
     qa.id = 'na-search-quick';
     var b1 = document.createElement('button');
     b1.type = 'button'; b1.className = 'na-search-quick-btn';
-    b1.innerHTML = '🎯 <span data-i18n="bfx.title">' + _esc(_t('bfx.title')) + '</span>';
+    b1.innerHTML = naMed('compass', 'na-med-s') + ' <span data-i18n="bfx.title">' + _esc(_t('bfx.title')) + '</span>';
     b1.addEventListener('click', function () { na_closeSearch(); if (typeof _toggleBestForXPanel === 'function') _toggleBestForXPanel(); });
     var b2 = document.createElement('button');
     b2.type = 'button'; b2.className = 'na-search-quick-btn';
-    b2.innerHTML = '🎲 <span data-i18n="sug.surprise">' + _esc(_t('sug.surprise')) + '</span>';
+    b2.innerHTML = naMed('star', 'na-med-s') + ' <span data-i18n="sug.surprise">' + _esc(_t('sug.surprise')) + '</span>';
     b2.addEventListener('click', function () { na_closeSearch(); if (typeof _surpriseMe === 'function') _surpriseMe(); });
     qa.appendChild(b1); qa.appendChild(b2);
     sPanel.insertBefore(qa, document.getElementById('na-search-note'));   // the message stays right above its answers

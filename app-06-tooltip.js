@@ -35,14 +35,14 @@ function buildCountryFactsSection(iso2) {
     : null;
   var driveStr = F.drive ? (F.drive === 'left' ? 'Left-hand' : 'Right-hand') : null;
   var callStr  = F.call ? _esc(F.call) : null;
-  var grid = fact('🏛', _esc(_t('doss.capital')), cap ? _esc(cap) : null)
-    + fact('👥', _esc(_t('doss.population')), popStr, popTitle)
-    + fact('💱', _esc(_t('doss.currency')), curStr)
-    + fact('🗣️', _esc(_t('doss.languages')), langStr)
-    + fact('🔌', _esc(_t('doss.power')), plugStr)
-    + fact('📞', _esc(_t('doss.calling')), callStr)
-    + fact('🚗', _esc(_t('doss.driving')), driveStr)
-    + fact('🧭', _esc(_t('doss.region')), F.region ? _esc(F.region) : null);
+  var grid = fact(naIcon('bank', 18), _esc(_t('doss.capital')), cap ? _esc(cap) : null)
+    + fact(naIcon('users', 18), _esc(_t('doss.population')), popStr, popTitle)
+    + fact(naIcon('swap', 18), _esc(_t('doss.currency')), curStr)
+    + fact(naIcon('language', 18), _esc(_t('doss.languages')), langStr)
+    + fact(naIcon('plug', 18), _esc(_t('doss.power')), plugStr)
+    + fact(naIcon('phone', 18), _esc(_t('doss.calling')), callStr)
+    + fact(naIcon('car', 18), _esc(_t('doss.driving')), driveStr)
+    + fact(naIcon('compass', 18), _esc(_t('doss.region')), F.region ? _esc(F.region) : null);
   // R8: area, government and domain from open data (app-16-facts.js). What is not recorded is one sentence below.
   if (typeof naFactsRows === 'function') grid += naFactsRows(iso2);
   if (!grid) return '';
@@ -64,7 +64,7 @@ function buildEmergencySection(iso2) {
   var chips = items.map(function (it) {
     return '<span class="na-emg-chip"><span class="na-emg-k">' + _esc(it[0]) + '</span><span class="na-emg-n">' + _esc(it[1]) + '</span></span>';
   }).join('');
-  return '<div class="na-emergency"><span class="na-emg-ico">🆘</span><div class="na-emg-body">' +
+  return '<div class="na-emergency"><span class="na-emg-ico">' + naIcon('lifebuoy', 20) + '</span><div class="na-emg-body">' +
     '<div class="na-emg-chips">' + chips + '</div>' +
     '<div class="na-emg-note" data-nas="font-size:12px;color:var(--tx-goldq);margin-top:4px;letter-spacing:0.3px">ESTIMATED: not yet checked against three sources. Confirm locally: emergency numbers can change.</div>' +
     '</div></div>';
@@ -83,12 +83,12 @@ function buildExtraSection(iso2) {
   }
   var blocks = '';
   if (E.etiquette && E.etiquette.length) {
-    blocks += block('doss.etiquette', '🤝', '<ul class="na-extra-ul">' +
+    blocks += block('doss.etiquette', naIcon('users', 16), '<ul class="na-extra-ul">' +
       E.etiquette.map(function (x) { return '<li>' + _esc(x) + '</li>'; }).join('') + '</ul>');
   }
-  if (E.transport)     blocks += block('doss.transport', '🚕', _esc(E.transport));
-  if (E.connectivity)  blocks += block('doss.connectivity', '📶', _esc(E.connectivity));
-  if (E.payments)      blocks += block('doss.payments', '💳', _esc(E.payments));
+  if (E.transport)     blocks += block('doss.transport', naIcon('taxi', 16), _esc(E.transport));
+  if (E.connectivity)  blocks += block('doss.connectivity', naIcon('signal', 16), _esc(E.connectivity));
+  if (E.payments)      blocks += block('doss.payments', naIcon('card', 16), _esc(E.payments));
   if (blocks) h += '<div class="na-extra-grid">' + blocks + '</div>';
   return h ? '<div class="na-extra-wrap">' + h + '</div>' : '';
 }
@@ -195,29 +195,29 @@ function buildCountryTooltip(iso2) {
   const headerActions = `<div class="tt-head-actions">
     <button class="tt-hact tt-pin-btn${isPinned ? ' pinned' : ''}" data-iso2="${iso2}" title="${_esc(_t('act.compare'))}" aria-label="${_esc(_t('act.compare'))}" aria-pressed="${isPinned ? 'true' : 'false'}" data-na-act="togglePin" data-na-arg="${_esc(iso2)}">&#x21C4;</button>
     <button class="tt-hact tt-wish${_wishlist.has(iso2) ? ' on' : ''}" id="btn-wishlist-${iso2}" title="${_esc(_t('act.wishlist'))}" aria-label="${_esc(_t('act.wishlist'))}" aria-pressed="${_wishlist.has(iso2) ? 'true' : 'false'}">${_wishlist.has(iso2) ? '♥' : '♡'}</button>
-    <button class="tt-hact" title="${_esc(_t('act.addPin'))}" aria-label="${_esc(_t('act.addPin'))}" data-na-act="addTripPin" data-na-arg="${_esc(iso2)}" data-na-name="${_esc(name || '')}">📍</button>
+    <button class="tt-hact" title="${_esc(_t('act.addPin'))}" aria-label="${_esc(_t('act.addPin'))}" data-na-act="addTripPin" data-na-arg="${_esc(iso2)}" data-na-name="${_esc(name || '')}">${naIcon('pin', 18)}</button>
   </div>`;
   const pinSection = '';
   const ctx = getActiveContext();
   const ctxLabels = {
-    roads:    '🛣 Roads Active: click roads for details',
-    rail:     '🚆 Rail Active: click stations for details',
-    trails:   '🥾 Trails Active: click trail for info',
-    natparks: '🌲 Parks Active: click border for info',
-    weather:  '🌤 Weather data shown below',
-    cost:     '💰 Cost of living data below',
-    safety:   '🛡 Safety index below',
-    visa:     '🛂 Visa requirements below',
-    internet:    '📶 Connectivity data below',
-    english:     '🗣 Language & connectivity data below',
-    nomad:       '💻 Digital nomad score below',
-    healthcare:  '🏥 Healthcare & health data below',
-    tapwater:    '💧 Water safety data below',
-    airquality:  '🌬 Air quality data below',
-    malaria:     '🦟 Disease risk data below',
+    roads:    'Roads Active: click roads for details',
+    rail:     'Rail Active: click stations for details',
+    trails:   'Trails Active: click trail for info',
+    natparks: 'Parks Active: click border for info',
+    weather:  'Weather data shown below',
+    cost:     'Cost of living data below',
+    safety:   'Safety index below',
+    visa:     'Visa requirements below',
+    internet:    'Connectivity data below',
+    english:     'Language & connectivity data below',
+    nomad:       'Digital nomad score below',
+    healthcare:  'Healthcare & health data below',
+    tapwater:    'Water safety data below',
+    airquality:  'Air quality data below',
+    malaria:     'Disease risk data below',
   };
   const ctxBand = ctxLabels[ctx]
-    ? `<div data-nas="background:rgba(201,168,76,0.08);border-bottom:1px solid rgba(201,168,76,0.12);padding:4px 14px;font-size:12px;color:var(--tx-gold);letter-spacing:0.6px">${ctxLabels[ctx]}</div>`
+    ? `<div data-nas="background:rgba(201,168,76,0.08);border-bottom:1px solid rgba(201,168,76,0.12);padding:4px 14px;font-size:12px;color:var(--tx-gold);letter-spacing:0.6px;display:flex;align-items:center;gap:6px">${naMedFor(ctx, 'na-med-s')}<span>${ctxLabels[ctx]}</span></div>`
     : '';
   // Reversible visited toggle: tapping marks the country visited; tapping again
   // unmarks it. State and styling are rendered by _renderVisitedControl.
@@ -344,7 +344,7 @@ function updateLegend() {
   const layerBtn  = document.getElementById('legend-layer-btn');
   const h4        = document.getElementById('legend-title');
   const titleText = geoLayers.length === 1
-    ? LAYERS[geoLayers[0]].emoji + '  ' + _layerName(geoLayers[0]).toUpperCase()
+    ? _layerName(geoLayers[0]).toUpperCase()
     : geoLayers.length > 1 ? '⊕  COMBINED VIEW' : 'FIELD GUIDE';
 
   if (layerBtn) {
@@ -368,8 +368,7 @@ function updateLegend() {
     html += `<div class="legend-decode-key" data-nas="display:flex;flex-wrap:wrap;gap:4px 8px;padding:0 0 8px;margin-bottom:6px;border-bottom:1px solid rgba(201,168,76,0.10)">`;
     geoLayers.forEach(k => {
       const lyr = LAYERS[k] || {};
-      const sym = lyr.emoji || lyr.icon || '•';
-      html += `<span data-nas="display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--na-text-secondary,#a89060)"><span data-nas="font-size:12px">${sym}</span><span>${_layerName(k)}</span></span>`;
+      html += `<span data-nas="display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--na-text-secondary,#a89060)">${naMedFor(k, 'na-med-s')}<span>${_layerName(k)}</span></span>`;
     });
     html += `</div>`;
   }

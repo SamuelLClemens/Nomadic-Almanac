@@ -26,7 +26,7 @@ function naMissing(list, english) {
   return '<div class="na-missing">' + _esc(t.replace('{l}', l.join(', '))) + '</div>';
 }
 
-const NA_FACTS_ROWS = [['a', '📏', 'Area'], ['t', '🌐', 'Internet domain']];
+const NA_FACTS_ROWS = [['a', naIcon('ruler', 18), 'Area'], ['t', naIcon('globe', 18), 'Internet domain']];
 
 // null: no record. 'loading': the file is on its way.
 function naFactsValue(iso2, key) {
@@ -87,7 +87,7 @@ function naTapWaterHtml(iso2) {
   const more = (map === null ? '' : ' Rating on this map: ' + NA_TW_LABELS[map] + '.') +
     (differ ? ' The two records differ. Take the more careful one.' : '') +
     (map !== null && map >= 2 ? ' Drink bottled or purified water only.' : '');
-  return '<div class="na-extra-tap ' + cls + '"><span class="na-extra-ico" aria-hidden="true">🚰</span>' +
+  return '<div class="na-extra-tap ' + cls + '"><span class="na-extra-ico" aria-hidden="true">' + naIcon('drop', 18) + '</span>' +
     '<div class="na-extra-tc"><div class="na-extra-h">' + _esc(_t('doss.tapwater')) +
     ' <span class="tw-badge">' + ico + ' ' + _esc(st) + '</span></div>' +
     '<div class="na-extra-p">' + _esc((E.note || '') + more) + '</div></div></div>';

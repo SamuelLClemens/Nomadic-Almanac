@@ -196,7 +196,7 @@ function _initBestForXPanel() {
   for (let i = 0; i < 3; i++) {
     const pick = _t('bfx.pick').replace('{n}', i + 1);
     html += '<div class="bfx-row"><select id="bfx-layer-' + i + '" aria-label="' + _esc(pick) + '"><option value="">' + _esc(pick) + '</option>' +
-      NA_BFX_LAYERS.map(k => '<option value="' + k + '">' + LAYERS[k].emoji + ' ' + _esc(_layerName(k)) + '</option>').join('') + '</select>' +
+      NA_BFX_LAYERS.map(k => '<option value="' + k + '">' + _esc(_layerName(k)) + '</option>').join('') + '</select>' +
       '<select id="bfx-max-' + i + '" aria-label="' + _esc(pick + ': ' + _t('bfx.level')) + '">' +
       [0, 1, 2, 3].map(v => '<option value="' + v + '"' + (v === 1 ? ' selected' : '') + '>' + _esc(_t('bfx.lim' + v)) + '</option>').join('') + '</select></div>';
   }

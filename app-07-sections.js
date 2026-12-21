@@ -1115,7 +1115,7 @@ function initLegendCollapsible() {
     item.className = 'llp-item';
     item.dataset.key = key;
     item.setAttribute('role', 'menuitemcheckbox');
-    item.innerHTML = `<span data-nas="font-size:13px">${layer.emoji}</span><span>${_layerName(key)}</span>`;
+    item.innerHTML = `${naMedFor(key, 'na-med-s')}<span>${_layerName(key)}</span>`;
     item.addEventListener('click', e => {
       e.stopPropagation();
       // The pin overlay keeps its own flag: toggleLayer() does the whole job (refresh, URL, save).
