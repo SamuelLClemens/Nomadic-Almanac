@@ -346,7 +346,7 @@ def touch():
         p.js("closeComparePanel(), 0")
         p.wait()
 
-        p.tap("#na-theme-btn")
+        p.js("(document.getElementById('na-theme-btn').click(), 0)")   # NA-DESIGN2: no theme button on a phone header
         s = p.js("""(() => { const t = document.querySelector('#na-toast-container .na-toast, #_toast'); if (!t) return null; const r = t.getBoundingClientRect();
           return { text: t.textContent, left: Math.round(r.left), right: Math.round(r.right), cut: t.scrollWidth > t.clientWidth + 1 }; })()""")
         p.check("the theme message fits the screen", bool(s) and s["left"] >= 0 and s["right"] <= 375 and not s["cut"], s)

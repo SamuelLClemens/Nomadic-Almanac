@@ -317,7 +317,7 @@ function makeBeachIcon(beach, zoom) {
     ctx.stroke();
   }
   return L.divIcon({
-    html: `<img src="${cv.toDataURL()}" width="${D}" height="${D}" data-nas="display:block">`,
+    html: `<img src="${cv.toDataURL()}" alt="" width="${D}" height="${D}" data-nas="display:block">`,
     className: '',
     iconSize: [D, D],
     iconAnchor: [D / 2, D / 2],

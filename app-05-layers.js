@@ -137,6 +137,17 @@ function positionTooltip(cx, cy) {
   let left  = cx + 18;
   let top   = cy - 20;
   if (left + W > window.innerWidth  - 10) left = cx - W - 18;
+  // NA-DESIGN2: on a wide screen the dossier docks at the right edge, under the header, so it never sits on
+  // the country it describes. If the pressed point lies under it, the map moves that point out to the left.
+  const dock = window.innerWidth >= 1024;
+  if (dock) {
+    left = window.innerWidth - W - 16;
+    top = tbH + 4;
+    if (typeof map === 'object' && map && cx > left - 40 && cx <= window.innerWidth) {
+      const dx = Math.round(cx - (left - 140));
+      try { map.panBy([dx, 0], { animate: false }); cx -= dx; } catch (e) {}
+    }
+  }
   // Clamp within the viewport so the dossier is never cut off (e.g. when
   // anchored near the centre of a narrow screen, or opened from search).
   left = Math.max(10, Math.min(left, window.innerWidth - W - 10));

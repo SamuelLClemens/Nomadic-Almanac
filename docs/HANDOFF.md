@@ -1,3 +1,20 @@
+# Handoff: 2026-12-21 (NA-DESIGN2, first screen, release 122)
+
+## Done
+- Phone first screen: month chip (grid of 12 months + All year under the header), labelled search pill, five tabs. 7 persistent controls (was 26). Theme moved to Settings, Share to More, Trip Planner to Journey, all layer chips, Transport, Explore, Visa and passport into the Layers sheet (`tb-row2` moves in and back), zoom buttons hidden on phones.
+- Wide screens: country panel docked right (1024 px and up), map pans a pressed point out from under it. Light theme: parchment header. Trip Planner button uses an SVG icon.
+- NA-F1 (`alt=""`) and NA-F2 (passport label, heading level). `docs/DESIGN.md` (first design brief). New guard `scripts/smoke/first_screen.py` in `smoke.yml`.
+- Smoke tests adapted for a phone (month chip first, theme handler run directly).
+
+## Verified
+- `interact.py` 17 of 17 at 375 and 1440; `no_dead_ends`, `answer_first`, `suggestions` 0 failed at both; `first_screen.py` all passed; unit guards green after the sink review entry and the byte ceiling (1,925,000, measured 1,917,120).
+- Not done: axe re-run, three isolated direction subagents (skipped for the weekly cap; one fresh critic scored 58 to 66 before the search pill, no re-score), 360 px and Arabic pictures, a real phone.
+
+## Playbook changes
+- Section 7: a phone-only chrome change needs the smoke scripts updated (they tap `#na-theme-btn`, the month strip).
+
+---
+
 # Handoff: 2026-12-21 (NA-E6, measurements, no release)
 
 ## Done

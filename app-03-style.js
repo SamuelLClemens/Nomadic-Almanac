@@ -745,7 +745,7 @@ function makeMarkerIcon(city, zoom) {
   }
 
   // toDataURL() encodes the drawn pixels as a PNG data URI used in an <img>.
-  const icon = L.divIcon({ html: `<img src="${cv.toDataURL()}" width="${D}" height="${D}" data-nas="display:block">`, className: '', iconSize: [D, D], iconAnchor: [SZ, SZ] });
+  const icon = L.divIcon({ html: `<img src="${cv.toDataURL()}" alt="" width="${D}" height="${D}" data-nas="display:block">`, className: '', iconSize: [D, D], iconAnchor: [SZ, SZ] });
   // Bound the cache so long sessions across many month/layer combos can't grow it forever.
   if (Object.keys(_markerIconCache).length > 2400) _markerIconCache = {};
   _markerIconCache[sig] = icon;
@@ -772,7 +772,7 @@ function makeBorderIcon(bc, zoom) {
     ctx.beginPath(); ctx.moveTo(c - x, c - x); ctx.lineTo(c + x, c + x);
     ctx.moveTo(c + x, c - x); ctx.lineTo(c - x, c + x); ctx.stroke();
   }
-  return L.divIcon({ html: `<img src="${cv.toDataURL()}" width="${D}" height="${D}" data-nas="display:block">`, className: '', iconSize: [D, D], iconAnchor: [sz, sz] });
+  return L.divIcon({ html: `<img src="${cv.toDataURL()}" alt="" width="${D}" height="${D}" data-nas="display:block">`, className: '', iconSize: [D, D], iconAnchor: [sz, sz] });
 }
 
 // ─── Political Borders & Territory Overlays ───────────────────────────────────

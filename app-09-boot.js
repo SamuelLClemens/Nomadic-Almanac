@@ -476,6 +476,13 @@ function na_openLayersSheet() {
   var btn   = document.getElementById('na-layers-toggle');
   if (!sheet) return;
   sheet.hidden = false;
+  // NA-DESIGN2: on a phone the old second control row (all layer chips, Transport, Explore, Visa, passport)
+  // lives in this sheet instead of under the header. The same elements move in and back, so nothing is rebuilt.
+  var row = document.getElementById('tb-row2'), host = document.getElementById('na-sheet-more');
+  if (row && host && window.innerWidth <= 767 && row.parentNode !== host) {
+    row._naHome = { parent: row.parentNode, next: row.nextSibling };
+    host.appendChild(row);
+  }
   if (btn) btn.setAttribute('aria-expanded', 'true');
   var hbtn = document.getElementById('na-layers-btn');
   if (hbtn) hbtn.setAttribute('aria-expanded', 'true');
@@ -492,6 +499,10 @@ function na_closeLayersSheet() {
   var btn   = document.getElementById('na-layers-toggle');
   if (!sheet) return;
   sheet.hidden = true;
+  var row2 = document.getElementById('tb-row2');
+  if (row2 && row2._naHome && row2.parentNode !== row2._naHome.parent) {
+    row2._naHome.parent.insertBefore(row2, row2._naHome.next && row2._naHome.next.parentNode === row2._naHome.parent ? row2._naHome.next : null);
+  }
   if (btn) btn.setAttribute('aria-expanded', 'false');
   var hbtn = document.getElementById('na-layers-btn');
   if (hbtn) hbtn.setAttribute('aria-expanded', 'false');
@@ -869,6 +880,14 @@ function na_initMoreSheet() {
     na_closeMoreSheet();
     if (typeof openComparePanel === 'function') openComparePanel();
     if (typeof _syncNavActive === 'function') _syncNavActive('compare');
+  });
+
+  // Share (NA-DESIGN2): the header button is hidden on a phone; the same action lives here.
+  var shBtn = document.getElementById('na-more-share');
+  if (shBtn) shBtn.addEventListener('click', function () {
+    na_closeMoreSheet();
+    var hb = document.getElementById('na-share-btn');
+    if (hb) hb.click();
   });
 
   // Basemap switch: shares na_setBasemap with the Preferences sheet.
@@ -1338,6 +1357,15 @@ function na_initSidebarCollapse() {
     headerLogo.setAttribute('tabindex', '0');
     headerLogo.setAttribute('aria-label', 'Nomadic Almanac: collapse or expand the navigation sidebar');
     headerLogo.style.cursor = 'pointer';
+    // NA-DESIGN2: there is no sidebar on a phone, so there the mark is a picture, not a control.
+    var _phoneMq = window.matchMedia ? window.matchMedia('(max-width: 767px)') : null;
+    var _logoRole = function () {
+      var ph = !!(_phoneMq && _phoneMq.matches);
+      if (ph) { headerLogo.removeAttribute('role'); headerLogo.removeAttribute('tabindex'); headerLogo.removeAttribute('aria-label'); headerLogo.setAttribute('aria-hidden', 'true'); }
+      else { headerLogo.setAttribute('role', 'button'); headerLogo.setAttribute('tabindex', '0'); headerLogo.setAttribute('aria-label', 'Nomadic Almanac: collapse or expand the navigation sidebar'); headerLogo.removeAttribute('aria-hidden'); }
+    };
+    _logoRole();
+    if (_phoneMq && _phoneMq.addEventListener) _phoneMq.addEventListener('change', _logoRole);
     headerLogo.addEventListener('click', function () { apply(!sidebar.classList.contains('collapsed'), true); });
     headerLogo.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); apply(!sidebar.classList.contains('collapsed'), true); }

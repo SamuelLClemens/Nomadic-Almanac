@@ -30,7 +30,7 @@ UK English (`en-GB`, a spelling variant, not counted among the 11): 1 keys prese
 
 - Keys present: 301 of 301
 - Missing keys: 0
-- Keys not in English: 0
+- Keys not in English: 1
 
 No missing keys.
 
@@ -38,7 +38,7 @@ No missing keys.
 
 - Keys present: 301 of 301
 - Missing keys: 0
-- Keys not in English: 0
+- Keys not in English: 1
 
 No missing keys.
 
@@ -46,7 +46,7 @@ No missing keys.
 
 - Keys present: 301 of 301
 - Missing keys: 0
-- Keys not in English: 0
+- Keys not in English: 1
 
 No missing keys.
 
@@ -54,7 +54,7 @@ No missing keys.
 
 - Keys present: 301 of 301
 - Missing keys: 0
-- Keys not in English: 0
+- Keys not in English: 1
 
 No missing keys.
 
@@ -62,7 +62,7 @@ No missing keys.
 
 - Keys present: 301 of 301
 - Missing keys: 0
-- Keys not in English: 0
+- Keys not in English: 1
 
 No missing keys.
 
@@ -70,7 +70,7 @@ No missing keys.
 
 - Keys present: 301 of 301
 - Missing keys: 0
-- Keys not in English: 0
+- Keys not in English: 1
 
 No missing keys.
 
@@ -78,7 +78,7 @@ No missing keys.
 
 - Keys present: 301 of 301
 - Missing keys: 0
-- Keys not in English: 0
+- Keys not in English: 1
 
 No missing keys.
 
@@ -86,7 +86,7 @@ No missing keys.
 
 - Keys present: 301 of 301
 - Missing keys: 0
-- Keys not in English: 0
+- Keys not in English: 1
 
 No missing keys.
 
@@ -94,7 +94,7 @@ No missing keys.
 
 - Keys present: 301 of 301
 - Missing keys: 0
-- Keys not in English: 0
+- Keys not in English: 1
 
 No missing keys.
 

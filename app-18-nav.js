@@ -20,6 +20,7 @@ var NA_PANELS = [
   { id: 'compare-panel',     open: _navHasOpen, close: function () { closeComparePanel(); _syncNavActive('compare'); } },
   { id: 'tt',                open: _navShown,   close: function () { hideTooltip(); } },
   { id: 'best-for-x-panel',  open: _navShown,   close: function () { _navEl('best-for-x-panel').style.display = 'none'; } },
+  { id: 'na-header-months',  open: _navHasOpen, close: function () { _navEl('na-header-months').classList.remove('open'); var b = _navEl('na-month-pill'); if (b) b.setAttribute('aria-expanded', 'false'); } },
   { id: 'na-more-sheet',     open: _navShown,   close: function () { na_closeMoreSheet(); } },
   { id: 'na-layers-sheet',   open: _navShown,   close: function () { na_closeLayersSheet(); } },
   { id: 'na-prefs-sheet',    open: _navShown,   close: function () { na_closePrefsSheet(); } },

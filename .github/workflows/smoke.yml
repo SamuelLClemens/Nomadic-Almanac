@@ -67,3 +67,7 @@ jobs:
       # NA-E3: five answer lines on top of every country, visible without scrolling, each with a jump; no empty row and no fact told twice.
       - name: The traveller's answer first
         run: python3 -I scripts/smoke/answer_first.py 375 1440
+
+      # NA-DESIGN2: at most 8 controls on the first screen at 375, a light header in the light theme, the country panel off the country at 1440.
+      - name: The first screen
+        run: python3 -I scripts/smoke/first_screen.py

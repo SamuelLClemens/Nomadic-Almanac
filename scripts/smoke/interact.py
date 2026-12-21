@@ -84,6 +84,9 @@ try:
     # On a phone the strip opens at the current month: swipe it to the wanted one first, as a visitor does.
     cdp.value("(() => { const s = document.getElementById('months'), b = document.querySelector(%s).getBoundingClientRect(), r = s.getBoundingClientRect(); s.scrollLeft += (b.left + b.width / 2) - (r.left + r.width / 2); })()" % json.dumps(month))
     cdp.sleep(300)
+    if width < 768:   # NA-DESIGN2: on a phone the months sit behind one chip under the header
+        click('#na-month-pill')
+        cdp.sleep(400)
     ok = click(month)
     cdp.sleep(500)
     check("clicking a month changes activeMonth", ok and cdp.value("activeMonth") == target_idx, f"{before} -> {cdp.value('activeMonth')}")
@@ -179,7 +182,8 @@ try:
     t0 = cdp.value("typeof _naEffective !== 'undefined' ? _naEffective : document.documentElement.getAttribute('data-theme')")
     ok, t1, clicks = False, t0, 0
     for _ in range(3):
-        ok = click("#na-theme-btn")
+        # NA-DESIGN2: on a phone the header has no theme button (it is in Settings); the same handler is run directly.
+        ok = click("#na-theme-btn") if width >= 768 else bool(cdp.value("(document.getElementById('na-theme-btn').click(), true)"))
         clicks += 1
         cdp.sleep(900)
         t1 = cdp.value("typeof _naEffective !== 'undefined' ? _naEffective : document.documentElement.getAttribute('data-theme')")

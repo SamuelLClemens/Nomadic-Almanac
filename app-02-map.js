@@ -469,7 +469,7 @@ function initTripPlanner() {
   // Add the floating trip planner button
   const floatBtn = document.createElement('button');
   floatBtn.id = 'btn-trip-planner';
-  floatBtn.innerHTML = '📍 Trip Planner';
+  floatBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-planner"/></svg> Trip Planner';
   floatBtn.title = 'Plan your trip with pins';
   document.body.appendChild(floatBtn);
 
@@ -860,6 +860,45 @@ function buildMonthSelector() {
   document.addEventListener('mouseup', () => { dragging = false; dragStart = null; });
 
   syncMonthButtons();
+  naInitMonthPill(container);
+}
+
+// NA-DESIGN2: on a phone the 12 months and "All year" sit behind one button that shows the choice
+// (the leaders keep one chip for a choice of this kind). Wider screens keep the strip; the button is
+// hidden there by CSS. The strip itself is the same element, so drag, keys and links work as before.
+function naInitMonthPill(strip) {
+  var box = document.getElementById('na-header-months');
+  var pill = document.getElementById('na-month-pill');
+  var txt = document.getElementById('na-month-pill-text');
+  if (!box || !pill || !txt) return;
+  function label() {
+    var on = strip.querySelectorAll('.mb.on, .mb.range');
+    var all = document.getElementById('btn-year');
+    var t = '';
+    if (all && all.classList.contains('on')) t = all.textContent;
+    else if (on.length === 1) t = on[0].textContent;
+    else if (on.length > 1) t = on[0].textContent + '-' + on[on.length - 1].textContent;
+    txt.textContent = t;
+    var name = (typeof _t === 'function' && _t('hdr.months')) || 'Months';
+    if (name === 'hdr.months') name = 'Months';
+    pill.setAttribute('aria-label', t ? t + ', ' + name : name);
+  }
+  function setOpen(o) {
+    box.classList.toggle('open', !!o);
+    pill.setAttribute('aria-expanded', o ? 'true' : 'false');
+  }
+  pill.addEventListener('click', function (e) { e.stopPropagation(); setOpen(!box.classList.contains('open')); });
+  // A single month ends the choice; a drag or "All year" keeps the grid open until the visitor is done.
+  strip.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.mb');
+    if (b && box.classList.contains('open')) setTimeout(function () { setOpen(false); }, 120);
+  });
+  document.addEventListener('click', function (e) {
+    if (box.classList.contains('open') && !box.contains(e.target)) setOpen(false);
+  });
+  new MutationObserver(label).observe(strip, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true, characterData: true });
+  window.addEventListener('resize', function () { if (box.classList.contains('open') && window.innerWidth > 767) setOpen(false); });
+  label();
 }
 
 function setMonth(i) {

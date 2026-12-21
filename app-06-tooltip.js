@@ -229,7 +229,7 @@ function buildCountryTooltip(iso2) {
   const similarSection = typeof naSimilarHtml === 'function' ? naSimilarHtml(iso2) : '';   // app-19-suggest.js
   return `<div class="tth">
     ${unitToggle}
-    <h3 id="tt-name">${_countryFlag(iso2) ? _countryFlag(iso2) + ' ' : ''}${_esc(name)}${curr}</h3>
+    <h3 id="tt-name" aria-level="2">${_countryFlag(iso2) ? _countryFlag(iso2) + ' ' : ''}${_esc(name)}${curr}</h3>
     <div class="ts" id="tt-sub">${iso2}</div>
     <div class="tm" id="tt-period">${periodLabel()}</div>
     ${scoreChip}
@@ -246,7 +246,7 @@ function buildCityTooltip(city) {
   const cname = countryNames[city.country] || city.country;
   const rows = naEstRows(buildLayerRows(city.data, {iso2: city.country}));
   return `<div class="tth">
-    <h3 id="tt-name">${city.name}</h3>
+    <h3 id="tt-name" aria-level="2">${city.name}</h3>
     <div class="ts" id="tt-sub">${cname}</div>
     <div class="tm" id="tt-period">${periodLabel()}</div>
   </div>
@@ -260,7 +260,7 @@ function buildBorderTooltip(bc) {
   const hrs = bc.hours ? `<div class="ttdesc" data-nas="margin-top:4px">Hours: ${_esc(bc.hours)}</div>` : '';
   const note = bc.note ? `<div class="ttdesc" data-nas="margin-top:4px">${_esc(bc.note)}</div>` : '';
   return `<div class="tth">
-    <h3 id="tt-name">${_esc(bc.name)}</h3>
+    <h3 id="tt-name" aria-level="2">${_esc(bc.name)}</h3>
     <div class="ts" id="tt-sub">${_esc(fromName)} / ${_esc(toName)}</div>
     <div class="tm" id="tt-period">BORDER CROSSING, ESTIMATED</div>
   </div>
@@ -296,7 +296,7 @@ function buildAdmin1Tooltip(iso2, subCode, stateName, countryName) {
     : '<div data-nas="color:var(--tx-soft);font-size:12px;padding:4px 0">No travel data available for this region.</div>';
   const _a1Flag = getFlag(iso2);
   return `<div class="tth">
-    <h3 id="tt-name">${_a1Flag ? _a1Flag + ' ' : ''}${stateName || countryName}</h3>
+    <h3 id="tt-name" aria-level="2">${_a1Flag ? _a1Flag + ' ' : ''}${stateName || countryName}</h3>
     <div class="ts" id="tt-sub">${stateName ? countryName : iso2}</div>
     <div class="tm" id="tt-period">${periodLabel()}</div>
   </div>
@@ -317,7 +317,7 @@ function buildAdmin2Tooltip(shapeID, parentAdmin1Code, iso2, districtName, state
   const sub = [districtName ? (stateName || null) : null, countryName].filter(Boolean).join(' · ');
   const _a2Flag = getFlag(iso2);
   return `<div class="tth">
-    <h3 id="tt-name">${_a2Flag ? _a2Flag + ' ' : ''}${districtName || stateName || countryName}</h3>
+    <h3 id="tt-name" aria-level="2">${_a2Flag ? _a2Flag + ' ' : ''}${districtName || stateName || countryName}</h3>
     <div class="ts" id="tt-sub">${sub}</div>
     <div class="tm" id="tt-period">${periodLabel()}</div>
   </div>
