@@ -35,14 +35,14 @@ function buildCountryFactsSection(iso2) {
     : null;
   var driveStr = F.drive ? (F.drive === 'left' ? 'Left-hand' : 'Right-hand') : null;
   var callStr  = F.call ? _esc(F.call) : null;
-  var grid = fact('🏛', _esc(_t('doss.capital')), cap ? _esc(cap) : null)
-    + fact('👥', _esc(_t('doss.population')), popStr, popTitle)
-    + fact('💱', _esc(_t('doss.currency')), curStr)
-    + fact('🗣️', _esc(_t('doss.languages')), langStr)
-    + fact('🔌', _esc(_t('doss.power')), plugStr)
-    + fact('📞', _esc(_t('doss.calling')), callStr)
-    + fact('🚗', _esc(_t('doss.driving')), driveStr)
-    + fact('🧭', _esc(_t('doss.region')), F.region ? _esc(F.region) : null);
+  var grid = fact(naIconHtml('columns'), _esc(_t('doss.capital')), cap ? _esc(cap) : null)
+    + fact(naIconHtml('users'), _esc(_t('doss.population')), popStr, popTitle)
+    + fact(naIconHtml('cost'), _esc(_t('doss.currency')), curStr)
+    + fact(naIconHtml('speech'), _esc(_t('doss.languages')), langStr)
+    + fact(naIconHtml('plug'), _esc(_t('doss.power')), plugStr)
+    + fact(naIconHtml('phone'), _esc(_t('doss.calling')), callStr)
+    + fact(naIconHtml('car'), _esc(_t('doss.driving')), driveStr)
+    + fact(naIconHtml('compass'), _esc(_t('doss.region')), F.region ? _esc(F.region) : null);
   // R8: area, government and domain from open data (app-16-facts.js). What is not recorded is one sentence below.
   if (typeof naFactsRows === 'function') grid += naFactsRows(iso2);
   if (!grid) return '';
@@ -64,7 +64,7 @@ function buildEmergencySection(iso2) {
   var chips = items.map(function (it) {
     return '<span class="na-emg-chip"><span class="na-emg-k">' + _esc(it[0]) + '</span><span class="na-emg-n">' + _esc(it[1]) + '</span></span>';
   }).join('');
-  return '<div class="na-emergency"><span class="na-emg-ico">🆘</span><div class="na-emg-body">' +
+  return '<div class="na-emergency"><span class="na-emg-ico">' + naIconHtml('sos') + '</span><div class="na-emg-body">' +
     '<div class="na-emg-chips">' + chips + '</div>' +
     '<div class="na-emg-note" data-nas="font-size:12px;color:var(--tx-goldq);margin-top:4px;letter-spacing:0.3px">ESTIMATED: not yet checked against three sources. Confirm locally: emergency numbers can change.</div>' +
     '</div></div>';
@@ -83,12 +83,12 @@ function buildExtraSection(iso2) {
   }
   var blocks = '';
   if (E.etiquette && E.etiquette.length) {
-    blocks += block('doss.etiquette', '🤝', '<ul class="na-extra-ul">' +
+    blocks += block('doss.etiquette', naIconHtml('handshake'), '<ul class="na-extra-ul">' +
       E.etiquette.map(function (x) { return '<li>' + _esc(x) + '</li>'; }).join('') + '</ul>');
   }
-  if (E.transport)     blocks += block('doss.transport', '🚕', _esc(E.transport));
-  if (E.connectivity)  blocks += block('doss.connectivity', '📶', _esc(E.connectivity));
-  if (E.payments)      blocks += block('doss.payments', '💳', _esc(E.payments));
+  if (E.transport)     blocks += block('doss.transport', naIconHtml('taxi'), _esc(E.transport));
+  if (E.connectivity)  blocks += block('doss.connectivity', naIconHtml('wifi'), _esc(E.connectivity));
+  if (E.payments)      blocks += block('doss.payments', naIconHtml('card'), _esc(E.payments));
   if (blocks) h += '<div class="na-extra-grid">' + blocks + '</div>';
   return h ? '<div class="na-extra-wrap">' + h + '</div>' : '';
 }
@@ -195,7 +195,7 @@ function buildCountryTooltip(iso2) {
   const headerActions = `<div class="tt-head-actions">
     <button class="tt-hact tt-pin-btn${isPinned ? ' pinned' : ''}" data-iso2="${iso2}" title="${_esc(_t('act.compare'))}" aria-label="${_esc(_t('act.compare'))}" aria-pressed="${isPinned ? 'true' : 'false'}" data-na-act="togglePin" data-na-arg="${_esc(iso2)}">&#x21C4;</button>
     <button class="tt-hact tt-wish${_wishlist.has(iso2) ? ' on' : ''}" id="btn-wishlist-${iso2}" title="${_esc(_t('act.wishlist'))}" aria-label="${_esc(_t('act.wishlist'))}" aria-pressed="${_wishlist.has(iso2) ? 'true' : 'false'}">${_wishlist.has(iso2) ? '♥' : '♡'}</button>
-    <button class="tt-hact" title="${_esc(_t('act.addPin'))}" aria-label="${_esc(_t('act.addPin'))}" data-na-act="addTripPin" data-na-arg="${_esc(iso2)}" data-na-name="${_esc(name || '')}">📍</button>
+    <button class="tt-hact" title="${_esc(_t('act.addPin'))}" aria-label="${_esc(_t('act.addPin'))}" data-na-act="addTripPin" data-na-arg="${_esc(iso2)}" data-na-name="${_esc(name || '')}">${naIconHtml('pin')}</button>
   </div>`;
   const pinSection = '';
   const ctx = getActiveContext();
@@ -234,8 +234,9 @@ function buildCountryTooltip(iso2) {
     <div class="tm" id="tt-period">${periodLabel()}</div>
     ${scoreChip}
     ${headerActions}
+    ${visitedBtn}
   </div>${naAnswerHtml(iso2)}${ctxBand}
-  <div class="ttb" id="tt-body">${_dsec('doss.glance', factsSection, {est: true})}${_dsec('doss.emergency', emergencySection, {cls:'na-dsec-emg', est: true})}${rows ? _dsec('doss.layers', rows, {est: true}) : ''}${_dsec('doss.cost', costSection)}${_dsec('doss.health', healthSection, {est: true, info: true})}${_dsec('doss.language', languageSection, {est: true})}${_dsec('doss.climate', climateSection)}${_dsec('doss.safety', safetySection, {info: true})}${_dsec('doss.tipping', tippingSection)}${_dsec('doss.visa', visaSection, {info: true})}${_dsec('doss.timezone', tzSection, {est: true})}${_dsec('doss.holidays', holSection, {est: true})}${_dsec('doss.history', historySection)}${_dsec('doss.goodToKnow', extraSection, {est: true})}${_dsec('doss.phrasebook', phrasebookSection, {est: phrasebookSection.indexOf('na-ph-nodata') < 0})}${_dsec('doss.journal', journalSection)}${visitedBtn}
+  <div class="ttb" id="tt-body">${_dsec('doss.glance', factsSection, {est: true})}${_dsec('doss.emergency', emergencySection, {cls:'na-dsec-emg', est: true})}${rows ? _dsec('doss.layers', rows, {est: true}) : ''}${_dsec('doss.cost', costSection)}${_dsec('doss.health', healthSection, {est: true, info: true})}${_dsec('doss.language', languageSection, {est: true})}${_dsec('doss.climate', climateSection)}${_dsec('doss.safety', safetySection, {info: true})}${_dsec('doss.tipping', tippingSection)}${_dsec('doss.visa', visaSection, {info: true})}${_dsec('doss.timezone', tzSection, {est: true})}${_dsec('doss.holidays', holSection, {est: true})}${_dsec('doss.history', historySection)}${_dsec('doss.goodToKnow', extraSection, {est: true})}${_dsec('doss.phrasebook', phrasebookSection, {est: phrasebookSection.indexOf('na-ph-nodata') < 0})}${_dsec('doss.journal', journalSection)}
   ${_dsec('intel.title', '<div id="intel-' + _esc(iso2) + '" class="intel-container"></div>', {cls:'na-dsec-intel', est: typeof COUNTRY_INTEL === 'undefined' || !!COUNTRY_INTEL[iso2]})}
   ${_buildPlanBook(name, _cc && _cc[0], _cc && _cc[1])}
   <p class="na-dossier-foot">${_esc(_t('doss.footer'))}</p>

@@ -556,7 +556,7 @@ async function _fetchAndRenderPOI(key, forceRender) {
   if (def.bboxCache[bboxKey]) { _renderPOICircles(key, def.bboxCache[bboxKey]); return; }
 
   const st = document.getElementById('map-status');
-  if (st) { st.textContent = `${[...def.label][0]} Loading…`; st.style.display = 'block'; }
+  if (st) { st.textContent = `Loading ${def.label}…`; st.style.display = 'block'; }
 
   const s = bounds.getSouth().toFixed(4), w = bounds.getWest().toFixed(4);
   const n = bounds.getNorth().toFixed(4), e = bounds.getEast().toFixed(4);

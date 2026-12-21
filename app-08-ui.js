@@ -234,6 +234,7 @@ function _naMonthLine() {
   var m;
   try { m = new Intl.DateTimeFormat(_lang, { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, activeMonth, 15))); }
   catch (_e) { m = MONTHS_F[activeMonth]; }
+  window._naMonthShort = m + ': ' + names;
   return _t('ret.month').replace('{m}', m).replace('{c}', names);
 }
 function showReturnCard() {
@@ -249,51 +250,48 @@ function showReturnCard() {
   var el = document.createElement('div');
   el.id = 'onboarding-hint';
   el.className = 'na-return-card';
-  el.setAttribute('role', 'dialog');
+  el.setAttribute('role', 'region');
   el.setAttribute('aria-label', pins.length ? 'Your trips' : 'This month');
   el.setAttribute('tabindex', '-1');
-  var title = document.createElement('p');
-  title.className = 'hint-title';
-  title.textContent = pins.length ? 'Your trips' : _t('ret.title');
-  el.appendChild(title);
+  // NA-DESIGN3 C: one quiet text line, no box. The full text is in title and aria-label; the line ellipsises.
+  var lineEl = document.createElement('span');
+  lineEl.className = 'na-ret-line';
+  var tripText = '';
   if (pins.length) {
-    var body = document.createElement('p');
     var n = pins.length;
-    body.textContent = n + (n === 1 ? ' saved pin' : ' saved pins') + ' on this device: ' +
+    tripText = 'Your trips: ' + n + (n === 1 ? ' saved pin' : ' saved pins') + ' on this device: ' +
       pins.slice(0, 3).map(function (q) { return q.name; }).join(', ') + (n > 3 ? ' and ' + (n - 3) + ' more.' : '.');
-    el.appendChild(body);
+    lineEl.textContent = tripText;
+    lineEl.title = tripText;
   }
-  var monthP = document.createElement('p');
-  monthP.className = 'na-ret-month';
-  el.appendChild(monthP);
-  if (note) {
-    var ch = document.createElement('p');
-    ch.className = 'hint-sub';
-    ch.textContent = 'New since your last visit: ' + note;
-    el.appendChild(ch);
-  }
-  var acts = document.createElement('div');
-  acts.className = 'hint-actions';
+  el.appendChild(lineEl);
   var open = null;
-  var go = document.createElement('button');
-  go.type = 'button'; go.className = 'hint-btn' + (pins.length ? '' : ' primary'); go.textContent = _t('ret.show');
   if (pins.length) {
     open = document.createElement('button');
-    open.type = 'button'; open.className = 'hint-btn primary'; open.textContent = 'Open my trip';
-    acts.appendChild(open);
+    open.type = 'button'; open.className = 'hint-btn na-ret-link'; open.textContent = 'Open my trip';
+    el.appendChild(open);
   }
+  var go = document.createElement('button');
+  go.type = 'button'; go.className = 'hint-btn na-ret-link'; go.textContent = _t('ret.show');
+  el.appendChild(go);
   var close = document.createElement('button');
-  close.type = 'button'; close.className = 'hint-btn'; close.textContent = 'Explore the map';
-  acts.appendChild(go); acts.appendChild(close);
-  el.appendChild(acts);
+  close.type = 'button'; close.className = 'hint-btn na-ret-x'; close.setAttribute('aria-label', 'Close');
+  close.appendChild(naIcon('x'));
+  el.appendChild(close);
+  // Held back until the month line is ready (a strip with only buttons would say nothing).
+  if (!pins.length) el.hidden = true;
   document.body.appendChild(el);
-  // The map tables can arrive after this card: try again for a few seconds, then say nothing rather than something false.
+  // The map tables can arrive after this strip: try again for a few seconds, then say nothing rather than something false.
   var tries = 0;
   (function fill() {
     var line = '';
     try { line = _naMonthLine(); } catch (_e) {}
-    if (line) { monthP.textContent = line; return; }
-    if (++tries < 12 && el.parentNode) setTimeout(fill, 600); else monthP.remove();
+    if (line) {
+      var full = (note ? line + ' New since your last visit: ' + note : line);
+      if (pins.length) { lineEl.title = tripText + ' ' + full; el.setAttribute('aria-label', 'Your trips. ' + full); return; }
+      lineEl.textContent = window._naMonthShort || line; lineEl.title = full; el.setAttribute('aria-label', 'This month. ' + full); el.hidden = false; return;
+    }
+    if (++tries < 12 && el.parentNode) setTimeout(fill, 600); else if (!pins.length) { el.remove(); }
   })();
   // It shows on every visit, so it must never stay in the way: a press elsewhere, a map move or an opened country closes it.
   var watch = null;

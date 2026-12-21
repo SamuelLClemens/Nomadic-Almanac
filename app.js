@@ -172,10 +172,52 @@ const _DERIVABLE_FIELDS = ['weather','family','solo','remote','corrupt','health'
 let _admin1CityData = {};   // admin-1 subCode -> { field:[12] }
 let _admin2CityData = {};   // admin-2 shapeID -> { field:[12] }
 
+// ─── UI icons (NA-DESIGN3 C) ──────────────────────────────────────────────────
+// One self-hosted line-art set: <symbol id="icon-NAME"> in the sprite in index.html. Icons are
+// decorative (aria-hidden); the text label stays next to them or an aria-label names the control.
+var NA_ICON_FOR = {
+  weather:'cloud', safety:'safety', cost:'coin', family:'users', solo:'person', remote:'laptop', internet:'wifi',
+  corrupt:'columns', health:'health', crowds:'eye', disaster:'bolt', visa:'visa', strength:'plane', lgbtq:'flag',
+  beaches:'umbrella', vaccines:'syringe', road:'road', events:'calendar', kids:'smile', parks:'tree', cannabis:'leaf',
+  tipping:'tipping', nomad:'compass', english:'language', healthcare:'cross', tapwater:'drop', airquality:'wind',
+  femalesafety:'person', nightlife:'glass', scam:'alert', malaria:'bug', elevation:'terrain', visitors:'globe',
+  roads:'road', rail:'train', trails:'trail', maritime:'anchor', wildfires:'flame', natparks:'tree', camping:'tent',
+  holidays:'calendar', viewpoints:'camera', climbing:'mountain', hotsprings:'steam', airports:'plane', birdwatching:'bird',
+  surfing:'wave', diving:'mask', attractions:'star', hospitals:'cross', toilets:'toilet', drinkwater:'drop', wildlife:'paw',
+  gasstations:'pump', transport:'car', explore:'search', borders:'border', political:'map', timezones:'clock'
+};
+function naIconHtml(name, cls) {
+  return '<svg class="na-ic' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#icon-' + name + '"></use></svg>';
+}
+function naIcon(name, cls) {
+  var ns = 'http://www.w3.org/2000/svg';
+  var svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'na-ic' + (cls ? ' ' + cls : ''));
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  var u = document.createElementNS(ns, 'use');
+  u.setAttribute('href', '#icon-' + name);
+  svg.appendChild(u);
+  return svg;
+}
+// Fills a button with icon + label (+ optional caret) using DOM nodes only (no HTML string).
+function naChipFill(btn, iconName, text, nameCls, caret) {
+  if (iconName) btn.appendChild(naIcon(iconName, 'lb-ic'));
+  var n = document.createElement('span');
+  if (nameCls) n.className = nameCls;
+  n.textContent = text;
+  btn.appendChild(n);
+  if (caret) { var c = document.createElement('span'); c.className = 'na-caret'; c.setAttribute('aria-hidden', 'true'); c.textContent = '\u25BE'; btn.appendChild(c); }
+  return n;
+}
+function naLayerIcon(key, cls) { return naIcon(NA_ICON_FOR[key] || 'pin', cls); }
+function naLayerIconHtml(key, cls) { return naIconHtml(NA_ICON_FOR[key] || 'pin', cls); }
+
 // Transport tile layers: config + runtime state bundled per layer
 const TRANSPORT_LAYERS = {
   roads: {
-    label: '🛣 Roads',
+    label: 'Roads',
     // Vector overlay: road geometries fetched from Overpass, rendered as colored
     // L.polylines on transportPane.  No tile download: fully transparent, every
     // segment is individually clickable.  Requires zoom ≥ 9.
@@ -184,28 +226,28 @@ const TRANSPORT_LAYERS = {
     layer: null, active: false,
   },
   rail: {
-    label: '🚆 Rail & Transit',
+    label: 'Rail & Transit',
     url: 'https://{s}.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png',
     opts: { subdomains: 'abc', maxZoom: 19, opacity: 0.88,
             attribution: '&copy; <a href="https://openrailwaymap.org">OpenRailwayMap</a> &copy; <a href="https://osm.org/copyright">OSM</a>' },
     layer: null, active: false,
   },
   trails: {
-    label: '🥾 Hiking Trails',
+    label: 'Hiking Trails',
     url: 'https://tile.waymarkedtrails.org/hiking/{z}/{x}/{y}.png',
     opts: { maxZoom: 19, opacity: 0.85,
             attribution: '&copy; <a href="https://hiking.waymarkedtrails.org">Waymarked Trails</a> &copy; <a href="https://osm.org/copyright">OSM</a>' },
     layer: null, active: false,
   },
   maritime: {
-    label: '⚓ Maritime',
+    label: 'Maritime',
     url: 'https://t{s}.openseamap.org/seamark/{z}/{x}/{y}.png',
     opts: { subdomains: '123', maxZoom: 18, opacity: 0.85,
             attribution: '&copy; <a href="https://openseamap.org">OpenSeaMap</a>' },
     layer: null, active: false,
   },
   wildfires: {
-    label: '🔥 Wildfires',
+    label: 'Wildfires',
     // NASA GIBS WMTS: public endpoint, no API key required.
     // Layer: VIIRS_SNPP_Thermal_Anomalies_375m_All (Suomi NPP satellite thermal anomalies).
     // TileMatrixSet: GoogleMapsCompatible_Level8 (max zoom 8).
@@ -218,7 +260,7 @@ const TRANSPORT_LAYERS = {
     layer: null, active: false,
   },
   natparks: {
-    label: '🌲 Parks',
+    label: 'Parks',
     // Vector rendering: green polygon borders fetched from Overpass (boundary=national_park
     // + leisure=nature_reserve). The NatGeo tile overlay has been replaced so the basemap
     // satellite imagery remains visible, only the park boundaries are drawn on top.
@@ -232,43 +274,43 @@ const TRANSPORT_LAYERS = {
 // (which are tile-based) because POI layers re-query on every map moveend.
 const POI_LAYERS = {
   camping: {
-    label: '⛺ Camping',
+    label: 'Camping',
     active: false, minZoom: 7, markers: [], bboxCache: {}, debounce: null,
   },
   parks: {
-    label: '🏞 Parks & Forests',
+    label: 'Parks & Forests',
     active: false, minZoom: 6, markers: [], bboxCache: {}, debounce: null,
   },
   holidays: {
-    label: '🎉 Events & Holidays',
+    label: 'Events & Holidays',
     active: false, minZoom: 2,
     markers: [], bboxCache: {}, debounce: null,
   },
   viewpoints: {
-    label: '📷 Viewpoints',
+    label: 'Viewpoints',
     active: false, minZoom: 7, markers: [], bboxCache: {}, debounce: null,
   },
   climbing: {
-    label: '🧗 Rock Climbing',
+    label: 'Rock Climbing',
     active: false, minZoom: 7, markers: [], bboxCache: {}, debounce: null,
   },
   hotsprings: {
-    label: '♨ Hot Springs',
+    label: 'Hot Springs',
     active: false, minZoom: 6, markers: [], bboxCache: {}, debounce: null,
   },
   airports: {
-    label: '✈ Airports',
+    label: 'Airports',
     active: false, minZoom: 4, markers: [], bboxCache: {}, debounce: null,
   },
-  birdwatching: { label: '🐦 Bird Watching', active: false, minZoom: 7, markers: [], bboxCache: {}, debounce: null },
-  surfing:      { label: '🏄 Surf Spots',    active: false, minZoom: 6, markers: [], bboxCache: {}, debounce: null },
-  diving:       { label: '🤿 Dive & Snorkel', active: false, minZoom: 6, markers: [], bboxCache: {}, debounce: null },
-  attractions:  { label: '⭐ Attractions',   active: false, minZoom: 5, markers: [], bboxCache: {}, debounce: null },
-  hospitals:    { label: "🏥 Hospitals",         active: false, minZoom: 8,  markers: [], bboxCache: {}, debounce: null },
-  toilets:      { label: "🚻 Toilets & Showers", active: false, minZoom: 14, markers: [], bboxCache: {}, debounce: null },
-  drinkwater:   { label: "🚰 Drinking Water",    active: false, minZoom: 13, markers: [], bboxCache: {}, debounce: null },
-  wildlife:     { label: "🌿 Wildlife & Nature", active: false, minZoom: 7,  markers: [], bboxCache: {}, debounce: null },
-  gasstations:  { label: "⛽ Gas Stations",       active: false, minZoom: 10, markers: [], bboxCache: {}, debounce: null },
+  birdwatching: { label: 'Bird Watching', active: false, minZoom: 7, markers: [], bboxCache: {}, debounce: null },
+  surfing:      { label: 'Surf Spots',    active: false, minZoom: 6, markers: [], bboxCache: {}, debounce: null },
+  diving:       { label: 'Dive & Snorkel', active: false, minZoom: 6, markers: [], bboxCache: {}, debounce: null },
+  attractions:  { label: 'Attractions',   active: false, minZoom: 5, markers: [], bboxCache: {}, debounce: null },
+  hospitals:    { label: "Hospitals",         active: false, minZoom: 8,  markers: [], bboxCache: {}, debounce: null },
+  toilets:      { label: "Toilets & Showers", active: false, minZoom: 14, markers: [], bboxCache: {}, debounce: null },
+  drinkwater:   { label: "Drinking Water",    active: false, minZoom: 13, markers: [], bboxCache: {}, debounce: null },
+  wildlife:     { label: "Wildlife & Nature", active: false, minZoom: 7,  markers: [], bboxCache: {}, debounce: null },
+  gasstations:  { label: "Gas Stations",       active: false, minZoom: 10, markers: [], bboxCache: {}, debounce: null },
 };
 
 const GEOGRAPHIC_LAYERS = new Set(['weather','beaches','health','disaster','crowds','cost','safety','internet','visa','strength','kids','cannabis','nomad','english','healthcare','tapwater','airquality','femalesafety','nightlife','scam','malaria','tipping','parks']);

@@ -1,3 +1,16 @@
+# Handoff: 2026-12-21 (NA-DESIGN3, icons and return strip, release 124)
+
+## Done
+- Three isolated direction builds (A, B, C), one fresh critic (C 77, A 70, B 62), C built and fixed: ~60 self-hosted line icons replace UI emoji; return card is a one-line strip (`Month: Country`, full sentence in title and aria-label), z-index under panels.
+- NA-F3 (visited button in the panel header) and NA-F4 (second tile failure message).
+- Byte ceilings raised in `test_byte_budget.py` (core 5,961,577; first paint 1,936,593) for the sprite and helpers.
+
+## Verified
+- interact.py 17 of 17 at 375 and 1440; first_screen, no_dead_ends, answer_first, suggestions 0 failed; contrast no FAIL; all test_*.py and check_update_delivery ok; secret scan ok.
+- NOT reached: critic score 85. Final re-score 71 (flaws in PLAN, NA-DESIGN3 entry). Not done: axe re-run, real phone, offline and 200 percent text pictures.
+
+---
+
 # Handoff: 2026-12-21 (NA-DESIGN2, first screen, release 122)
 
 ## Done

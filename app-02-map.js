@@ -248,7 +248,7 @@ function _renderTripPinMarker(pin, index) {
     const idx = _tripPins.findIndex(p => p.id === pin.id);
     // Build tooltip HTML: pin.name is escaped to prevent XSS
     const html = `<div class="tth">
-      <h3 id="tt-name">📍 ${_esc(pin.name)}</h3>
+      <h3 id="tt-name">${naIconHtml('pin')} ${_esc(pin.name)}</h3>
       <div class="ts" id="tt-sub">Trip Pin #${idx + 1}</div>
       <div class="tm" id="tt-period">${pin.lat.toFixed(4)}, ${pin.lng.toFixed(4)}</div>
     </div>
@@ -953,10 +953,10 @@ const SECONDARY_LAYER_KEYS = ['health','beaches','family','solo','remote','crowd
 
 // Category groups: each becomes a dropdown button in the topbar row.
 const CAT_GROUPS = [
-  { id:'health-safety', label:'Health & Safety', emoji:'💊', keys:['health','vaccines','road','corrupt','disaster','healthcare','femalesafety','malaria'] },
-  { id:'lifestyle',     label:'Lifestyle',       emoji:'👤', keys:['solo','lgbtq','family','remote','kids','cannabis','nomad','nightlife'] },
-  { id:'local-info',    label:'Local Info',      emoji:'ℹ',  keys:['english','tapwater','airquality','scam','tipping'] },
-  { id:'environment',   label:'Environment',     emoji:'🌿', keys:['parks','beaches','crowds'] },
+  { id:'health-safety', label:'Health & Safety', keys:['health','vaccines','road','corrupt','disaster','healthcare','femalesafety','malaria'] },
+  { id:'lifestyle',     label:'Lifestyle',       keys:['solo','lgbtq','family','remote','kids','cannabis','nomad','nightlife'] },
+  { id:'local-info',    label:'Local Info',      keys:['english','tapwater','airquality','scam','tipping'] },
+  { id:'environment',   label:'Environment',     keys:['parks','beaches','crowds'] },
 ];
 
 // Canonical layer toggle: the single entry point every layer surface routes
@@ -995,14 +995,12 @@ function makeLbButton(key, layer) {
   btn.setAttribute('data-i18n-title', 'layer.' + key);
   btn.setAttribute('data-i18n-aria', 'layer.' + key);
   if (layer.color) btn.style.setProperty('--lb-color', layer.color);
-  const emoji = document.createElement('span');
-  emoji.className = 'lb-emoji';
-  emoji.textContent = layer.emoji;
+  const icon = naLayerIcon(key, 'lb-ic');
   const name  = document.createElement('span');
   name.className = 'lb-name';
   name.setAttribute('data-i18n', 'layer.' + key);
   name.textContent = _layerName(key);
-  btn.appendChild(emoji);
+  btn.appendChild(icon);
   btn.appendChild(name);
   btn.addEventListener('click', () => { toggleLayer(key); });
   return btn;
@@ -1045,7 +1043,7 @@ function buildLayerButtons() {
     const catBtn = document.createElement('button');
     catBtn.id = 'cat-btn-' + group.id;
     catBtn.className = 'cat-btn';
-    catBtn.innerHTML = `<span>${group.emoji}</span><span data-i18n="cat.${group.id}">${_catLabel(group.id)}</span><span data-nas="font-size:12px;opacity:0.6">▾</span>`;
+    naChipFill(catBtn, '', _catLabel(group.id), '', true).setAttribute('data-i18n', 'cat.' + group.id);
     const anyOn = group.keys.some(k => activeLayers.has(k));
     catBtn.classList.toggle('has-active', anyOn);
 
@@ -1083,7 +1081,7 @@ function buildLayerButtons() {
   const borderBtn = document.createElement('button');
   borderBtn.id = 'btn-borders';
   borderBtn.className = 'lb';
-  borderBtn.innerHTML = '<span class="lb-emoji">🛂</span><span class="lb-name">Borders</span>';
+  naChipFill(borderBtn, 'border', 'Borders', 'lb-name');
   borderBtn.classList.toggle('on', showBorders);
   borderBtn.addEventListener('click', () => {
     showBorders = !showBorders;
@@ -1098,7 +1096,7 @@ function buildLayerButtons() {
   const politicalBtn = document.createElement('button');
   politicalBtn.id = 'btn-political';
   politicalBtn.className = 'lb';
-  politicalBtn.innerHTML = '<span class="lb-emoji">🗺</span><span class="lb-name">Political</span>';
+  naChipFill(politicalBtn, 'map', 'Political', 'lb-name');
   politicalBtn.classList.toggle('on', showPolitical);
   politicalBtn.addEventListener('click', () => {
     showPolitical = !showPolitical;

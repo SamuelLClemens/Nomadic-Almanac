@@ -128,7 +128,7 @@ function buildTransportButtons() {
   const transpBtn = document.createElement('button');
   transpBtn.id = 'btn-transport-menu';
   transpBtn.className = 'cat-btn';
-  transpBtn.innerHTML = '<span>🚗</span><span>Transport</span><span data-nas="font-size:12px;opacity:0.6">▾</span>';
+  naChipFill(transpBtn, 'car', 'Transport', '', true);
 
   const transpDd = _makeDropdown('transport-dropdown');
 
@@ -145,7 +145,7 @@ function buildTransportButtons() {
     const btn = document.createElement('button');
     btn.id = `btn-t-${key}`;
     btn.className = 'lb';
-    btn.innerHTML = `<span class="lb-emoji">${def.label.match(/^./u)[0]}</span><span class="lb-name">${def.label.replace(/^.\s*/u,'')}</span>`;
+    naChipFill(btn, NA_ICON_FOR[key] || 'pin', def.label, 'lb-name');
     btn.classList.toggle('on', def.active);
     btn.addEventListener('click', () => {
       def.active = !def.active;
@@ -219,7 +219,7 @@ function buildTransportButtons() {
   const tzBtn = document.createElement('button');
   tzBtn.id = 'btn-timezone-overlay';
   tzBtn.className = 'lb';
-  tzBtn.innerHTML = '<span class="lb-emoji">🕐</span><span class="lb-name">Timezones</span>';
+  naChipFill(tzBtn, 'clock', 'Timezones', 'lb-name');
   tzBtn.addEventListener('click', () => {
     toggleTimezoneLayer(!_tzActive);
     tzBtn.classList.toggle('on', _tzActive);
@@ -237,7 +237,7 @@ function buildTransportButtons() {
   const exploreBtn = document.createElement('button');
   exploreBtn.id = 'btn-explore-menu';
   exploreBtn.className = 'cat-btn';
-  exploreBtn.innerHTML = '<span>🔍</span><span>Explore</span><span data-nas="font-size:12px;opacity:0.6">▾</span>';
+  naChipFill(exploreBtn, 'search', 'Explore', '', true);
 
   const exploreDd = _makeDropdown('explore-dropdown');
 
@@ -263,7 +263,7 @@ function buildTransportButtons() {
       const pbtn = document.createElement('button');
       pbtn.id = `btn-poi-${key}`;
       pbtn.className = 'lb';
-      pbtn.innerHTML = `<span class="lb-emoji">${[...def.label][0]}</span><span class="lb-name">${def.label.replace(/^\S+\s*/u, '')}</span>`;
+      naChipFill(pbtn, NA_ICON_FOR[key] || 'pin', def.label, 'lb-name');
       pbtn.classList.toggle('on', def.active);
       pbtn.addEventListener('click', () => {
         def.active = !def.active;

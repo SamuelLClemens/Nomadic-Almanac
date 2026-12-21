@@ -38,9 +38,9 @@ history, audits and slice plan are in `docs/DESIGN-MASTER.md`; hard engineering 
 
 ## Icons
 - Self-hosted SVG from the sprite in `index.html` (`#icon-*`), each with a text label or `aria-label`.
-  The Trip Planner button now uses `#icon-planner`. Emoji still stand in as icons inside the layer chips, the
-  category menus and the Settings rows (finding A-F12, partly open): replace them with sprite icons in the next
-  design slice, together with the chip styling.
+  The Trip Planner button now uses `#icon-planner`. NA-DESIGN3 (release 124): layer chips, category menus, sheets, personas, theme and fact cells use the sprite
+  through `naIcon` / `naIconHtml` (app.js, map `NA_ICON_FOR`); Settings rows carry no icon (text only). Emoji remain only
+  in data text, map markers, toasts, legend, search, flags.
 
 ## Rules for new controls
 - Text 12 px or more (`scripts/test_font_floor.py`), targets 44 px or more, labels in all languages
