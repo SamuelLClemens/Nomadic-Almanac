@@ -91,13 +91,14 @@ function showOnboardingHint() {
   el.setAttribute('aria-label', 'Welcome to the Nomadic Almanac');
   el.innerHTML = `
     <p class="hint-title" data-i18n="welcome.title">Welcome to the Nomadic Almanac</p>
-    <p data-i18n="welcome.body">Your interactive atlas of where to go and when. Tap any country to open its full travel guide: costs, safety, weather, visas, key phrases and more. Slide through the months to watch the seasons change, and switch on layers to compare the world your way.</p>
-    <p class="hint-sub" data-i18n="welcome.sub">Tip: zoom in for province and county detail, and choose your passport to colour the map by visa access.</p>
+    <p data-i18n="welcome.lead">Find where to go this month.</p>
     <div class="hint-actions">
-      <button type="button" class="hint-btn primary" id="na-hint-tour" data-i18n="welcome.tour">Take the guided tour</button>
-      <button type="button" class="hint-btn" id="na-hint-dismiss" data-i18n="welcome.explore">Explore on my own</button>
+      <button type="button" class="hint-btn primary" id="na-hint-go" data-i18n="welcome.go">Show me a country</button>
+      <button type="button" class="hint-btn" id="na-hint-tour" data-i18n="welcome.tour">Take the guided tour</button>
     </div>
     <div class="hint-links">
+      <button type="button" class="hint-link" id="na-hint-dismiss" data-i18n="welcome.explore">Explore on my own</button>
+      <span class="hint-link-sep" aria-hidden="true">·</span>
       <button type="button" class="hint-link" id="na-hint-tutorial" data-i18n="welcome.tutorial">How it works</button>
       <span class="hint-link-sep" aria-hidden="true">·</span>
       <button type="button" class="hint-link" id="na-hint-faq" data-i18n="welcome.faq">FAQ</button>
@@ -145,14 +146,14 @@ function showOnboardingHint() {
     el.classList.add('na-hint-out');
     setTimeout(() => { if (el.parentNode) el.remove(); }, 320);
   }
-  // Soft hide: visually dismiss but DO NOT latch na_hint_seen, so an incidental
-  // map pan/zoom or stray tap lets the welcome card return next session until the
-  // user makes an explicit choice (UX-audit fix: was destroying onboarding forever).
+  // Soft hide (a tap or a map move elsewhere): the welcome is shown once, so this latches too (NA-E5).
+  // The one-line month card on return gives a second way in.
   function dismissSoft() {
     if (dismissed) return;
     dismissed = true;
     teardownListeners();
     naNavCardGone(el);
+    try { NA_LS.setItem('na_hint_seen', '1'); } catch (_) {}
     el.classList.add('na-hint-out');
     setTimeout(() => { if (el.parentNode) el.remove(); }, 320);
   }
@@ -180,6 +181,11 @@ function showOnboardingHint() {
   }
 
   el.querySelector('#na-hint-dismiss').addEventListener('click', e => { e.stopPropagation(); dismiss(); });
+  el.querySelector('#na-hint-go').addEventListener('click', e => {
+    e.stopPropagation();
+    dismiss();
+    if (typeof _surpriseMe === 'function') setTimeout(_surpriseMe, 360);
+  });
   el.querySelector('#na-hint-tour').addEventListener('click', e => {
     e.stopPropagation();
     dismiss();
@@ -195,7 +201,7 @@ function showOnboardingHint() {
   // Any interaction anywhere else on the site dismisses the card. A short delay
   // ensures the page-load settling does not count as an interaction.
   // Move focus into the card so keyboard and screen-reader users land on it.
-  setTimeout(() => { try { (el.querySelector('#na-hint-tour') || el).focus(); } catch (_e) {} }, 60);
+  setTimeout(() => { try { (el.querySelector('#na-hint-go') || el).focus(); } catch (_e) {} }, 60);
 
   setTimeout(() => {
     if (dismissed) return;
@@ -214,6 +220,22 @@ var _NA_RELEASE_NOTES = {
   111: 'Suggestions now use only countries with ratings and tell you why. Your saved file also holds visited countries and your wish list.',
   112: 'Every country now starts with five short answers: when to go, cost, entry, safety and health. Tap one to open it.'
 };
+// One line for the current month, for everybody (NA-E5): the countries that rate best now on safety,
+// cost and weather, by the same rule as "Surprise me". '' while the map tables are still loading.
+function _naMonthLine() {
+  if (typeof naSugIsos !== 'function') return '';
+  var isos = naSugIsos();
+  if (!isos.length) return '';
+  var limit = { safety: 1, cost: 1, weather: 1 };
+  var rows = naSugRank(isos, NA_SUG_DEFAULT, countryLayerRating, naSugName, limit);
+  var best = naSugGroups(rows, 1)[0];
+  if (!best) return '';
+  var names = best.map(function (r) { return r.name; }).slice(0, 3).join(', ');
+  var m;
+  try { m = new Intl.DateTimeFormat(_lang, { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, activeMonth, 15))); }
+  catch (_e) { m = MONTHS_F[activeMonth]; }
+  return _t('ret.month').replace('{m}', m).replace('{c}', names);
+}
 function showReturnCard() {
   var seen = false;
   try { seen = !!NA_LS.getItem('na_hint_seen'); } catch (_) {}
@@ -223,23 +245,27 @@ function showReturnCard() {
   var last = 0;
   try { last = parseInt(NA_LS.getItem('na_seen_release') || '0', 10) || 0; } catch (_) {}
   try { if (rel) NA_LS.setItem('na_seen_release', String(rel)); } catch (_) {}
-  if (!pins.length) return;
-  var note = (last && rel > last && _NA_RELEASE_NOTES[rel]) ? _NA_RELEASE_NOTES[rel] : '';
+  var note = (pins.length && last && rel > last && _NA_RELEASE_NOTES[rel]) ? _NA_RELEASE_NOTES[rel] : '';
   var el = document.createElement('div');
   el.id = 'onboarding-hint';
   el.className = 'na-return-card';
   el.setAttribute('role', 'dialog');
-  el.setAttribute('aria-label', 'Your trips');
+  el.setAttribute('aria-label', pins.length ? 'Your trips' : 'This month');
   el.setAttribute('tabindex', '-1');
   var title = document.createElement('p');
   title.className = 'hint-title';
-  title.textContent = 'Your trips';
-  var body = document.createElement('p');
-  var n = pins.length;
-  body.textContent = n + (n === 1 ? ' saved pin' : ' saved pins') + ' on this device: ' +
-    pins.slice(0, 3).map(function (q) { return q.name; }).join(', ') + (n > 3 ? ' and ' + (n - 3) + ' more.' : '.');
+  title.textContent = pins.length ? 'Your trips' : _t('ret.title');
   el.appendChild(title);
-  el.appendChild(body);
+  if (pins.length) {
+    var body = document.createElement('p');
+    var n = pins.length;
+    body.textContent = n + (n === 1 ? ' saved pin' : ' saved pins') + ' on this device: ' +
+      pins.slice(0, 3).map(function (q) { return q.name; }).join(', ') + (n > 3 ? ' and ' + (n - 3) + ' more.' : '.');
+    el.appendChild(body);
+  }
+  var monthP = document.createElement('p');
+  monthP.className = 'na-ret-month';
+  el.appendChild(monthP);
   if (note) {
     var ch = document.createElement('p');
     ch.className = 'hint-sub';
@@ -248,16 +274,50 @@ function showReturnCard() {
   }
   var acts = document.createElement('div');
   acts.className = 'hint-actions';
-  var open = document.createElement('button');
-  open.type = 'button'; open.className = 'hint-btn primary'; open.textContent = 'Open my trip';
+  var open = null;
+  var go = document.createElement('button');
+  go.type = 'button'; go.className = 'hint-btn' + (pins.length ? '' : ' primary'); go.textContent = _t('ret.show');
+  if (pins.length) {
+    open = document.createElement('button');
+    open.type = 'button'; open.className = 'hint-btn primary'; open.textContent = 'Open my trip';
+    acts.appendChild(open);
+  }
   var close = document.createElement('button');
   close.type = 'button'; close.className = 'hint-btn'; close.textContent = 'Explore the map';
-  acts.appendChild(open); acts.appendChild(close);
+  acts.appendChild(go); acts.appendChild(close);
   el.appendChild(acts);
   document.body.appendChild(el);
-  function dismiss() { naNavCardGone(el); el.classList.add('na-hint-out'); setTimeout(function () { if (el.parentNode) el.remove(); }, 320); }
+  // The map tables can arrive after this card: try again for a few seconds, then say nothing rather than something false.
+  var tries = 0;
+  (function fill() {
+    var line = '';
+    try { line = _naMonthLine(); } catch (_e) {}
+    if (line) { monthP.textContent = line; return; }
+    if (++tries < 12 && el.parentNode) setTimeout(fill, 600); else monthP.remove();
+  })();
+  // It shows on every visit, so it must never stay in the way: a press elsewhere, a map move or an opened country closes it.
+  var watch = null;
+  function dismiss() {
+    document.removeEventListener('pointerdown', onOutside, true);
+    if (map && map.off) map.off('movestart zoomstart dragstart', dismiss);
+    if (watch) { watch.disconnect(); watch = null; }
+    naNavCardGone(el); el.classList.add('na-hint-out'); setTimeout(function () { if (el.parentNode) el.remove(); }, 320);
+  }
+  function onOutside(ev) { if (!(ev && ev.target && el.contains(ev.target))) dismiss(); }
+  document.addEventListener('pointerdown', onOutside, true);
+  var tt = document.getElementById('tt');
+  if (tt && window.MutationObserver) {
+    watch = new MutationObserver(function () { if (tt.style.display !== 'none' && tt.getClientRects().length > 0) dismiss(); });
+    watch.observe(tt, { attributes: true, attributeFilter: ['style', 'class'] });
+  }
+  setTimeout(function () { if (el.parentNode && map && map.on) map.on('movestart zoomstart dragstart', dismiss); }, 450);
   close.addEventListener('click', function (e) { e.stopPropagation(); dismiss(); });
-  open.addEventListener('click', function (e) {
+  go.addEventListener('click', function (e) {
+    e.stopPropagation();
+    dismiss();
+    if (typeof _surpriseMe === 'function') setTimeout(_surpriseMe, 360);
+  });
+  if (open) open.addEventListener('click', function (e) {
     e.stopPropagation();
     dismiss();
     try {
@@ -271,7 +331,7 @@ function showReturnCard() {
     } catch (_e) {}
   });
   el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); dismiss(); } });
-  setTimeout(function () { try { open.focus(); } catch (_e) {} }, 60);
+  // No focus move: this card shows on every visit now, and the skip link must stay the first Tab stop.
 }
 
 // ─── Written tutorial + FAQ (help modal) ────────────────────────────────────

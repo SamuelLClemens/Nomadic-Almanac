@@ -1,3 +1,20 @@
+# Handoff: 2026-12-21 (NA-E5, a shorter welcome and the month line, release 120)
+
+## Done
+- Welcome card: one sentence, one main button "Show me a country" (calls `_surpriseMe`), the guided tour second, "Explore on my own" as a link. Any dismissal latches `na_hint_seen`, so it shows once.
+- Every later visit: a card with one line for the current month (best group of `naSugRank` on safety, cost, weather, levels 0 and 1) and "Show me one". People with pins still get "Your trips" above it. It closes on a press elsewhere, a map move or an opened country; no focus move.
+- 5 texts in 10 languages (machine translated); `i18n-completeness.md` rewritten; ceiling of `app-10-i18n.js` raised to 272,000 (measured 271,080).
+
+## Verified
+- Headless Chrome, 375 and 1440 px: `interact.py` 17 of 17; `suggestions.py`, `no_dead_ends.py`, `answer_first.py` 0 failed. Flow: fresh profile, welcome, "Show me a country" opens a dossier, second visit shows the month card and no welcome, 0 script errors.
+- Secret scan ok, no em dash in the diff.
+- `test_check_js_syntax.py` and `test_search_files.py` fail only from untracked workspace folders (known).
+
+## Next
+- NA-E6: measure what is unknown (axe-core, Lighthouse 4+ runs, three timed tasks).
+
+---
+
 # Handoff: 2026-12-18 (NA-T3b step 2, 12 px text floor, release 113)
 
 ## Done

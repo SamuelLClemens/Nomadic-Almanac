@@ -35,7 +35,7 @@ FILE_CEILINGS = {                 # measured on release 115
     "data-cities.js": 1_270_000,  # 1,258,221
     "data-detail.js": 835_000,    # 827,775
     "data-admin2.js": 2_280_000,  # 2,256,914
-    "app-10-i18n.js": 270_000,    # 262,896
+    "app-10-i18n.js": 272_000,    # 271,080 on release 120 (NA-E5: 5 texts in 10 languages); was 270_000
 }
 
 
