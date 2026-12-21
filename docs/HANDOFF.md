@@ -1,3 +1,25 @@
+# Handoff: 2026-12-21 (NA-E6, measurements, no release)
+
+## Done
+- `docs/MEASURE-2026-12-21.md`: axe-core 4.14.1 (4 states, 375 and 1440 px), Lighthouse 13.9.1 (5 interleaved runs each, mobile and desktop, medians, sd), 4 timed tasks (5 runs per width), loading states (fast and slow 4G, 3 runs), edge cases (first vs returning, reduced motion, no third-party network, offline return).
+- Tools installed pinned and outside the repo (`~/Library/Caches/nomadic-audit/tools/`, `--ignore-scripts`, 0 audit findings). New driver `scripts/smoke/measure_e6.py` (reads axe from a path; `NA_URL` points it at the gzip server).
+- Findings NA-F1 to NA-F5 added to `docs/PLAN.md`, none fixed: marker `img` without `alt` (critical), passport select label and heading order, visited button 5,500 px down the panel, misleading tile-failure toast, mobile speed numbers (owner decides on reopening).
+
+## Verified
+- Numbers come from this run only; headline: Lighthouse mobile 47 (LCP 7.8 s, TBT 2.3 s, sd 0.21 s), desktop 89; tasks answer in under 0.5 s on a fast link.
+- Update-delivery guard ok (no shipped file changed, no bump), secret scan ok, no em dash, `test_tracked_paths.py` ok.
+
+## Not done
+- Reduced motion was only measured at rest; Lighthouse does not open a country; no real phone.
+
+## Playbook changes
+- Section 7: a macOS shell has no `timeout`; the "all four text tables ready" state only exists after a country opens (post-boot loading), so wait for it after `na_openCountryDossier`.
+
+## Next
+- NA-F1 and NA-F2 are small and could ride in one release; NA-F3 joins NA-E4 follow-up. Owner decides NA-F5.
+
+---
+
 # Handoff: 2026-12-21 (NA-E5, a shorter welcome and the month line, release 120)
 
 ## Done
