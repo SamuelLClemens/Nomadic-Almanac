@@ -132,9 +132,10 @@ function _naUpdateThemeBtn() {
       : 'Theme: Night chart. Click for Auto.';
   btn.setAttribute('title', label);
   btn.setAttribute('aria-label', label);
-  // Emoji glyph reflects the current mode: ☀️ day, 🌙 night, 🌗 sun-aware auto.
-  var emoji = _naThemeMode === 'light' ? '☀️' : _naThemeMode === 'dark' ? '🌙' : '🌗';
-  btn.innerHTML = '<span aria-hidden="true" data-nas="font-size:18px;line-height:1">' + emoji + '</span>';
+  // Line icon reflects the current mode: sun for day, moon for night, half disc for sun-aware auto.
+  var ic = _naThemeMode === 'light' ? 'sun' : _naThemeMode === 'dark' ? 'moon' : 'auto';
+  btn.textContent = '';
+  btn.appendChild(naIcon(ic, 'na-theme-ic'));
 }
 
 // Apply only the effective theme to the document (shared by setMode + auto-tick).
@@ -268,10 +269,7 @@ function na_populateLayerSurfaces() {
     b.setAttribute('data-layer', k);
     b.setAttribute('aria-label', _layerName(k));
     b.setAttribute('data-i18n-aria', 'layer.' + k);
-    var em = document.createElement('span');
-    em.className = 'na-layer-emoji';
-    em.setAttribute('aria-hidden', 'true');
-    em.textContent = L.emoji || '•';
+    var em = naLayerIcon(k, 'na-layer-ic');
     var nm = document.createElement('span');
     if (labelCls) nm.className = labelCls;
     nm.setAttribute('data-i18n', 'layer.' + k);
@@ -292,10 +290,10 @@ function na_populateLayerSurfaces() {
 // "Who's travelling?" persona presets: one tap activates a curated layer basket,
 // giving the clean-open map an on-ramp. Only keys present in LAYERS are applied.
 var NA_PERSONAS = [
-  { id: 'solo',   label: 'Solo',   emoji: '🎒', layers: ['safety', 'cost', 'solo', 'nightlife', 'english'] },
-  { id: 'couple', label: 'Couple', emoji: '💞', layers: ['weather', 'safety', 'beaches', 'cost', 'nightlife'] },
-  { id: 'family', label: 'Family', emoji: '👪', layers: ['family', 'safety', 'healthcare', 'malaria', 'weather'] },
-  { id: 'nomad',  label: 'Nomad',  emoji: '💻', layers: ['cost', 'internet', 'safety', 'visa', 'english'] },
+  { id: 'solo',   label: 'Solo',   icon: 'person', layers: ['safety', 'cost', 'solo', 'nightlife', 'english'] },
+  { id: 'couple', label: 'Couple', icon: 'heart', layers: ['weather', 'safety', 'beaches', 'cost', 'nightlife'] },
+  { id: 'family', label: 'Family', icon: 'users', layers: ['family', 'safety', 'healthcare', 'malaria', 'weather'] },
+  { id: 'nomad',  label: 'Nomad',  icon: 'laptop', layers: ['cost', 'internet', 'safety', 'visa', 'english'] },
 ];
 function na_applyPersona(id) {
   var p = NA_PERSONAS.find(function (x) { return x.id === id; });
@@ -307,7 +305,7 @@ function na_applyPersona(id) {
   if (typeof updateURLState === 'function') updateURLState();
   if (typeof saveState === 'function') saveState();
   if (typeof na_closeLayersSheet === 'function') na_closeLayersSheet();
-  if (typeof na_toast === 'function') na_toast(p.emoji + ' ' + p.label + ' view: ' + on.length + ' layers on', 2600);
+  if (typeof na_toast === 'function') na_toast(p.label + ' view: ' + on.length + ' layers on', 2600);
 }
 function na_buildPersonaRow() {
   var panel = document.getElementById('na-sheet-panel');
@@ -327,7 +325,8 @@ function na_buildPersonaRow() {
     b.className = 'na-persona-btn';
     b.setAttribute('data-persona', p.id);
     b.setAttribute('aria-label', p.label + ' traveller preset');
-    b.innerHTML = '<span class="na-persona-emoji" aria-hidden="true">' + p.emoji + '</span>' + p.label;
+    b.appendChild(naIcon(p.icon, 'na-persona-ic'));
+    b.appendChild(document.createTextNode(p.label));
     b.addEventListener('click', function () { na_applyPersona(p.id); });
     btns.appendChild(b);
   });
