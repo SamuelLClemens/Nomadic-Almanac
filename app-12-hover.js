@@ -20,7 +20,7 @@ const NA_LAYER_SOURCE = {
   malaria:    { src: 'WHO certified list, UK and Canadian travel lists', date: '2025-2026' },
   tapwater:   { src: 'WHO / UNICEF JMP', date: null },
   parks:      { src: 'IUCN / UNEP-WCMC', date: null },
-  weather:    { src: 'WMO, climate-data.org, Weather2Visit', date: null },
+  weather:    { src: 'Calculated here from monthly temperature and rain (WMO, climate-data.org)', date: null },
 };
 
 function naHoverEnabled() {

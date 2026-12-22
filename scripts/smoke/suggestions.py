@@ -177,6 +177,32 @@ def finder(p):
     p.picture("finder-country")
 
 
+def weather(p):
+    """One weather rule: what the finder calls excellent in March is 'best' on the country's own page (release 125)."""
+    p.load("#month=2&layer=weather")   # 0 is January
+    p.press(FINDER[p.width])
+    p.js("""(() => { const s = document.querySelectorAll('#best-for-x-panel select'); s[0].value = 'weather'; s[1].value = '0'; })(), 0""")
+    p.js("document.getElementById('bfx-run').click(), 0")
+    p.wait()
+    p.picture("weather-march-finder")
+    rows = p.js("""Array.from(document.querySelectorAll('#bfx-results [data-na-arg]')).map(b => [b.dataset.naArg, (m => m && m.ratings[activeMonth])(naClimateModel(b.dataset.naArg))])""")
+    month = p.js("activeMonth")
+    p.check("every 'excellent' country for March is best on its own page", month == 2 and len(rows) > 10 and all(r[1] == "best" for r in rows),
+            f"month {month}, {len(rows)} rows, wrong {[r for r in rows if r[1] != 'best']}")
+    for iso, known in (("AU", True), ("LU", True), ("PR", False)):
+        p.load(f"#month=2&layer=weather&country={iso}&panel=open")
+        p.until("__shown(document.getElementById('tt'))", 8)
+        row = p.js("(e => e ? e.innerText.replace(/\\s+/g, ' ').slice(0, 90) : '')(document.querySelector('#tt .ttr'))")
+        want = p.js(f"(r => r === null ? '' : LAYER_LABELS.weather[r])(countryLayerRating('{iso}', 'weather'))")
+        empty = p.js("Array.from(document.querySelectorAll('#tt .na-missing')).some(e => e.textContent.includes(_t('doss.layers')))")
+        p.check(f"{iso}: the page shows the finder's word, or says that it has no record", (bool(want) and want.lower() in row.lower()) if known else (not want and not row and empty), f"{want!r} in {row!r}, missing line {empty}")
+        band = p.js("document.getElementById('tt').innerText.includes('Weather data shown below')")
+        p.check(f"{iso}: 'shown below' stands only over a real reading", band == known, band)
+        p.js("(e => e && e.scrollIntoView({block: 'center'}))(document.querySelector('#tt .ttr') || document.querySelector('#tt .na-missing')), 0")
+        p.wait(500)
+        p.picture("weather-march-" + iso)
+
+
 def monthly(p):
     words = "document.getElementById('best-toggle-label').textContent"
     for layer, want in (("safety", "all year"), ("weather", "June")):
@@ -233,7 +259,7 @@ for w in [int(a) for a in args] or [375, 1440]:
     page = Page(w)
     try:
         page.check("the page is ready", page.load("#month=5"))
-        for part in (surprise, similar, finder, monthly, own_data):
+        for part in (surprise, similar, finder, weather, monthly, own_data):
             part(page)
         page.check("no script error", page.js("__errors") == [], page.js("__errors"))
     finally:

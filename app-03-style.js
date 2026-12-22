@@ -309,6 +309,8 @@ const NA_SAF_RAMP = NA_TOKEN_RAMP('--na-rate-saf-', ['#2B6CB0', '#9CC9EA', '#F0C
 const NA_EST_CHIP = '<span class="na-est-chip">ESTIMATED</span>';
 function naEst(text) { return '<div class="na-est"><b>ESTIMATED</b>: ' + (text || 'not yet checked against three sources.') + '</div>'; }
 function naEstRows(html) { return html.indexOf('class="ttr"') >= 0 ? html + naEst() : html; }
+// Weather is on, but this place has no climate record and no other row: say so, never a heading with nothing under it.
+function naNoWeatherRow(html) { return activeLayers.has('weather') && html.indexOf('class="ttr"') < 0; }
 
 // A map colour used as TEXT: mixed into the panel ink, so it stays readable in both themes. Goes right after "color:".
 function naInk(c) { return 'var(--tx-sand);color:color-mix(in srgb,' + c + ' 35%,var(--tx-sand))'; }
@@ -328,6 +330,7 @@ function getRating(arr) {
 // layer from the very same values, so the choropleth fill and the glyph chips
 // can never disagree.
 function countryLayerRating(iso2, lk) {
+  if (lk === 'weather') return getRating(naWeatherYear(iso2));   // the calculation of the country panel (app-07-sections.js)
   const d = CD[iso2];
   // Scalar tables are the primary source; fall back to 12-month CD arrays so
   // countries with array data but no scalar entry still get a rating.
@@ -817,8 +820,9 @@ function buildTerritoryTooltip(id, name, type, adminIso) {
   const sub = { territory: 'TERRITORY', contested: 'DISPUTED TERRITORY', admin: 'ADMINISTERED TERRITORY' }[type] || 'TERRITORY';
   const note = type === 'contested' ? '<div data-nas="font-size:12px;color:var(--tx-soft);margin-top:3px;letter-spacing:.5px">Data reflects general regional conditions</div>' : '';
   const dataId = CD[id] ? id : (adminIso && CD[adminIso] ? adminIso : null);
+  const found = dataId ? naEstRows(buildLayerRows(CD[dataId], {iso2: dataId})) : '';
   const rows = dataId
-    ? naEstRows(buildLayerRows(CD[dataId], {iso2: dataId}))
+    ? (naNoWeatherRow(found) ? naMissing([_t('doss.layers')]) : found)
     : '<div data-nas="color:var(--tx-soft);font-size:12px;padding:4px 0">Contested: no unified travel data available.</div>';
   return `<div class="tth">
     <h3 id="tt-name">${name}</h3>
