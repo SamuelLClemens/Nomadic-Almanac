@@ -38,3 +38,4 @@ ESTIMATED. Nothing was installed. Check licence and fit again before using a too
 - A "Report a wrong fact" button (to a dedicated address, never a personal one).
 
 Already covered elsewhere: the visited map as a picture, and the "new since your last visit" note.
+- Owner request, 2026-12-20: once this project runs on its real website, translate it fully into every language relevant to it, then run one review agent per language. Each agent reads every page in its language at 375 and 1280 px, checks that the flag icon in the top menu reaches every language and that switching keeps the same page, and reports wrong or unnatural text. Fix what it finds; only then make each language live. Same pattern as Better Volunteer BV-LANG2 and BV-LANG3.
