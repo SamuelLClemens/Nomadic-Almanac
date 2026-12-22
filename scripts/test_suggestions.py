@@ -43,6 +43,8 @@ def program(tail):
     body += cut(app, "const _NE_ISO2_BY_NAME", "\n};\n") + "\n"
     body += re.search(r"const GEOGRAPHIC_LAYERS[^;]*;", app, re.S).group(0) + "\n"
     body += cut(style, "function getRating(", "\n}\n") + cut(style, "function countryLayerRating(", "\n}\n")
+    sections = read("app-07-sections.js")
+    body += sections[sections.index("function naClimateScore("):sections.index("function _naWheelSeg(")]   # the weather rule
     return body + read("app-19-suggest.js") + "\n" + tail
 
 

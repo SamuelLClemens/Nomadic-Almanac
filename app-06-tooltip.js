@@ -171,7 +171,7 @@ function buildCountryTooltip(iso2) {
   // phrasebook below carry the dossier in clean-open (no-layer) mode.
   const layerRows = (activeLayers.size > 0) ? buildLayerRows(CD[iso2] || {}, {iso2}) : '';
   const rows = (activeLayers.size > 0)
-    ? (CD[iso2] || layerRows.indexOf('class="ttr"') >= 0 ? layerRows : naMissing([_t('doss.layers')]))
+    ? ((CD[iso2] && !naNoWeatherRow(layerRows)) || layerRows.indexOf('class="ttr"') >= 0 ? layerRows : naMissing([_t('doss.layers')]))
     : '';
   const costSection    = buildCostDetailsSection(iso2);
   const healthSection  = buildHealthSection(iso2);
@@ -216,7 +216,7 @@ function buildCountryTooltip(iso2) {
     airquality:  '🌬 Air quality data below',
     malaria:     '🦟 Disease risk data below',
   };
-  const ctxBand = ctxLabels[ctx]
+  const ctxBand = ctxLabels[ctx] && (ctx !== 'weather' || naWeatherYear(iso2))   // no "shown below" over an empty reading
     ? `<div data-nas="background:rgba(201,168,76,0.08);border-bottom:1px solid rgba(201,168,76,0.12);padding:4px 14px;font-size:12px;color:var(--tx-gold);letter-spacing:0.6px">${ctxLabels[ctx]}</div>`
     : '';
   // Reversible visited toggle: tapping marks the country visited; tapping again
@@ -292,8 +292,9 @@ function buildAdmin1Tooltip(iso2, subCode, stateName, countryName) {
   const d1 = subCode ? _cdA1(subCode) : null;
   const d2 = CD[iso2];
   const merged = d1 ? Object.assign({}, d2, d1) : d2;
-  const rows = merged
-    ? naEstRows(buildLayerRows(merged, {iso2}))
+  const layerRows = merged ? buildLayerRows(merged, {iso2}) : '';
+  const rows = merged && !naNoWeatherRow(layerRows)
+    ? naEstRows(layerRows)
     : '<div data-nas="color:var(--tx-soft);font-size:12px;padding:4px 0">No travel data available for this region.</div>';
   const _a1Flag = getFlag(iso2);
   return `<div class="tth">
@@ -312,8 +313,10 @@ function buildAdmin2Tooltip(shapeID, parentAdmin1Code, iso2, districtName, state
   const d0 = CD[iso2];
   // Merge with lowest-granularity data first so admin-2 overrides admin-1 overrides country
   const merged = Object.assign({}, d0 || {}, d1 || {}, d2 || {});
-  const rows = Object.keys(merged).some(k => Array.isArray(merged[k]))
-    ? naEstRows(buildLayerRows(merged, { iso2 }))
+  const hasData = Object.keys(merged).some(k => Array.isArray(merged[k]));
+  const layerRows = hasData ? buildLayerRows(merged, { iso2 }) : '';
+  const rows = hasData && !naNoWeatherRow(layerRows)
+    ? naEstRows(layerRows)
     : '<div data-nas="color:var(--tx-soft);font-size:12px;padding:4px 0">No travel data available for this district.</div>';
   const sub = [districtName ? (stateName || null) : null, countryName].filter(Boolean).join(' · ');
   const _a2Flag = getFlag(iso2);
@@ -1126,9 +1129,7 @@ function getStrengthRating(iso2) {
   if (visaR === null) return null;
 
   // Get the weather rating for the currently selected month
-  const cdEntry = CD[iso2];
-  const wxArr   = cdEntry && cdEntry.weather;
-  const weather = wxArr ? getRating(wxArr) : null;
+  const weather = countryLayerRating(iso2, 'weather');
 
   if (visaR === 0 && weather !== null && weather <= 1) return 0; // Open & Sunny
   if (visaR === 0) return 1;          // Visa-free but weather not ideal

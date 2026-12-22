@@ -36,7 +36,7 @@ Real Chrome over CDP, not the Browser pane (always `document.hidden`). Drivers l
 3. `python3 -I scripts/check_secrets.py --history`.
 4. Grep the diff for the em dash character (U+2014). None allowed.
 5. Smoke suite at both widths, expected 17 of 17 each:
-   `python3 ~/Library/Caches/nomadic-audit/interact.py http://127.0.0.1:8080/ 1440 TAG`, then `375`.
+   `python3 scripts/smoke/interact.py http://127.0.0.1:PORT/ 1440 TAG`, then `375` (never the older copy in the cache folder).
 6. Screenshot the changed screen at 375 px. A fix is done only when shown on the real screen.
 
 ## 5. Release
@@ -70,6 +70,7 @@ Real Chrome over CDP, not the Browser pane (always `document.hidden`). Drivers l
 - 2026-12-21: a `position: fixed` element has `offsetParent === null`; test visibility with `getClientRects().length`. A card that shows on every visit must not take focus (skip link stays the first Tab stop) and must close itself, or `answer_first.py` fails. A byte ceiling in `test_byte_budget.py` is raised in the same PR with the measured value and reason.
 - 2026-12-21: macOS has no `timeout` command. The four text tables load after boot, only when a country opens: measure them after `na_openCountryDossier`. Measurement tools (axe-core, Lighthouse) live in `~/Library/Caches/nomadic-audit/tools/`; results in `docs/MEASURE-2026-12-21.md`; driver `scripts/smoke/measure_e6.py`.
 - 2026-12-21: hiding a phone control breaks smoke scripts that tap it (`#na-theme-btn`, the month strip): update `interact.py` and `no_dead_ends.py` in the same PR. `first_screen.py` guards the control count.
+- 2026-12-22: `CD[iso2].weather` is replaced at load by the calculation (`app-07-sections.js`): editing a country's `weather:` row in `data.js` changes nothing; edit `CD_CLIMATE`. Guard: `test_one_weather.py`.
 
 ## 8. Needs the owner
   decided: write it to the newest `reports/owner-desk-*.md` and keep working.
@@ -87,6 +88,7 @@ Real Chrome over CDP, not the Browser pane (always `document.hidden`). Drivers l
   - 2026-12-19: privacy text lists each outside host per feature (`NA_OUTSIDE_HOSTS` in `app-08-ui.js`, guard `test_privacy_hosts.py`; a new host in the CSP needs a line there). Claude gives no legal advice; the wording is the owner's to edit.
   - 2026-12-19: liability line = the FAQ sentence, a footer on every dossier (`doss.footer`) and a short label on visa, health and safety (`doss.infoOnly`). Visit counting stays, with opt-out. The live host is GitHub Pages.
   - 2026-12-19: no government-form field (raw Wikidata labels dropped); the jsDelivr Natural Earth fallback was removed (it never served a file above 20 MB); raw GitHub is pinned to a commit.
+  - 2026-12-22: one weather rule: finders, map and country page use the same calculation from temperature and rain (owner: "Yes, same weather").
   - 2026-12-22: old score and audit files live in the owner's private folder `reports/old-score-files-2026-12-22/almanac/`, not in this repository. A document that names one means that copy. Never commit a new score or audit report here.
 - Open threads: none recorded yet.
 

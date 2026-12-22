@@ -431,7 +431,11 @@ function naClimateScore(t, r) {
   return tp + Math.min(r, 300) / 25;
 }
 
-// Returns { ratings:[12 of 'best'|'fair'|'poor'], best, worst, alerts:[12 arrays of strings] } or null.
+// THE ONE RULE for country weather: 0 = best, 1 = fair, 2 and 3 = poor (3 = harsh). The panel, the map and every
+// finder use it, so they cannot disagree (scripts/test_one_weather.py). A poor month is harsh when the page warns about it.
+function naClimateTier(score, warned) { return score <= 4 ? 0 : (score <= 9 ? 1 : (warned ? 3 : 2)); }
+
+// Returns { ratings:[12 of 'best'|'fair'|'poor'], tiers:[12 of 0..3], best, worst, alerts:[12 arrays of strings] } or null.
 function naClimateModel(iso2) {
   if (typeof CD_CLIMATE === 'undefined' || !CD_CLIMATE[iso2]) return null;
   const d = CD_CLIMATE[iso2];
@@ -450,9 +454,25 @@ function naClimateModel(iso2) {
   }
   let best = 0, worst = 0;
   for (let i = 1; i < 12; i++) { if (scores[i] < scores[best]) best = i; if (scores[i] > scores[worst]) worst = i; }
-  const ratings = scores.map(s => s <= 4 ? 'best' : (s <= 9 ? 'fair' : 'poor'));
-  return { ratings, best, worst, alerts, temp: d.temp, rain: d.rain };
+  const tiers = scores.map((s, i) => naClimateTier(s, alerts[i].length > 0));
+  const ratings = tiers.map(v => ['best', 'fair', 'poor', 'poor'][v]);
+  return { ratings, tiers, best, worst, alerts, temp: d.temp, rain: d.rain };
 }
+
+// The twelve weather ratings of a country (0 best to 3 harsh), or null when it has no climate record.
+const _naWeatherYears = {};
+function naWeatherYear(iso2) {
+  if (!Object.prototype.hasOwnProperty.call(_naWeatherYears, iso2)) {
+    const m = naClimateModel(iso2);
+    _naWeatherYears[iso2] = m ? m.tiers : null;
+  }
+  return _naWeatherYears[iso2];
+}
+
+// The hand-made weather rows of the countries in data.js are replaced once, here, before anything is drawn:
+// regions without their own row, panel rows and sparklines read CD[iso2].weather under many names.
+// Cities, regions (CD_A1) and districts (CD_A2) keep their own local rows.
+if (typeof CD !== 'undefined') Object.keys(CD).forEach(iso2 => { CD[iso2].weather = naWeatherYear(iso2); });
 
 function _naWheelSeg(i, cx, cy, ro, ri) {
   const p = (a, r) => [cx + r * Math.sin(a), cy - r * Math.cos(a)];

@@ -1102,10 +1102,10 @@ const LAYERS = {
 
 const DESCS = {
   weather: [
-    "Clear skies and comfortable temperatures: ideal for outdoor exploration and long days on the road.",
-    "Warm and mostly pleasant with occasional showers. Most activities remain fully accessible.",
-    "Variable conditions: heat, humidity, or rain may affect comfort. Check local forecasts.",
-    "Monsoon, extreme heat, polar cold, or active hurricane season. Check advisories and pack accordingly."
+    "Comfortable temperatures without much rain in an average year. Good for long days outdoors.",
+    "Mostly pleasant in an average year, but a little too warm, cool or wet.",
+    "Often hot, cold or wet in an average year. Check the local forecast.",
+    "Extreme heat, severe cold or very heavy rain in an average year. Check the local forecast and pack for it."
   ],
   safety: [
     "Low crime, stable government, reliable emergency services. Standard urban awareness applies.",
