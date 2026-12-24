@@ -19,8 +19,7 @@
      "read": "2026-12-24",
      "quote": "They can stay in China for no more than 30 days without a visa.",
      "answers": {
-      "free:30": "AU NZ IE DE FR IT ES PT NL BE AT CH SE NO DK FI PL GR JP KR BR CA GB",
-      "req": "US CZ IN ZA IL"
+      "free:30": "AU NZ IE DE FR IT ES PT NL BE AT CH SE NO DK FI PL GR JP KR BR CA GB"
      },
      "also": [
       "https://en.nia.gov.cn/n147418/n147463/c243290/content.html"
@@ -29,7 +28,6 @@
    ]
   },
   "GB": {
-   "note": "Ireland is on neither the ETA list nor the visa list.",
    "sources": [
     {
      "name": "UK Home Office, ETA national list",
@@ -38,8 +36,7 @@
      "read": "2026-12-24",
      "quote": "List of nationalities requiring an Electronic Travel Authorisation (ETA) prior to travel to the UK",
      "answers": {
-      "eta": "US CA AU NZ DE FR IT ES PT NL BE AT CH SE NO DK FI PL CZ GR JP KR SG BR IL",
-      "free": "IE"
+      "eta": "US CA AU NZ DE FR IT ES PT NL BE AT CH SE NO DK FI PL CZ GR JP KR SG BR IL"
      }
     },
     {
@@ -64,8 +61,7 @@
      "read": "2026-12-24",
      "quote": "for stays of up to 90 days without a visa",
      "answers": {
-      "eta:90": "GB AU NZ IE DE FR IT ES PT NL BE AT CH SE NO DK FI PL CZ GR JP KR SG IL",
-      "req": "CN IN BR ZA"
+      "eta:90": "GB AU NZ IE DE FR IT ES PT NL BE AT CH SE NO DK FI PL CZ GR JP KR SG IL"
      }
     }
    ]
@@ -97,8 +93,7 @@
      "read": "2026-12-24",
      "quote": "You must hold a valid passport from one of these countries or jurisdictions to be eligible for an ETA.",
      "answers": {
-      "eta:90": "AT BE CA DK FI FR DE GR IE IT JP NO PT SG KR ES SE CH NL GB US",
-      "req": "CN IN BR ZA IL"
+      "eta:90": "AT BE CA DK FI FR DE GR IE IT JP NO PT SG KR ES SE CH NL GB US"
      }
     },
     {
@@ -124,7 +119,7 @@
    ]
   },
   "SG": {
-   "note": "Passports not on the visa list need no entry visa. The length of stay is on the visit pass issued to you.",
+   "note": "Only passports this page names as needing a visa are answered here.",
    "sources": [
     {
      "name": "Immigration and Checkpoints Authority of Singapore",
@@ -133,7 +128,6 @@
      "read": "2026-12-24",
      "quote": "you will require a valid visa to enter Singapore",
      "answers": {
-      "free": "US GB CA AU NZ IE DE FR IT ES PT NL BE AT CH SE NO DK FI PL CZ GR JP KR CN BR ZA IL",
       "req": "IN"
      }
     }
@@ -149,8 +143,7 @@
      "read": "2026-12-24",
      "quote": "you are eligible for eVisa",
      "answers": {
-      "evisa": "US GB CA AU NZ IE DE FR IT ES PT NL BE AT CH SE NO DK FI PL CZ GR JP KR SG BR ZA IL",
-      "req": "CN"
+      "evisa": "US GB CA AU NZ IE DE FR IT ES PT NL BE AT CH SE NO DK FI PL CZ GR JP KR SG BR ZA IL"
      }
     }
    ]
@@ -198,8 +191,7 @@
      "quote": "eligible for the visa-exemption program, with a duration of stay of up to 90 days",
      "answers": {
       "free:90": "AU AT BE CA CZ DK FI FR DE GR IE IL IT JP KR NL NZ NO PL PT ES SE CH GB US",
-      "free:30": "SG",
-      "req": "IN BR ZA"
+      "free:30": "SG"
      }
     }
    ]

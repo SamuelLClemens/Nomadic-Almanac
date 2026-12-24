@@ -56,6 +56,15 @@ class Builder(unittest.TestCase):
         for code in ("GB:{t:", "AU:{t:", "CA:{t:", "CN:{t:", "IN:{t:"):
             self.assertGreater(literal.count(code), us_rows * 0.9, code)
 
+    def test_absence_from_a_list_is_not_an_answer(self):
+        # These pages name no rule for a passport they do not list, so no answer may come from that absence.
+        data = json.loads(read("docs/visa-destinations.json"))["destinations"]
+        absent = {"CN": "US CZ IN ZA IL", "US": "CN IN BR ZA", "AU": "CN IN BR ZA IL", "TW": "IN BR ZA",
+                  "IN": "CN", "GB": "IE", "SG": "US GB CA AU DE FR JP IL"}
+        for dest, codes in absent.items():
+            answered = " ".join(v for s in data[dest]["sources"] for v in s["answers"].values()).split()
+            self.assertEqual(sorted(set(codes.split()) & set(answered)), [], dest)
+
     def test_an_old_reading_still_builds(self):
         self.assertEqual(one(source("a.test", "free", "2020-01-01"))["read"], "2020-01-01")
 
@@ -94,7 +103,7 @@ HARNESS = r"""
 var selectedNationality = 'IL', selectedNationality2 = null, activeLayers = new Set(), map = null;
 function _esc(s) { return String(s); }
 var out = {};
-out.solo = [!!VISA_DATA.CN.FR.solo, !!VISA_DATA.CN.IL.solo, visaCoverage('FR').total];
+out.solo = [!!VISA_DATA.CN.FR.solo, !!VISA_DATA.GB.CN.solo, visaCoverage('FR').total];
 out.column = [!!(VISA_DATA.JP && VISA_DATA.JP.CN), visaCoverage('GB').total > 150];
 out.rows = Object.keys(VISA_SOURCED).every(d => Object.keys(VISA_DATA[d]).sort().join() ===
   Object.values(VISA_SOURCED[d].rows).join(' ').split(' ').sort().join());
@@ -103,11 +112,11 @@ out.bloc = getVisaRating('FR', 'DE');
 out.noRow = getVisaRating('CN', 'SG');
 out.noDest = getVisaRating('QQ', 'IL');
 out.coveredFR = _resolveVisaEntry('CN', 'FR').t;
-out.noInherit = _resolveVisaEntry('CN', 'CZ').t;
-out.ilCN = getVisaRating('CN', 'IL');
-selectedNationality2 = 'SG';  out.knownBeatsUnknown = naEffectivePassport('CN');
-selectedNationality = 'SG'; selectedNationality2 = 'IL'; out.unknownLosesToKnown = naEffectivePassport('CN');
-selectedNationality = 'IL'; selectedNationality2 = 'CN'; out.ownBeatsKnown = naEffectivePassport('CN');
+out.noInherit = _resolveVisaEntry('CN', 'CZ');
+out.named = getVisaRating('GB', 'CN');
+selectedNationality = 'CN'; selectedNationality2 = 'IE'; out.knownBeatsUnknown = naEffectivePassport('GB');
+selectedNationality = 'IE'; selectedNationality2 = 'CN'; out.unknownLosesToKnown = naEffectivePassport('GB');
+selectedNationality = 'CN'; selectedNationality2 = 'GB'; out.ownBeatsKnown = naEffectivePassport('GB');
 var e = _resolveVisaEntry('CN', 'DE');
 out.sourced = [e.r, !!e.ver];
 var at = d => Date.parse(d + 'T12:00:00Z');
@@ -115,6 +124,7 @@ out.fresh = naVisaRowState(e, at('2026-12-25')).state;
 out.old = naVisaRowState(e, at('2027-06-27')).state;
 out.future = naVisaRowState(e, at('2026-12-01')).state;
 out.oldText = naVisaRowState(e, at('2027-06-27')).note;
+out.oldLabel = naVisaRowState(e, at('2027-06-27')).label;
 print(JSON.stringify(out));
 """
 
@@ -147,11 +157,11 @@ class App(unittest.TestCase):
         self.assertEqual((self.got["noRow"], self.got["noDest"], self.got["self"], self.got["bloc"]), (None,) * 4)
 
     def test_covered_destinations_do_not_inherit_another_passport(self):
-        self.assertEqual((self.got["coveredFR"], self.got["noInherit"], self.got["ilCN"]), ("free", "req", 2))
+        self.assertEqual((self.got["coveredFR"], self.got["noInherit"], self.got["named"]), ("free", None, 2))
 
     def test_two_passports(self):
         self.assertEqual((self.got["knownBeatsUnknown"], self.got["unknownLosesToKnown"], self.got["ownBeatsKnown"]),
-                         ("IL", "IL", "CN"))
+                         ("CN", "CN", "GB"))
 
     def test_no_later_table_overwrites_a_covered_row(self):
         self.assertTrue(self.got["rows"])
@@ -164,6 +174,7 @@ class App(unittest.TestCase):
         self.assertEqual(self.got["sourced"], ["2026-12-24", False])
         self.assertEqual((self.got["fresh"], self.got["old"], self.got["future"]), ("estimated", "stale", "estimated"))
         self.assertIn("more than six months ago", self.got["oldText"])
+        self.assertEqual(self.got["oldLabel"], "STALE, ESTIMATED")
 
 
 if __name__ == "__main__":

@@ -410,5 +410,6 @@ Build order. One slice at a time, each with a release, proven at 375 and 1440 px
   - Every row is ESTIMATED: one official origin each. "Verified" needs three agreeing origins.
   - VN comes from the national tourism authority, not the immigration office.
   - Edge cases: own passport (no answer); EU passport inside Schengen (unchanged, none of the 12 is in Schengen); two passports (a known answer beats not known, the own country beats both, refused stays last); entry refused (unchanged); stays counted per 180 days and transit (not covered, the page link is the answer); offline (answer and date are in the app, the link needs a connection); official page gone (the reading date and the old mark after 183 days); long names and Arabic or Hebrew at 375 px (source name wraps inside `bdi`).
-  - Open: US entry for Canadians and China entry for Singaporeans are not known (no readable official page names them). Uncovered destinations keep their old hand rows.
+  - An answer needs a page that names the passport or states the rule for all others. Absence from a list is never an answer, so several passports are not known with the page link (among them most passports for SG, IE for GB).
+  - Open for the owner: whether a complete "these need a visa" list (SG) proves visa-free entry for the rest; an official link for uncovered destinations. Uncovered destinations keep their old hand rows.
 

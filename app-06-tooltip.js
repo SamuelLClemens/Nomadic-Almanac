@@ -1184,7 +1184,7 @@ function naVisaDay(iso) { return +iso.slice(8, 10) + ' ' + NA_MONTHS_SHORT[+iso.
 // A row read from a source (NA-VISA1): the old mark runs from the reading; Verified only with three sources.
 function naVisaRowState(entry, now) {
   const f = naVisaFreshness(entry.r, now);
-  if (f.state === 'stale') return { state: 'stale', label: 'STALE', note: 'Read on ' + naVisaDay(entry.r) + ', more than six months ago. Check before you rely on it.' };
+  if (f.state === 'stale') return { state: 'stale', label: entry.ver ? 'STALE' : 'STALE, ESTIMATED', note: 'Read on ' + naVisaDay(entry.r) + ', more than six months ago. Check before you rely on it.' };
   if (entry.ver && f.state === 'verified') return f;
   return { state: 'estimated', label: 'ESTIMATED', note: 'Fewer than three sources.' };
 }

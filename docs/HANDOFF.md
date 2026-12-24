@@ -10,6 +10,7 @@
 - NOT proven: real phone; live site; any row against three sources.
 
 ## Open
+- Owner: may a complete "visa required" list (SG) count as visa-free for the rest? Uncovered destinations still have no official link for "not known".
 - A separate check of random rows, then merge (not done by the builder).
 - The "speed work is stopped" line is unchanged: no newer owner decision is recorded.
 
