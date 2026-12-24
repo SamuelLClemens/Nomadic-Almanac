@@ -4,6 +4,11 @@
 - 12 destinations read from their own pages (see the NA-VISA1 entry in `docs/PLAN.md`). Panel shows answer, official link, reading date, ESTIMATED, and the old mark after 183 days. Not known replaces "visa likely required".
 - Five approved ideas in `docs/IDEAS.md`; NA-WEATHER1 marked merged.
 
+## Verified (local)
+- 43 guards 0 failed, secret scan ok; interact.py 17 of 17 at 1440 and 375; answer_first, suggestions, no_dead_ends 0 failed; screens at 375 and 1440 without sideways scroll or script errors.
+- First paint ceiling raised to 1,955,000 bytes (measured 1,946,365).
+- NOT proven: real phone; live site; any row against three sources.
+
 ## Open
 - A separate check of random rows, then merge (not done by the builder).
 - The "speed work is stopped" line is unchanged: no newer owner decision is recorded.
