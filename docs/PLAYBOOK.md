@@ -10,7 +10,7 @@ tool: follow it, and add to it. Max 100 lines; move detail into a `docs/` file a
 - End: `/handoff` lists what changed in this file. The owner has the final say on every decision.
 
 ## 1. Start of session
-1. Model and effort question first (global rule 2). No reads before the answer.
+1. Model and effort: if they fit the work, say nothing and start; ask once only when clearly wrong (global rule 2, 2026-12-24).
 2. Read the plan limits. Weekly use above 70 percent: say so in one line.
 3. Read `docs/HANDOFF.md` and only the slice entry in `docs/PLAN.md` that the task names.
 4. `git fetch`, `git branch --show-current`, `git status`. Work on a branch, never `main`.
@@ -73,7 +73,8 @@ Real Chrome over CDP, not the Browser pane (always `document.hidden`). Drivers l
 - 2026-12-22: `CD[iso2].weather` is replaced at load by the calculation (`app-07-sections.js`): editing a country's `weather:` row in `data.js` changes nothing; edit `CD_CLIMATE`. Guard: `test_one_weather.py`.
 
 ## 8. Needs the owner
-  decided: write it to the newest `reports/owner-desk-*.md` and keep working.
+- Safety layer framing (D5), legal or consent items, anything not decided: send it to the CEO session
+  (global rules section 3, 2026-12-24) and keep working; the newest `reports/owner-desk-*.md` is only the backup.
 - The owner decides everything. Legal, HR or contract points: Claude gives no advice, presents neutral options, and the decision is recorded with its date (section 9).
 
 ## 9. Keep list (never lose anything)
