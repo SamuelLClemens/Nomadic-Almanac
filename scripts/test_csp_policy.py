@@ -178,6 +178,11 @@ NAVIGATION_ONLY = {
     "www.google.com",                  # Flights and Map hand-off links
     "www.rome2rio.com", "www.getyourguide.com", "www.booking.com",  # trip hand-off links
     "travelhealthpro.org.uk", "travel.gc.ca", "wwwnc.cdc.gov",  # sources of the health facts (NA-T1c)
+    # official visa pages, links only (NA-VISA1, docs/visa-destinations.json)
+    "en.nia.gov.cn", "eta.gov.lk", "immi.homeaffairs.gov.au",
+    "indianvisaonline.gov.in", "vietnam.travel", "www.boca.gov.tw",
+    "www.canada.ca", "www.dhs.gov", "www.gov.uk",
+    "www.ica.gov.sg", "www.immd.gov.hk", "www.mofa.gov.ae",
 }
 
 # A wildcard is allowed only where the provider rotates subdomains the app cannot list. Each entry is the

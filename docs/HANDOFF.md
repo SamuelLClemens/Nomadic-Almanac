@@ -1,3 +1,18 @@
+# Handoff: 2026-12-24 (NA-VISA1, visa sources by destination, release 126)
+
+## Done
+- 12 destinations read from their own pages (see the NA-VISA1 entry in `docs/PLAN.md`). Panel shows answer, official link, reading date, ESTIMATED, and the old mark after 183 days. Not known replaces "visa likely required".
+- Five approved ideas in `docs/IDEAS.md`; NA-WEATHER1 marked merged.
+
+## Open
+- A separate check of random rows, then merge (not done by the builder).
+- The "speed work is stopped" line is unchanged: no newer owner decision is recorded.
+
+## Playbook changes
+- None.
+
+---
+
 # Handoff: 2026-12-21 (NA-DESIGN3, icons and return strip, release 124)
 
 ## Done

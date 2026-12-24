@@ -1182,13 +1182,13 @@ function naVisaRowState(entry, now) {
 function naVisaSourceHtml(iso2) {
   const s = typeof VISA_SOURCED !== 'undefined' && VISA_SOURCED[iso2];
   if (!s) return '';
-  return `<div class="ttdesc na-visa-src" data-nas="margin-top:4px;color:var(--tx-soft);overflow-wrap:anywhere">Official page: <a href="${_esc(s.url)}" target="_blank" rel="noopener noreferrer" data-nas="color:var(--tx-gold);text-decoration:underline"><bdi>${_esc(s.src)}</bdi></a>, read on ${naVisaDay(s.read)}.</div>`;
+  return `<div dir="auto" class="ttdesc na-visa-src" data-nas="margin-top:4px;color:var(--tx-soft);overflow-wrap:anywhere">Official page: <a href="${_esc(s.url)}" target="_blank" rel="noopener noreferrer" data-nas="color:var(--tx-gold);text-decoration:underline"><bdi>${_esc(s.src)}</bdi></a>, read on ${naVisaDay(s.read)}.</div>`;
 }
 function _naVisaFreshnessHtml(entry) {
   if (entry && entry.r) {
     const r = naVisaRowState(entry, Date.now());
     const c = r.state === 'verified' ? '#43A047' : (r.state === 'stale' ? '#EF6C00' : '#c9a84c');
-    return `<div class="ttdesc na-visa-fresh" data-state="${r.state}" data-nas="margin-top:4px;color:${naInk(c)}"><strong>${r.label}</strong>${r.note ? ' &middot; ' + r.note : ''}</div>`;
+    return `<div dir="auto" class="ttdesc na-visa-fresh" data-state="${r.state}" data-nas="margin-top:4px;color:${naInk(c)}"><strong>${r.label}</strong>${r.note ? ' &middot; ' + r.note : ''}</div>`;
   }
   const f = naVisaFreshness((entry && entry.v) || VISA_VERIFIED, Date.now());
   const col = f.state === 'verified' ? '#43A047' : (f.state === 'stale' ? '#EF6C00' : '#c9a84c');
@@ -1247,7 +1247,7 @@ function buildVisaSection(iso2) {
   if (!entry) {
     return `<div data-nas="margin-top:6px;padding-top:7px;border-top:1px solid rgba(201,168,76,0.10)">
       <div data-nas="font-size:12px;color:var(--tx-goldq);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:5px">VISA &middot; ${natName}</div>
-      <div class="na-visa-unknown" data-nas="font-size:12px;color:var(--tx-warn)">Not known for this passport. Check the official immigration page of this destination.</div>
+      <div dir="auto" class="na-visa-unknown" data-nas="font-size:12px;color:var(--tx-warn)">Not known for this passport. Check the official immigration page of this destination.</div>
       ${naVisaSourceHtml(iso2)}
     </div>`;
   }
@@ -1360,8 +1360,8 @@ function buildVisaSection(iso2) {
         <div class="ttdesc">${entry.r ? NA_VISA_SOURCED_DESC[entry.t] || m.desc : m.desc}</div>
         <div class="ttdesc" data-nas="margin-top:3px;color:var(--tx-quiet)">${days ? days.trim() : ''}${cost}</div>
         <div class="ttdesc" data-nas="margin-top:4px;color:var(--tx-soft)">Always verify with your country's official government travel site before booking.</div>
-        ${entry.r && VISA_SOURCED[iso2].note ? `<div class="ttdesc" data-nas="margin-top:3px">${_esc(VISA_SOURCED[iso2].note)}</div>` : ''}
-        ${entry.df ? '<div class="ttdesc na-visa-differ" data-nas="margin-top:3px;color:var(--tx-warn)">Sources differ: the stricter answer is shown.</div>' : ''}
+        ${entry.r && VISA_SOURCED[iso2].note ? `<div dir="auto" class="ttdesc" data-nas="margin-top:3px">${_esc(VISA_SOURCED[iso2].note)}</div>` : ''}
+        ${entry.df ? '<div dir="auto" class="ttdesc na-visa-differ" data-nas="margin-top:3px;color:var(--tx-warn)">Sources differ: the stricter answer is shown.</div>' : ''}
         ${naVisaSourceHtml(iso2)}
         ${_naVisaFreshnessHtml(entry)}
       </div>

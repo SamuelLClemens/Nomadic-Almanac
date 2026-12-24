@@ -10,7 +10,7 @@
  },
  "destinations": {
   "CN": {
-   "note": "Visa-free for ordinary passports, short visits. The policy runs until 31 December 2028. Transit rules are separate.",
+   "note": "The visa-free policy covers ordinary passports of listed countries, for short visits, until 31 December 2028. Transit rules are separate.",
    "sources": [
     {
      "name": "National Immigration Administration of China",
@@ -175,7 +175,7 @@
    ]
   },
   "TW": {
-   "note": "Visa-free entry needs an ordinary passport valid six months and an onward ticket.",
+   "note": "For visa-free entry: a formal passport valid at least six months on arrival.",
    "sources": [
     {
      "name": "Bureau of Consular Affairs, Taiwan",
