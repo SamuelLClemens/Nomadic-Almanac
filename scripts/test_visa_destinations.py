@@ -47,6 +47,15 @@ class Builder(unittest.TestCase):
         got = one(source("a.test", "free", "2026-10-01"), source("b.test", "free", "2026-12-24"))
         self.assertEqual(got["read"], "2026-10-01")
 
+    def test_hand_rows_outside_the_covered_destinations_are_complete(self):
+        # A removal pattern once ate the passport columns named like covered destinations (AU, CN, GB...).
+        text = read("data.js")
+        start = text.index("const VISA_DATA = {")
+        literal = text[start:text.index("\n};", start)]
+        us_rows = literal.count("US:{t:")
+        for code in ("GB:{t:", "AU:{t:", "CA:{t:", "CN:{t:", "IN:{t:"):
+            self.assertGreater(literal.count(code), us_rows * 0.9, code)
+
     def test_an_old_reading_still_builds(self):
         self.assertEqual(one(source("a.test", "free", "2020-01-01"))["read"], "2020-01-01")
 
@@ -67,6 +76,16 @@ class Tables(unittest.TestCase):
         for dest, f in facts.items():
             self.assertTrue(f["url"].startswith("https://") and f["read"] and f["rows"], dest)
 
+    def test_every_row_links_to_a_page_that_states_it(self):
+        doc = bv.load()
+        for dest, f in bv.derive(doc).items():
+            for answer, codes in f["rows"].items():
+                for code in codes.split():
+                    url = next((a[1] for a in f["alt"] if code in a[3].split()), f["url"])
+                    said = [s for s in doc["destinations"][dest]["sources"] if s["url"] == url
+                            and code in s["answers"].get(answer, "").split()]
+                    self.assertTrue(said, (dest, code, url))
+
     def test_data_js_matches_and_has_no_hand_rows(self):
         self.assertEqual(bv.main([]), 0)
 
@@ -75,6 +94,8 @@ HARNESS = r"""
 var selectedNationality = 'IL', selectedNationality2 = null, activeLayers = new Set(), map = null;
 function _esc(s) { return String(s); }
 var out = {};
+out.solo = [!!VISA_DATA.CN.FR.solo, !!VISA_DATA.CN.IL.solo, visaCoverage('FR').total];
+out.column = [!!(VISA_DATA.JP && VISA_DATA.JP.CN), visaCoverage('GB').total > 150];
 out.rows = Object.keys(VISA_SOURCED).every(d => Object.keys(VISA_DATA[d]).sort().join() ===
   Object.values(VISA_SOURCED[d].rows).join(' ').split(' ').sort().join());
 out.self = getVisaRating('CN', 'CN');
@@ -108,7 +129,7 @@ class App(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         tip, pp = read("app-06-tooltip.js"), read("app-15-passport2.js")
-        code = "\n".join([read("data.js"), cut(tip, "// Covered destinations: one row", "// Returns 0"),
+        code = "\n".join([read("data.js"), cut(tip, "// [name, url, read] of the page", "// Returns 0"),
                           cut(tip, "const _SCHENGEN", "// Combines visa access"),
                           cut(tip, "const VISA_STALE_DAYS", "function _naVisaFreshnessHtml"),
                           cut(tip, "function naVisaIsSelf", "function buildVisaSection"),
@@ -134,6 +155,10 @@ class App(unittest.TestCase):
 
     def test_no_later_table_overwrites_a_covered_row(self):
         self.assertTrue(self.got["rows"])
+
+    def test_hand_columns_survive_and_passports_without_one_are_not_counted(self):
+        self.assertEqual(self.got["solo"], [True, False, 0])
+        self.assertEqual(self.got["column"], [True, True])
 
     def test_read_date_states(self):
         self.assertEqual(self.got["sourced"], ["2026-12-24", False])

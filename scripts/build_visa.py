@@ -65,23 +65,27 @@ def derive_one(dest, entry, today):
                 if code not in PASSPORTS or code == dest or code in mine:
                     raise ValueError("%s: passport %s is unknown, its own country or listed twice" % (dest, code))
                 mine.add(code)
-                said.setdefault(code, []).append((answer, src["origin"]))
+                said.setdefault(code, []).append((answer, src["origin"], src))
     if not said:
         raise ValueError("%s: no source names a passport" % dest)
-    rows, verified, differ = {}, [], []
+    rows, verified, differ, other = {}, [], [], {}
     for code, votes in said.items():
-        worst = max((a for a, _o in votes), key=strictness)
+        worst = max((v[0] for v in votes), key=strictness)
+        shown = next(v[2] for v in votes if v[0] == worst)  # the link must be a page that states this answer
+        if shown is not entry["sources"][0]:
+            other.setdefault((shown["name"], shown["url"], shown["read"]), []).append(code)
         kind = worst.split(":")[0]
-        if len({a.split(":")[0] for a, _o in votes}) > 1 or len({a.split(":")[1:2] and a.split(":")[1] for a, _o in votes if ":" in a}) > 1:
+        if len({a.split(":")[0] for a, _o, _s in votes}) > 1 or len({a.split(":")[1:2] and a.split(":")[1] for a, _o, _s in votes if ":" in a}) > 1:
             differ.append(code)
-        elif len({o for a, o in votes if a.split(":")[0] == kind}) >= NEEDED:
+        elif len({o for a, o, _s in votes if a.split(":")[0] == kind}) >= NEEDED:
             verified.append(code)
         rows.setdefault(worst, []).append(code)
     first = entry["sources"][0]
-    # The date shown is the official page's own reading, never a newer one from another source.
+    # The date shown is that of the linked page's own reading, never a newer one from another source.
     return {"src": first["name"], "url": first["url"], "read": first["read"], "note": entry.get("note", ""),
             "rows": {a: " ".join(sorted(c)) for a, c in sorted(rows.items())},
-            "ver": " ".join(sorted(verified)), "differ": " ".join(sorted(differ))}
+            "ver": " ".join(sorted(verified)), "differ": " ".join(sorted(differ)),
+            "alt": [list(k) + [" ".join(sorted(c))] for k, c in sorted(other.items())]}
 
 
 def derive(doc, today=None):
@@ -100,7 +104,8 @@ def render(facts):
     for dest, f in facts.items():
         rows = ", ".join("%s: %s" % (quote(a), quote(c)) for a, c in f["rows"].items())
         head = ", ".join("%s: %s" % (k, quote(f[k])) for k in ("src", "url", "read", "note", "ver", "differ"))
-        out.append("  %s: { %s, rows: { %s } }," % (dest, head, rows))
+        alt = ", ".join("[%s]" % ", ".join(quote(x) for x in a) for a in f["alt"])
+        out.append("  %s: { %s, rows: { %s }, alt: [%s] }," % (dest, head, rows, alt))
     return "\n".join(out + ["};"])
 
 

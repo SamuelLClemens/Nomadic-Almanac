@@ -10,7 +10,7 @@
  },
  "destinations": {
   "CN": {
-   "note": "The visa-free policy covers ordinary passports of listed countries, for short visits, until 31 December 2028. Transit rules are separate.",
+   "note": "Visa-free entry covers ordinary passports of listed countries, for business, tourism, family visits, exchange and transit.",
    "sources": [
     {
      "name": "National Immigration Administration of China",
@@ -29,22 +29,28 @@
    ]
   },
   "GB": {
-   "note": "An electronic travel authorisation (ETA) is not a visa. Ireland is on neither list.",
+   "note": "Ireland is on neither the ETA list nor the visa list.",
    "sources": [
     {
-     "name": "UK Home Office, Immigration Rules",
+     "name": "UK Home Office, ETA national list",
+     "origin": "gov.uk",
+     "url": "https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-eta-national-list",
+     "read": "2026-12-24",
+     "quote": "List of nationalities requiring an Electronic Travel Authorisation (ETA) prior to travel to the UK",
+     "answers": {
+      "eta": "US CA AU NZ DE FR IT ES PT NL BE AT CH SE NO DK FI PL CZ GR JP KR SG BR IL",
+      "free": "IE"
+     }
+    },
+    {
+     "name": "UK Home Office, visa national list",
      "origin": "gov.uk",
      "url": "https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-visitor-visa-national-list",
      "read": "2026-12-24",
      "quote": "List of nationalities requiring entry clearance prior to travel to the UK as a Visitor",
      "answers": {
-      "eta": "US CA AU NZ DE FR IT ES PT NL BE AT CH SE NO DK FI PL CZ GR JP KR SG BR IL",
-      "req": "CN IN ZA",
-      "free": "IE"
-     },
-     "also": [
-      "https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-eta-national-list"
-     ]
+      "req": "CN IN ZA"
+     }
     }
    ]
   },
@@ -65,7 +71,7 @@
    ]
   },
   "CA": {
-   "note": "The eTA is needed for arrival by air. Some Brazilian citizens may use an eTA instead of a visa if they meet conditions.",
+   "note": "The eTA is for travel by air. Some Brazilian citizens may use an eTA instead of a visa if they meet conditions.",
    "sources": [
     {
      "name": "Government of Canada, entry requirements by country",
@@ -82,7 +88,7 @@
    ]
   },
   "AU": {
-   "note": "Apply online before travel (ETA or eVisitor). Other passports need a visitor visa before travel.",
+   "note": "ETA and eVisitor are applied for from outside Australia.",
    "sources": [
     {
      "name": "Australian Department of Home Affairs",
@@ -91,12 +97,9 @@
      "read": "2026-12-24",
      "quote": "You must hold a valid passport from one of these countries or jurisdictions to be eligible for an ETA.",
      "answers": {
-      "eta:90": "AT BE CA DK FI FR DE GR IE IT JP NO PT SG KR ES SE CH NL GB US CZ PL",
+      "eta:90": "AT BE CA DK FI FR DE GR IE IT JP NO PT SG KR ES SE CH NL GB US",
       "req": "CN IN BR ZA IL"
-     },
-     "also": [
-      "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/evisitor-651"
-     ]
+     }
     },
     {
      "name": "Australian Department of Home Affairs",
@@ -107,11 +110,21 @@
      "answers": {
       "voa": "NZ"
      }
+    },
+    {
+     "name": "Australian Department of Home Affairs, eVisitor",
+     "origin": "immi.homeaffairs.gov.au",
+     "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/evisitor-651",
+     "read": "2026-12-24",
+     "quote": "to be eligible for the eVisitor",
+     "answers": {
+      "eta:90": "CZ PL"
+     }
     }
    ]
   },
   "SG": {
-   "note": "Passports not on the visa list need no entry visa. The length of stay is set at the border.",
+   "note": "Passports not on the visa list need no entry visa. The length of stay is on the visit pass issued to you.",
    "sources": [
     {
      "name": "Immigration and Checkpoints Authority of Singapore",
@@ -127,7 +140,7 @@
    ]
   },
   "IN": {
-   "note": "Apply online at least 4 days before arrival.",
+   "note": "The e-Visa is applied for at least 4 days before arrival.",
    "sources": [
     {
      "name": "Government of India, e-Visa portal",

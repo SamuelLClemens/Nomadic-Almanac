@@ -1027,14 +1027,23 @@ function onZoomAdmin1() {
 }
 
 // ─── Visa Rating & Tooltip ───────────────────────────────────────────────────
+// [name, url, read] of the page that answers this passport at a covered destination.
+function naVisaPage(dest, passport) {
+  const s = VISA_SOURCED[dest];
+  return s.alt.find(a => a[3].split(' ').indexOf(passport) >= 0) || [s.src, s.url, s.read];
+}
 // Covered destinations: one row per passport a source names. No row means not known.
+// Passports with no column in the hand table stay out of coverage and rank: a count over the
+// covered destinations alone would compare them unfairly.
+const NA_VISA_COLUMNS = typeof VISA_DATA === 'undefined' ? [] :
+  [].concat.apply([], Object.keys(VISA_DATA).map(d => Object.keys(VISA_DATA[d])));
 Object.keys(typeof VISA_SOURCED !== 'undefined' ? VISA_SOURCED : {}).forEach(function (dest) {
   const s = VISA_SOURCED[dest], row = {};
   Object.keys(s.rows).forEach(function (answer) {
     const a = answer.split(':');
     s.rows[answer].split(' ').forEach(function (p) {
-      row[p] = { t: a[0], d: a[1] ? +a[1] : 0, c: a[2] ? +a[2] : null, r: s.read,
-        ver: s.ver.split(' ').indexOf(p) >= 0, df: s.differ.split(' ').indexOf(p) >= 0 };
+      row[p] = { t: a[0], d: a[1] ? +a[1] : 0, c: a[2] ? +a[2] : null, r: naVisaPage(dest, p)[2],
+        solo: NA_VISA_COLUMNS.indexOf(p) < 0, ver: s.ver.split(' ').indexOf(p) >= 0, df: s.differ.split(' ').indexOf(p) >= 0 };
     });
   });
   VISA_DATA[dest] = row;
@@ -1067,7 +1076,8 @@ const _SCHENGEN = ['DE','ES','FR','IT','GR','PT','AT','BE','NL','LU','DK','FI','
 function visaTypeColor(destIso2, passport) {
   if (!passport || !destIso2 || destIso2 === passport) return null;
   if (passport === 'DE' && _SCHENGEN.includes(destIso2)) return VISA_TYPE_COLORS.free;
-  const entry = _resolveVisaEntry(destIso2, passport);
+  const dest = typeof VISA_DATA !== 'undefined' ? VISA_DATA[destIso2] : null;
+  const entry = dest && dest[passport];
   if (!entry || entry.t === 'banned') return null;
   return VISA_TYPE_COLORS[entry.t] || VISA_TYPE_COLORS.req;
 }
@@ -1079,8 +1089,8 @@ function visaCoverage(passport) {
   if (!passport || typeof VISA_DATA === 'undefined') return out;
   Object.keys(VISA_DATA).forEach(dest => {
     if (dest === passport) return;
-    const e = _resolveVisaEntry(dest, passport);
-    if (!e) return;
+    const e = VISA_DATA[dest][passport];
+    if (!e || e.solo) return;
     out.total++;
     if (e.t === 'free') out.free++;
     else if (e.t === 'banned') out.banned++;
@@ -1179,10 +1189,11 @@ function naVisaRowState(entry, now) {
   return { state: 'estimated', label: 'ESTIMATED', note: 'Fewer than three sources.' };
 }
 // Source, link and reading date of a covered destination; '' for the others.
-function naVisaSourceHtml(iso2) {
+function naVisaSourceHtml(iso2, passport) {
   const s = typeof VISA_SOURCED !== 'undefined' && VISA_SOURCED[iso2];
   if (!s) return '';
-  return `<div dir="auto" class="ttdesc na-visa-src" data-nas="margin-top:4px;color:var(--tx-soft);overflow-wrap:anywhere">Official page: <a href="${_esc(s.url)}" target="_blank" rel="noopener noreferrer" data-nas="color:var(--tx-gold);text-decoration:underline"><bdi>${_esc(s.src)}</bdi></a>, read on ${naVisaDay(s.read)}.</div>`;
+  const [name, url, read] = naVisaPage(iso2, passport);
+  return `<div dir="auto" class="ttdesc na-visa-src" data-nas="margin-top:4px;color:var(--tx-soft);overflow-wrap:anywhere">Official page: <a href="${_esc(url)}" target="_blank" rel="noopener noreferrer" data-nas="color:var(--tx-gold);text-decoration:underline"><bdi>${_esc(name)}</bdi></a>, read on ${naVisaDay(read)}.</div>`;
 }
 function _naVisaFreshnessHtml(entry) {
   if (entry && entry.r) {
@@ -1248,7 +1259,7 @@ function buildVisaSection(iso2) {
     return `<div data-nas="margin-top:6px;padding-top:7px;border-top:1px solid rgba(201,168,76,0.10)">
       <div data-nas="font-size:12px;color:var(--tx-goldq);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:5px">VISA &middot; ${natName}</div>
       <div dir="auto" class="na-visa-unknown" data-nas="font-size:12px;color:var(--tx-warn)">Not known for this passport. Check the official immigration page of this destination.</div>
-      ${naVisaSourceHtml(iso2)}
+      ${naVisaSourceHtml(iso2, ppDoss)}
     </div>`;
   }
 
@@ -1290,9 +1301,9 @@ function buildVisaSection(iso2) {
     function countFreeEta(passCode) {
       let count = 0;
       allDests.forEach(function(d) {
-        const row = _resolveVisaEntry(d, passCode);
-        if (row) {
-          const t = row.t;
+        const row = VISA_DATA[d];
+        if (row && typeof row[passCode] !== 'undefined' && !row[passCode].solo) {
+          const t = row[passCode].t;
           if (t === 'free' || t === 'eta') count++;
         }
       });
@@ -1362,7 +1373,7 @@ function buildVisaSection(iso2) {
         <div class="ttdesc" data-nas="margin-top:4px;color:var(--tx-soft)">Always verify with your country's official government travel site before booking.</div>
         ${entry.r && VISA_SOURCED[iso2].note ? `<div dir="auto" class="ttdesc" data-nas="margin-top:3px">${_esc(VISA_SOURCED[iso2].note)}</div>` : ''}
         ${entry.df ? '<div dir="auto" class="ttdesc na-visa-differ" data-nas="margin-top:3px;color:var(--tx-warn)">Sources differ: the stricter answer is shown.</div>' : ''}
-        ${naVisaSourceHtml(iso2)}
+        ${naVisaSourceHtml(iso2, ppDoss)}
         ${_naVisaFreshnessHtml(entry)}
       </div>
     </div>${coverageHtml}${entryDeniedHtml}${passportRankHtml}${typeof naPassport2NoteHtml === 'function' ? naPassport2NoteHtml(iso2) : ''}
