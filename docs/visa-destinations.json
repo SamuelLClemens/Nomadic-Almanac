@@ -1,0 +1,220 @@
+{
+ "about": "Visa answers read by destination. scripts/build_visa.py writes the VISA_SOURCED block of data.js from this file; never edit those rows by hand. 'read' is the day the page was really read. 'answers' maps type[:days[:fee]] to passport codes; a passport that is not listed is shown as not known. Verified needs three sources with different origins that agree. Where sources disagree the stricter answer is shown.",
+ "not_readable": {
+  "JP": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html (HTTP 403 on 2026-12-24)",
+  "TR": "https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa (HTTP 403 on 2026-12-24)",
+  "ZA": "https://www.dha.gov.za/index.php/immigration-services/exempt-countries (HTTP 403 on 2026-12-24)",
+  "MA": "https://www.consulat.ma/en/foreigners-not-subject-visa (HTTP 403 on 2026-12-24)",
+  "PH": "https://dfa.gov.ph/list-of-countries-for-21-day-visa (HTTP 403 on 2026-12-24)",
+  "TH": "https://www.immigration.go.th/en/ (HTTP 403 on 2026-12-24)"
+ },
+ "destinations": {
+  "CN": {
+   "note": "Visa-free for ordinary passports, short visits. The policy runs until 31 December 2028. Transit rules are separate.",
+   "sources": [
+    {
+     "name": "National Immigration Administration of China",
+     "origin": "en.nia.gov.cn",
+     "url": "https://en.nia.gov.cn/n147418/n147463/c243408/content.html",
+     "read": "2026-12-24",
+     "quote": "They can stay in China for no more than 30 days without a visa.",
+     "answers": {
+      "free:30": "AU NZ IE DE FR IT ES PT NL BE AT CH SE NO DK FI PL GR JP KR BR CA GB",
+      "req": "US CZ IN ZA IL"
+     },
+     "also": [
+      "https://en.nia.gov.cn/n147418/n147463/c243290/content.html"
+     ]
+    }
+   ]
+  },
+  "GB": {
+   "note": "An electronic travel authorisation (ETA) is not a visa. Ireland is on neither list.",
+   "sources": [
+    {
+     "name": "UK Home Office, Immigration Rules",
+     "origin": "gov.uk",
+     "url": "https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-visitor-visa-national-list",
+     "read": "2026-12-24",
+     "quote": "List of nationalities requiring entry clearance prior to travel to the UK as a Visitor",
+     "answers": {
+      "eta": "US CA AU NZ DE FR IT ES PT NL BE AT CH SE NO DK FI PL CZ GR JP KR SG BR IL",
+      "req": "CN IN ZA",
+      "free": "IE"
+     },
+     "also": [
+      "https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-eta-national-list"
+     ]
+    }
+   ]
+  },
+  "US": {
+   "note": "Visa Waiver travellers need an approved ESTA before boarding.",
+   "sources": [
+    {
+     "name": "US Department of Homeland Security, Visa Waiver Program",
+     "origin": "dhs.gov",
+     "url": "https://www.dhs.gov/visa-waiver-program",
+     "read": "2026-12-24",
+     "quote": "for stays of up to 90 days without a visa",
+     "answers": {
+      "eta:90": "GB AU NZ IE DE FR IT ES PT NL BE AT CH SE NO DK FI PL CZ GR JP KR SG IL",
+      "req": "CN IN BR ZA"
+     }
+    }
+   ]
+  },
+  "CA": {
+   "note": "The eTA is needed for arrival by air. Some Brazilian citizens may use an eTA instead of a visa if they meet conditions.",
+   "sources": [
+    {
+     "name": "Government of Canada, entry requirements by country",
+     "origin": "canada.ca",
+     "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/entry-requirements-country.html",
+     "read": "2026-12-24",
+     "quote": "What you need to enter Canada",
+     "answers": {
+      "free": "US",
+      "eta": "GB AU NZ IE DE FR IT ES PT NL BE AT CH SE NO DK FI PL CZ GR JP KR SG IL",
+      "req": "CN IN BR ZA"
+     }
+    }
+   ]
+  },
+  "AU": {
+   "note": "Apply online before travel (ETA or eVisitor). Other passports need a visitor visa before travel.",
+   "sources": [
+    {
+     "name": "Australian Department of Home Affairs",
+     "origin": "immi.homeaffairs.gov.au",
+     "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/electronic-travel-authority-601",
+     "read": "2026-12-24",
+     "quote": "You must hold a valid passport from one of these countries or jurisdictions to be eligible for an ETA.",
+     "answers": {
+      "eta:90": "AT BE CA DK FI FR DE GR IE IT JP NO PT SG KR ES SE CH NL GB US CZ PL",
+      "req": "CN IN BR ZA IL"
+     },
+     "also": [
+      "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/evisitor-651"
+     ]
+    }
+   ]
+  },
+  "SG": {
+   "note": "Passports not on the visa list need no entry visa. The length of stay is set at the border.",
+   "sources": [
+    {
+     "name": "Immigration and Checkpoints Authority of Singapore",
+     "origin": "ica.gov.sg",
+     "url": "https://www.ica.gov.sg/enter-transit-depart/entering-singapore/visa_requirements",
+     "read": "2026-12-24",
+     "quote": "you will require a valid visa to enter Singapore",
+     "answers": {
+      "free": "US GB CA AU NZ IE DE FR IT ES PT NL BE AT CH SE NO DK FI PL CZ GR JP KR CN BR ZA IL",
+      "req": "IN"
+     }
+    }
+   ]
+  },
+  "IN": {
+   "note": "Apply online at least 4 days before arrival.",
+   "sources": [
+    {
+     "name": "Government of India, e-Visa portal",
+     "origin": "indianvisaonline.gov.in",
+     "url": "https://indianvisaonline.gov.in/evisa/tvoa.html",
+     "read": "2026-12-24",
+     "quote": "you are eligible for eVisa",
+     "answers": {
+      "evisa": "US GB CA AU NZ IE DE FR IT ES PT NL BE AT CH SE NO DK FI PL CZ GR JP KR SG BR ZA IL",
+      "req": "CN"
+     }
+    }
+   ]
+  },
+  "LK": {
+   "note": "All foreign visitors need an ETA before arrival. It is free for the listed nationalities since 25 May 2026.",
+   "sources": [
+    {
+     "name": "Sri Lanka Department of Immigration and Emigration",
+     "origin": "eta.gov.lk",
+     "url": "https://eta.gov.lk/slvisa/",
+     "read": "2026-12-24",
+     "quote": "are required to obtain an Electronic Travel",
+     "answers": {
+      "eta:30:0": "AU AT BE CA CN CZ DK FI FR DE IN IL IT JP NL NZ NO PL KR ES SE CH GB US SG",
+      "eta": "IE PT GR BR ZA"
+     }
+    }
+   ]
+  },
+  "AE": {
+   "note": "The page gives no length of stay. Check it before you travel.",
+   "sources": [
+    {
+     "name": "UAE Ministry of Foreign Affairs",
+     "origin": "mofa.gov.ae",
+     "url": "https://www.mofa.gov.ae/en/visa-exemptions-for-non-citizen",
+     "read": "2026-12-24",
+     "quote": "Visa Exemptions For Non Citizen",
+     "answers": {
+      "free": "US GB CA AU NZ IE DE FR IT ES PT NL BE AT CH SE NO DK FI PL CZ GR JP KR SG CN BR IL",
+      "req": "IN ZA"
+     }
+    }
+   ]
+  },
+  "TW": {
+   "note": "Visa-free entry needs an ordinary passport valid six months and an onward ticket.",
+   "sources": [
+    {
+     "name": "Bureau of Consular Affairs, Taiwan",
+     "origin": "boca.gov.tw",
+     "url": "https://www.boca.gov.tw/cp-149-4486-7785a-2.html",
+     "read": "2026-12-24",
+     "quote": "eligible for the visa-exemption program, with a duration of stay of up to 90 days",
+     "answers": {
+      "free:90": "AU AT BE CA CZ DK FI FR DE GR IE IL IT JP KR NL NZ NO PL PT ES SE CH GB US",
+      "free:30": "SG",
+      "req": "IN BR ZA"
+     }
+    }
+   ]
+  },
+  "HK": {
+   "note": "Indian nationals must complete pre-arrival registration.",
+   "sources": [
+    {
+     "name": "Hong Kong Immigration Department",
+     "origin": "immd.gov.hk",
+     "url": "https://www.immd.gov.hk/eng/services/visas/visit-transit/visit-visa-entry-permit.html",
+     "read": "2026-12-24",
+     "quote": "Nationals of other foreign countries do not require visas for a visit",
+     "answers": {
+      "free:90": "CA AU NZ IE DE FR IT ES PT NL BE AT CH SE NO DK FI PL CZ GR JP SG BR IL KR US",
+      "free:180": "GB",
+      "free:30": "ZA",
+      "eta:14": "IN"
+     }
+    }
+   ]
+  },
+  "VN": {
+   "note": "An e-visa is valid up to 90 days. This page is the tourism authority, not the immigration office.",
+   "sources": [
+    {
+     "name": "Vietnam National Authority of Tourism",
+     "origin": "vietnam.travel",
+     "url": "https://vietnam.travel/plan-your-trip/visa-requirements",
+     "read": "2026-12-24",
+     "quote": "Vietnam issues E-Visas to citizens of ALL countries and territories worldwide",
+     "answers": {
+      "free:45": "DE FR IT ES GB JP KR DK SE NO FI BE CZ NL PL CH",
+      "free:30": "SG",
+      "evisa:90": "US CA AU NZ IE PT AT GR CN IN BR ZA IL"
+     }
+    }
+   ]
+  }
+ }
+}

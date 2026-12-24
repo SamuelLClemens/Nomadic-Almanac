@@ -485,9 +485,7 @@ function isBannedEntry(iso2) {
   if (!(activeLayers.has('visa') || activeLayers.has('strength'))) return false;
   const pp = naEffectivePassport(iso2);
   if (iso2 === pp) return false;
-  const dest = typeof VISA_DATA !== 'undefined' ? VISA_DATA[iso2] : null;
-  if (!dest) return false;
-  const entry = dest[pp];
+  const entry = _resolveVisaEntry(iso2, pp);
   return entry && entry.t === 'banned';
 }
 
