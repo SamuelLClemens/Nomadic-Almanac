@@ -1028,7 +1028,7 @@ function onZoomAdmin1() {
 
 // ─── Visa Rating & Tooltip ───────────────────────────────────────────────────
 // Covered destinations: one row per passport a source names. No row means not known.
-Object.keys(VISA_SOURCED).forEach(function (dest) {
+Object.keys(typeof VISA_SOURCED !== 'undefined' ? VISA_SOURCED : {}).forEach(function (dest) {
   const s = VISA_SOURCED[dest], row = {};
   Object.keys(s.rows).forEach(function (answer) {
     const a = answer.split(':');

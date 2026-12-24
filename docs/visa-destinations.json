@@ -97,6 +97,16 @@
      "also": [
       "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/evisitor-651"
      ]
+    },
+    {
+     "name": "Australian Department of Home Affairs",
+     "origin": "immi.homeaffairs.gov.au",
+     "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/special-category-visa-subclass-444",
+     "read": "2026-12-24",
+     "quote": "visit, study, stay, and work in Australia, if you are a New Zealand citizen",
+     "answers": {
+      "voa": "NZ"
+     }
     }
    ]
   },
