@@ -1147,11 +1147,7 @@ function _naDetailArrived() {
   _naDossierWantsDetail = false;
   var key = _activeTooltipKey;
   if (!tooltipVisible || !key || key.indexOf('country:') !== 0) return;
-  var iso2 = key.slice('country:'.length);
   try { _rerenderActiveDossier(); } catch (_e) {}
-  // The rebuild leaves the intel container empty: fill it as the opening code paths do.
-  var ic = document.getElementById('intel-' + iso2);
-  if (ic) { try { _renderCountryIntel(iso2, (countryNames && countryNames[iso2]) || iso2, ic); } catch (_e) {} }
 }
 
 // ─── NYC NYPD Precinct Crime Sublayer ────────────────────────────────────────

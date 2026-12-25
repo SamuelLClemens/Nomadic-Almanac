@@ -132,6 +132,7 @@ function positionTooltip(cx, cy) {
   const nr  = nav ? nav.getBoundingClientRect() : null;
   const floorY = (nr && nr.height > 0 && nr.top > tbH) ? Math.floor(nr.top) - 8 : window.innerHeight - 10;
   tt.style.maxHeight = Math.max(160, floorY - tbH) + 'px';
+  tt._naFloor = floorY;
   const W   = tt.offsetWidth  || 260;
   const H   = tt.offsetHeight || 200;
   let left  = cx + 18;
@@ -159,11 +160,12 @@ function positionTooltip(cx, cy) {
   _ttX = cx; _ttY = cy;
 }
 
-function showTooltip(html) {
+// keep = a redraw of the dossier that is already open: it stays where it is, scrolled and focused as it was.
+function showTooltip(html, keep) {
   const tt = document.getElementById('tt');
   // Close button injected at the top so users can dismiss and copy text freely
   const closeBtn = '<button id="tt-close" title="Close" aria-label="Close tooltip" data-na-act="hideTooltip">&#x2715;</button>';
-  tt.scrollTop = 0;
+  if (!keep) tt.scrollTop = 0;
   tt.innerHTML = closeBtn + html;
   tt.style.display = 'block';
   // Dialog semantics: the info window is a modal-style surface. Label it by the
@@ -177,7 +179,9 @@ function showTooltip(html) {
   // Hide the floating language control while an info window is open so it is
   // never occluded by (or overlapping) the window.
   document.body.classList.add('na-tt-open');
-  positionTooltip(_ttX, _ttY);
+  naRestoreNoteDraft(tt);
+  // No new position on a redraw: _ttX follows the mouse, so the panel would jump and the map could pan.
+  if (!keep) positionTooltip(_ttX, _ttY);
   // Attach wishlist toggle listener if a wishlist button was rendered in this tooltip
   var wishlistBtns = tt.querySelectorAll('[id^="btn-wishlist-"]');
   wishlistBtns.forEach(function(btn) {
@@ -185,7 +189,7 @@ function showTooltip(html) {
     btn.addEventListener('click', function() { _toggleWishlist(iso2); });
   });
   // Move focus into the dialog so keyboard users land inside it.
-  setTimeout(function () { try { tt.focus(); } catch (e) {} }, 0);
+  if (!keep) setTimeout(function () { try { tt.focus(); } catch (e) {} }, 0);
 }
 
 // Returns the tabbable elements inside the dossier, in DOM order.
@@ -965,7 +969,48 @@ function fmtElev(m) {
                             : (Math.round(m).toLocaleString() + ' m');
 }
 
-// Rebuild the currently-open dossier in place (used after a unit-system change).
+// What the reader changed inside the open dossier, so that a redraw can put it back.
+function _naDossierView(tt) {
+  var at = document.activeElement, saf = tt.querySelector('[id^="na-saf-"]');
+  var view = { scroll: tt.scrollTop, open: {}, tab: saf && saf.getAttribute('data-tab'), focus: null };
+  tt.querySelectorAll('details').forEach(function (d, i) { view.open[d.getAttribute('data-na-sec') || i] = d.open; });
+  if (at && tt.contains(at)) {
+    var sec = at.closest('details[data-na-sec]');
+    view.focus = {
+      id: at.id, act: at.getAttribute('data-na-act'), arg: at.getAttribute('data-na-arg'),
+      sec: at.tagName === 'SUMMARY' && sec ? sec.getAttribute('data-na-sec') : null,
+      start: at.tagName === 'TEXTAREA' ? at.selectionStart : null, end: at.tagName === 'TEXTAREA' ? at.selectionEnd : null,
+    };
+  }
+  return view;
+}
+
+function _naRestoreDossierView(tt, view) {
+  tt.querySelectorAll('details').forEach(function (d, i) {
+    var key = d.getAttribute('data-na-sec') || i;
+    if (key in view.open) d.open = view.open[key];
+  });
+  var saf = tt.querySelector('[id^="na-saf-"]');
+  if (saf && view.tab && saf.getAttribute('data-tab') !== view.tab) { saf.setAttribute('data-tab', view.tab); naSafPaint(saf); }
+  var f = view.focus;
+  if (f) {
+    var el = f.id ? document.getElementById(f.id) : null;
+    if (!el && f.act) el = [].filter.call(tt.querySelectorAll('[data-na-act]'), function (n) {
+      return n.getAttribute('data-na-act') === f.act && n.getAttribute('data-na-arg') === f.arg;
+    })[0];
+    if (!el && f.sec) el = tt.querySelector('details[data-na-sec="' + f.sec + '"] > summary');
+    el = el || tt;
+    try {
+      el.focus({ preventScroll: true });
+      if (f.start !== null && el.setSelectionRange) el.setSelectionRange(f.start, f.end);
+    } catch (_e) {}
+  }
+  // A redraw can be taller than before: keep the foot of the panel above the bottom bar.
+  if (tt._naFloor && tt.offsetTop + tt.offsetHeight > tt._naFloor) tt.style.top = Math.max(10, tt._naFloor - tt.offsetHeight) + 'px';
+  tt.scrollTop = view.scroll;
+}
+
+// Rebuild the currently-open dossier in place (after a change of unit, month, language or palette).
 function _rerenderActiveDossier() {
   var key = (typeof _activeTooltipKey !== 'undefined') ? _activeTooltipKey : null;
   var tt  = document.getElementById('tt');
@@ -976,7 +1021,11 @@ function _rerenderActiveDossier() {
       html = buildCountryTooltip(key.slice('country:'.length));
     }
   } catch (_e) { html = null; }
-  if (html && typeof showTooltip === 'function') showTooltip(html);
+  if (!html || typeof showTooltip !== 'function') return;
+  var view = _naDossierView(tt);
+  showTooltip(html, true);
+  var ic = tt.querySelector('.intel-container');   // empty in the template
+  if (ic) { try { var cc = key.slice('country:'.length); _renderCountryIntel(cc, (countryNames && countryNames[cc]) || cc, ic); } catch (_e) {} }
   // Re-inject the live current-conditions weather row (lost on rebuild) so it
   // re-appears in the newly chosen unit.
   if (html && key.indexOf('country:') === 0) {
@@ -984,6 +1033,7 @@ function _rerenderActiveDossier() {
     var c = (typeof COUNTRY_CENTERS !== 'undefined') ? COUNTRY_CENTERS[iso] : null;
     if (c && typeof _injectWeatherRow === 'function') { try { _injectWeatherRow(iso, c[0], c[1]); } catch (_e) {} }
   }
+  _naRestoreDossierView(tt, view);
 }
 
 // Builds a detailed climate card for the weather info section.
