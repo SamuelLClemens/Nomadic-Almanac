@@ -183,6 +183,8 @@ NAVIGATION_ONLY = {
     "indianvisaonline.gov.in", "vietnam.travel", "www.boca.gov.tw",
     "www.canada.ca", "www.dhs.gov", "www.gov.uk",
     "www.ica.gov.sg", "www.immd.gov.hk", "www.mofa.gov.ae",
+    # pages that refused automatic reading, linked for "not known"
+    "www.mofa.go.jp", "www.mfa.gov.tr", "www.dha.gov.za", "www.consulat.ma", "dfa.gov.ph", "www.immigration.go.th",
 }
 
 # A wildcard is allowed only where the provider rotates subdomains the app cannot list. Each entry is the

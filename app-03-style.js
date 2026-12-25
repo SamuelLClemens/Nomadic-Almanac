@@ -377,13 +377,27 @@ function countryLayerRating(iso2, lk) {
   return arr != null ? getRating(arr) : null;
 }
 
+// An unknown visa stays unknown on its own. Beside other rated layers it counts as before NA-VISA1
+// (required: visa 2, strength 3), so it never raises a combined rating or score.
+function naUnknownVisaFloor(lk, iso2) {
+  if ((lk !== 'visa' && lk !== 'strength') || !selectedNationality) return null;
+  if (naVisaIsSelf(iso2, naEffectivePassport(iso2))) return null;
+  return lk === 'visa' ? 2 : 3;
+}
+// ratings[i] belongs to layers[i]. Returns the known ratings plus the floors, or [] when nothing is known.
+function naWithVisaFloor(layers, ratings, iso2) {
+  const known = ratings.filter(v => v !== null);
+  if (!known.length) return known;
+  return known.concat(layers.filter((lk, i) => ratings[i] === null).map(lk => naUnknownVisaFloor(lk, iso2)).filter(v => v !== null));
+}
+
 function getCountryRating(iso2) {
   const layers = [...activeLayers];
   if (layers.length === 0) return null;
   // Do NOT pre-bail when CD[iso2] is absent: scalar tables (CD_COST, CD_SAFETY,
   // CD_PARKS, …) cover many countries that have no full CD entry. countryLayerRating
   // null-guards each layer individually, so array-only layers still return null here.
-  const ratings = layers.map(lk => countryLayerRating(iso2, lk)).filter(v => v !== null);
+  const ratings = naWithVisaFloor(layers, layers.map(lk => countryLayerRating(iso2, lk)), iso2);
   if (ratings.length === 0) return null;
   // Worst-case aggregation: show the most severe rating across all active layers.
   return Math.max(...ratings);
@@ -412,7 +426,7 @@ function getAdmin1Rating(subCode, parentIso2) {
   if (!d1 && !d2) return null;
   const layers = [...activeLayers];
   if (layers.length === 0) return null;
-  const ratings = layers.map(lk => {
+  const ratings = naWithVisaFloor(layers, layers.map(lk => {
     // Explicit CD_A1 overrides outrank the country scalar tables: a province
     // entry only carries a layer when it meaningfully differs from the parent
     // (e.g. Sulu safety:3 inside an otherwise-moderate Philippines).
@@ -465,7 +479,7 @@ function getAdmin1Rating(subCode, parentIso2) {
     const derivedA1 = subCode ? _admin1CityData[subCode] : null;
     const arr = (d1 && d1[lk]) || (derivedA1 && derivedA1[lk]) || (d2 && d2[lk]);
     return arr != null ? getRating(arr) : null;
-  }).filter(v => v !== null);
+  }), parentIso2);
   if (ratings.length === 0) return null;
   return Math.max(...ratings);
 }
@@ -620,7 +634,7 @@ function getAdmin2Rating(shapeID, parentAdmin1Code, parentIso2) {
   if (!d2 && !d1 && !d0) return null;
   const layers = [...activeLayers];
   if (layers.length === 0) return null;
-  const ratings = layers.map(lk => {
+  const ratings = naWithVisaFloor(layers, layers.map(lk => {
     // Explicit sub-national overrides (admin-2, then admin-1) outrank the
     // country scalar tables; CD arrays remain the broad-coverage fallback.
     const _ov2 = f => {
@@ -653,7 +667,7 @@ function getAdmin2Rating(shapeID, parentAdmin1Code, parentIso2) {
     const derivedA2 = shapeID ? _admin2CityData[shapeID] : null;
     const arr = (d2 && d2[lk]) || (derivedA2 && derivedA2[lk]) || (d1 && d1[lk]) || (d0 && d0[lk]);
     return arr != null ? getRating(arr) : null;
-  }).filter(v => v !== null);
+  }), parentIso2);
   if (ratings.length === 0) return null;
   return Math.max(...ratings);
 }

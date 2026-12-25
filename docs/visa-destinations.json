@@ -1,5 +1,5 @@
 {
- "about": "Visa answers read by destination. scripts/build_visa.py writes the VISA_SOURCED block of data.js from this file; never edit those rows by hand. 'read' is the day the page was really read. 'answers' maps type[:days[:fee]] to passport codes; a passport that is not listed is shown as not known. Verified needs three sources with different origins that agree. Where sources disagree the stricter answer is shown.",
+ "about": "Visa answers read by destination. scripts/build_visa.py writes the VISA_SOURCED block of data.js from this file; never edit those rows by hand. 'read' is the day the page was really read. 'answers' maps type[:days[:fee]] to passport codes; a passport that is not listed is shown as not known. Verified needs three sources with different origins that agree. Where sources disagree the stricter answer is shown. 'hand' holds the answers of the earlier hand table: shown (ESTIMATED) only where no source answers, and their stay length is kept where the source states none. 'closed' marks a page whose list is complete for that answer type, so it contradicts an earlier answer of that type for a passport it leaves out. 'rest' is the answer for every passport the page does not name (owner decision 2026-12-25, Singapore).",
  "not_readable": {
   "JP": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html (HTTP 403 on 2026-12-24)",
   "TR": "https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa (HTTP 403 on 2026-12-24)",
@@ -23,9 +23,15 @@
      },
      "also": [
       "https://en.nia.gov.cn/n147418/n147463/c243290/content.html"
-     ]
+     ],
+     "closed": "free"
     }
-   ]
+   ],
+   "hand": {
+    "free:15:0": "AT AU BE BR CH DE DK ES FI FR GB GR IE IT NL NO NZ PL PT SE",
+    "req:0:0": "IN ZA",
+    "req:0:185": "CA JP KR US"
+   }
   },
   "GB": {
    "sources": [
@@ -37,7 +43,8 @@
      "quote": "List of nationalities requiring an Electronic Travel Authorisation (ETA) prior to travel to the UK",
      "answers": {
       "eta": "US CA AU NZ DE FR IT ES PT NL BE AT CH SE NO DK FI PL CZ GR JP KR SG BR IL"
-     }
+     },
+     "closed": "eta"
     },
     {
      "name": "UK Home Office, visa national list",
@@ -49,7 +56,11 @@
       "req": "CN IN ZA"
      }
     }
-   ]
+   ],
+   "hand": {
+    "eta:180:13": "AT AU BE CA CH CZ DE DK ES FI FR GR IE IT JP KR NL NO NZ PL PT SE SG US",
+    "req:0:0": "BR CN IN ZA"
+   }
   },
   "US": {
    "note": "Visa Waiver travellers need an approved ESTA before boarding.",
@@ -62,9 +73,15 @@
      "quote": "for stays of up to 90 days without a visa",
      "answers": {
       "eta:90": "GB AU NZ IE DE FR IT ES PT NL BE AT CH SE NO DK FI PL CZ GR JP KR SG IL"
-     }
+     },
+     "closed": "eta"
     }
-   ]
+   ],
+   "hand": {
+    "eta:90:21": "AT AU BE BR CH CZ DE DK ES FI FR GB GR IE IT JP KR NL NO NZ PL PT SE SG",
+    "free:180:0": "CA",
+    "req:0:0": "CN IN ZA"
+   }
   },
   "CA": {
    "note": "The eTA is for travel by air. Some Brazilian citizens may use an eTA instead of a visa if they meet conditions.",
@@ -81,7 +98,12 @@
       "req": "CN IN BR ZA"
      }
     }
-   ]
+   ],
+   "hand": {
+    "eta:180:5": "AT AU BE CH CZ DE DK ES FI FR GB GR IE IT JP KR NL NO NZ PL PT SE SG",
+    "free:180:0": "US",
+    "req:0:0": "BR CN IN ZA"
+   }
   },
   "AU": {
    "note": "ETA and eVisitor are applied for from outside Australia.",
@@ -94,7 +116,8 @@
      "quote": "You must hold a valid passport from one of these countries or jurisdictions to be eligible for an ETA.",
      "answers": {
       "eta:90": "AT BE CA DK FI FR DE GR IE IT JP NO PT SG KR ES SE CH NL GB US"
-     }
+     },
+     "closed": "eta"
     },
     {
      "name": "Australian Department of Home Affairs",
@@ -116,22 +139,33 @@
       "eta:90": "CZ PL"
      }
     }
-   ]
+   ],
+   "hand": {
+    "eta:365:13": "BR CA JP KR SG US",
+    "free:0:0": "NZ",
+    "free:365:0": "AT BE CH CZ DE DK ES FI FR GB GR IE IT NL NO PL PT SE",
+    "req:0:0": "CN IN ZA"
+   }
   },
   "SG": {
-   "note": "Only passports this page names as needing a visa are answered here.",
+   "note": "Passports not on the visa-required list of Singapore are shown as visa-free.",
    "sources": [
     {
      "name": "Immigration and Checkpoints Authority of Singapore",
      "origin": "ica.gov.sg",
-     "url": "https://www.ica.gov.sg/enter-transit-depart/entering-singapore/visa_requirements",
-     "read": "2026-12-24",
+     "url": "https://www.ica.gov.sg/information-and-e-services/entry-and-departure/entering-singapore/visa-guidelines",
+     "read": "2026-12-25",
      "quote": "you will require a valid visa to enter Singapore",
      "answers": {
       "req": "IN"
-     }
+     },
+     "rest": "free"
     }
-   ]
+   ],
+   "hand": {
+    "free:30:0": "CN IN",
+    "free:90:0": "AT AU BE BR CA CH CZ DE DK ES FI FR GB GR IE IT JP KR NL NO NZ PL PT SE US ZA"
+   }
   },
   "IN": {
    "note": "The e-Visa is applied for at least 4 days before arrival.",
@@ -146,7 +180,11 @@
       "evisa": "US GB CA AU NZ IE DE FR IT ES PT NL BE AT CH SE NO DK FI PL CZ GR JP KR SG BR ZA IL"
      }
     }
-   ]
+   ],
+   "hand": {
+    "evisa:60:25": "AT AU BE BR CA CH CZ DE DK ES FI FR GB GR IE IT JP KR NL NO NZ PL PT SE SG US ZA",
+    "req:0:0": "CN"
+   }
   },
   "LK": {
    "note": "All foreign visitors need an ETA before arrival. It is free for the listed nationalities since 25 May 2026.",
@@ -162,7 +200,11 @@
       "eta": "IE PT GR BR ZA"
      }
     }
-   ]
+   ],
+   "hand": {
+    "evisa:30:20": "AT AU BE BR CA CH CZ DE DK ES FI FR GB GR IE IL IT JP KR NL NO NZ PL PT SE SG US ZA",
+    "free:30:0": "CN IN"
+   }
   },
   "AE": {
    "note": "The page gives no length of stay. Check it before you travel.",
@@ -178,7 +220,10 @@
       "req": "IN ZA"
      }
     }
-   ]
+   ],
+   "hand": {
+    "free:30:0": "AT AU BE BR CA CH CN CZ DE DK ES FI FR GB GR IE IN IT JP KR NL NO NZ PL PT SE SG US ZA"
+   }
   },
   "TW": {
    "note": "For visa-free entry: a formal passport valid at least six months on arrival.",
@@ -192,9 +237,16 @@
      "answers": {
       "free:90": "AU AT BE CA CZ DK FI FR DE GR IE IL IT JP KR NL NZ NO PL PT ES SE CH GB US",
       "free:30": "SG"
-     }
+     },
+     "closed": "free"
     }
-   ]
+   ],
+   "hand": {
+    "free:14:0": "IN",
+    "free:30:0": "ZA",
+    "free:90:0": "AT AU BE BR CA CH CZ DE DK ES FI FR GB GR IE IL IT JP KR NL NO NZ PL PT SE SG US",
+    "req:0:0": "CN"
+   }
   },
   "HK": {
    "note": "Indian nationals must complete pre-arrival registration.",
@@ -212,7 +264,14 @@
       "eta:14": "IN"
      }
     }
-   ]
+   ],
+   "hand": {
+    "free:0:0": "CN",
+    "free:14:0": "IN",
+    "free:180:0": "GB",
+    "free:30:0": "ZA",
+    "free:90:0": "AT AU BE BR CA CH CZ DE DK ES FI FR GR IE IL IT JP KR NL NO NZ PL PT SE SG US"
+   }
   },
   "VN": {
    "note": "An e-visa is valid up to 90 days. This page is the tourism authority, not the immigration office.",
@@ -229,7 +288,249 @@
       "evisa:90": "US CA AU NZ IE PT AT GR CN IN BR ZA IL"
      }
     }
+   ],
+   "hand": {
+    "evisa:90:25": "AT AU BE BR CA CH CN CZ DE DK ES FI FR GB GR IE IN IT JP KR NL NO NZ PL PT SE SG US ZA"
+   }
+  }
+ },
+ "links": {
+  "about": "Pages linked where a passport has no answer and the destination was not read. 'own' is the destination's page that refused automatic reading (not_readable). 'uk' is the GOV.UK travel advice page name, listed by https://www.gov.uk/api/content/foreign-travel-advice on 2026-12-25; it is written for British passports and the app says so.",
+  "own": {
+   "JP": [
+    "Ministry of Foreign Affairs of Japan",
+    "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html"
+   ],
+   "TR": [
+    "Ministry of Foreign Affairs of Turkiye",
+    "https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa"
+   ],
+   "ZA": [
+    "Department of Home Affairs, South Africa",
+    "https://www.dha.gov.za/index.php/immigration-services/exempt-countries"
+   ],
+   "MA": [
+    "Moroccan consular services",
+    "https://www.consulat.ma/en/foreigners-not-subject-visa"
+   ],
+   "PH": [
+    "Department of Foreign Affairs, Philippines",
+    "https://dfa.gov.ph/list-of-countries-for-21-day-visa"
+   ],
+   "TH": [
+    "Immigration Bureau of Thailand",
+    "https://www.immigration.go.th/en/"
    ]
+  },
+  "uk": {
+   "AD": "andorra",
+   "AF": "afghanistan",
+   "AG": "antigua-and-barbuda",
+   "AI": "anguilla",
+   "AL": "albania",
+   "AM": "armenia",
+   "AO": "angola",
+   "AR": "argentina",
+   "AS": "usa",
+   "AT": "austria",
+   "AW": "aruba",
+   "AZ": "azerbaijan",
+   "BA": "bosnia-and-herzegovina",
+   "BB": "barbados",
+   "BD": "bangladesh",
+   "BE": "belgium",
+   "BF": "burkina-faso",
+   "BG": "bulgaria",
+   "BH": "bahrain",
+   "BI": "burundi",
+   "BJ": "benin",
+   "BL": "st-martin-and-st-barthelemy",
+   "BM": "bermuda",
+   "BN": "brunei",
+   "BO": "bolivia",
+   "BR": "brazil",
+   "BS": "the-bahamas",
+   "BT": "bhutan",
+   "BW": "botswana",
+   "BY": "belarus",
+   "BZ": "belize",
+   "CD": "democratic-republic-of-the-congo",
+   "CF": "central-african-republic",
+   "CG": "congo",
+   "CH": "switzerland",
+   "CI": "cote-d-ivoire",
+   "CL": "chile",
+   "CM": "cameroon",
+   "CO": "colombia",
+   "CR": "costa-rica",
+   "CU": "cuba",
+   "CV": "cape-verde",
+   "CW": "curacao",
+   "CY": "cyprus",
+   "CZ": "czechia",
+   "DE": "germany",
+   "DJ": "djibouti",
+   "DK": "denmark",
+   "DM": "dominica",
+   "DO": "dominican-republic",
+   "DZ": "algeria",
+   "EC": "ecuador",
+   "EE": "estonia",
+   "EG": "egypt",
+   "EH": "western-sahara",
+   "ER": "eritrea",
+   "ES": "spain",
+   "ET": "ethiopia",
+   "FI": "finland",
+   "FJ": "fiji",
+   "FK": "falkland-islands",
+   "FM": "federated-states-of-micronesia",
+   "FO": "denmark",
+   "FR": "france",
+   "GA": "gabon",
+   "GD": "grenada",
+   "GE": "georgia",
+   "GF": "french-guiana",
+   "GH": "ghana",
+   "GI": "gibraltar",
+   "GL": "denmark",
+   "GN": "guinea",
+   "GQ": "equatorial-guinea",
+   "GR": "greece",
+   "GT": "guatemala",
+   "GU": "usa",
+   "GW": "guinea-bissau",
+   "GY": "guyana",
+   "GZ": "palestine",
+   "HN": "honduras",
+   "HR": "croatia",
+   "HT": "haiti",
+   "HU": "hungary",
+   "ID": "indonesia",
+   "IE": "ireland",
+   "IL": "israel",
+   "IO": "british-indian-ocean-territory",
+   "IQ": "iraq",
+   "IR": "iran",
+   "IS": "iceland",
+   "IT": "italy",
+   "JM": "jamaica",
+   "JO": "jordan",
+   "KE": "kenya",
+   "KG": "kyrgyzstan",
+   "KH": "cambodia",
+   "KI": "kiribati",
+   "KM": "comoros",
+   "KN": "st-kitts-and-nevis",
+   "KP": "north-korea",
+   "KR": "south-korea",
+   "KW": "kuwait",
+   "KY": "cayman-islands",
+   "KZ": "kazakhstan",
+   "LA": "laos",
+   "LB": "lebanon",
+   "LC": "st-lucia",
+   "LI": "liechtenstein",
+   "LR": "liberia",
+   "LS": "lesotho",
+   "LT": "lithuania",
+   "LU": "luxembourg",
+   "LV": "latvia",
+   "LY": "libya",
+   "MC": "monaco",
+   "MD": "moldova",
+   "ME": "montenegro",
+   "MF": "st-martin-and-st-barthelemy",
+   "MG": "madagascar",
+   "MH": "marshall-islands",
+   "MK": "north-macedonia",
+   "ML": "mali",
+   "MM": "myanmar",
+   "MN": "mongolia",
+   "MO": "macao",
+   "MR": "mauritania",
+   "MS": "montserrat",
+   "MT": "malta",
+   "MU": "mauritius",
+   "MV": "maldives",
+   "MW": "malawi",
+   "MX": "mexico",
+   "MY": "malaysia",
+   "MZ": "mozambique",
+   "NA": "namibia",
+   "NC": "new-caledonia",
+   "NE": "niger",
+   "NG": "nigeria",
+   "NI": "nicaragua",
+   "NL": "netherlands",
+   "NO": "norway",
+   "NP": "nepal",
+   "NR": "naoero",
+   "NZ": "new-zealand",
+   "OM": "oman",
+   "PA": "panama",
+   "PE": "peru",
+   "PF": "french-polynesia",
+   "PG": "papua-new-guinea",
+   "PK": "pakistan",
+   "PL": "poland",
+   "PM": "st-pierre-and-miquelon",
+   "PR": "usa",
+   "PS": "palestine",
+   "PT": "portugal",
+   "PW": "palau",
+   "PY": "paraguay",
+   "QA": "qatar",
+   "RO": "romania",
+   "RS": "serbia",
+   "RU": "russia",
+   "RW": "rwanda",
+   "SA": "saudi-arabia",
+   "SB": "solomon-islands",
+   "SC": "seychelles",
+   "SD": "sudan",
+   "SE": "sweden",
+   "SI": "slovenia",
+   "SK": "slovakia",
+   "SL": "sierra-leone",
+   "SM": "san-marino",
+   "SN": "senegal",
+   "SO": "somalia",
+   "SR": "suriname",
+   "SS": "south-sudan",
+   "ST": "sao-tome-and-principe",
+   "SV": "el-salvador",
+   "SX": "sint-maarten",
+   "SY": "syria",
+   "SZ": "eswatini",
+   "TC": "turks-and-caicos-islands",
+   "TD": "chad",
+   "TG": "togo",
+   "TJ": "tajikistan",
+   "TL": "timor-leste",
+   "TM": "turkmenistan",
+   "TN": "tunisia",
+   "TO": "tonga",
+   "TT": "trinidad-and-tobago",
+   "TV": "tuvalu",
+   "TZ": "tanzania",
+   "UA": "ukraine",
+   "UG": "uganda",
+   "UY": "uruguay",
+   "UZ": "uzbekistan",
+   "VA": "italy",
+   "VC": "st-vincent-and-the-grenadines",
+   "VE": "venezuela",
+   "VG": "british-virgin-islands",
+   "VU": "vanuatu",
+   "WF": "wallis-and-futuna",
+   "WS": "samoa",
+   "XK": "kosovo",
+   "XWB": "palestine",
+   "YE": "yemen",
+   "ZM": "zambia",
+   "ZW": "zimbabwe",
+   "GM": "the-gambia"
   }
  }
 }

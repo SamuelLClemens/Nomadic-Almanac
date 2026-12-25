@@ -140,7 +140,6 @@ function naAnsEntry(iso2) {
   if (!selectedNationality) return [_t('ans.pickPass'), false];
   const pp = naEffectivePassport(iso2);
   if (naVisaIsSelf(iso2, pp)) return ['Your own country or region', false];
-  if (typeof VISA_DATA === 'undefined' || !VISA_DATA[iso2]) return [_t('ans.none'), false];
   const e = _resolveVisaEntry(iso2, pp);
   if (!e) return [_t('ans.none'), false];
   return [(NA_VISA_TYPES[e.t] || NA_VISA_TYPES.req).label + (e.d > 0 && e.t !== 'banned' ? ', up to ' + e.d + ' days' : ''), true];

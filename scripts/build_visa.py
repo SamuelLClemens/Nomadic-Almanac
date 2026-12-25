@@ -9,7 +9,11 @@ Rules, per destination and passport:
             between equals the shorter stay)
   differ    two sources give different answers: the app says so
   verified  three sources with different origins agree on that answer; fewer stays ESTIMATED
-  unknown   no source names the passport: no row, the app says "not known"
+  unknown   no source names the passport and the earlier table has nothing: no row, the app says "not known"
+  rest      a source's answer for every passport its page does not name (complete "visa required" list)
+  hand      earlier answers, shown (ESTIMATED) only where no source answers. A page marked closed
+            contradicts an earlier answer of its type for a passport it leaves out.
+  len       the earlier stay length, kept where the source states none and the answer is as strict
 A source without a read date, a date in the future or an unknown code stops the build.
 An old date does not: age is a state the app shows, not a build failure.
 """
@@ -28,6 +32,7 @@ ANSWER = re.compile(r"(%s)(?::(\d+))?(?::(\d+))?" % "|".join(RANK))
 NEEDED = 3
 # Body lines are indented or empty, so the match cannot run past the block into the next table.
 BLOCK = re.compile(r"^const VISA_SOURCED = \{.*\n(?:[ \t].*\n)*\};$", re.M)
+LINKS = re.compile(r"^const VISA_LINKS = \{.*\n(?:[ \t].*\n)*\};$", re.M)
 
 
 def load(path=SOURCES):
@@ -66,6 +71,12 @@ def derive_one(dest, entry, today):
                     raise ValueError("%s: passport %s is unknown, its own country or listed twice" % (dest, code))
                 mine.add(code)
                 said.setdefault(code, []).append((answer, src["origin"], src))
+        if src.get("rest"):
+            if not ANSWER.fullmatch(src["rest"]):
+                raise ValueError("%s: unknown answer %r" % (dest, src["rest"]))
+            named = {c for codes in src["answers"].values() for c in codes.split()}
+            for code in sorted(PASSPORTS - named - {dest}):
+                said.setdefault(code, []).append((src["rest"], src["origin"], src))
     if not said:
         raise ValueError("%s: no source names a passport" % dest)
     rows, verified, differ, other = {}, [], [], {}
@@ -80,10 +91,29 @@ def derive_one(dest, entry, today):
         elif len({o for a, o, _s in votes if a.split(":")[0] == kind}) >= NEEDED:
             verified.append(code)
         rows.setdefault(worst, []).append(code)
+    closed = {s["closed"] for s in entry["sources"] if s.get("closed")}
+    old, length, listed = {}, {}, set()
+    for answer, codes in entry.get("hand", {}).items():
+        if not ANSWER.fullmatch(answer):
+            raise ValueError("%s: unknown answer %r" % (dest, answer))
+        kind, days, _fee = ANSWER.fullmatch(answer).groups()
+        for code in codes.split():
+            if code not in PASSPORTS or code == dest or code in listed:
+                raise ValueError("%s: passport %s is unknown, its own country or listed twice" % (dest, code))
+            listed.add(code)
+            if code not in said:
+                if kind not in closed:
+                    old.setdefault(answer, []).append(code)
+                continue
+            shown = ANSWER.fullmatch(next(a for a, c in rows.items() if code in c))
+            if days and int(days) and not shown.group(2) and RANK[shown.group(1)] == RANK[kind]:
+                length.setdefault(days, []).append(code)
     first = entry["sources"][0]
     # The date shown is that of the linked page's own reading, never a newer one from another source.
     return {"src": first["name"], "url": first["url"], "read": first["read"], "note": entry.get("note", ""),
             "rows": {a: " ".join(sorted(c)) for a, c in sorted(rows.items())},
+            "old": {a: " ".join(sorted(c)) for a, c in sorted(old.items())},
+            "len": {d: " ".join(sorted(c)) for d, c in sorted(length.items())},
             "ver": " ".join(sorted(verified)), "differ": " ".join(sorted(differ)),
             "alt": [list(k) + [" ".join(sorted(c))] for k, c in sorted(other.items())]}
 
@@ -105,8 +135,22 @@ def render(facts):
         rows = ", ".join("%s: %s" % (quote(a), quote(c)) for a, c in f["rows"].items())
         head = ", ".join("%s: %s" % (k, quote(f[k])) for k in ("src", "url", "read", "note", "ver", "differ"))
         alt = ", ".join("[%s]" % ", ".join(quote(x) for x in a) for a in f["alt"])
-        out.append("  %s: { %s, rows: { %s }, alt: [%s] }," % (dest, head, rows, alt))
+        old = ", ".join("%s: %s" % (quote(a), quote(c)) for a, c in f["old"].items())
+        length = ", ".join("%s: %s" % (quote(a), quote(c)) for a, c in f["len"].items())
+        out.append("  %s: { %s, rows: { %s }, old: { %s }, len: { %s }, alt: [%s] }," % (dest, head, rows, old, length, alt))
     return "\n".join(out + ["};"])
+
+
+def render_links(links):
+    """Official page for a destination that has no read source: its own (not read), else the UK government page."""
+    own = ", ".join("%s: [%s, %s]" % (d, quote(n), quote(u)) for d, (n, u) in sorted(links["own"].items()))
+    uk = " ".join("%s:%s" % (d, s) for d, s in sorted(links["uk"].items()))
+    for url in [u for _n, u in links["own"].values()]:
+        if not url.startswith("https://"):
+            raise ValueError("not https: " + url)
+    if not re.fullmatch(r"(?:[A-Z]{2,3}:[a-z0-9-]+ ?)+", uk):
+        raise ValueError("unsafe UK page name")
+    return "const VISA_LINKS = {  // built by scripts/build_visa.py, never by hand\n  own: { %s },\n  uk: '%s',\n};" % (own, uk)
 
 
 def hand_rows(text, covered):
@@ -119,21 +163,23 @@ def hand_rows(text, covered):
 def main(argv):
     with open(DATA_JS, encoding="utf-8", newline="") as fh:
         text = fh.read()
-    if len(BLOCK.findall(text)) != 1:
-        print("FAIL: data.js must hold the VISA_SOURCED block exactly once")
+    if len(BLOCK.findall(text)) != 1 or len(LINKS.findall(text)) != 1:
+        print("FAIL: data.js must hold the VISA_SOURCED and VISA_LINKS blocks exactly once")
         return 1
-    facts = derive(load())
+    doc = load()
+    facts = derive(doc)
     left = hand_rows(text, facts)
     if left:
         print("FAIL: hand-written VISA_DATA rows for covered destinations: " + " ".join(left))
         return 1
     new = BLOCK.sub(lambda _m: render(facts), text)
+    new = LINKS.sub(lambda _m: render_links(doc["links"]), new)
     if "--write" in argv and new != text:
         with open(DATA_JS, "w", encoding="utf-8", newline="") as fh:
             fh.write(new)
         print("data.js written")
     elif new != text:
-        print("FAIL: VISA_SOURCED differs from docs/visa-destinations.json. Run with --write")
+        print("FAIL: the visa blocks of data.js differ from docs/visa-destinations.json. Run with --write")
         return 1
     else:
         print("OK: visa rows match docs/visa-destinations.json")

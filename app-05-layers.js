@@ -863,7 +863,7 @@ function buildRatingBar(rating, color) {
 // currently active layers.  Returns an empty string when nothing is active.
 function buildCompositeScore(dataObj, iso2) {
   if (!dataObj || activeLayers.size === 0) return '';
-  const ratings = [];
+  const ratings = [], keys = [];
   activeLayers.forEach(key => {
     let r = null;
     if (key === 'cost'     && typeof CD_COST     !== 'undefined') r = CD_COST[iso2]     ?? null;
@@ -871,10 +871,12 @@ function buildCompositeScore(dataObj, iso2) {
     else if (key === 'internet' && typeof CD_INTERNET !== 'undefined') r = CD_INTERNET[iso2] ?? null;
     else if (key === 'visa') r = selectedNationality ? getVisaRating(iso2, naEffectivePassport(iso2)) : null;
     else if (dataObj[key] != null) r = getRating(dataObj[key]);
-    if (r !== null) ratings.push(r);
+    keys.push(key);
+    ratings.push(r);
   });
-  if (!ratings.length) return '';
-  const avg   = ratings.reduce((a, b) => a + b, 0) / ratings.length;
+  const rated = naWithVisaFloor(keys, ratings, iso2);
+  if (!rated.length) return '';
+  const avg   = rated.reduce((a, b) => a + b, 0) / rated.length;
   const score = Math.round(100 - (avg / 3) * 100);
   const col   = score >= 75 ? '#22c55e' : score >= 50 ? '#f59e0b' : '#ef4444';
   const lbl   = score >= 75 ? 'Great time to visit' : score >= 50 ? 'Decent conditions' : 'Check advisories';

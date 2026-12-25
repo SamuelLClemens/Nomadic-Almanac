@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """NA-VISA1: visa rows come from docs/visa-destinations.json, unknown is never a fact, old rows are marked.
 python3 -I scripts/test_visa_destinations.py   Standard library and JavaScriptCore. No network."""
-import copy, datetime, json, os, subprocess, sys, tempfile, unittest
+import copy, datetime, json, os, shutil, subprocess, sys, tempfile, unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import build_visa as bv  # noqa: E402
 
 JSC = "/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc"
+RUNNER = shutil.which("node") or (JSC if os.path.exists(JSC) else None)   # CI has node, not jsc
 TODAY = datetime.date(2026, 12, 24)
 
 
@@ -59,11 +60,36 @@ class Builder(unittest.TestCase):
     def test_absence_from_a_list_is_not_an_answer(self):
         # These pages name no rule for a passport they do not list, so no answer may come from that absence.
         data = json.loads(read("docs/visa-destinations.json"))["destinations"]
-        absent = {"CN": "US CZ IN ZA IL", "US": "CN IN BR ZA", "AU": "CN IN BR ZA IL", "TW": "IN BR ZA",
-                  "IN": "CN", "GB": "IE", "SG": "US GB CA AU DE FR JP IL"}
+        absent = {"CN": "US CZ SG IN ZA IL", "US": "CN IN BR ZA", "AU": "CN IN BR ZA IL", "TW": "IN BR ZA",
+                  "IN": "CN", "GB": "IE"}
         for dest, codes in absent.items():
             answered = " ".join(v for s in data[dest]["sources"] for v in s["answers"].values()).split()
             self.assertEqual(sorted(set(codes.split()) & set(answered)), [], dest)
+
+    def test_singapore_treats_everyone_not_on_its_list_as_free_and_estimated(self):
+        # Owner decision 2026-12-25.
+        sg = bv.derive(bv.load())["SG"]
+        self.assertEqual(sg["rows"]["req"], "IN")
+        self.assertEqual(set(sg["rows"]["free"].split()), bv.PASSPORTS - {"IN", "SG"})
+        self.assertEqual((sg["ver"], sg["old"], sg["read"]), ("", {}, "2026-12-25"))
+        self.assertTrue(sg["url"].startswith("https://www.ica.gov.sg/"))
+
+    def test_an_earlier_answer_is_kept_unless_a_source_contradicts_it(self):
+        src = source("a.test", "eta")
+        entry = {"sources": [src], "hand": {"free:30:0": "GB", "eta:180:5": "US BR", "req:0:0": "IN"}}
+        got = bv.derive({"destinations": {"CN": entry}}, TODAY)["CN"]
+        self.assertEqual(got["rows"], {"eta": "US"})
+        self.assertEqual(got["old"], {"eta:180:5": "BR", "free:30:0": "GB", "req:0:0": "IN"})
+        self.assertEqual(got["len"], {"180": "US"})
+        src["closed"] = "eta"
+        got = bv.derive({"destinations": {"CN": entry}}, TODAY)["CN"]
+        self.assertEqual(got["old"], {"free:30:0": "GB", "req:0:0": "IN"})
+
+    def test_a_length_is_dropped_when_the_source_contradicts_it(self):
+        entry = {"sources": [source("a.test", "req"), source("b.test", "eta:90", codes="GB")],
+                 "hand": {"free:30:0": "US", "eta:365:0": "GB"}}
+        got = bv.derive({"destinations": {"CN": entry}}, TODAY)["CN"]
+        self.assertEqual((got["len"], got["old"]), ({}, {}))
 
     def test_an_old_reading_still_builds(self):
         self.assertEqual(one(source("a.test", "free", "2020-01-01"))["read"], "2020-01-01")
@@ -92,7 +118,8 @@ class Tables(unittest.TestCase):
                 for code in codes.split():
                     url = next((a[1] for a in f["alt"] if code in a[3].split()), f["url"])
                     said = [s for s in doc["destinations"][dest]["sources"] if s["url"] == url
-                            and code in s["answers"].get(answer, "").split()]
+                            and (code in s["answers"].get(answer, "").split() or s.get("rest") == answer
+                                 and code not in " ".join(s["answers"].values()).split())]
                     self.assertTrue(said, (dest, code, url))
 
     def test_data_js_matches_and_has_no_hand_rows(self):
@@ -105,11 +132,31 @@ function _esc(s) { return String(s); }
 var out = {};
 out.solo = [!!VISA_DATA.CN.FR.solo, !!VISA_DATA.GB.CN.solo, visaCoverage('FR').total];
 out.column = [!!(VISA_DATA.JP && VISA_DATA.JP.CN), visaCoverage('GB').total > 150];
+const codes = t => Object.values(t).join(' ').split(' ').filter(x => x);
 out.rows = Object.keys(VISA_SOURCED).every(d => Object.keys(VISA_DATA[d]).sort().join() ===
-  Object.values(VISA_SOURCED[d].rows).join(' ').split(' ').sort().join());
+  codes(VISA_SOURCED[d].rows).concat(codes(VISA_SOURCED[d].old)).sort().join());
 out.self = getVisaRating('CN', 'CN');
 out.bloc = getVisaRating('FR', 'DE');
 out.noRow = getVisaRating('CN', 'SG');
+out.sg = ['US', 'CN', 'IL', 'ZA', 'IN'].map(p => getVisaRating('SG', p));
+const w = (d, p) => { const x = _resolveVisaEntry(d, p); return x && [x.t, x.d, !!x.old, !!x.od]; };
+out.kept = [w('CN', 'US'), w('US', 'CA'), w('US', 'CN'), w('US', 'BR'), w('AE', 'US'), w('CA', 'GR'), w('IN', 'US'), w('LK', 'BR')];
+// Item 1: across every destination and passport, an unknown visa never lowers a combined rating.
+const everyPassport = Object.keys(PASSPORT_NATIONALITIES);
+out.raised = []; out.unknownPairs = 0; out.noLink = [];
+const known = (lk, iso) => lk === 'safety' ? 1 : getVisaRating(iso, selectedNationality);
+Object.keys(VISA_DATA).concat(['GL', 'QQ']).forEach(d => everyPassport.forEach(p => {
+  selectedNationality = p; selectedNationality2 = null;
+  if (naVisaIsSelf(d, p) || _resolveVisaEntry(d, p)) return;
+  out.unknownPairs++;
+  if (!/^https:\/\/[^ "']+$/.test(naVisaLink(d, p)[1])) out.noLink.push(d + ':' + p);
+  ['visa', 'strength'].forEach(lk => {
+    const got = naWithVisaFloor([lk, 'safety'], [null, 1], d);
+    if (Math.max.apply(null, got) < (lk === 'visa' ? 2 : 3)) out.raised.push(d + ':' + p);
+    if (naWithVisaFloor([lk], [null], d).length) out.raised.push('alone ' + d + ':' + p);
+  });
+}));
+out.links = ['JP', 'DE', 'GL'].map(d => naVisaLink(d, 'IL')[1]);
 out.noDest = getVisaRating('QQ', 'IL');
 out.coveredFR = _resolveVisaEntry('CN', 'FR').t;
 out.noInherit = _resolveVisaEntry('CN', 'CZ');
@@ -134,20 +181,21 @@ def cut(text, a, b):
     return text[i:text.index(b, i)]
 
 
-@unittest.skipUnless(os.path.exists(JSC), "jsc not available")
+@unittest.skipUnless(RUNNER, "node or jsc not available")
 class App(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         tip, pp = read("app-06-tooltip.js"), read("app-15-passport2.js")
-        code = "\n".join([read("data.js"), cut(tip, "// [name, url, read] of the page", "// Returns 0"),
+        code = "\n".join(["if (typeof print === 'undefined') { var print = console.log; }", read("data.js"), cut(tip, "// [name, url, read] of the page", "// Returns 0"),
                           cut(tip, "const _SCHENGEN", "// Combines visa access"),
                           cut(tip, "const VISA_STALE_DAYS", "function _naVisaFreshnessHtml"),
+                          cut(read("app-03-style.js"), "// An unknown visa stays unknown", "function getCountryRating"),
                           cut(tip, "function naVisaIsSelf", "function buildVisaSection"),
                           cut(pp, "// NA-PURE-START", "function naPassport2Valid"), HARNESS])
         with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as fh:
             fh.write(code)
         try:
-            run = subprocess.run([JSC, fh.name], capture_output=True, text=True, timeout=60)
+            run = subprocess.run([RUNNER, fh.name], capture_output=True, text=True, timeout=60)
         finally:
             os.unlink(fh.name)
         assert run.stdout.strip(), run.stderr + run.stdout
@@ -155,6 +203,27 @@ class App(unittest.TestCase):
 
     def test_unknown_is_never_visa_required(self):
         self.assertEqual((self.got["noRow"], self.got["noDest"], self.got["self"], self.got["bloc"]), (None,) * 4)
+
+    def test_singapore_visa_free_unless_listed(self):
+        self.assertEqual(self.got["sg"], [0, 0, 0, 0, 2])
+
+    def test_earlier_answers_and_lengths(self):
+        self.assertEqual(self.got["kept"], [
+            ["req", 0, True, False], ["free", 180, True, False], ["req", 0, True, False], None,
+            ["free", 30, False, True], ["eta", 180, False, True], ["evisa", 60, False, True], ["eta", 30, False, True]])
+
+    def test_an_unknown_visa_never_raises_a_combined_rating(self):
+        self.assertGreater(self.got["unknownPairs"], 20)
+        self.assertEqual(self.got["raised"], [])
+
+    def test_every_not_known_has_an_official_link(self):
+        self.assertEqual(self.got["noLink"], [])
+        self.assertIn("mofa.go.jp", self.got["links"][0])
+        self.assertEqual(self.got["links"][1], "https://www.gov.uk/foreign-travel-advice/germany/entry-requirements")
+
+    def test_the_composite_score_and_every_map_level_use_the_floor(self):
+        self.assertIn("naWithVisaFloor(keys, ratings, iso2)", read("app-05-layers.js"))
+        self.assertEqual(read("app-03-style.js").count("naWithVisaFloor(layers, layers.map"), 3)
 
     def test_covered_destinations_do_not_inherit_another_passport(self):
         self.assertEqual((self.got["coveredFR"], self.got["noInherit"], self.got["named"]), ("free", None, 2))
