@@ -163,12 +163,14 @@ def month(p):
     p.check("the month wheel is there", p.js("!!document.querySelector('#tt .na-cw-seg[data-na-arg=\"6\"]')"))
     wheel = '#tt .na-cw-seg[data-na-arg="6"]'
     p.do(f"document.querySelector('{wheel}').scrollIntoView({{ block: 'center' }});", 200)
-    top = p.js("document.getElementById('tt').scrollTop")
+    # Text above the wheel changes with the month, so the wheel itself is measured on screen, not the scroll number.
+    spot = "Math.round(document.querySelector('#tt .na-cw-seg[data-na-arg=\\\"6\\\"]').ownerSVGElement.getBoundingClientRect().top)"
+    top = p.js(spot)
     p.check("the wheel can be pressed", p.press(wheel, 700))
     after = p.js(HEAD)
     p.picture("month")
     p.check("a month on the wheel reaches the header and the temperature", after[0] == "JULY" and before[1] is not None and after[1] != before[1], [before, after])
-    got = p.js("[document.getElementById('tt').scrollTop, document.activeElement.getAttribute('data-na-act'), document.activeElement.getAttribute('data-na-arg')]")
+    got = p.js(f"[{spot}, document.activeElement.getAttribute('data-na-act'), document.activeElement.getAttribute('data-na-arg')]")
     p.check("the wheel keeps its place and focus", abs(got[0] - top) <= 2 and got[1:] == ["climateMonth", "6"], [top, got])
     p.do("document.getElementById('btn-year').click();", 700)
     p.check("All year reaches the header", p.js(HEAD)[0] == "ANNUAL AVERAGE", p.js(HEAD))
@@ -178,6 +180,36 @@ VIEW = """(() => { const t = document.getElementById('tt'), r = t.getBoundingCli
   return { label: t.querySelector('.na-unit-master').textContent, intel: t.querySelector('.intel-container').textContent.trim(),
     closed: !t.querySelector('details[data-na-sec="doss.language"]').open, tab: t.querySelector('[id^="na-saf-"]').getAttribute('data-tab'),
     scroll: t.scrollTop, at: [Math.round(r.x), Math.round(r.y)], map: [c.lat.toFixed(3), c.lng.toFixed(3)] }; })()"""
+
+
+def redraw(p):
+    """What a redraw must keep when a whole section appears above the reader (June has no holidays, May has)."""
+    p.load("#month=5")
+    p.open()
+    p.press("#jbtn-JP")
+    p.type("one\ntwo\nthree\nfour\nfive\nsix\nseven\neight")
+    p.do("const t = document.getElementById('jta-JP'); t.style.height = '150px'; t.scrollTop = 40; "
+         "document.querySelector('#tt .na-ph-more').open = true; t.scrollIntoView({ block: 'center' }); t.scrollTop = 40;", 300)
+    box = "(t => [Math.round(t.getBoundingClientRect().top), t.offsetHeight, Math.round(t.scrollTop), document.activeElement === t])(document.getElementById('jta-JP'))"
+    before = p.js(box)
+    p.do("setMonth(4);", 900)
+    after = p.js(box)
+    p.check("the note box stays where it was, its size, inner scroll and focus too",
+            abs(after[0] - before[0]) <= 2 and abs(after[1] - before[1]) <= 2 and after[2:] == before[2:], [before, after])
+    p.check("More phrases stays open", p.js("document.querySelector('#tt .na-ph-more').open"))
+    p.do("window.__f = document.querySelector('#tt details[data-na-sec] a[href], #tt input[type=range], #tt select'); __f.scrollIntoView({ block: 'center' }); __f.focus({ preventScroll: true });", 200)
+    held = "[document.activeElement.tagName, document.activeElement.id, document.activeElement.getAttribute('href'), Math.round(document.activeElement.getBoundingClientRect().top)]"
+    before = p.js(held)
+    p.do("setMonth(5);", 900)
+    after = p.js(held)
+    p.check("focus on a link or control survives a redraw, in place", after[:3] == before[:3] and abs(after[3] - before[3]) <= 2, [before, after])
+    if p.width >= 1440:
+        p.cdp.call("Emulation.setDeviceMetricsOverride", width=800, height=p.height, deviceScaleFactor=1, mobile=False)
+        p.cdp.sleep(700)
+        p.do("document.querySelector('#tt .na-unit-master').click();", 900)
+        at = p.js("(r => [Math.round(r.left), Math.round(r.right), innerWidth])(document.getElementById('tt').getBoundingClientRect())")
+        p.check("after the window narrows, a redraw keeps the panel on screen", at[0] >= 0 and at[1] <= at[2], at)
+        p.cdp.call("Emulation.setDeviceMetricsOverride", width=p.width, height=p.height, deviceScaleFactor=1, mobile=False)
 
 
 def units(p):
@@ -212,7 +244,7 @@ for w in widths:
     try:
         page.check("the page is ready", page.load("#month=5"))
         page.js(NOTE)
-        for part in (journal, month, units):
+        for part in (journal, month, redraw, units):
             try:
                 part(page)
             except Exception as error:   # an older release: report it and go on to the next part

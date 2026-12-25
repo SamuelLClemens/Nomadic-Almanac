@@ -120,8 +120,8 @@ function buildClimateZoneTooltip(props) {
 }
 
 // ─── Tooltip ─────────────────────────────────────────────────────────────────
-function positionTooltip(cx, cy) {
-  const tt  = document.getElementById('tt');
+// The room the panel has: under the top bar and header, above the bottom navigation.
+function _naTooltipRoom(tt) {
   const tb  = document.getElementById('topbar');
   const hd  = document.getElementById('na-header');
   const hdB = hd ? Math.round(hd.getBoundingClientRect().bottom) + 6 : 0;
@@ -133,6 +133,12 @@ function positionTooltip(cx, cy) {
   const floorY = (nr && nr.height > 0 && nr.top > tbH) ? Math.floor(nr.top) - 8 : window.innerHeight - 10;
   tt.style.maxHeight = Math.max(160, floorY - tbH) + 'px';
   tt._naFloor = floorY;
+  return { top: tbH, floor: floorY };
+}
+
+function positionTooltip(cx, cy) {
+  const tt  = document.getElementById('tt');
+  const room = _naTooltipRoom(tt), tbH = room.top, floorY = room.floor;
   const W   = tt.offsetWidth  || 260;
   const H   = tt.offsetHeight || 200;
   let left  = cx + 18;
@@ -970,44 +976,88 @@ function fmtElev(m) {
 }
 
 // What the reader changed inside the open dossier, so that a redraw can put it back.
+// A redraw can add or drop whole sections (holidays with a month, detail tables arriving late), so nothing here is
+// remembered by its position in the whole panel: elements are named by id, action, or place inside their section.
+var NA_FOCUSABLE = 'a[href],button,input,select,textarea,summary,[tabindex]';
+function _naSection(tt, name) { return name ? tt.querySelector('details[data-na-sec="' + name + '"]') : tt; }
+function _naDetailsByKey(tt) {
+  var out = {}, seen = {};
+  tt.querySelectorAll('details').forEach(function (d) {
+    var key = d.getAttribute('data-na-sec');
+    if (!key) {
+      var sec = d.parentElement.closest('details[data-na-sec]');
+      var name = sec ? sec.getAttribute('data-na-sec') : '';
+      seen[name] = (seen[name] || 0) + 1;
+      key = name + '#' + seen[name];
+    }
+    out[key] = d;
+  });
+  return out;
+}
+function _naElementRef(tt, el) {
+  var sec = el.closest('details[data-na-sec]'), name = sec ? sec.getAttribute('data-na-sec') : null;
+  return { id: el.id, act: el.getAttribute('data-na-act'), arg: el.getAttribute('data-na-arg'), sec: name, tag: el.tagName,
+    n: [].indexOf.call(_naSection(tt, name).querySelectorAll(NA_FOCUSABLE), el) };
+}
+function _naFindElement(tt, ref) {
+  if (ref.id) return document.getElementById(ref.id);
+  var scope = _naSection(tt, ref.sec);
+  if (!scope) return null;
+  if (ref.act) {
+    var same = [].filter.call(scope.querySelectorAll('[data-na-act]'), function (n) {
+      return n.getAttribute('data-na-act') === ref.act && n.getAttribute('data-na-arg') === ref.arg;
+    })[0];
+    if (same) return same;
+  }
+  var at = scope.querySelectorAll(NA_FOCUSABLE)[ref.n];
+  return at && at.tagName === ref.tag ? at : null;
+}
+
 function _naDossierView(tt) {
-  var at = document.activeElement, saf = tt.querySelector('[id^="na-saf-"]');
-  var view = { scroll: tt.scrollTop, open: {}, tab: saf && saf.getAttribute('data-tab'), focus: null };
-  tt.querySelectorAll('details').forEach(function (d, i) { view.open[d.getAttribute('data-na-sec') || i] = d.open; });
-  if (at && tt.contains(at)) {
-    var sec = at.closest('details[data-na-sec]');
-    view.focus = {
-      id: at.id, act: at.getAttribute('data-na-act'), arg: at.getAttribute('data-na-arg'),
-      sec: at.tagName === 'SUMMARY' && sec ? sec.getAttribute('data-na-sec') : null,
-      start: at.tagName === 'TEXTAREA' ? at.selectionStart : null, end: at.tagName === 'TEXTAREA' ? at.selectionEnd : null,
-    };
+  var at = document.activeElement, saf = tt.querySelector('[id^="na-saf-"]'), box = tt.getBoundingClientRect();
+  var view = { scroll: tt.scrollTop, open: {}, tab: saf && saf.getAttribute('data-tab'), focus: null, note: null, anchor: null };
+  var details = _naDetailsByKey(tt);
+  Object.keys(details).forEach(function (k) { view.open[k] = details[k].open; });
+  var ta = tt.querySelector('textarea[id^="jta-"]');
+  if (ta && ta.offsetHeight) view.note = { height: ta.offsetHeight, scroll: ta.scrollTop };
+  var inView = false;
+  if (at && at !== tt && tt.contains(at)) {
+    view.focus = _naElementRef(tt, at);
+    if (at.tagName === 'TEXTAREA') { view.focus.start = at.selectionStart; view.focus.end = at.selectionEnd; }
+    var r = at.getBoundingClientRect();
+    inView = r.height > 0 && r.bottom > box.top && r.top < box.bottom;
+    if (inView) view.anchor = { focus: true, offset: r.top - box.top };
+  }
+  // Otherwise hold still the first section that reaches into the panel. At the very top there is nothing to hold.
+  if (!inView && view.scroll > 0) {
+    var first = [].filter.call(tt.querySelectorAll('details[data-na-sec]'), function (d) { return d.getBoundingClientRect().bottom > box.top + 1; })[0];
+    if (first) view.anchor = { sec: first.getAttribute('data-na-sec'), offset: first.getBoundingClientRect().top - box.top };
   }
   return view;
 }
 
 function _naRestoreDossierView(tt, view) {
-  tt.querySelectorAll('details').forEach(function (d, i) {
-    var key = d.getAttribute('data-na-sec') || i;
-    if (key in view.open) d.open = view.open[key];
-  });
+  var details = _naDetailsByKey(tt);
+  Object.keys(details).forEach(function (k) { if (k in view.open) details[k].open = view.open[k]; });
   var saf = tt.querySelector('[id^="na-saf-"]');
   if (saf && view.tab && saf.getAttribute('data-tab') !== view.tab) { saf.setAttribute('data-tab', view.tab); naSafPaint(saf); }
-  var f = view.focus;
+  var ta = tt.querySelector('textarea[id^="jta-"]');
+  if (ta && view.note) ta.style.height = view.note.height + 'px';
+  var f = view.focus, el = f ? _naFindElement(tt, f) : null;
   if (f) {
-    var el = f.id ? document.getElementById(f.id) : null;
-    if (!el && f.act) el = [].filter.call(tt.querySelectorAll('[data-na-act]'), function (n) {
-      return n.getAttribute('data-na-act') === f.act && n.getAttribute('data-na-arg') === f.arg;
-    })[0];
-    if (!el && f.sec) el = tt.querySelector('details[data-na-sec="' + f.sec + '"] > summary');
-    el = el || tt;
     try {
-      el.focus({ preventScroll: true });
-      if (f.start !== null && el.setSelectionRange) el.setSelectionRange(f.start, f.end);
+      (el || tt).focus({ preventScroll: true });
+      if (el && typeof f.start === 'number') el.setSelectionRange(f.start, f.end);
     } catch (_e) {}
   }
-  // A redraw can be taller than before: keep the foot of the panel above the bottom bar.
-  if (tt._naFloor && tt.offsetTop + tt.offsetHeight > tt._naFloor) tt.style.top = Math.max(10, tt._naFloor - tt.offsetHeight) + 'px';
+  // Same place as before, unless the window changed since: then move it just far enough to be whole on screen.
+  var room = _naTooltipRoom(tt);
+  if (tt.offsetLeft + tt.offsetWidth > window.innerWidth - 10) tt.style.left = Math.max(10, window.innerWidth - tt.offsetWidth - 10) + 'px';
+  if (tt.offsetTop + tt.offsetHeight > room.floor) tt.style.top = Math.max(10, room.floor - tt.offsetHeight) + 'px';
   tt.scrollTop = view.scroll;
+  if (ta && view.note) ta.scrollTop = view.note.scroll;
+  var held = view.anchor && (view.anchor.focus ? el : _naSection(tt, view.anchor.sec));
+  if (held) tt.scrollTop += held.getBoundingClientRect().top - tt.getBoundingClientRect().top - view.anchor.offset;
 }
 
 // Rebuild the currently-open dossier in place (after a change of unit, month, language or palette).
