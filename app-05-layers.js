@@ -1038,7 +1038,8 @@ function _naDossierView(tt) {
   });
   // A heading in the upper half is what is being read, not the last lines of the section above it.
   var lead = view.sections.findIndex(function (a) { return a.offset >= 0 && a.offset < box.height / 2; });
-  if (lead > 0) view.sections.unshift(view.sections.splice(lead, 1)[0]);
+  // If that section goes away, the next one is held, so the ones above come last.
+  if (lead > 0) view.sections = view.sections.slice(lead).concat(view.sections.slice(0, lead));
   return view;
 }
 
