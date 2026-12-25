@@ -241,6 +241,13 @@ def untouched(p):
     before = p.js(place)
     p.do("setMonth(5);", 900)
     p.check("the reader keeps their place when the section above goes away", abs(p.js(place) - before) <= 2, [gone, later, before, p.js(place)])
+    p.do(f"const t = document.getElementById('tt'); t.scrollTop += document.querySelector('#tt details[data-na-sec=\\'{later}\\']').getBoundingClientRect().top - t.getBoundingClientRect().top - 25;", 200)
+    before = p.js(place)
+    p.do("setMonth(11);", 900)
+    p.check("the reader keeps their place when a section appears above", abs(p.js(place) - before) <= 2, [gone, later, before, p.js(place)])
+    p.do("const b = document.querySelector('#tt .na-cost-tier[data-na-tier=mid]'); b.scrollIntoView({ block: 'center' }); b.focus({ preventScroll: true });", 200)
+    p.do("setMonth(5);", 900)
+    p.check("focus stays on the chosen cost button, not the first one", p.js("document.activeElement.getAttribute('data-na-tier')") == "mid", p.js("document.activeElement.textContent"))
 
 
 def units(p):

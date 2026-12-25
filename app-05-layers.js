@@ -996,7 +996,7 @@ function _naDetailsByKey(tt) {
 }
 function _naElementRef(tt, el) {
   var sec = el.closest('details[data-na-sec]'), name = sec ? sec.getAttribute('data-na-sec') : null;
-  return { id: el.id, act: el.getAttribute('data-na-act'), arg: el.getAttribute('data-na-arg'), sec: name, tag: el.tagName,
+  return { id: el.id, act: el.getAttribute('data-na-act'), arg: el.getAttribute('data-na-arg'), tier: el.getAttribute('data-na-tier'), sec: name, tag: el.tagName,
     n: [].indexOf.call(_naSection(tt, name).querySelectorAll(NA_FOCUSABLE), el) };
 }
 function _naFindElement(tt, ref) {
@@ -1005,7 +1005,7 @@ function _naFindElement(tt, ref) {
   if (!scope) return null;
   if (ref.act) {
     var same = [].filter.call(scope.querySelectorAll('[data-na-act]'), function (n) {
-      return n.getAttribute('data-na-act') === ref.act && n.getAttribute('data-na-arg') === ref.arg;
+      return n.getAttribute('data-na-act') === ref.act && n.getAttribute('data-na-arg') === ref.arg && n.getAttribute('data-na-tier') === ref.tier;
     })[0];
     if (same) return same;
   }
@@ -1036,6 +1036,9 @@ function _naDossierView(tt) {
     var r2 = d.getBoundingClientRect();
     if (r2.bottom > box.top + 1) view.sections.push({ sec: d.getAttribute('data-na-sec'), offset: r2.top - box.top });
   });
+  // A heading in the upper half is what is being read, not the last lines of the section above it.
+  var lead = view.sections.findIndex(function (a) { return a.offset >= 0 && a.offset < box.height / 2; });
+  if (lead > 0) view.sections.unshift(view.sections.splice(lead, 1)[0]);
   return view;
 }
 
