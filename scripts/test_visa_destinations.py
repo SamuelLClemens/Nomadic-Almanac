@@ -156,6 +156,29 @@ Object.keys(VISA_DATA).concat(['GL', 'QQ']).forEach(d => everyPassport.forEach(p
     if (naWithVisaFloor([lk], [null], d).length) out.raised.push('alone ' + d + ':' + p);
   });
 }));
+// Every pair, every combination of these layers: with a known visa the score is the plain one (no floor).
+var activeLayers = new Set(), NA_EST_CHIP = '', activeMonth = 5;
+var getRating = a => a[0], naWeatherYear = () => [1];
+const SCORE_LAYERS = ['visa', 'strength', 'safety', 'cost'];
+const SCORE_COMBOS = [];
+for (let m = 1; m < 16; m++) SCORE_COMBOS.push(SCORE_LAYERS.filter((l, i) => m & (1 << i)));
+const shown = d => { const c = buildCompositeScore(CD[d] || {}, d).match(/flex-shrink:0">(\d+)</); return c ? +c[1] : null; };
+// The plain score is the same code with the floor switched off, which is how it read before NA-VISA1.
+const floored = naWithVisaFloor, plain = (layers, ratings) => ratings.filter(v => v !== null);
+const both = d => [shown(d), getCountryRating(d)].join();
+out.moved = []; out.compared = 0;
+Object.keys(VISA_DATA).forEach(d => everyPassport.forEach(p => {
+  selectedNationality = p; selectedNationality2 = null;
+  if (!naVisaIsSelf(d, p) && !_resolveVisaEntry(d, p)) return;
+  SCORE_COMBOS.forEach(layers => {
+    activeLayers = new Set(layers); out.compared++;
+    const now = both(d); naWithVisaFloor = plain; const before = both(d); naWithVisaFloor = floored;
+    if (now !== before) out.moved.push(d + ':' + p + ':' + layers.join('+'));
+  });
+}));
+out.movedCount = out.moved.length; out.moved = out.moved.slice(0, 5);
+const hk = (d, p) => { const x = _resolveVisaEntry(d, p); return x && [x.t, x.d, x.stay || '']; };
+out.hk = hk('HK', 'CN'); out.inUS = hk('IN', 'US');
 out.links = ['JP', 'DE', 'GL'].map(d => naVisaLink(d, 'IL')[1]);
 out.noDest = getVisaRating('QQ', 'IL');
 out.coveredFR = _resolveVisaEntry('CN', 'FR').t;
@@ -189,7 +212,9 @@ class App(unittest.TestCase):
         code = "\n".join(["if (typeof print === 'undefined') { var print = console.log; }", read("data.js"), cut(tip, "// [name, url, read] of the page", "// Returns 0"),
                           cut(tip, "const _SCHENGEN", "// Combines visa access"),
                           cut(tip, "const VISA_STALE_DAYS", "function _naVisaFreshnessHtml"),
-                          cut(read("app-03-style.js"), "// An unknown visa stays unknown", "function getCountryRating"),
+                          cut(read("app-03-style.js"), "function countryLayerRating(", "// CD_A1 lookup"),
+                          cut(tip, "function getStrengthRating", "// Builds the visa detail section"),
+                          cut(read("app-05-layers.js"), "function buildCompositeScore", "// Toggles the temperature unit"),
                           cut(tip, "function naVisaIsSelf", "function buildVisaSection"),
                           cut(pp, "// NA-PURE-START", "function naPassport2Valid"), HARNESS])
         with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as fh:
@@ -210,11 +235,23 @@ class App(unittest.TestCase):
     def test_earlier_answers_and_lengths(self):
         self.assertEqual(self.got["kept"], [
             ["req", 0, True, False], ["free", 180, True, False], ["req", 0, True, False], None,
-            ["free", 30, False, True], ["eta", 180, False, True], ["evisa", 60, False, True], ["eta", 30, False, True]])
+            ["free", 30, False, True], ["eta", 180, False, True], ["evisa", 0, False, False], ["eta", 30, False, True]])
 
     def test_an_unknown_visa_never_raises_a_combined_rating(self):
         self.assertGreater(self.got["unknownPairs"], 20)
         self.assertEqual(self.got["raised"], [])
+
+    def test_a_known_visa_scores_as_without_the_floor(self):
+        self.assertGreater(self.got["compared"], 50000)
+        self.assertEqual((self.got["movedCount"], self.got["moved"]), (0, []))
+
+    def test_mainland_china_passports_need_a_permit_for_hong_kong(self):
+        self.assertEqual(self.got["hk"][:2], ["req", 0])
+
+    def test_india_shows_the_stay_lengths_its_page_states(self):
+        self.assertEqual(self.got["inUS"][:2], ["evisa", 0])
+        for text in ("30 days", "1 year", "5 years"):
+            self.assertIn(text, self.got["inUS"][2])
 
     def test_every_not_known_has_an_official_link(self):
         self.assertEqual(self.got["noLink"], [])

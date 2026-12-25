@@ -6,6 +6,7 @@
 
 ## Verified (local, 2026-12-25)
 - All 41 `scripts/test_*.py` 0 failed, secret scan ok; interact.py 17 of 17 at 1440 and 375; answer_first, suggestions, no_dead_ends, slow_labels, health_notes, contrast, first_screen 0 FAIL; screens at 375 without sideways scroll or script errors.
+- Second check fixed: a known visa scores as on main (5,970 pairs, 31 layer combinations, 0 moved); CN to Hong Kong needs a permit; India shows the stay lengths its page states.
 - NOT proven: real phone; live site; any row against three sources.
 
 ## Open

@@ -865,6 +865,7 @@ function buildCompositeScore(dataObj, iso2) {
   if (!dataObj || activeLayers.size === 0) return '';
   const ratings = [], keys = [];
   activeLayers.forEach(key => {
+    if (key === 'strength') return;   // never part of this score, so an unknown visa adds no floor for it
     let r = null;
     if (key === 'cost'     && typeof CD_COST     !== 'undefined') r = CD_COST[iso2]     ?? null;
     else if (key === 'safety'   && typeof CD_SAFETY   !== 'undefined') r = CD_SAFETY[iso2]   ?? null;

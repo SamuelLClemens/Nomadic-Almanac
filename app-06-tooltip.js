@@ -1044,7 +1044,7 @@ Object.keys(typeof VISA_SOURCED !== 'undefined' ? VISA_SOURCED : {}).forEach(fun
   each(s.len, (days, p) => { len[p] = +days; });
   each(s.rows, function (answer, p) {
     const a = answer.split(':');
-    row[p] = { t: a[0], d: a[1] ? +a[1] : (len[p] || 0), od: !a[1] && !!len[p], c: a[2] ? +a[2] : null, r: naVisaPage(dest, p)[2],
+    row[p] = { t: a[0], d: a[1] ? +a[1] : (len[p] || 0), od: !a[1] && !!len[p], c: a[2] ? +a[2] : null, r: naVisaPage(dest, p)[2], stay: s.stay,
       solo: NA_VISA_COLUMNS.indexOf(p) < 0, ver: s.ver.split(' ').indexOf(p) >= 0, df: s.differ.split(' ').indexOf(p) >= 0 };
   });
   each(s.old, function (answer, p) {
@@ -1282,8 +1282,8 @@ function buildVisaSection(iso2) {
   const m = NA_VISA_TYPES[entry.t] || NA_VISA_TYPES.req;
   // A sourced row without a stated fee says nothing about cost.
   const cost = entry.r && entry.c === null ? '' : entry.c > 0 ? `&nbsp;&middot;&nbsp;<span data-nas="color:var(--tx-gold)">~$${entry.c} USD</span>` : `&nbsp;&middot;&nbsp;<span data-nas="color:var(--tx-good)">Free</span>`;
-  const days = entry.t === 'banned' ? '' : (entry.d > 0
-    ? `&nbsp;&middot;&nbsp;Up to <strong>${entry.d} days</strong>${entry.od ? ' (earlier figure, ESTIMATED: the official page states no length)' : ''}`
+  const days = entry.t === 'banned' ? '' : entry.stay ? `&nbsp;&middot;&nbsp;<bdi>${_esc(entry.stay)}</bdi>` : (entry.d > 0
+    ? `&nbsp;&middot;&nbsp;Up to <strong>${entry.d} days</strong>${entry.od ? ' (earlier figure, ESTIMATED: check it on the official page)' : ''}`
     : `&nbsp;&middot;&nbsp;<span data-nas="color:var(--tx-gold)">${entry.r ? 'length of stay not stated here' : 'stay length varies: verify'}</span>`);
 
   // Passport coverage bar

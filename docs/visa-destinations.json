@@ -184,7 +184,8 @@
    "hand": {
     "evisa:60:25": "AT AU BE BR CA CH CZ DE DK ES FI FR GB GR IE IT JP KR NL NO NZ PL PT SE SG US ZA",
     "req:0:0": "CN"
-   }
+   },
+   "stay": "e-Tourist visa: valid 30 days, 1 year or 5 years. The 1 and 5 year visas allow at most 180 days in a calendar year."
   },
   "LK": {
    "note": "All foreign visitors need an ETA before arrival. It is free for the listed nationalities since 25 May 2026.",
@@ -249,7 +250,7 @@
    }
   },
   "HK": {
-   "note": "Indian nationals must complete pre-arrival registration.",
+   "note": "Indian nationals must complete pre-arrival registration. Mainland China residents need an exit-entry permit before travel; PRC passport holders in transit to another country may get 7 days without one.",
    "sources": [
     {
      "name": "Hong Kong Immigration Department",
@@ -262,6 +263,16 @@
       "free:180": "GB",
       "free:30": "ZA",
       "eta:14": "IN"
+     }
+    },
+    {
+     "name": "Hong Kong Immigration Department, mainland arrangements",
+     "origin": "immd.gov.hk",
+     "url": "https://www.immd.gov.hk/eng/services/visas/overseas-chinese-entry-arrangement.html",
+     "read": "2026-12-25",
+     "quote": "Mainland residents who wish to enter Hong Kong for whatever reason, must apply",
+     "answers": {
+      "req": "CN"
      }
     }
    ],

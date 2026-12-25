@@ -106,11 +106,11 @@ def derive_one(dest, entry, today):
                     old.setdefault(answer, []).append(code)
                 continue
             shown = ANSWER.fullmatch(next(a for a, c in rows.items() if code in c))
-            if days and int(days) and not shown.group(2) and RANK[shown.group(1)] == RANK[kind]:
+            if days and int(days) and not entry.get("stay") and not shown.group(2) and RANK[shown.group(1)] == RANK[kind]:
                 length.setdefault(days, []).append(code)
     first = entry["sources"][0]
     # The date shown is that of the linked page's own reading, never a newer one from another source.
-    return {"src": first["name"], "url": first["url"], "read": first["read"], "note": entry.get("note", ""),
+    return {"src": first["name"], "url": first["url"], "read": first["read"], "note": entry.get("note", ""), "stay": entry.get("stay", ""),
             "rows": {a: " ".join(sorted(c)) for a, c in sorted(rows.items())},
             "old": {a: " ".join(sorted(c)) for a, c in sorted(old.items())},
             "len": {d: " ".join(sorted(c)) for d, c in sorted(length.items())},
@@ -134,6 +134,8 @@ def render(facts):
     for dest, f in facts.items():
         rows = ", ".join("%s: %s" % (quote(a), quote(c)) for a, c in f["rows"].items())
         head = ", ".join("%s: %s" % (k, quote(f[k])) for k in ("src", "url", "read", "note", "ver", "differ"))
+        if f["stay"]:
+            head += ", stay: " + quote(f["stay"])
         alt = ", ".join("[%s]" % ", ".join(quote(x) for x in a) for a in f["alt"])
         old = ", ".join("%s: %s" % (quote(a), quote(c)) for a, c in f["old"].items())
         length = ", ".join("%s: %s" % (quote(a), quote(c)) for a, c in f["len"].items())
