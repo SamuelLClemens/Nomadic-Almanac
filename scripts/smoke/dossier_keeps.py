@@ -212,6 +212,37 @@ def redraw(p):
         p.cdp.call("Emulation.setDeviceMetricsOverride", width=p.width, height=p.height, deviceScaleFactor=1, mobile=False)
 
 
+def untouched(p):
+    """A note box opened with nothing typed yet, and a section that the new month takes away."""
+    p.load("#month=5")
+    p.open("TH")
+    p.do("sessionStorage.removeItem('na_jdraft_JP');")
+    p.open()
+    p.press("#jbtn-JP")
+    p.do("document.activeElement.blur(); document.getElementById('jta-JP').scrollIntoView({ block: 'center' });", 200)
+    box = "(t => [t.getClientRects().length > 0, Math.round(t.getBoundingClientRect().top)])(document.getElementById('jta-JP'))"
+    before = p.js(box)
+    p.do("setMonth(6);", 900)
+    after = p.js(box)
+    p.check("an open, still empty note box stays open and in place", after[0] and before[0] and abs(after[1] - before[1]) <= 2, [before, after])
+    keys = "[...document.querySelectorAll('#tt details[data-na-sec]')].map(d => d.getAttribute('data-na-sec'))"
+    p.do("setMonth(5);", 900)
+    june = p.js(keys)
+    p.do("setMonth(11);", 900)
+    december = p.js(keys)
+    gone = [k for k in december if k not in june]
+    p.check("December has a section that June has not", len(gone) > 0, gone)
+    if not gone:
+        return
+    later = december[december.index(gone[0]) + 1]
+    place = f"Math.round(document.querySelector('#tt details[data-na-sec=\"{later}\"]').getBoundingClientRect().top - document.getElementById('tt').getBoundingClientRect().top)"
+    p.do(f"const t = document.getElementById('tt'), d = t.querySelector('details[data-na-sec=\"{gone[0]}\"]'); "
+         "if (document.activeElement) document.activeElement.blur(); t.scrollTop += d.getBoundingClientRect().bottom - t.getBoundingClientRect().top - 25;", 200)
+    before = p.js(place)
+    p.do("setMonth(5);", 900)
+    p.check("the reader keeps their place when the section above goes away", abs(p.js(place) - before) <= 2, [gone, later, before, p.js(place)])
+
+
 def units(p):
     p.load("#month=5")
     p.open()
@@ -244,7 +275,7 @@ for w in widths:
     try:
         page.check("the page is ready", page.load("#month=5"))
         page.js(NOTE)
-        for part in (journal, month, redraw, units):
+        for part in (journal, month, redraw, untouched, units):
             try:
                 part(page)
             except Exception as error:   # an older release: report it and go on to the next part

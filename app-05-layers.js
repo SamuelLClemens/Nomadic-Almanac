@@ -1015,7 +1015,9 @@ function _naFindElement(tt, ref) {
 
 function _naDossierView(tt) {
   var at = document.activeElement, saf = tt.querySelector('[id^="na-saf-"]'), box = tt.getBoundingClientRect();
-  var view = { scroll: tt.scrollTop, open: {}, tab: saf && saf.getAttribute('data-tab'), focus: null, note: null, anchor: null };
+  var view = { scroll: tt.scrollTop, open: {}, tab: saf && saf.getAttribute('data-tab'), focus: null, note: null, editor: false, anchor: null, sections: [] };
+  var ed = tt.querySelector('[id^="jed-"]');
+  view.editor = !!ed && ed.style.display !== 'none';   // open, even with nothing typed yet
   var details = _naDetailsByKey(tt);
   Object.keys(details).forEach(function (k) { view.open[k] = details[k].open; });
   var ta = tt.querySelector('textarea[id^="jta-"]');
@@ -1028,11 +1030,12 @@ function _naDossierView(tt) {
     inView = r.height > 0 && r.bottom > box.top && r.top < box.bottom;
     if (inView) view.anchor = { focus: true, offset: r.top - box.top };
   }
-  // Otherwise hold still the first section that reaches into the panel. At the very top there is nothing to hold.
-  if (!inView && view.scroll > 0) {
-    var first = [].filter.call(tt.querySelectorAll('details[data-na-sec]'), function (d) { return d.getBoundingClientRect().bottom > box.top + 1; })[0];
-    if (first) view.anchor = { sec: first.getAttribute('data-na-sec'), offset: first.getBoundingClientRect().top - box.top };
-  }
+  // Otherwise hold still the first section that reaches into the panel, or the one after it when the redraw drops
+  // that one (holidays in a month without any). At the very top there is nothing to hold.
+  if (!inView && view.scroll > 0) tt.querySelectorAll('details[data-na-sec]').forEach(function (d) {
+    var r2 = d.getBoundingClientRect();
+    if (r2.bottom > box.top + 1) view.sections.push({ sec: d.getAttribute('data-na-sec'), offset: r2.top - box.top });
+  });
   return view;
 }
 
@@ -1041,6 +1044,8 @@ function _naRestoreDossierView(tt, view) {
   Object.keys(details).forEach(function (k) { if (k in view.open) details[k].open = view.open[k]; });
   var saf = tt.querySelector('[id^="na-saf-"]');
   if (saf && view.tab && saf.getAttribute('data-tab') !== view.tab) { saf.setAttribute('data-tab', view.tab); naSafPaint(saf); }
+  var ed = tt.querySelector('[id^="jed-"]'), edit = tt.querySelector('[id^="jbtn-"]');
+  if (view.editor && ed) { ed.style.display = 'block'; if (edit) edit.style.display = 'none'; }
   var ta = tt.querySelector('textarea[id^="jta-"]');
   if (ta && view.note) ta.style.height = view.note.height + 'px';
   var f = view.focus, el = f ? _naFindElement(tt, f) : null;
@@ -1056,8 +1061,10 @@ function _naRestoreDossierView(tt, view) {
   if (tt.offsetTop + tt.offsetHeight > room.floor) tt.style.top = Math.max(10, room.floor - tt.offsetHeight) + 'px';
   tt.scrollTop = view.scroll;
   if (ta && view.note) ta.scrollTop = view.note.scroll;
-  var held = view.anchor && (view.anchor.focus ? el : _naSection(tt, view.anchor.sec));
-  if (held) tt.scrollTop += held.getBoundingClientRect().top - tt.getBoundingClientRect().top - view.anchor.offset;
+  var anchor = view.anchor, held = anchor && el;
+  if (!held) anchor = view.sections.filter(function (a) { return !!_naSection(tt, a.sec); })[0];
+  if (!held && anchor) held = _naSection(tt, anchor.sec);
+  if (held && held.getClientRects().length) tt.scrollTop += held.getBoundingClientRect().top - tt.getBoundingClientRect().top - anchor.offset;
 }
 
 // Rebuild the currently-open dossier in place (after a change of unit, month, language or palette).
