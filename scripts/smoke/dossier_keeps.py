@@ -1,6 +1,6 @@
 """The open country panel keeps what the reader did, in real Chrome. ASCII-only source.
 
-usage: python3 -I scripts/smoke/dossier_keeps.py [375] [1440] [--shots DIR] [--root DIR]     (default: both widths)
+usage: python3 -I scripts/smoke/dossier_keeps.py [375] [1440] [--shots DIR] [--root DIR]     (default: 375 and 1440)
 --root serves another copy of the site, to show that a check fails on an older release.
 A typed, unsaved journal note survives every way of closing and redrawing the panel; a new month reaches the panel
 header and temperature; a unit switch keeps Country Intelligence, closed sections, the safety tab, scroll and map.
@@ -161,9 +161,10 @@ def month(p):
     p.open()
     before = p.js(HEAD)
     p.check("the month wheel is there", p.js("!!document.querySelector('#tt .na-cw-seg[data-na-arg=\"6\"]')"))
-    p.do("const e = document.querySelector('#tt .na-cw-seg[data-na-arg=\"6\"]'); e.scrollIntoView({ block: 'center' }); e.focus({ preventScroll: true });", 200)
+    wheel = '#tt .na-cw-seg[data-na-arg="6"]'
+    p.do(f"document.querySelector('{wheel}').scrollIntoView({{ block: 'center' }});", 200)
     top = p.js("document.getElementById('tt').scrollTop")
-    p.do("document.activeElement.dispatchEvent(new MouseEvent('click', { bubbles: true }));", 700)
+    p.check("the wheel can be pressed", p.press(wheel, 700))
     after = p.js(HEAD)
     p.picture("month")
     p.check("a month on the wheel reaches the header and the temperature", after[0] == "JULY" and before[1] is not None and after[1] != before[1], [before, after])
@@ -185,15 +186,21 @@ def units(p):
     p.do("document.querySelector('#tt [data-na-act=\"safetyTab\"][data-na-arg=\"cr\"]').click(); document.querySelector('#tt details[data-na-sec=\"doss.language\"]').open = false;")
     p.do("document.getElementById('tt').scrollTop = 120;", 200)
     before = p.js(VIEW)
-    p.do("document.querySelector('#tt .na-unit-master').dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 30, clientY: 300 }));", 900)
+    # The unit button sits in the header, which has scrolled out of view: press() brings it back, so the
+    # scroll compared below is the one right before the press.
+    p.do("document.querySelector('#tt .na-unit-master').scrollIntoView({ block: 'center' });", 200)
+    before["scroll"] = p.js("document.getElementById('tt').scrollTop")
+    p.check("the unit button can be pressed", p.press("#tt .na-unit-master", 900))
     after = p.js(VIEW)
     p.picture("units")
     p.check("the unit switch switches", after["label"] != before["label"], [before["label"], after["label"]])
     p.check("Country Intelligence stays", len(after["intel"]) > 40 and after["intel"] == before["intel"], after["intel"][:60])
     p.check("a closed section stays closed", before["closed"] and after["closed"])
     p.check("the safety tab stays", after["tab"] == "cr", after["tab"])
-    p.check("the panel stays where it was, the map too", abs(after["scroll"] - before["scroll"]) <= 2 and after["at"] == before["at"] and after["map"] == before["map"],
-            [before["scroll"], after["scroll"], before["at"], after["at"], before["map"], after["map"]])
+    p.check("the panel keeps its scroll", abs(after["scroll"] - before["scroll"]) <= 2, [before["scroll"], after["scroll"]])
+    p.check("the panel and the map stay where they were", after["at"] == before["at"] and after["map"] == before["map"], [before["at"], after["at"], before["map"], after["map"]])
+    edge = p.js("(t => [Math.round(t.getBoundingClientRect().bottom), t._naFloor || innerHeight])(document.getElementById('tt'))")
+    p.check("the redrawn panel ends above the bottom bar", edge[0] <= edge[1] + 1, edge)
 
 
 server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Handler, directory=str(ROOT)))
