@@ -120,8 +120,8 @@ function buildClimateZoneTooltip(props) {
 }
 
 // ─── Tooltip ─────────────────────────────────────────────────────────────────
-function positionTooltip(cx, cy) {
-  const tt  = document.getElementById('tt');
+// The room the panel has: under the top bar and header, above the bottom navigation.
+function _naTooltipRoom(tt) {
   const tb  = document.getElementById('topbar');
   const hd  = document.getElementById('na-header');
   const hdB = hd ? Math.round(hd.getBoundingClientRect().bottom) + 6 : 0;
@@ -132,6 +132,13 @@ function positionTooltip(cx, cy) {
   const nr  = nav ? nav.getBoundingClientRect() : null;
   const floorY = (nr && nr.height > 0 && nr.top > tbH) ? Math.floor(nr.top) - 8 : window.innerHeight - 10;
   tt.style.maxHeight = Math.max(160, floorY - tbH) + 'px';
+  tt._naFloor = floorY;
+  return { top: tbH, floor: floorY };
+}
+
+function positionTooltip(cx, cy) {
+  const tt  = document.getElementById('tt');
+  const room = _naTooltipRoom(tt), tbH = room.top, floorY = room.floor;
   const W   = tt.offsetWidth  || 260;
   const H   = tt.offsetHeight || 200;
   let left  = cx + 18;
@@ -159,11 +166,12 @@ function positionTooltip(cx, cy) {
   _ttX = cx; _ttY = cy;
 }
 
-function showTooltip(html) {
+// keep = a redraw of the dossier that is already open: it stays where it is, scrolled and focused as it was.
+function showTooltip(html, keep) {
   const tt = document.getElementById('tt');
   // Close button injected at the top so users can dismiss and copy text freely
   const closeBtn = '<button id="tt-close" title="Close" aria-label="Close tooltip" data-na-act="hideTooltip">&#x2715;</button>';
-  tt.scrollTop = 0;
+  if (!keep) tt.scrollTop = 0;
   tt.innerHTML = closeBtn + html;
   tt.style.display = 'block';
   // Dialog semantics: the info window is a modal-style surface. Label it by the
@@ -177,7 +185,9 @@ function showTooltip(html) {
   // Hide the floating language control while an info window is open so it is
   // never occluded by (or overlapping) the window.
   document.body.classList.add('na-tt-open');
-  positionTooltip(_ttX, _ttY);
+  naRestoreNoteDraft(tt);
+  // No new position on a redraw: _ttX follows the mouse, so the panel would jump and the map could pan.
+  if (!keep) positionTooltip(_ttX, _ttY);
   // Attach wishlist toggle listener if a wishlist button was rendered in this tooltip
   var wishlistBtns = tt.querySelectorAll('[id^="btn-wishlist-"]');
   wishlistBtns.forEach(function(btn) {
@@ -185,7 +195,7 @@ function showTooltip(html) {
     btn.addEventListener('click', function() { _toggleWishlist(iso2); });
   });
   // Move focus into the dialog so keyboard users land inside it.
-  setTimeout(function () { try { tt.focus(); } catch (e) {} }, 0);
+  if (!keep) setTimeout(function () { try { tt.focus(); } catch (e) {} }, 0);
 }
 
 // Returns the tabbable elements inside the dossier, in DOM order.
@@ -965,7 +975,103 @@ function fmtElev(m) {
                             : (Math.round(m).toLocaleString() + ' m');
 }
 
-// Rebuild the currently-open dossier in place (used after a unit-system change).
+// What the reader changed inside the open dossier, so that a redraw can put it back.
+// A redraw can add or drop whole sections (holidays with a month, detail tables arriving late), so nothing here is
+// remembered by its position in the whole panel: elements are named by id, action, or place inside their section.
+var NA_FOCUSABLE = 'a[href],button,input,select,textarea,summary,[tabindex]';
+function _naSection(tt, name) { return name ? tt.querySelector('details[data-na-sec="' + name + '"]') : tt; }
+function _naDetailsByKey(tt) {
+  var out = {}, seen = {};
+  tt.querySelectorAll('details').forEach(function (d) {
+    var key = d.getAttribute('data-na-sec');
+    if (!key) {
+      var sec = d.parentElement.closest('details[data-na-sec]');
+      var name = sec ? sec.getAttribute('data-na-sec') : '';
+      seen[name] = (seen[name] || 0) + 1;
+      key = name + '#' + seen[name];
+    }
+    out[key] = d;
+  });
+  return out;
+}
+function _naElementRef(tt, el) {
+  var sec = el.closest('details[data-na-sec]'), name = sec ? sec.getAttribute('data-na-sec') : null;
+  return { id: el.id, act: el.getAttribute('data-na-act'), arg: el.getAttribute('data-na-arg'), tier: el.getAttribute('data-na-tier'), sec: name, tag: el.tagName,
+    n: [].indexOf.call(_naSection(tt, name).querySelectorAll(NA_FOCUSABLE), el) };
+}
+function _naFindElement(tt, ref) {
+  if (ref.id) return document.getElementById(ref.id);
+  var scope = _naSection(tt, ref.sec);
+  if (!scope) return null;
+  if (ref.act) {
+    var same = [].filter.call(scope.querySelectorAll('[data-na-act]'), function (n) {
+      return n.getAttribute('data-na-act') === ref.act && n.getAttribute('data-na-arg') === ref.arg && n.getAttribute('data-na-tier') === ref.tier;
+    })[0];
+    if (same) return same;
+  }
+  var at = scope.querySelectorAll(NA_FOCUSABLE)[ref.n];
+  return at && at.tagName === ref.tag ? at : null;
+}
+
+function _naDossierView(tt) {
+  var at = document.activeElement, saf = tt.querySelector('[id^="na-saf-"]'), box = tt.getBoundingClientRect();
+  var view = { scroll: tt.scrollTop, open: {}, tab: saf && saf.getAttribute('data-tab'), focus: null, note: null, editor: false, anchor: null, sections: [] };
+  var ed = tt.querySelector('[id^="jed-"]');
+  view.editor = !!ed && ed.style.display !== 'none';   // open, even with nothing typed yet
+  var details = _naDetailsByKey(tt);
+  Object.keys(details).forEach(function (k) { view.open[k] = details[k].open; });
+  var ta = tt.querySelector('textarea[id^="jta-"]');
+  if (ta && ta.offsetHeight) view.note = { height: ta.offsetHeight, scroll: ta.scrollTop };
+  var inView = false;
+  if (at && at !== tt && tt.contains(at)) {
+    view.focus = _naElementRef(tt, at);
+    if (at.tagName === 'TEXTAREA') { view.focus.start = at.selectionStart; view.focus.end = at.selectionEnd; }
+    var r = at.getBoundingClientRect();
+    inView = r.height > 0 && r.bottom > box.top && r.top < box.bottom;
+    if (inView) view.anchor = { focus: true, offset: r.top - box.top };
+  }
+  // Otherwise hold still the first section that reaches into the panel, or the one after it when the redraw drops
+  // that one (holidays in a month without any). At the very top there is nothing to hold.
+  if (!inView && view.scroll > 0) tt.querySelectorAll('details[data-na-sec]').forEach(function (d) {
+    var r2 = d.getBoundingClientRect();
+    if (r2.bottom > box.top + 1) view.sections.push({ sec: d.getAttribute('data-na-sec'), offset: r2.top - box.top });
+  });
+  // A heading in the upper half is what is being read, not the last lines of the section above it.
+  var lead = view.sections.findIndex(function (a) { return a.offset >= 0 && a.offset < box.height / 2; });
+  // If that section goes away, the next one is held, so the ones above come last.
+  if (lead > 0) view.sections = view.sections.slice(lead).concat(view.sections.slice(0, lead));
+  return view;
+}
+
+function _naRestoreDossierView(tt, view) {
+  var details = _naDetailsByKey(tt);
+  Object.keys(details).forEach(function (k) { if (k in view.open) details[k].open = view.open[k]; });
+  var saf = tt.querySelector('[id^="na-saf-"]');
+  if (saf && view.tab && saf.getAttribute('data-tab') !== view.tab) { saf.setAttribute('data-tab', view.tab); naSafPaint(saf); }
+  var ed = tt.querySelector('[id^="jed-"]'), edit = tt.querySelector('[id^="jbtn-"]');
+  if (view.editor && ed) { ed.style.display = 'block'; if (edit) edit.style.display = 'none'; }
+  var ta = tt.querySelector('textarea[id^="jta-"]');
+  if (ta && view.note) ta.style.height = view.note.height + 'px';
+  var f = view.focus, el = f ? _naFindElement(tt, f) : null;
+  if (f) {
+    try {
+      (el || tt).focus({ preventScroll: true });
+      if (el && typeof f.start === 'number') el.setSelectionRange(f.start, f.end);
+    } catch (_e) {}
+  }
+  // Same place as before, unless the window changed since: then move it just far enough to be whole on screen.
+  var room = _naTooltipRoom(tt);
+  if (tt.offsetLeft + tt.offsetWidth > window.innerWidth - 10) tt.style.left = Math.max(10, window.innerWidth - tt.offsetWidth - 10) + 'px';
+  if (tt.offsetTop + tt.offsetHeight > room.floor) tt.style.top = Math.max(10, room.floor - tt.offsetHeight) + 'px';
+  tt.scrollTop = view.scroll;
+  if (ta && view.note) ta.scrollTop = view.note.scroll;
+  var anchor = view.anchor, held = anchor && el;
+  if (!held) anchor = view.sections.filter(function (a) { return !!_naSection(tt, a.sec); })[0];
+  if (!held && anchor) held = _naSection(tt, anchor.sec);
+  if (held && held.getClientRects().length) tt.scrollTop += held.getBoundingClientRect().top - tt.getBoundingClientRect().top - anchor.offset;
+}
+
+// Rebuild the currently-open dossier in place (after a change of unit, month, language or palette).
 function _rerenderActiveDossier() {
   var key = (typeof _activeTooltipKey !== 'undefined') ? _activeTooltipKey : null;
   var tt  = document.getElementById('tt');
@@ -976,7 +1082,11 @@ function _rerenderActiveDossier() {
       html = buildCountryTooltip(key.slice('country:'.length));
     }
   } catch (_e) { html = null; }
-  if (html && typeof showTooltip === 'function') showTooltip(html);
+  if (!html || typeof showTooltip !== 'function') return;
+  var view = _naDossierView(tt);
+  showTooltip(html, true);
+  var ic = tt.querySelector('.intel-container');   // empty in the template
+  if (ic) { try { var cc = key.slice('country:'.length); _renderCountryIntel(cc, (countryNames && countryNames[cc]) || cc, ic); } catch (_e) {} }
   // Re-inject the live current-conditions weather row (lost on rebuild) so it
   // re-appears in the newly chosen unit.
   if (html && key.indexOf('country:') === 0) {
@@ -984,6 +1094,7 @@ function _rerenderActiveDossier() {
     var c = (typeof COUNTRY_CENTERS !== 'undefined') ? COUNTRY_CENTERS[iso] : null;
     if (c && typeof _injectWeatherRow === 'function') { try { _injectWeatherRow(iso, c[0], c[1]); } catch (_e) {} }
   }
+  _naRestoreDossierView(tt, view);
 }
 
 // Builds a detailed climate card for the weather info section.

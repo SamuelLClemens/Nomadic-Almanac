@@ -836,6 +836,7 @@ function buildMonthSelector() {
       activeMonth = dragStart;
       syncMonthButtons();
       refresh();
+      _rerenderActiveDossier();
     });
 
     container.appendChild(btn);
@@ -854,6 +855,7 @@ function buildMonthSelector() {
     }
     syncMonthButtons();
     refresh();
+    _rerenderActiveDossier();
   });
   container.appendChild(yearBtn);
 
@@ -909,6 +911,7 @@ function setMonth(i) {
   refresh();
   if (POI_LAYERS.holidays && POI_LAYERS.holidays.active) _renderHolidayMarkers();
   if (typeof naRedrawClimateWheels === 'function') naRedrawClimateWheels();
+  if (typeof _rerenderActiveDossier === 'function') _rerenderActiveDossier();
   updateURLState();
   saveState();
 }

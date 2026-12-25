@@ -692,18 +692,39 @@ function buildHistorySection(iso2) {
 }
 
 // ─── Travel Journal Section ───────────────────────────────────────────────────
+// Typed, unsaved note text is kept for the visit, so closing or redrawing the panel loses nothing.
+// An empty draft counts: the person may have cleared the note. null means no draft.
+const _noteDraftKey = iso2 => 'na_jdraft_' + iso2;
+function _getNoteDraft(iso2) {
+  const d = NA_SS.getItem(_noteDraftKey(iso2));
+  return typeof d === 'string' ? d.slice(0, 2000) : null;
+}
+document.addEventListener('input', function (e) {
+  const t = e.target, m = t && t.tagName === 'TEXTAREA' && /^jta-([A-Z]{2})$/.exec(t.id);
+  if (!m) return;
+  if (t.value === _getNote(m[1])) NA_SS.removeItem(_noteDraftKey(m[1]));
+  else NA_SS.setItem(_noteDraftKey(m[1]), t.value);
+});
+// The markup holds the saved note; the draft goes in as the value, so the update check still sees unsaved text.
+function naRestoreNoteDraft(root) {
+  const ta = root.querySelector('textarea[id^="jta-"]');
+  const draft = ta && _getNoteDraft(ta.id.slice(4));
+  if (typeof draft === 'string') ta.value = draft;
+}
 function buildJournalSection(iso2) {
   const note = _getNote(iso2);
+  const draft = _getNoteDraft(iso2);
+  const editing = draft !== null && draft !== note;
   const noteHtml = note
     ? '<div data-nas="font-size:12px;color:var(--tx-sand);line-height:1.5;white-space:pre-wrap;padding:5px 7px;background:rgba(201,168,76,0.04);border-radius:4px;border:1px solid rgba(201,168,76,0.10)">' + _esc(note) + '</div>'
     : '<div data-nas="font-size:12px;color:var(--tx-goldq);font-style:italic">No notes yet.</div>';
   const btnLabel = note ? 'Edit' : '+ Add Note';
   return '<div>' +
     '<div data-nas="display:flex;align-items:center;justify-content:flex-end;margin-bottom:5px">' +
-    '<button id="jbtn-' + _esc(iso2) + '" data-na-act="journalOpen" data-na-arg="' + _esc(iso2) + '" data-nas="font-size:12px;color:var(--tx-gold);background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.2);border-radius:3px;padding:2px 7px;cursor:pointer;font-family:var(--fm)">' + btnLabel + '</button>' +
+    '<button id="jbtn-' + _esc(iso2) + '" data-na-act="journalOpen" data-na-arg="' + _esc(iso2) + '" data-nas="font-size:12px;color:var(--tx-gold);background:rgba(201,168,76,0.08);border:1px solid rgba(201,168,76,0.2);border-radius:3px;padding:2px 7px;cursor:pointer;font-family:var(--fm)' + (editing ? ';display:none' : '') + '">' + btnLabel + '</button>' +
     '</div>' +
     '<div id="jnote-' + _esc(iso2) + '">' + noteHtml + '</div>' +
-    '<div id="jed-' + _esc(iso2) + '" data-nas="display:none;margin-top:5px">' +
+    '<div id="jed-' + _esc(iso2) + '" data-nas="display:' + (editing ? 'block' : 'none') + ';margin-top:5px">' +
     '<textarea id="jta-' + _esc(iso2) + '" maxlength="2000" placeholder="Your thoughts, tips, memories..." data-nas="width:100%;min-height:70px;background:var(--tx-well);border:1px solid rgba(201,168,76,0.25);border-radius:5px;color:var(--tx-sand);font-family:var(--fm);font-size:12px;padding:6px 8px;resize:vertical;outline:none;box-sizing:border-box">' + _esc(note) + '</textarea>' +
     '<div data-nas="display:flex;gap:5px;margin-top:4px">' +
     '<button data-na-act="journalSave" data-na-arg="' + _esc(iso2) + '" data-nas="flex:1;padding:4px;font-family:var(--fm);font-size:12px;background:rgba(201,168,76,0.12);border:1px solid var(--b2);border-radius:4px;color:var(--tx-gold);cursor:pointer">Save</button>' +
@@ -717,6 +738,10 @@ function _openJournalEditor(iso2) {
   if (btn) btn.style.display = 'none';
 }
 function _closeJournalEditor(iso2) {
+  // Save and Cancel both end the draft, and the hidden field goes back to the saved note.
+  NA_SS.removeItem(_noteDraftKey(iso2));
+  var ta = document.getElementById('jta-' + iso2);
+  if (ta) { ta.defaultValue = _getNote(iso2); ta.value = ta.defaultValue; }
   var ed = document.getElementById('jed-' + iso2);
   var btn = document.getElementById('jbtn-' + iso2);
   if (ed) ed.style.display = 'none';

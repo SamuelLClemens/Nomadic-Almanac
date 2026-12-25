@@ -91,6 +91,7 @@ Real Chrome over CDP, not the Browser pane (always `document.hidden`). Drivers l
   - 2026-12-19: no government-form field (raw Wikidata labels dropped); the jsDelivr Natural Earth fallback was removed (it never served a file above 20 MB); raw GitHub is pinned to a commit.
   - 2026-12-22: one weather rule: finders, map and country page use the same calculation from temperature and rain (owner: "Yes, same weather").
   - 2026-12-22: old score and audit files live in the owner's private folder `reports/old-score-files-2026-12-22/almanac/`, not in this repository. A document that names one means that copy. Never commit a new score or audit report here.
+- 2026-12-25: on a risky release (updates, saved data or security) two reviewers who cannot see each other must both pass it (owner picked "all").
 - Open threads: none recorded yet.
 
 ## 10. End of session
