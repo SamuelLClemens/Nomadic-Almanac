@@ -41,7 +41,7 @@ def program(tail, keep_hand_rows=False):
     if keep_hand_rows:
         rule = "\n".join(line for line in rule.splitlines() if not line.startswith(REPLACE))
     body += rule + "\n"
-    for name in ("getRating", "countryLayerRating", "getAdmin1Rating", "getAdmin2Rating"):
+    for name in ("getRating", "countryLayerRating", "naUnknownVisaFloor", "naWithVisaFloor", "getAdmin1Rating", "getAdmin2Rating"):
         body += cut(style, "function %s(" % name)
     body += cut(rows, "function buildLayerRows(")
     return body + tail

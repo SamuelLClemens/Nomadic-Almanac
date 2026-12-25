@@ -20,7 +20,9 @@ function naPickPassport(r1, r2, hasSecond) {
 function naEffectivePassport(iso2) {
   const p1 = selectedNationality, p2 = selectedNationality2;
   if (!p1 || !p2 || p2 === p1) return p1;
-  const pick = naPickPassport(getVisaRating(iso2, p1), getVisaRating(iso2, p2), true);
+  // Own country stays null (best); not known ranks after every visa answer and before refused entry.
+  const rank = p => { const r = getVisaRating(iso2, p); return r === null && !naVisaIsSelf(iso2, p) ? 2.5 : r; };
+  const pick = naPickPassport(rank(p1), rank(p2), true);
   return pick === 2 ? p2 : p1;
 }
 

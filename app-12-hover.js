@@ -37,7 +37,10 @@ function naHoverRows(iso2) {
     const lbls = (typeof LAYER_LABELS !== 'undefined' && LAYER_LABELS[lk]) || (LAYERS[lk] && LAYERS[lk].levels) || null;
     let src = NA_LAYER_SOURCE[lk];
     let source;
-    if (lk === 'visa') { const fr = naVisaFreshness(VISA_VERIFIED, Date.now()); source = 'Visa data: ' + fr.label; }
+    if (lk === 'visa') {
+      const e = selectedNationality && _resolveVisaEntry(iso2, naEffectivePassport(iso2));
+      source = 'Visa data: ' + (e && e.r ? naVisaRowState(e, Date.now()).label + ', read on ' + naVisaDay(e.r) : naVisaFreshness(VISA_VERIFIED, Date.now()).label);
+    }
     else if (src) source = src.src + ', ' + (src.date || 'source date not recorded (ESTIMATED)');
     else source = 'Source date not recorded (ESTIMATED)';
     rows.push({

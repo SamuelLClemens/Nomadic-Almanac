@@ -38,3 +38,11 @@ ESTIMATED. Nothing was installed. Check licence and fit again before using a too
 - A "Report a wrong fact" button (to a dedicated address, never a personal one).
 
 Already covered elsewhere: the visited map as a picture, and the "new since your last visit" note.
+
+## Approved ideas, 2026-12-24 (in this order)
+
+1. Source, "last checked" date and an "old or sources differ" mark on visa, health and safety facts (M). Visa for 12 destinations is built in NA-VISA1; health and safety are open.
+2. Turn a budget into a number of days (S).
+3. Passport and dollar budget inside "Best countries for", as part of NA-DESIGN4 (M).
+4. One "why it hardly fits" line made from facts already shown (S).
+5. A "better one month later" nudge (S).

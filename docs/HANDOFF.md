@@ -1,3 +1,26 @@
+# Handoff: 2026-12-24 (NA-VISA1, visa sources by destination, release 126)
+
+## Done
+- 12 destinations read from their own pages (see the NA-VISA1 entry in `docs/PLAN.md`). Panel shows answer, official link, reading date, ESTIMATED, and the old mark after 183 days. Not known replaces "visa likely required".
+- Five approved ideas in `docs/IDEAS.md`; NA-WEATHER1 marked merged.
+
+## Verified (local, 2026-12-25)
+- All 41 `scripts/test_*.py` 0 failed, secret scan ok; interact.py 17 of 17 at 1440 and 375; answer_first, suggestions, no_dead_ends, slow_labels, health_notes, contrast, first_screen 0 FAIL; screens at 375 without sideways scroll or script errors.
+- Second check fixed: a known visa scores as on main (5,970 pairs, 31 layer combinations, 0 moved); CN to Hong Kong needs a permit; India shows the stay lengths its page states.
+- NOT proven: real phone; live site; any row against three sources.
+
+## Open
+- Checker findings fixed (2026-12-25): earlier answers and stay lengths kept unless a source contradicts them; an unknown visa never raises a combined rating; every "not known" has an official link. Owner decision 2026-12-25: passports not on Singapore's "visa required" list are visa-free, ESTIMATED.
+- Byte ceilings raised: core 5,985,000 (measured 5,978,510), data.js 500,000 (496,621) and 4,462 lines.
+- The six own visa pages for JP, TR, ZA, MA, PH, TH refuse automatic reading: open them by hand.
+- A separate check of random rows, then merge (not done by the builder).
+- The "speed work is stopped" line is unchanged: no newer owner decision is recorded.
+
+## Playbook changes
+- None.
+
+---
+
 # Handoff: 2026-12-21 (NA-DESIGN3, icons and return strip, release 124)
 
 ## Done

@@ -28,10 +28,10 @@ ROOT = os.path.dirname(HERE)
 
 LAZY_TABLES = ("data-cities.js", "data-detail.js", "data-admin2.js")
 
-CORE_CEILING = 5_975_000          # measured 5,961,577 (NA-DESIGN3 C: about 11 KB of line icons in the sprite plus helpers); was 5_950_000
-FIRST_PAINT_CEILING = 1_945_000   # measured 1,917,120 on release 121 (NA-DESIGN2: month chip, search label, phone sheet move, docked panel); was 1,910,000; 1,936,593 after NA-DESIGN3 C line icons (was 1_925_000)
+CORE_CEILING = 5_985_000          # measured 5,978,510 (NA-VISA1: earlier visa answers and official links); was 5_975_000, measured 5,961,577 (NA-DESIGN3 C: about 11 KB of line icons in the sprite plus helpers); was 5_950_000
+FIRST_PAINT_CEILING = 1_955_000   # measured 1,946,365 (NA-VISA1: visa source links, read dates and notes); was 1_945_000; before that, measured 1,917,120 on release 121 (NA-DESIGN2: month chip, search label, phone sheet move, docked panel); was 1,910,000; 1,936,593 after NA-DESIGN3 C line icons (was 1_925_000)
 FILE_CEILINGS = {                 # measured on release 115
-    "data.js": 495_000,           # 490,442
+    "data.js": 500_000,           # 496,621 (NA-VISA1: earlier visa answers and official links); was 495_000, 490,442
     "data-cities.js": 1_270_000,  # 1,258,221
     "data-detail.js": 835_000,    # 827,775
     "data-admin2.js": 2_280_000,  # 2,256,914

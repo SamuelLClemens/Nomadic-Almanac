@@ -1027,7 +1027,34 @@ function onZoomAdmin1() {
 }
 
 // ─── Visa Rating & Tooltip ───────────────────────────────────────────────────
-// Returns 0–3 for the given destination × passport pair, or null if unknown.
+// [name, url, read] of the page that answers this passport at a covered destination.
+function naVisaPage(dest, passport) {
+  const s = VISA_SOURCED[dest];
+  return s.alt.find(a => a[3].split(' ').indexOf(passport) >= 0) || [s.src, s.url, s.read];
+}
+// Covered destinations: one row per passport a source names, else the earlier answer (`old`, ESTIMATED).
+// No row means not known. `len` keeps the earlier stay length where the source states none (`od`).
+// Passports with no column in the hand table stay out of coverage and rank: a count over the
+// covered destinations alone would compare them unfairly.
+const NA_VISA_COLUMNS = typeof VISA_DATA === 'undefined' ? [] :
+  [].concat.apply([], Object.keys(VISA_DATA).map(d => Object.keys(VISA_DATA[d])));
+Object.keys(typeof VISA_SOURCED !== 'undefined' ? VISA_SOURCED : {}).forEach(function (dest) {
+  const s = VISA_SOURCED[dest], row = {}, len = {};
+  const each = (table, fn) => Object.keys(table).forEach(key => table[key].split(' ').forEach(p => fn(key, p)));
+  each(s.len, (days, p) => { len[p] = +days; });
+  each(s.rows, function (answer, p) {
+    const a = answer.split(':');
+    row[p] = { t: a[0], d: a[1] ? +a[1] : (len[p] || 0), od: !a[1] && !!len[p], c: a[2] ? +a[2] : null, r: naVisaPage(dest, p)[2], stay: s.stay,
+      solo: NA_VISA_COLUMNS.indexOf(p) < 0, ver: s.ver.split(' ').indexOf(p) >= 0, df: s.differ.split(' ').indexOf(p) >= 0 };
+  });
+  each(s.old, function (answer, p) {
+    const a = answer.split(':');
+    row[p] = { t: a[0], d: +a[1], c: +a[2], old: true, solo: NA_VISA_COLUMNS.indexOf(p) < 0 };
+  });
+  VISA_DATA[dest] = row;
+});
+
+// Returns 0–3 for the given destination × passport pair, or null for the own country or bloc and when not known.
 // 0=visa-free  1=ETA/eVisa/VoA  2=required (obtainable)  3=restricted/closed
 // 5-tier visa entry-type palette for the visa choropleth + legend (Gate 2).
 // Categorical, not a gradient: each entry type reads as a distinct, colour-blind-aware
@@ -1068,7 +1095,7 @@ function visaCoverage(passport) {
   Object.keys(VISA_DATA).forEach(dest => {
     if (dest === passport) return;
     const e = VISA_DATA[dest][passport];
-    if (!e) return;
+    if (!e || e.solo) return;
     out.total++;
     if (e.t === 'free') out.free++;
     else if (e.t === 'banned') out.banned++;
@@ -1094,6 +1121,8 @@ function _resolveVisaEntry(destIso2, passport) {
   const dest = (typeof VISA_DATA !== 'undefined') ? VISA_DATA[destIso2] : null;
   if (!dest) return null;
   let entry = dest[passport];
+  // A destination read from its own page answers each passport itself: nothing is inherited.
+  if (typeof VISA_SOURCED !== 'undefined' && VISA_SOURCED[destIso2]) return entry || null;
   if (!entry && EU_PASSPORTS.has(passport)) entry = dest['DE'];
   if (!entry && STRONG_ASIA_PASSPORTS.has(passport)) entry = dest['JP'];
   return entry || null;
@@ -1104,9 +1133,8 @@ function getVisaRating(destIso2, passport) {
   // Visiting your own country / your own bloc
   if (destIso2 === passport) return null;
   if (EU_PASSPORTS.has(passport) && SCHENGEN_AREA.indexOf(destIso2) !== -1) return null;
-  if (typeof VISA_DATA === 'undefined' || !VISA_DATA[destIso2]) return 2;  // unknown: assume visa required
   const entry = _resolveVisaEntry(destIso2, passport);
-  if (!entry) return 2;  // no data for this passport: default to required
+  if (!entry) return null;  // not known: never shown or ranked as an answer
   const t = entry.t;
   if (t === 'banned') return 3;  // entry refused: passport nationality banned
   if (t === 'free') return 0;
@@ -1149,14 +1177,48 @@ const VISA_SOURCES_READ = '2026-12-19';
 function naVisaFreshness(verified, now) {
   const ok = typeof verified === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(verified);
   const t = ok ? Date.parse(verified + 'T00:00:00Z') : NaN;
-  if (isNaN(t)) return { state: 'estimated', label: 'ESTIMATED', note: 'Not verified against an official source. No source date.' };
+  if (isNaN(t) || t > now) return { state: 'estimated', label: 'ESTIMATED', note: 'Not verified against an official source. No source date.' };
   const days = Math.floor((now - t) / 86400000);
   const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const when = months[+verified.slice(5, 7) - 1] + ' ' + verified.slice(0, 4);
   if (days > VISA_STALE_DAYS) return { state: 'stale', label: 'STALE', note: 'Last verified ' + when + ', more than six months ago. Check before you rely on it.' };
   return { state: 'verified', label: 'Verified ' + when, note: '' };
 }
+const NA_MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function naVisaDay(iso) { return +iso.slice(8, 10) + ' ' + NA_MONTHS_SHORT[+iso.slice(5, 7) - 1] + ' ' + iso.slice(0, 4); }
+// A row read from a source (NA-VISA1): the old mark runs from the reading; Verified only with three sources.
+function naVisaRowState(entry, now) {
+  const f = naVisaFreshness(entry.r, now);
+  if (f.state === 'stale') return { state: 'stale', label: entry.ver ? 'STALE' : 'STALE, ESTIMATED', note: 'Read on ' + naVisaDay(entry.r) + ', more than six months ago. Check before you rely on it.' };
+  if (entry.ver && f.state === 'verified') return f;
+  return { state: 'estimated', label: 'ESTIMATED', note: 'Fewer than three sources.' };
+}
+// The official page for a destination: [label, url, read date or '']. Covered destinations link the page
+// that was read; the others their own page (not read) or the GOV.UK page, so "not known" always has a link.
+function naVisaLink(iso2, passport) {
+  if (typeof VISA_SOURCED !== 'undefined' && VISA_SOURCED[iso2]) return naVisaPage(iso2, passport);
+  const own = VISA_LINKS.own[iso2];
+  if (own) return [own[0], own[1], ''];
+  const uk = (' ' + VISA_LINKS.uk + ' ').split(' ' + iso2 + ':')[1];
+  return ['GOV.UK travel advice (written for British passports)',
+    'https://www.gov.uk/foreign-travel-advice' + (uk ? '/' + uk.split(' ')[0] + '/entry-requirements' : ''), ''];
+}
+// Source and link under a visa answer. `stated` is true only when the linked page states the answer shown.
+// An answer from the earlier table at a destination that was not read has no page to link.
+function naVisaSourceHtml(iso2, passport, stated, known) {
+  const covered = typeof VISA_SOURCED !== 'undefined' && !!VISA_SOURCED[iso2];
+  if (!covered && known) return '';
+  const [name, url, read] = naVisaLink(iso2, passport);
+  const lead = stated || !covered ? 'Official page' : 'Official page (it does not state this answer)';
+  return `<div dir="auto" class="ttdesc na-visa-src" data-nas="margin-top:4px;color:var(--tx-soft);overflow-wrap:anywhere">${lead}: <a href="${_esc(url)}" target="_blank" rel="noopener noreferrer" data-nas="color:var(--tx-gold);text-decoration:underline"><bdi>${_esc(name)}</bdi></a>${read ? ', read on ' + naVisaDay(read) : ''}.</div>`;
+}
 function _naVisaFreshnessHtml(entry) {
+  if (entry && entry.old) return `<div dir="auto" class="ttdesc na-visa-fresh" data-state="estimated" data-nas="margin-top:4px;color:${naInk('#c9a84c')}"><strong>ESTIMATED</strong> &middot; From the almanac's earlier table, not from an official page.</div>`;
+  if (entry && entry.r) {
+    const r = naVisaRowState(entry, Date.now());
+    const c = r.state === 'verified' ? '#43A047' : (r.state === 'stale' ? '#EF6C00' : '#c9a84c');
+    return `<div dir="auto" class="ttdesc na-visa-fresh" data-state="${r.state}" data-nas="margin-top:4px;color:${naInk(c)}"><strong>${r.label}</strong>${r.note ? ' &middot; ' + r.note : ''}</div>`;
+  }
   const f = naVisaFreshness((entry && entry.v) || VISA_VERIFIED, Date.now());
   const col = f.state === 'verified' ? '#43A047' : (f.state === 'stale' ? '#EF6C00' : '#c9a84c');
   return `<div class="ttdesc na-visa-fresh" data-state="${f.state}" data-nas="margin-top:4px;color:${naInk(col)}"><strong>${f.label}</strong>${f.note ? ' &middot; ' + f.note : ''}${f.state === 'estimated' ? ' Official source pages last read ' + VISA_SOURCES_READ + '; none lists this route.' : ''}</div>`;
@@ -1169,6 +1231,14 @@ const NA_VISA_TYPES = {
   voa:    { col:'#FDD835', icon:'🏛', label:'Visa on Arrival', desc:'Obtain a visa stamp at the airport on arrival. Have cash and photos ready.' },
   req:    { col:'#EF6C00', icon:'📋', label:'Visa Required',   desc:'Apply at the embassy or consulate before departure. Allow 2–6 weeks.' },
   banned: { col:'#C62828', icon:'🚫', label:'Entry Denied',    desc:'This country does not permit entry to holders of this passport. Do not attempt to travel.' },
+};
+// Rows read from a source carry no processing times or habits the source did not state.
+const NA_VISA_SOURCED_DESC = {
+  free:  'No visa needed for a short visit.',
+  eta:   'Online authorisation needed before travel.',
+  evisa: 'Apply for the visa online before travel.',
+  voa:   'Visa issued on arrival.',
+  req:   'Get a visa before you travel.',
 };
 // The traveller's own country, or a Schengen country for an EU passport.
 function naVisaIsSelf(iso2, passport) {
@@ -1189,9 +1259,6 @@ function buildVisaSection(iso2) {
       list.map(k => `<option value="${_esc(k)}">${_esc(PASSPORT_NATIONALITIES[k])}</option>`).join('')}</select></label>`;
   }
 
-  const dest = typeof VISA_DATA !== 'undefined' ? VISA_DATA[iso2] : null;
-  if (!dest) return naMissing([_t('doss.visa')]);
-
   // R7: with a second passport set, this destination is shown for whichever passport gives the better entry.
   const ppDoss = naEffectivePassport(iso2);
   const entry = _resolveVisaEntry(iso2, ppDoss);
@@ -1207,15 +1274,17 @@ function buildVisaSection(iso2) {
   if (!entry) {
     return `<div data-nas="margin-top:6px;padding-top:7px;border-top:1px solid rgba(201,168,76,0.10)">
       <div data-nas="font-size:12px;color:var(--tx-goldq);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:5px">VISA &middot; ${natName}</div>
-      <div data-nas="font-size:12px;color:var(--tx-warn)">📋 Visa likely required: check your country's embassy for current requirements.</div>
+      <div dir="auto" class="na-visa-unknown" data-nas="font-size:12px;color:var(--tx-warn)">Not known for this passport. Check the official immigration page of this destination.</div>
+      ${naVisaSourceHtml(iso2, ppDoss, false, false)}
     </div>`;
   }
 
   const m = NA_VISA_TYPES[entry.t] || NA_VISA_TYPES.req;
-  const cost = entry.c > 0 ? `&nbsp;&middot;&nbsp;<span data-nas="color:var(--tx-gold)">~$${entry.c} USD</span>` : `&nbsp;&middot;&nbsp;<span data-nas="color:var(--tx-good)">Free</span>`;
-  const days = entry.t === 'banned' ? '' : (entry.d > 0
-    ? `&nbsp;&middot;&nbsp;Up to <strong>${entry.d} days</strong>`
-    : `&nbsp;&middot;&nbsp;<span data-nas="color:var(--tx-gold)">stay length varies: verify</span>`);
+  // A sourced row without a stated fee says nothing about cost.
+  const cost = entry.r && entry.c === null ? '' : entry.c > 0 ? `&nbsp;&middot;&nbsp;<span data-nas="color:var(--tx-gold)">~$${entry.c} USD</span>` : `&nbsp;&middot;&nbsp;<span data-nas="color:var(--tx-good)">Free</span>`;
+  const days = entry.t === 'banned' ? '' : entry.stay ? `&nbsp;&middot;&nbsp;<bdi>${_esc(entry.stay)}</bdi>` : (entry.d > 0
+    ? `&nbsp;&middot;&nbsp;Up to <strong>${entry.d} days</strong>${entry.od ? ' (earlier figure, ESTIMATED: check it on the official page)' : ''}`
+    : `&nbsp;&middot;&nbsp;<span data-nas="color:var(--tx-gold)">${entry.r ? 'length of stay not stated here' : 'stay length varies: verify'}</span>`);
 
   // Passport coverage bar
   const cov = visaCoverage(selectedNationality);
@@ -1249,7 +1318,7 @@ function buildVisaSection(iso2) {
       let count = 0;
       allDests.forEach(function(d) {
         const row = VISA_DATA[d];
-        if (row && typeof row[passCode] !== 'undefined') {
+        if (row && typeof row[passCode] !== 'undefined' && !row[passCode].solo) {
           const t = row[passCode].t;
           if (t === 'free' || t === 'eta') count++;
         }
@@ -1315,9 +1384,12 @@ function buildVisaSection(iso2) {
       <div class="tti">
         <div class="ttln">ENTRY REQUIREMENT</div>
         <div class="ttrat" data-nas="color:${naInk(m.col)}">${m.icon} ${m.label}</div>
-        <div class="ttdesc">${m.desc}</div>
+        <div class="ttdesc">${entry.r ? NA_VISA_SOURCED_DESC[entry.t] || m.desc : m.desc}</div>
         <div class="ttdesc" data-nas="margin-top:3px;color:var(--tx-quiet)">${days ? days.trim() : ''}${cost}</div>
         <div class="ttdesc" data-nas="margin-top:4px;color:var(--tx-soft)">Always verify with your country's official government travel site before booking.</div>
+        ${entry.r && VISA_SOURCED[iso2].note ? `<div dir="auto" class="ttdesc" data-nas="margin-top:3px">${_esc(VISA_SOURCED[iso2].note)}</div>` : ''}
+        ${entry.df ? '<div dir="auto" class="ttdesc na-visa-differ" data-nas="margin-top:3px;color:var(--tx-warn)">Sources differ: the stricter answer is shown.</div>' : ''}
+        ${naVisaSourceHtml(iso2, ppDoss, !!entry.r, true)}
         ${_naVisaFreshnessHtml(entry)}
       </div>
     </div>${coverageHtml}${entryDeniedHtml}${passportRankHtml}${typeof naPassport2NoteHtml === 'function' ? naPassport2NoteHtml(iso2) : ''}
