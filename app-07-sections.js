@@ -643,9 +643,10 @@ function buildSafetySection(iso2) {
 
 
 // ─── History Section (Gate 5): origin, timeline, fast facts, identity, honest complexity ────────
-// Content lives in data/history.json (lazy). Every entry there is labelled ESTIMATED until it is checked
-// against three named sources; the label is shown to the reader. Countries not yet in a batch keep the
-// one-paragraph summary from COUNTRY_FACTS.
+// Content lives in data/history.json (lazy). An entry is SOURCED only when every line has three
+// independent sources; otherwise it is ESTIMATED and its `why` says how many lines meet that
+// (test_history_sources.py). Label, reason and source links are shown to the reader. Countries not yet in
+// a batch keep the one-paragraph summary from COUNTRY_FACTS.
 let naHistState = 'idle', naHistData = {};
 function naHistLoad() {
   if (naHistState !== 'idle') return;
@@ -660,27 +661,42 @@ function naHistLoad() {
     });
 }
 function naHistYear(y) { return y < 0 ? (-y) + ' BCE' : String(y); }
+// Numbers after a statement point to the entry's source list. Old cached files have neither.
+function naHistRefs(list) {
+  return (list && list.length) ? ' <span data-nas="color:var(--tx-soft);white-space:nowrap">[' + list.map(function (i) { return Number(i) + 1; }).join(', ') + ']</span>' : '';
+}
+function naHistSources(list) {
+  const rows = (list || []).map(function (s) {
+    const name = _esc(s.name);
+    return '<li>' + (/^https:\/\//.test(s.url) ? '<a href="' + _esc(s.url) + '" target="_blank" rel="noopener noreferrer" data-nas="color:var(--tx-gold);text-decoration:underline">' + name + '</a>' : name) + '</li>';
+  }).join('');
+  return rows ? '<ol data-nas="margin:0;padding-left:20px;font-size:12px;line-height:2;color:var(--tx-sand)">' + rows + '</ol>' : '';
+}
 function naHistInner(iso2) {
   const H = naHistData[iso2];
   const F = (typeof COUNTRY_FACTS !== 'undefined') ? COUNTRY_FACTS[iso2] : null;
   if (!H) return (F && F.hist) ? '<p class="na-history-p">' + _esc(F.hist) + '</p>' + naEst() : '';
   const lab = 'font-size:12px;color:var(--tx-goldq);letter-spacing:0.6px;text-transform:uppercase;margin:8px 0 3px';
   const body = 'font-size:12px;color:var(--tx-sand);line-height:1.5';
+  const sourced = H.status === 'SOURCED';
+  const C = H.claims || {};
   let h = '<div data-nas="padding:5px 8px;border-left:3px solid #F0C05A;background:var(--tx-well);border-radius:0 3px 3px 0;margin-bottom:6px">' +
-    '<div data-nas="font-size:12px;color:var(--tx-warn);font-weight:700">ESTIMATED</div>' +
-    '<div data-nas="font-size:12px;color:var(--tx-soft);line-height:1.45">Compiled from widely documented general history. Not yet checked claim by claim against three named sources.</div></div>';
-  h += '<div data-nas="' + body + '">' + _esc(H.origin) + '</div>';
+    '<div data-nas="font-size:12px;color:var(--tx-warn);font-weight:700">' + (sourced ? 'SOURCED' : 'ESTIMATED') + '</div>' +
+    '<div data-nas="font-size:12px;color:var(--tx-soft);line-height:1.45">' + _esc(sourced ? 'Every statement below has three independent sources, listed at the end.' : (H.why || 'Compiled from widely documented general history. Not yet checked claim by claim against three named sources.')) + '</div></div>';
+  h += '<div data-nas="' + body + '">' + _esc(H.origin) + naHistRefs(C.origin) + '</div>';
   h += '<div data-nas="' + lab + '">Timeline</div><ol data-nas="margin:0;padding:0;list-style:none">';
-  (H.timeline || []).forEach(function (t) {
-    h += '<li data-nas="display:flex;gap:8px;margin-bottom:3px;' + body + '"><span data-nas="flex:0 0 54px;color:var(--tx-gold);font-weight:700">' + _esc(naHistYear(t[0])) + '</span><span>' + _esc(t[1]) + '</span></li>';
+  (H.timeline || []).forEach(function (t, i) {
+    h += '<li data-nas="display:flex;gap:8px;margin-bottom:3px;' + body + '"><span data-nas="flex:0 0 54px;color:var(--tx-gold);font-weight:700">' + _esc(naHistYear(t[0])) + '</span><span>' + _esc(t[1]) + naHistRefs((C.timeline || [])[i]) + '</span></li>';
   });
   h += '</ol>';
   if (H.facts && H.facts.length) {
     h += '<div data-nas="' + lab + '">Fast facts</div><ul data-nas="margin:0;padding-left:14px;' + body + '">' +
-      H.facts.map(function (f) { return '<li>' + _esc(f) + '</li>'; }).join('') + '</ul>';
+      H.facts.map(function (f, i) { return '<li>' + _esc(f) + naHistRefs((C.facts || [])[i]) + '</li>'; }).join('') + '</ul>';
   }
-  if (H.identity) h += '<div data-nas="' + lab + '">Cultural identity</div><div data-nas="' + body + '">' + _esc(H.identity) + '</div>';
-  if (H.complexity) h += '<div data-nas="' + lab + '">The difficult parts</div><div data-nas="' + body + '">' + _esc(H.complexity) + '</div>';
+  if (H.identity) h += '<div data-nas="' + lab + '">Cultural identity</div><div data-nas="' + body + '">' + _esc(H.identity) + naHistRefs(C.identity) + '</div>';
+  if (H.complexity) h += '<div data-nas="' + lab + '">The difficult parts</div><div data-nas="' + body + '">' + _esc(H.complexity) + naHistRefs(C.complexity) + '</div>';
+  const src = naHistSources(H.sources);
+  if (src) h += '<div data-nas="' + lab + '">Sources</div>' + src;
   return h;
 }
 function buildHistorySection(iso2) {

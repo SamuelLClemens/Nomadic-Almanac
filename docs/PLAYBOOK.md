@@ -54,8 +54,7 @@ Real Chrome over CDP, not the Browser pane (always `document.hidden`). Drivers l
 5. Live check after deploy: `live_check.py nomadicalmanac.com RELEASE`. Wrap live runs with
    `--host-resolver-rules` so GoatCounter hosts are blocked and no visit is counted.
 
-## 7. Traps and lessons (dated, newest last)
-- Entries before 2026-12-18 are undated.
+## 7. Traps and lessons (dated, newest last; entries before 2026-12-18 are undated)
 - Pages deploys can stall; only a new commit redeploys.
 - The Write tool turns typed backslash-u escapes into raw characters.
 - Timing: never quote a single TBT reading. 4+ interleaved runs, medians, state the noise.
@@ -71,6 +70,7 @@ Real Chrome over CDP, not the Browser pane (always `document.hidden`). Drivers l
 - 2026-12-21: macOS has no `timeout` command. The four text tables load after boot, only when a country opens: measure them after `na_openCountryDossier`. Measurement tools (axe-core, Lighthouse) live in `~/Library/Caches/nomadic-audit/tools/`; results in `docs/MEASURE-2026-12-21.md`; driver `scripts/smoke/measure_e6.py`.
 - 2026-12-21: hiding a phone control breaks smoke scripts that tap it (`#na-theme-btn`, the month strip): update `interact.py` and `no_dead_ends.py` in the same PR. `first_screen.py` guards the control count.
 - 2026-12-22: `CD[iso2].weather` is replaced at load by the calculation (`app-07-sections.js`): editing a country's `weather:` row in `data.js` changes nothing; edit `CD_CLIMATE`. Guard: `test_one_weather.py`.
+- 2026-12-26: BBC (robots.txt forbids agentic AI use) and Britannica (403) are not sources; read a site's robots.txt before citing it. History sources: free and open only (Wikipedia, US State Department, countrystudies.us, official pages). Local Python has no certificates: fetch with `curl`.
 
 ## 8. Needs the owner
 - Safety layer framing (D5), legal or consent items, anything not decided: send it to the CEO session
