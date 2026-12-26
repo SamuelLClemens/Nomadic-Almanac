@@ -27,7 +27,7 @@ ALLOWED_FILES = (
 # Nothing else under reports/ may be tracked: cross-project reports are private to the workspace.
 LEGACY_PREFIXES = ("reports/usage-audit-2026-11-29/archive/skills-before/",)
 # Only shared tooling under .claude/ is tracked; session data and worktrees never are.
-CLAUDE_ALLOWED = frozenset([".claude/launch.json", ".claude/settings.json"])
+CLAUDE_ALLOWED = frozenset([".claude/launch.json", ".claude/settings.json", ".claude/commands/safeguard.md"])
 
 
 def tracked():

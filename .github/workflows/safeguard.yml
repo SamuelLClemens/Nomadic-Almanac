@@ -1,0 +1,118 @@
+# Weekly safeguard: every guard plus a read-only live release check, with an issue when either fails.
+#
+# Why: one weekly place that answers "is the repository healthy and is the live site on the release it
+# should be". It overlaps on purpose with guards.yml (daily) and uptime-check.yml (every 6 hours); see
+# docs/safeguard.md. No secrets are used. The only request to the live site is version.json, a static
+# file: no page is loaded and no script runs, so no analytics host is touched.
+#
+# Run it by hand: Actions tab, "Safeguard", "Run workflow".
+#
+# A pull request runs it only when this file changes, and a pull request run never opens an issue.
+# GitHub pauses scheduled workflows after 60 days without repository activity; running the workflow
+# once by hand switches it back on.
+name: Safeguard
+
+on:
+  schedule:
+    - cron: '47 8 * * 1'     # Mondays 08:47 UTC, after the other Monday runs (06:17, 07:23)
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/safeguard.yml
+
+permissions:
+  contents: read
+
+jobs:
+  guards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      # check_js_syntax.py (node) stands in for the local jsc parse check, which exists on macOS only.
+      - name: Run every guard and test
+        run: |
+          failed=0
+          for f in scripts/test_*.py scripts/check_file_sizes.py scripts/check_update_delivery.py scripts/check_js_syntax.py; do
+            echo "::group::$f"
+            if python3 -I "$f"; then
+              echo "::endgroup::"
+              echo "PASS  $f"
+            else
+              echo "::endgroup::"
+              echo "::error::FAIL  $f"
+              failed=1
+            fi
+          done
+          exit "$failed"
+
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Retried for about 10 minutes so a deploy that is still running does not raise a false alarm.
+      # No --location: exactly this one address is requested.
+      - name: Compare live version.json with the repository
+        env:
+          LIVE_URL: https://nomadicalmanac.com/version.json
+        run: |
+          set -euo pipefail
+          expected="$(python3 -I -c 'import json; print(int(json.load(open("version.json"))["version"]))')"
+          echo "Expected release (repository): $expected"
+          for attempt in 1 2 3 4 5; do
+            live=""
+            body="$(curl --silent --show-error --fail --max-time 20 --proto '=https' \
+              --header 'Cache-Control: no-cache' "$LIVE_URL?safeguard=$(date +%s)" || true)"
+            if [ -n "$body" ]; then
+              live="$(printf '%s' "$body" | python3 -I -c 'import json,sys; print(int(json.load(sys.stdin)["version"]))' 2>/dev/null || true)"
+            fi
+            echo "Attempt $attempt: live release = ${live:-unreadable}"
+            if [ "$live" = "$expected" ]; then
+              echo "PASS  live release matches."
+              exit 0
+            fi
+            if [ "$attempt" -lt 5 ]; then sleep 150; fi
+          done
+          echo "::error::FAIL  live version.json (${live:-unreadable}) does not match the repository ($expected)."
+          exit 1
+
+  report:
+    needs: [guards, live]
+    # A job that runs out of time ends as "cancelled", so that counts too. A cancelled workflow does not.
+    if: >-
+      ${{ !cancelled() && github.event_name != 'pull_request' &&
+      (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write            # the only write permission in this workflow; no contents access
+    steps:
+      - name: Open an issue when a check fails
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          GUARDS_RESULT: ${{ needs.guards.result }}
+          LIVE_RESULT: ${{ needs.live.result }}
+          ALERT_LABEL: safeguard-check
+        run: |
+          set -euo pipefail
+          gh label create "$ALERT_LABEL" --repo "$GITHUB_REPOSITORY" --color D93F0B \
+            --description "Opened by the weekly safeguard workflow" --force
+          open="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label "$ALERT_LABEL" --json number --jq '.[0].number // empty')"
+          if [ -z "$open" ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --label "$ALERT_LABEL" \
+              --title "Safeguard check failed" \
+              --body "The weekly safeguard run failed (guards: $GUARDS_RESULT, live release: $LIVE_RESULT): $RUN_URL. See docs/safeguard.md for how to read it."
+          else
+            echo "Issue #$open is already open; not creating another."
+          fi
