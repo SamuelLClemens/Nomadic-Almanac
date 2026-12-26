@@ -1,6 +1,6 @@
 # Safeguard and watchdog
 
-Two health checks that change nothing: a local command and a weekly GitHub workflow.
+One health check that changes nothing: a local command.
 
 ## `/safeguard` (local)
 
@@ -36,21 +36,9 @@ Not part of `/safeguard`:
 
 - The secret scan: `python3 -I scripts/check_secrets.py --history`.
 
-## Safeguard workflow (weekly)
+## No weekly workflow
 
-`.github/workflows/safeguard.yml`, Mondays 08:47 UTC, or by hand from the Actions tab.
-
-- `guards` job: every `scripts/test_*.py`, `check_file_sizes.py`, `check_update_delivery.py` and
-  `check_js_syntax.py` (node, in place of `jsc`).
-- `live` job: fetches only `https://nomadicalmanac.com/version.json` and compares the number with
-  `version.json` in the checkout, with retries for about 10 minutes. No page is loaded, so no visit is
-  counted and no analytics host is contacted.
-- `report` job: when either job fails or runs out of time, opens one issue labelled `safeguard-check`.
-  While one is open it does not open another. Close it after the fix.
-
-It uses no secrets. Only `report` can write, and only to issues. A pull request runs it only when the
-workflow file itself changes, and never opens an issue.
-
-Overlap: `guards.yml` already runs the tests daily and `uptime-check.yml` already compares the live
-release every 6 hours with its own issue. This workflow adds the update-delivery check on a schedule
-and one combined weekly answer.
+PR 200 also added a weekly `.github/workflows/safeguard.yml`. It was removed on 2026-12-26: the owner
+answered "Command only (Recommended)" (CEO form, 2026-12-26, relayed by the CEO chat). The scheduled
+side is already covered: `guards.yml` runs the tests daily and `uptime-check.yml` compares the live
+release every 6 hours and opens its own issue.
