@@ -285,6 +285,7 @@ Expected average (ESTIMATED): today 5.4 over the first ten criteria (5.3 over th
 - D6 `style.css`: split by feature, not a raised ceiling. DECIDED 2026-12-03.
 - D7 `#month=` stays 0 to 11 so old links keep working. DECIDED 2026-12-03.
 - D8 Colour clean-up: map ramps only, plus a colour-blind-safe replacement for `RC`. DECIDED 2026-12-03.
+- D9 Goal and queue (owner, 2026-12-25, CEO form, relayed by the CEO chat): goal "a free useful tool"; verdict KEEP, "fix and check only, stop adding"; safety layer wording "at its turn"; "finish the country page fix, then wait at the end of the queue". The fix shipped as release 127 (PR 199). From here: fixes and checks only, no new features. DECIDED.
 
 NA-L DONE 2026-12-09 (release 99): region-name disclaimer (legend line, Preferences note), plain visit-count notice on the welcome card, short note under the Privacy text that opting out stops further counting. Wording is DRAFT for the owner (Form 18, not reviewed by a lawyer). What "remove their info" means after opt-out is OPEN (owner desk).
 

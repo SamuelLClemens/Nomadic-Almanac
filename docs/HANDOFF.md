@@ -1,3 +1,26 @@
+# Handoff: 2026-12-26 (owner goal and queue; release 127 live; PR 200 merged)
+
+## Done
+- Owner answers recorded (2026-12-25, CEO form, relayed by the CEO chat): decision D9 in `docs/PLAN.md` and one line in the playbook keep list. In short: fixes and checks only, no new features; the Almanac waits at the end of the queue.
+- Release 127 (PR 199, the country panel keeps your place and your unsaved note) merged as `30aecfd` on 2026-12-25. Built and checked by the earlier Almanac chat; its handoff text was not written to this file.
+- PR 200 (SS9: `/safeguard` command, weekly `safeguard.yml`, `docs/safeguard.md`) merged as `11c019a` on 2026-12-26 on the owner's GitHub account. Owner answer on it (CEO form, 2026-12-26, relayed by the CEO chat): "Command only (Recommended)". This branch removes `safeguard.yml`; the command and `docs/safeguard.md` stay.
+
+## Verified (live, 2026-12-26, analytics hosts blocked)
+- `live_check.py nomadicalmanac.com 127`: 11 of 11 passed (version.json 127, worker cache `nomadic-v127`, no script error, no update banner).
+- `scripts/smoke/interact.py https://nomadicalmanac.com/` (from `main` at `11c019a`): 17 of 17 at 375 px and 17 of 17 at 1440 px.
+
+## Verified (local, 2026-12-26, this branch)
+- All 41 `scripts/test_*.py` 0 failed; `check_update_delivery.py --base origin/main` ok (release 127, no bump needed); `check_file_sizes.py` ok; `check_secrets.py --history` ok.
+
+## Open
+- Country page faults that predate release 127 (also on 126) are listed in the owner's private reports folder, not in this repository. They are fixes, so they fit "fix and check only", at the Almanac's turn in the queue.
+- NOT proven: a real iPhone.
+
+## Playbook changes
+- Keep list: the 2026-12-25 owner decision line. The "over 2 minutes" run time stays: the SS9 session measured 37 s on a quiet Mac; this session measured 246 s for all 41 tests plus the delivery, size and history secret checks at load average 114 to 155 (2026-12-26).
+
+---
+
 # Handoff: 2026-12-24 (NA-VISA1, visa sources by destination, release 126)
 
 ## Done
