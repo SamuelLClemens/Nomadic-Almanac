@@ -309,7 +309,7 @@ gives no legal advice and records the owner's decision with its date.
 
 ## 9. Source index
 
-All paths are relative to `/Users/zim/Claude Code`. Nothing is deleted or moved.
+All paths are relative to `~/Claude Code`. Nothing is deleted or moved.
 
 Read in full or in the parts needed:
 - `docs/DESIGN-CHECKLIST.md` (76 lines, full): review aid, scoring and habits to avoid.
@@ -329,7 +329,7 @@ Read in full or in the parts needed:
   viewed), private.
 - Memory notes: `design-brief-and-choiceful-libraries.md`, `design-loop-fresh-critic.md`,
   `design-model-best-designed-sites.md` in
-  `/Users/zim/.claude/projects/-Users-zim-Claude-Code/memory/`.
+  `~/.claude/projects/-Users-<user>-Claude-Code/memory/`.
 
 Named by sources but NOT read in this merge (their content is not restated above beyond what the
 sources quote): `docs/DESIGN-AUDIT-2026-12-16.md`, `docs/AUDIT-2026-12-17-round-two.md` (neither

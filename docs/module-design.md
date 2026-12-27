@@ -266,8 +266,8 @@ several minutes):
 1. Build the two trees side by side, outside the repository:
 
 ```bash
-git -C "/Users/zim/Claude Code" worktree add /private/tmp/na-base main
-git -C "/Users/zim/Claude Code" worktree add /private/tmp/na-new BRANCH
+git -C "$HOME/Claude Code" worktree add /private/tmp/na-base main
+git -C "$HOME/Claude Code" worktree add /private/tmp/na-new BRANCH
 ```
 
 2. Load gate: run only when the Mac is quiet (at most 3 Chrome-driving sessions; 1-minute load
