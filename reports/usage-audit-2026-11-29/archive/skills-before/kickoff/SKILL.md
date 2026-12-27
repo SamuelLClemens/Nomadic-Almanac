@@ -39,7 +39,7 @@ Offer a recommended option first on every question. Record answers verbatim in P
   in-app browser pane is always hidden and cannot measure layout.
 
 ## Step 3 - Write the files
-Create the project folder under `/Users/zim/Claude Code/<name>` (ask for the name).
+Create the project folder under `~/Claude Code/<name>` (ask for the name).
 `git init -b main`. Then write:
 
 1. **`CLAUDE.md`** (≤150 lines, the single source of truth for this project):

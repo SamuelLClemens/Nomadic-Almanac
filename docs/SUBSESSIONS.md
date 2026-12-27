@@ -5,7 +5,7 @@ The master session (this repo's "Nomadic Almanac master") hands each piece of re
 State at writing: `main` after PR 122 (R8, release 89). R0 to R8 are merged. Order of the release chain follows `docs/PLAN.md` Round 2 plus the items the owner added on 2026-12-04.
 
 ## Rules for every sub-session
-- Repo `/Users/zim/Claude Code`. Make a worktree: `git worktree add -b BRANCH .claude/worktrees/NAME origin/main`. Never commit to `main`. Stage named files only. Check `git branch --show-current` and `git status` before committing.
+- Repo `~/Claude Code`. Make a worktree: `git worktree add -b BRANCH .claude/worktrees/NAME origin/main`. Never commit to `main`. Stage named files only. Check `git branch --show-current` and `git status` before committing.
 - Release sub-sessions change shipped files, so they run `python3 scripts/bump_version.py` once. The bump touches `sw.js`, `version.json` and `na-update.js`, so every release sub-session is stacked, never parallel. A stacked sub-session starts only after the previous PR in the chain is merged; it then branches from `origin/main`.
 - Verify before the PR: all `python3 -I scripts/test_*.py` and `scripts/check_file_sizes.py`, `jsc -m FILE` on every edited JS file, `python3 -I scripts/check_update_delivery.py --base origin/main`, and the smoke suite at both widths (`python3 ~/Library/Caches/nomadic-audit/interact.py http://127.0.0.1:PORT/ 1440|375 TAG`, expected 16 of 16 each, needs the tool sandbox off). Look at the real screen at 375 px for any visual change.
 - Free and open sources only (D2). A claim without three named sources is labelled ESTIMATED with reasoning. Never answer legal or consent questions; refer them to Omer Hanegbi or Omri Siri. No secrets, no PII, no em dashes, no bypassing a bot check.

@@ -6,6 +6,7 @@ Monitor the ongoing generate_county_weather.py run and estimate completion.
 
 import json
 import math
+import os
 import subprocess
 import sys
 import time
@@ -199,7 +200,7 @@ def render_table(valid_keys: set, null_count: int, is_running: bool, pid, rate_p
 
 def main():
     watch_mode = "--watch" in sys.argv
-    cache_path = "/Users/zim/Desktop/Claude Code/scripts/weather_cache.json"
+    cache_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "weather_cache.json")
 
     if not watch_mode:
         is_running, pid = check_process()
