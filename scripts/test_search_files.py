@@ -4,10 +4,14 @@ Fails if robots.txt blocks crawling or does not name the sitemap, if the sitemap
 is not a real page of this repository (or is not on the apex https://nomadicalmanac.com), if the page
 that index.html declares canonical is missing from the sitemap, if a page marked noindex is listed,
 or if the share image is missing, is not 1200x630 or the card tags in index.html do not point at it.
+A page is an index.html that Git tracks or does not ignore, so other projects in the same folder are not read.
 """
 import os
 import re
 import struct
+import subprocess
+import sys
+import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from urllib.parse import urlparse
@@ -15,6 +19,10 @@ from urllib.parse import urlparse
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ORIGIN = "https://nomadicalmanac.com"
 NS = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+NOT_PAGES = ("reports", "docs", "lib", "assets", "data", "scripts")
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from repo_files import git_env, git_files  # noqa: E402
 
 
 def read(name):
@@ -29,6 +37,14 @@ def sitemap_urls():
 def file_for(url):
     path = urlparse(url).path
     return os.path.join(ROOT, path.lstrip("/"), "index.html") if path.endswith("/") else os.path.join(ROOT, path.lstrip("/"))
+
+
+def page_files(root):
+    """index.html of root and of each top folder, as far as they belong to this repository."""
+    pages = ["index.html"] + [d + "/index.html" for d in sorted(os.listdir(root))
+                              if os.path.isdir(os.path.join(root, d)) and not d.startswith(".") and d not in NOT_PAGES]
+    listed = git_files(root)
+    return [p for p in pages if os.path.isfile(os.path.join(root, p)) and (listed is None or p in listed)]
 
 
 def tag_content(html, pattern):
@@ -60,9 +76,8 @@ class SearchFiles(unittest.TestCase):
 
     def test_every_canonical_page_is_listed(self):
         urls = set(sitemap_urls())
-        pages = [p for p in (["index.html"] + [os.path.join(d, "index.html") for d in os.listdir(ROOT)
-                 if os.path.isdir(os.path.join(ROOT, d)) and not d.startswith(".") and d not in ("reports", "docs", "lib", "assets", "data", "scripts")])
-                 if os.path.isfile(os.path.join(ROOT, p))]
+        pages = page_files(ROOT)
+        self.assertIn("index.html", pages)
         for p in pages:
             html = read(p)
             if re.search(r'(?i)<meta\s+name="robots"\s+content="[^"]*noindex', html):
@@ -70,6 +85,16 @@ class SearchFiles(unittest.TestCase):
             canon = tag_content(html, r'<link rel="canonical" href="([^"]+)"')
             self.assertIsNotNone(canon, "%s has no canonical link" % p)
             self.assertIn(canon, urls, "%s is canonical for %s but the sitemap misses it" % (p, canon))
+
+    def test_an_ignored_folder_is_not_a_page_but_a_new_one_is(self):
+        with tempfile.TemporaryDirectory() as root:
+            with open(os.path.join(root, ".gitignore"), "w", encoding="utf-8") as fh:
+                fh.write("/Other/\n")
+            for name in ("index.html", "Other/index.html", "New/index.html"):
+                os.makedirs(os.path.dirname(os.path.join(root, name)), exist_ok=True)
+                open(os.path.join(root, name), "w").close()
+            subprocess.run(["git", "-C", root, "init", "-q"], check=True, capture_output=True, env=git_env())
+            self.assertEqual(page_files(root), ["index.html", "New/index.html"])
 
     def test_share_card(self):
         html = read("index.html")

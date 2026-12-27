@@ -5,7 +5,9 @@ Why: the other guards read JavaScript as text, so a syntax error in app code pas
 (a missing bracket would ship and blank the page). This runs `node --check` on each file, which parses
 without running it. Files are checked as classic scripts, the way index.html loads them.
 
-Scope: every .js file under ROOT except .git, .claude and node_modules.
+Scope: the .js files under ROOT that Git tracks, plus new ones it does not ignore, so other projects in
+the same folder are not read. Where Git cannot answer, every .js file under ROOT. .git, .claude and
+node_modules are left out in both cases.
 Exit 0 when all parse, 1 when one fails (each failure is printed), 2 when no node is found
 (a guard that cannot run must not pass; GitHub's ubuntu runner has node installed).
 """
@@ -14,10 +16,18 @@ import shutil
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from repo_files import git_files  # noqa: E402
+
 SKIP_DIRS = {".git", ".claude", "node_modules"}
 
 
 def js_files(root):
+    listed = git_files(root)
+    if listed is not None:
+        paths = (os.path.join(root, *p.split("/")) for p in sorted(listed)
+                 if p.endswith(".js") and not SKIP_DIRS.intersection(p.split("/")[:-1]))
+        return [p for p in paths if os.path.isfile(p)]  # the index still lists a deleted file
     found = []
     for base, dirs, files in os.walk(root):
         dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)

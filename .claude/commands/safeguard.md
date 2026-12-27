@@ -4,7 +4,8 @@ description: Run every guard, the size and update-delivery checks and a parse ch
 
 Run the script below from any folder inside the repository, exactly as written, with the Bash tool.
 
-- The full run took 37 seconds on the owner's Mac (2026-12-26). Give it a 600000 ms timeout for slower days.
+- Give it a 600000 ms timeout. A full run took 27 seconds in a clean worktree on the owner's Mac at a
+  load average of 18 to 27 (2026-12-27). Heavier load was not measured.
 - Report the summary line and every `FAIL` item with its output. Do not report a pass that the output does not show.
 - This command only reads and reports. Do not fix, commit or bump anything unless the user asks.
 - It does not run the smoke suite or a live check (see `docs/safeguard.md`).
