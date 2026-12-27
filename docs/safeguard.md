@@ -6,7 +6,8 @@ One health check that changes nothing: a local command.
 
 Defined in `.claude/commands/safeguard.md`. It prints `PASS` or `FAIL` for each item, then one summary
 line, and exits with an error if anything failed. It does not stop at the first failure. A full run took
-37 seconds on the owner's Mac (2026-12-26).
+27 seconds in a clean worktree on the owner's Mac at a load average of 18 to 27 (2026-12-27). Heavier
+load was not measured.
 
 - every `scripts/test_*.py`
 - `scripts/check_file_sizes.py`
@@ -18,9 +19,8 @@ Reading a result:
 
 - A `FAIL` shows the last 15 lines of that item's output. Run the item alone for all of it.
 - `test_check_js_syntax.py` skips its parse tests without node, and still reports `PASS`.
-- In the owner's root checkout, `test_check_js_syntax.py` and `test_search_files.py` can fail because
-  of untracked workspace folders, not because of the site (playbook, 2026-12-19). A clean worktree
-  does not have them.
+- The owner's root checkout also holds other projects. The parse check (`check_js_syntax.py`) and the
+  canonical-page test (`test_search_files.py`) skip what Git ignores (`scripts/repo_files.py`).
 
 Not part of `/safeguard`:
 
