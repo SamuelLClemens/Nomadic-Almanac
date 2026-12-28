@@ -46,3 +46,12 @@ Already covered elsewhere: the visited map as a picture, and the "new since your
 3. Passport and dollar budget inside "Best countries for", as part of NA-DESIGN4 (M).
 4. One "why it hardly fits" line made from facts already shown (S).
 5. A "better one month later" nudge (S).
+
+## Unbuilt ideas
+
+Carried over 2026-12-28 from the older manager chat, its takeover note and two unmerged places.
+
+- Owner request, 2026-12-20: once this project runs on its real website, translate it fully into every language relevant to it, then run one review agent per language. Each agent reads every page in its language at 375 and 1280 px, checks that the flag icon in the top menu reaches every language and that switching keeps the same page, and reports wrong or unnatural text. Fix what it finds; only then make each language live. Same pattern as Better Volunteer BV-LANG2 and BV-LANG3.
+- Design and quality checklist (`docs/DESIGN-CHECKLIST.md`) with playbook lines: written on branch `docs/design-checklist`, never merged.
+- Visa check: open the six own pages that refuse automatic reading (JP, TR, ZA, MA, PH, TH) by hand, and check random visa rows.
+- Safety layer (D5): `docs/PLAN.md` says signed, the project note in the vault says the wording still waits for the owner. The owner settles it.
