@@ -12,6 +12,7 @@ The levels say what the official lists say, nothing more. Rules, in this order:
 MALARIA_BASIS marks how the level is supported: "certified" (WHO list), "differ" (the UK advises bite avoidance
 only where Canada advises tablets) and "estimated" (fewer than three lists support the level).
 """
+import datetime
 import json
 import os
 import re
@@ -60,11 +61,13 @@ def derive(src):
     return out
 
 
-def render(levels):
+def render(levels, read):
+    datetime.date.fromisoformat(read)
     def group(i):
         return " ".join(k for k in sorted(levels) if levels[k][i])
     return ("const CD_MALARIA = {" + ",".join("%s:%d" % (k, levels[k][0]) for k in sorted(levels)) + "};\n"
-            "const MALARIA_BASIS = { certified:'%s', differ:'%s', estimated:'%s' };" % (group(1), group(2), group(3)))
+            "const MALARIA_BASIS = { certified:'%s', differ:'%s', estimated:'%s', read:'%s' };"
+            % (group(1), group(2), group(3), read))
 
 
 def main(argv):
@@ -73,7 +76,8 @@ def main(argv):
     if len(BLOCK.findall(text)) != 1:
         print("FAIL: data.js must hold the CD_MALARIA and MALARIA_BASIS pair exactly once")
         return 1
-    new = BLOCK.sub(lambda _m: render(derive(load())), text)
+    src = load()
+    new = BLOCK.sub(lambda _m: render(derive(src), src["read"]), text)
     if "--write" in argv and new != text:
         with open(DATA_JS, "w", encoding="utf-8", newline="") as fh:
             fh.write(new)

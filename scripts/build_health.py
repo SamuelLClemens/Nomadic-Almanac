@@ -15,6 +15,7 @@ The panel says what the official lists say, nothing more. Rules:
   Notes: three sources each, or the builder stops.
   Heights: three sources within 3.5 % of the printed number, or the builder stops.
 """
+import datetime
 import json
 import os
 import re
@@ -113,6 +114,14 @@ def derive(src):
     return out
 
 
+def read_iso(src):
+    """The day the pages were read. "read" and "read_text" must name the same day."""
+    day = datetime.date.fromisoformat(src["read"])
+    if "%d %s" % (day.day, day.strftime("%B %Y")) != src["read_text"]:
+        raise ValueError("read and read_text name different days")
+    return src["read"]
+
+
 def quote(text):
     if re.search(r"[\\<>\n]", text) or chr(0x2014) in text:
         raise ValueError("unsafe character in: " + text)
@@ -128,7 +137,7 @@ def render(src, facts):
         return "{ " + ", ".join("%s: %s" % (k, quote(v[1])) for k, v in facts["entry"].items() if v[0] == value) + " }"
     rows = [
         "  // Built by scripts/build_health.py from docs/health-sources.json. Never edit by hand.",
-        "  READ: %s," % quote(src["read_text"]),
+        "  READ: %s, READ_ISO: %s," % (quote(src["read_text"]), quote(read_iso(src))),
         "  ENTRY: { all: %s," % codes(entry, "all"),
         "    risk: %s," % codes(entry, "risk"),
         "    none: %s }," % codes(entry, "none"),

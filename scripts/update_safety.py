@@ -12,7 +12,7 @@ the dossier links to it instead and says so.
 Run: python3 -I scripts/update_safety.py
 Stdlib only. No secrets, no personal data.
 """
-import json, re, sys, urllib.request
+import datetime, json, re, sys, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -100,6 +100,7 @@ def main():
         "_us_levels": "1 normal precautions, 2 increased caution, 3 reconsider travel, 4 do not travel",
         "_uk_levels": "0 no warning, 1 against all but essential travel to parts, "
                       "2 against all but essential travel to whole country, 3 against all travel",
+        "_read": datetime.date.today().isoformat(),
         "data": dict(sorted(data.items())),
     }
     (ROOT / "data/safety.json").write_text(json.dumps(out, separators=(",", ":")) + "\n")

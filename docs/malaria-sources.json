@@ -1,5 +1,6 @@
 {
   "about": "What the official malaria lists say per country. scripts/build_malaria.py derives the levels in data.js from this table. Read on 2026-12-17.",
+  "read": "2026-12-17",
   "codes": {
     "uk, ca": "all = tablets advised for most or all areas; part = tablets advised (or to be considered) for some areas; bite = some risk, bite avoidance only; none = no risk or no transmission; unlisted = no entry",
     "who2021": "tablets = prevention type B or C in risk areas; bite = type A; none = no malaria section, or no prevention advised. Older than several certifications: background only, never decides a level"
