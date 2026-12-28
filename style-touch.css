@@ -155,6 +155,7 @@ button:not(:disabled):active, [role="button"]:active, .na-sheet-item:active { op
     box-shadow: var(--na-win-shadow, 0 12px 36px rgba(0,0,0,0.5));
   }
   [data-theme="light"] #na-header-months.open #months { background: rgba(250,245,228,0.98); }
+  #na-header:has(#na-header-months.open) { z-index: 2050; } /* over the country panel (#tt, 2000) */
   #na-header-months.open #months .mb { padding: 0; min-width: 0; width: 100%; }
   #na-header-months.open #months #btn-year { grid-column: 1 / -1; margin: 0; min-height: 44px; }
 }

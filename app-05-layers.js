@@ -136,6 +136,13 @@ function _naTooltipRoom(tt) {
   return { top: tbH, floor: floorY };
 }
 
+// Move an open panel just far enough to be whole on screen (redraw, window resize).
+function _naTooltipFit(tt) {
+  const room = _naTooltipRoom(tt);
+  if (tt.offsetLeft + tt.offsetWidth > window.innerWidth - 10) tt.style.left = Math.max(10, window.innerWidth - tt.offsetWidth - 10) + 'px';
+  if (tt.offsetTop + tt.offsetHeight > room.floor) tt.style.top = Math.max(10, room.floor - tt.offsetHeight) + 'px';
+}
+
 function positionTooltip(cx, cy) {
   const tt  = document.getElementById('tt');
   const room = _naTooltipRoom(tt), tbH = room.top, floorY = room.floor;
@@ -1059,10 +1066,8 @@ function _naRestoreDossierView(tt, view) {
       if (el && typeof f.start === 'number') el.setSelectionRange(f.start, f.end);
     } catch (_e) {}
   }
-  // Same place as before, unless the window changed since: then move it just far enough to be whole on screen.
-  var room = _naTooltipRoom(tt);
-  if (tt.offsetLeft + tt.offsetWidth > window.innerWidth - 10) tt.style.left = Math.max(10, window.innerWidth - tt.offsetWidth - 10) + 'px';
-  if (tt.offsetTop + tt.offsetHeight > room.floor) tt.style.top = Math.max(10, room.floor - tt.offsetHeight) + 'px';
+  // Same place as before, unless the window changed since.
+  _naTooltipFit(tt);
   tt.scrollTop = view.scroll;
   if (ta && view.note) ta.scrollTop = view.note.scroll;
   var anchor = view.anchor, held = anchor && el;
@@ -1347,7 +1352,7 @@ function buildLayerRows(dataObj, context) {
   let html = layerHeader[layerCtx] || '';
   activeLayers.forEach(key => {
     const layer = LAYERS[key];
-    let arr = dataObj[key];
+    let arr = key === 'visa' ? null : dataObj[key];   // visa follows the passport, not a stored row
     // Scalar layers: look up CD_COST / CD_SAFETY / CD_INTERNET using iso2 from context
     let scalarVal = null;
     if (!arr && context && context.iso2) {

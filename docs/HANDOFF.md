@@ -1,3 +1,27 @@
+# Handoff: 2026-12-28 (health and safety read dates, release 129; four display faults, release 130)
+
+## Done
+- Release 129 (PR 205, merged `dad09ee`): health, malaria and safety show sources, the day read (or "not recorded") and ESTIMATED. Safety wording, ratings and colours unchanged (D5 still waits for the owner).
+- Release 130 (PR 206): month menu above the country panel at 375 px; panel stays on screen after narrowing the window; Area follows the unit switch; city dots no longer show visa-free without a passport.
+- The three country page faults (PR 199) were checked live on 2026-12-27: all fixed.
+
+## Verified
+- Release 129: all `test_*.py`, delivery, size and history secret checks passed locally; CI green; `version.json` 129 on the live site.
+- Release 130: each fault reproduced and fixed at 375 px; CI result is on PR 206.
+- NOT proven: a real iPhone; live screens of 129 and 130; the STALE mark on screen; a non-free visa dot on a city.
+
+## Open (small, fixes only)
+- A city with no data for a layer still gets the best rating (`?? 0` in `naCityRating`): a missing rating must be unknown.
+- With no passport the city popup shows an empty "Visa requirements" heading.
+- A small jump of the Time zone line at 1440 px when the Holidays section above History appears or goes.
+- `data/safety.json` has no read date until `scripts/update_safety.py` runs next; Traveller guide and safety index have no named source.
+- The precached files are at the byte ceiling (`test_byte_budget.py`).
+
+## Playbook changes
+- None.
+
+---
+
 # Handoff: 2026-12-26 (owner goal and queue; release 127 live; PR 200 merged)
 
 ## Done

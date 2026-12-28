@@ -929,6 +929,7 @@ function _toggleDistUnit() {
   NA_LS.setItem('na_dist', _distUnit);
   var btn = document.getElementById('btn-dist-unit');
   if (btn) btn.textContent = _distUnit === 'km' ? 'km' : 'mi';
+  _rerenderActiveDossier();
   _buildRoutePanel && _buildRoutePanel();
   if (typeof _updateTripPlannerPanel === 'function') _updateTripPlannerPanel();
 }

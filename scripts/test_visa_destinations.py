@@ -205,6 +205,23 @@ def cut(text, a, b):
 
 
 @unittest.skipUnless(RUNNER, "node or jsc not available")
+class CityDots(unittest.TestCase):
+    @unittest.skipUnless(os.path.exists(JSC), "jsc not available")
+    def test_a_city_visa_follows_the_passport_never_the_city_table(self):
+        src = open(os.path.join(ROOT, "app-03-style.js"), encoding="utf-8").read()
+        at = src.index("function naCityRating")
+        code = ("var R={TH:2};function countryLayerRating(c,k){return c in R?R[c]:null}function getRating(a){return a?a[0]:null}"
+                + src[at:src.index("\n}", at) + 2]
+                + "var d={visa:[0],cost:[1]};print(JSON.stringify([naCityRating({country:'TH',data:d},'visa'),"
+                  "naCityRating({country:'XX',data:d},'visa'),naCityRating({country:'XX',data:d},'strength'),"
+                  "naCityRating({country:'TH',data:d},'cost')]))")
+        with tempfile.NamedTemporaryFile("w", suffix=".js") as fh:
+            fh.write(code)
+            fh.flush()
+            out = subprocess.run([JSC, fh.name], capture_output=True, text=True, timeout=60).stdout.strip()
+        self.assertEqual(out, "[2,null,null,1]")
+
+
 class App(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

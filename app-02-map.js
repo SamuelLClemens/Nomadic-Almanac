@@ -733,7 +733,11 @@ function initMap() {
   let _resizeDebounce = null;
   window.addEventListener('resize', () => {
     clearTimeout(_resizeDebounce);
-    _resizeDebounce = setTimeout(() => { if (map) map.invalidateSize(); }, 150);
+    _resizeDebounce = setTimeout(() => {
+      if (map) map.invalidateSize();
+      const tt = document.getElementById('tt');
+      if (tt && tt.style.display !== 'none') _naTooltipFit(tt);
+    }, 150);
   }, { passive: true });
 
   // Basemap tile configurations: satellite is the default; user can switch in Preferences.
