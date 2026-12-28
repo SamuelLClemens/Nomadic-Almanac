@@ -747,6 +747,7 @@ function na_initPrefsSheet() {
           NA_LS.setItem('na_dist', _distUnit);
           var distBtn = document.getElementById('btn-dist-unit');
           if (distBtn) distBtn.textContent = _distUnit === 'km' ? 'km' : 'mi';
+          _rerenderActiveDossier();
         }
       } else if (id === 'pref-basemap') {
         _basemapUserPinned = true;   // explicit pick: stop theme-driven basemap swaps

@@ -9,11 +9,12 @@
 
 let naFactsState = 'idle', naFactsData = null;
 
-// Pure: area in km2 as text for the dossier ("643,801 km2", "0.44 km2"). null for no value.
+// Pure: area in km2 as text for the dossier ("643,801 km2", "0.17 mi2"). null for no value.
 // NA-PURE-START
-function naFactsArea(a) {
+function naFactsArea(a, mi) {
   if (typeof a !== 'number' || !(a > 0)) return null;
-  return (a < 100 ? String(a) : Math.round(a).toLocaleString('en-US')) + ' km²';
+  if (mi) a *= 0.386102;
+  return (a < 100 ? String(+a.toFixed(2)) : Math.round(a).toLocaleString('en-US')) + (mi ? ' mi²' : ' km²');
 }
 // NA-PURE-END
 
@@ -33,7 +34,7 @@ function naFactsValue(iso2, key) {
   if (naFactsState === 'idle' || naFactsState === 'loading') return 'loading';
   const r = naFactsData && naFactsData[iso2];
   if (!r || r[key] == null) return null;
-  return key === 'a' ? naFactsArea(r.a) : _esc(String(r[key]));
+  return key === 'a' ? naFactsArea(r.a, _distUnit === 'mi') : _esc(String(r[key]));
 }
 
 // What the "At a glance" grid has no record of. Empty while the file loads, so nothing is called missing too early.
