@@ -1352,7 +1352,7 @@ function buildLayerRows(dataObj, context) {
   let html = layerHeader[layerCtx] || '';
   activeLayers.forEach(key => {
     const layer = LAYERS[key];
-    let arr = dataObj[key];
+    let arr = key === 'visa' ? null : dataObj[key];   // visa follows the passport, not a stored row
     // Scalar layers: look up CD_COST / CD_SAFETY / CD_INTERNET using iso2 from context
     let scalarVal = null;
     if (!arr && context && context.iso2) {

@@ -696,6 +696,12 @@ function getAdmin2Style(shapeID, parentAdmin1Code, iso2, hover) {
 // refresh into a handful: the single biggest win for layer/month/passport speed.
 var _markerIconCache = {};
 
+// Visa and strength depend on the passport, so the city table's fixed value is never used. null: no answer.
+function naCityRating(city, lk) {
+  if (lk === 'visa' || lk === 'strength') return countryLayerRating(city.country, lk);
+  return getRating(city.data[lk]) ?? 0;
+}
+
 function makeMarkerIcon(city, zoom) {
   const la = [...activeLayers];
   const n = la.length;
@@ -712,14 +718,14 @@ function makeMarkerIcon(city, zoom) {
 
   // Compute the rating(s) once and build a cache signature. getRating is cheap;
   // the encode is not, so we key on everything that changes the pixels.
-  let sig, ratings = null;
-  if (n === 0) {
+  const ratings = la.map(lk => naCityRating(city, lk));
+  const plain = n === 0 || (n === 1 && ratings[0] === null);   // no layer, or no answer: the neutral dot
+  let sig;
+  if (plain) {
     sig = 'n0:' + SZ;
   } else if (n === 1) {
-    ratings = [getRating(city.data[la[0]]) ?? 0];
     sig = 'n1:' + la[0] + ':' + ratings[0] + ':' + SZ;
   } else {
-    ratings = la.map(lk => getRating(city.data[lk]) ?? 0);
     sig = 'nN:' + la.join(',') + ':' + ratings.join(',') + ':' + SZ;
   }
   const hit = _markerIconCache[sig];
@@ -730,7 +736,7 @@ function makeMarkerIcon(city, zoom) {
   const ctx = cv.getContext('2d');
   const cx = SZ, cy = SZ, r = SZ - lw;
 
-  if (n === 0) {
+  if (plain) {
     // Clean-open discovery marker: a luminous parchment dot with a gold ring
     // and a dark pip, so it reads as a place pin without implying any score.
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -754,7 +760,7 @@ function makeMarkerIcon(city, zoom) {
       const s = slice * i - Math.PI / 2;
       ctx.beginPath(); ctx.moveTo(cx, cy);
       ctx.arc(cx, cy, r, s, s + slice); ctx.closePath();
-      ctx.fillStyle = RC[Math.min(3, v)]; ctx.fill();
+      ctx.fillStyle = v === null ? RC_NODATA : RC[Math.min(3, v)]; ctx.fill();
       ctx.strokeStyle = 'rgba(14,11,6,0.4)'; ctx.lineWidth = 0.5; ctx.stroke();
     });
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
