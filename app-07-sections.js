@@ -261,8 +261,9 @@ function buildHealthSection(iso2) {
     : '';
 
   const link = (url, name) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${name}</a>`;
-  const rated = (hcRaw !== null || twRaw !== null || aqRaw !== null || tapWater)
-    ? '<div class="na-health-note na-health-rated">ESTIMATED: healthcare, air quality and tap water ratings. Date read: not recorded.</div>' : '';
+  const has = [hcRaw !== null && 'healthcare (WHO / GHS Index, 2023 data)', aqRaw !== null && 'air quality (IQAir, 2023 data)',
+    (tapWater || twRaw !== null) && 'tap water'].filter(Boolean).join(', ');
+  const rated = has ? `<div class="na-health-note na-health-rated">ESTIMATED: ${has}. Date read: not recorded.</div>` : '';
   const malariaSrc = malText && MALARIA_BASIS.read
     ? `<div class="na-health-note na-health-malaria-src">${naReadOld(MALARIA_BASIS.read)}Malaria lists read ${naVisaDay(MALARIA_BASIS.read)}: WHO certified countries, UK Health Security Agency, Public Health Agency of Canada.</div>`
     : '';
@@ -580,7 +581,6 @@ function naSafReliability(iso2) {
   if (us === 3 || h[1] < 2018) return ['Moderate', us === 3 ? 'Conditions are unsettled, which makes reporting less consistent.' : 'The newest homicide figure is from ' + h[1] + '.'];
   return ['High', 'Recent homicide data from national authorities, collated by UNODC.'];
 }
-// The read day shows only when safety.json records it.
 function naSafSource(text) {
   const known = naVisaFreshness(naSafReadDay, Date.now()).state !== 'estimated';
   return '<div class="na-saf-src" data-nas="margin-top:6px;font-size:12px;color:var(--tx-soft);line-height:1.45">' +
