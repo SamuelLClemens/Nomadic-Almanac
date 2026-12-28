@@ -37,6 +37,14 @@ def refuses(src, change):
     return False
 
 
+def refuses_day(src):
+    try:
+        bh.read_iso(dict(src, read="2026-01-01"))
+    except ValueError:
+        return True
+    return False
+
+
 def problems():
     bad = []
     src = bh.load()
@@ -72,6 +80,10 @@ def problems():
                          ("a height far from its sources", odd_height), ("an unknown code", odd_code)):
         if not refuses(src, change):
             bad.append("the builder accepts " + name)
+    if "READ_ISO: '%s'" % src["read"] not in detail or "naReadOld(HEALTH_FACTS.READ_ISO)" not in app:
+        bad.append("the health sources line must carry the day read, and mark it when old")
+    if not refuses_day(src):
+        bad.append("the builder accepts a read_text that names another day than read")
     rule = {"entry": {"who": "all", "uk": "none", "ca": "none", "cdc": None}}
     if bh.entry_class(rule)[0] is not None:
         bad.append("two lists plus an older list that disagrees must not make a fact")

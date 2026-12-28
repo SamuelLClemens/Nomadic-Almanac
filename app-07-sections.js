@@ -205,6 +205,12 @@ function naHealthEntryText(iso2) {
     risk: 'Required if you arrive from a country with yellow fever risk. A long airport stop there can count too.' }[naHealthGroup(HEALTH_FACTS.ENTRY, iso2)] || '';
 }
 
+// Release 126 old mark: after 183 days.
+function naReadOld(iso) {
+  return naVisaFreshness(iso, Date.now()).state === 'stale'
+    ? '<strong>STALE</strong> &middot; Read on ' + naVisaDay(iso) + ', more than six months ago. Check before you rely on it. ' : '';
+}
+
 // ─── Health & Safety Section ─────────────────────────────────────────────────
 function buildHealthSection(iso2) {
   // Always rendered (Gate 9). What has no record is named in one sentence before the sources (NA-E3).
@@ -252,6 +258,14 @@ function buildHealthSection(iso2) {
   const malAbroad = NA_OVERSEAS[iso2] ? ' ' + naOverseasMalariaText(iso2) + ' Ask a travel clinic.' : '';
   const malariaNote = malText
     ? `<div class="na-health-note na-health-malaria"><strong>Malaria: ${malLabels[malRaw]}${malIs('estimated') ? ' (ESTIMATED)' : ''}</strong><br>${malText}${malAbroad}</div>`
+    : '';
+
+  const link = (url, name) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${name}</a>`;
+  const has = [hcRaw !== null && 'healthcare (WHO / GHS Index, 2023 data)', aqRaw !== null && 'air quality (IQAir, 2023 data)',
+    (tapWater || twRaw !== null) && 'tap water'].filter(Boolean).join(', ');
+  const rated = has ? `<div class="na-health-note na-health-rated">ESTIMATED: ${has}. Date read: not recorded.</div>` : '';
+  const malariaSrc = malText && MALARIA_BASIS.read
+    ? `<div class="na-health-note na-health-malaria-src">${naReadOld(MALARIA_BASIS.read)}Malaria lists read ${naVisaDay(MALARIA_BASIS.read)}: WHO certified countries, UK Health Security Agency, Public Health Agency of Canada.</div>`
     : '';
 
   const waterWarn = (!tapWater && twRaw != null && twRaw >= 2)
@@ -306,16 +320,15 @@ function buildHealthSection(iso2) {
 
   const missing = naMissing([hcRaw === null && 'healthcare rating', !tapWater && twRaw === null && 'tap water', aqRaw === null && 'air quality',
     malRaw === null && 'malaria', HF && !places.length && 'heights of places'], true);
-  const link = (url, name) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${name}</a>`;
   const sourceLine = HF && (entryText || places.length || yf || dengue)
-    ? `<div class="na-health-note na-health-src">Sources, read ${_esc(HF.READ)}: ${link('https://travelhealthpro.org.uk/countries', 'UK TravelHealthPro')}, ${link('https://travel.gc.ca/travelling/advisories', 'Government of Canada')}, ${link('https://wwwnc.cdc.gov/travel/destinations/list', 'US CDC')}${places.length ? '. Heights: ' + link('https://www.openstreetmap.org/copyright', 'OpenStreetMap') + ', Wikidata, Copernicus elevation model' : ''}. Rules change: confirm before you travel.</div>`
+    ? `<div class="na-health-note na-health-src">${naReadOld(HEALTH_FACTS.READ_ISO)}Sources, read ${_esc(HF.READ)}: ${link('https://travelhealthpro.org.uk/countries', 'UK TravelHealthPro')}, ${link('https://travel.gc.ca/travelling/advisories', 'Government of Canada')}, ${link('https://wwwnc.cdc.gov/travel/destinations/list', 'US CDC')}${places.length ? '. Heights: ' + link('https://www.openstreetmap.org/copyright', 'OpenStreetMap') + ', Wikidata, Copernicus elevation model' : ''}. Rules change: confirm before you travel.</div>`
     : '';
 
   const advisory = `<div data-nas="margin-top:6px;padding:4px 6px;background:rgba(201,168,76,0.06);border:1px solid rgba(201,168,76,0.15);border-radius:4px;font-size:12px;color:var(--tx-goldq);line-height:1.5">Always consult a travel health clinic 4–6 weeks before departure for current vaccination requirements.</div>`;
 
   return `<div data-nas="margin-top:8px;padding-top:8px;border-top:1px solid rgba(201,168,76,0.10)">
     <div data-nas="font-size:12px;color:var(--tx-goldq);letter-spacing:0.6px;text-transform:uppercase;margin-bottom:6px">🏥 HEALTH &amp; SAFETY ESSENTIALS</div>
-    ${rows}${tapWater}${malariaNote}${waterWarn}${advisory}${vaccineBlock}${zoneBlock}${altitudeBlock}${missing}${sourceLine}
+    ${rows}${tapWater}${rated}${malariaNote}${malariaSrc}${waterWarn}${advisory}${vaccineBlock}${zoneBlock}${altitudeBlock}${missing}${sourceLine}
   </div>`;
 }
 
@@ -544,13 +557,13 @@ const naSafRow = (label, txt) => '<div data-nas="display:flex;align-items:flex-s
 const NA_SAF_TABS = [['ov', 'Overview'], ['cr', 'Crime data'], ['tg', 'Traveller guide'], ['cx', 'Context']];
 const NA_US_LVL = ['', 'Level 1: normal precautions', 'Level 2: increased caution', 'Level 3: reconsider travel', 'Level 4: do not travel'];
 const NA_UK_LVL = ['No warnings in force', 'Advises against all but essential travel to parts', 'Advises against all but essential travel to the whole country', 'Advises against all travel'];
-let naSafState = 'idle', naSafData = {};
+let naSafState = 'idle', naSafData = {}, naSafReadDay = null;
 function naSafLoad() {
   if (naSafState !== 'idle') return;
   naSafState = 'loading';
   fetch('data/safety.json', { credentials: 'omit' })
     .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
-    .then(function (j) { naSafData = (j && j.data) || {}; })
+    .then(function (j) { naSafData = (j && j.data) || {}; naSafReadDay = (j && j._read) || null; })
     .catch(function () { naSafData = {}; })
     .then(function () {
       naSafState = 'ready';
@@ -567,6 +580,11 @@ function naSafReliability(iso2) {
   if (!h) return ['Low', 'No recent homicide figure is published for this country, so the picture is incomplete.'];
   if (us === 3 || h[1] < 2018) return ['Moderate', us === 3 ? 'Conditions are unsettled, which makes reporting less consistent.' : 'The newest homicide figure is from ' + h[1] + '.'];
   return ['High', 'Recent homicide data from national authorities, collated by UNODC.'];
+}
+function naSafSource(text) {
+  const known = naVisaFreshness(naSafReadDay, Date.now()).state !== 'estimated';
+  return '<div class="na-saf-src" data-nas="margin-top:6px;font-size:12px;color:var(--tx-soft);line-height:1.45">' +
+    (known ? naReadOld(naSafReadDay) : '') + text + ' Date read: ' + (known ? naVisaDay(naSafReadDay) : 'not recorded') + '.</div>';
 }
 function naSafPaint(el) {
   const iso = el.getAttribute('data-na-iso');
@@ -607,6 +625,7 @@ function naSafInner(iso2, tab) {
     h += row('US State Dept', d.us ? _esc(NA_US_LVL[d.us[0]]) + ' <span data-nas="color:var(--tx-quiet)">issued ' + _esc(d.us[1]) + '</span>' : '');
     h += row('UK FCDO', d.uk ? _esc(NA_UK_LVL[d.uk[0]]) + ' <span data-nas="color:var(--tx-quiet)">updated ' + _esc(d.uk[1]) + '</span>' : '');
     h += naSafRow('Australia DFAT', '<span data-nas="color:var(--tx-quiet)">Not collected here. Read it at smartraveller.gov.au</span>');
+    if (d.us || d.uk) h += naSafSource('Sources: US State Department and <a href="https://www.gov.uk/foreign-travel-advice" target="_blank" rel="noopener noreferrer" data-nas="color:var(--tx-gold);text-decoration:underline">UK FCDO</a>, each for its own advisory.');
     h += '<div data-nas="margin-top:7px;padding:6px 8px;border-left:3px solid ' + relC + ';background:var(--tx-well);border-radius:0 3px 3px 0">' +
       '<div data-nas="font-size:12px;color:' + naInk(relC) + ';font-weight:700;margin-bottom:2px">Data reliability: ' + rel[0].toUpperCase() + ' (estimated)</div>' +
       '<div data-nas="font-size:12px;color:var(--tx-soft);line-height:1.45">' + _esc(rel[1]) + '</div></div>';
@@ -616,6 +635,7 @@ function naSafInner(iso2, tab) {
     h += naSafRow('Trend', '<span data-nas="color:var(--tx-quiet)">Not shown: one year per country is bundled</span>');
     gone.push('Assault and robbery', 'Property crime and theft', 'Fraud and cybercrime');
     h += '<div data-nas="font-size:12px;color:var(--tx-soft);line-height:1.45;margin-top:6px;font-style:italic">Reported crime only. Reporting rates differ between countries, so a higher figure can mean more reporting, not more crime. Perceived safety is a separate measure and is not mixed in.</div>';
+    if (d.hom) h += naSafSource('ESTIMATED: the homicide rate has one source (UNODC via World Bank), not three.');
   } else if (tab === 'tg') {
     h += bar('Scam risk (estimated)', scam, ['Minimal', 'Low', 'Moderate', 'High']);
     h += bar('Solo female travel (estimated)', fem, ['Very safe', 'Safe', 'Take care', 'High caution']);
@@ -633,6 +653,7 @@ function naSafInner(iso2, tab) {
     h += row('Income inequality (Gini)', gini ? gini[0] + ' <span data-nas="color:var(--tx-quiet)">' + gini[1] + ', World Bank, CC BY 4.0. Higher means a wider gap, scale 0 to 100.</span>' : '');
     if (note) h += '<div data-nas="margin-top:6px;font-size:12px;color:var(--tx-soft);line-height:1.45;font-style:italic"><span data-nas="color:var(--tx-goldq);font-style:normal">Local context (estimated): </span>' + _esc(note) + '</div>';
     h += '<div data-nas="margin-top:6px;font-size:12px;color:var(--tx-soft);line-height:1.45"><b>What these numbers cannot show:</b> your own route, neighbourhood, time of day and preparation, or events after the date shown.</div>';
+    if (gini) h += naSafSource('ESTIMATED: the Gini figure has one source (World Bank), not three.');
   }
   return h + naMissing(gone, true) + '</div>';
 }

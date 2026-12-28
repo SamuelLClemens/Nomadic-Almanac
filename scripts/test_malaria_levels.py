@@ -47,11 +47,13 @@ def problems():
         miss = [k for k in codes if not ok(shipped.get(k))]
         if miss:
             bad.append(name + ": " + " ".join(miss))
-    if bm.render(derived) not in data:
+    if bm.render(derived, src["read"]) not in data:
         bad.append("data.js differs from docs/malaria-sources.json: run scripts/build_malaria.py --write")
     if re.search(r"\bmalaria\s*:", read("data-detail.js")):
         bad.append("data-detail.js holds a second set of malaria levels")
     app = read("app-07-sections.js")
+    if "read:'%s' };" % src["read"] not in data or "naReadOld(MALARIA_BASIS.read)" not in app:
+        bad.append("the malaria note must show the day its lists were read, and mark it when old")
     if re.search(r"\.malaria\b(?!\[malRaw\])", app):
         bad.append("app-07-sections.js reads malaria levels from a second place")
     if not re.search(r"'FR-GF', 'GF'.*'FR-YT', 'YT'", read("app-03-style.js")):
