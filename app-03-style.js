@@ -699,7 +699,7 @@ var _markerIconCache = {};
 // Visa and strength depend on the passport, so the city table's fixed value is never used. null: no answer.
 function naCityRating(city, lk) {
   if (lk === 'visa' || lk === 'strength') return countryLayerRating(city.country, lk);
-  return getRating(city.data[lk]) ?? 0;
+  return getRating(city.data[lk]) ?? null;   // no record is unknown, never a rating
 }
 
 function makeMarkerIcon(city, zoom) {
