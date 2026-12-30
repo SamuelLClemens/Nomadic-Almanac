@@ -20,6 +20,7 @@ tool: follow it, and add to it. Max 100 lines; move detail into a `docs/` file a
 - Release or update behaviour: `scripts/bump_version.py`, `docs/update-delivery.md`.
 - New host or CSP: the CSP line in `index.html`, `docs/csp.md`.
 - Visitors layer: `docs/visitors-layer.md`. Tiles: `scripts/check_tiles.py`.
+- A design, UI or motion change: `docs/design-method.md` (website method, motion checks, outside tools, test first).
 - A later idea: `docs/IDEAS.md`. Skip: `docs/archive/`, the master build prompt.
 
 ## 3. Run it locally
@@ -65,7 +66,6 @@ Real Chrome over CDP, not the Browser pane (always `document.hidden`). Drivers l
 - 2026-12-19: Before launch changes run /security-review. Map app: no Scrollcraft. Slice edge cases: offline and stale data, link and stored values checked first, unsaved input on update. Source: one video (tool radar, global rules section 11), ESTIMATED; vet any plugin before install and ask the owner first.
 - 2026-12-19: smoke at 375 showed 15 of 16 on main in one council run ("clicking a month changes activeMonth", 11 -> 11); not reproduced on release 115 (16 of 16, month strip scrolled first). NA-D3 added a 17th check: the bottom nav stays tappable with a dossier open.
 - 2026-12-19: text floor is 12 px (0.75rem), enforced by `scripts/test_font_floor.py` (style*.css, inline `font-size:` in app*.js and index.html). Never add a smaller size; the allowlist in that file is empty on purpose.
-
 - 2026-12-21: a `position: fixed` element has `offsetParent === null`; test visibility with `getClientRects().length`. A card that shows on every visit must not take focus (skip link stays the first Tab stop) and must close itself, or `answer_first.py` fails. A byte ceiling in `test_byte_budget.py` is raised in the same PR with the measured value and reason.
 - 2026-12-21: macOS has no `timeout` command. The four text tables load after boot, only when a country opens: measure them after `na_openCountryDossier`. Measurement tools (axe-core, Lighthouse) live in `~/Library/Caches/nomadic-audit/tools/`; results in `docs/MEASURE-2026-12-21.md`; driver `scripts/smoke/measure_e6.py`.
 - 2026-12-21: hiding a phone control breaks smoke scripts that tap it (`#na-theme-btn`, the month strip): update `interact.py` and `no_dead_ends.py` in the same PR. `first_screen.py` guards the control count.

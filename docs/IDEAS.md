@@ -55,3 +55,4 @@ Carried over 2026-12-28 from the older manager chat, its takeover note and two u
 - Design and quality checklist (`docs/DESIGN-CHECKLIST.md`) with playbook lines: written on branch `docs/design-checklist`, never merged.
 - Visa check: open the six own pages that refuse automatic reading (JP, TR, ZA, MA, PH, TH) by hand, and check random visa rows.
 - Safety layer (D5): `docs/PLAN.md` says signed, the project note in the vault says the wording still waits for the owner. The owner settles it.
+- 2026-12-30, access and feel checks against `docs/design-method.md` (found by counting lines in `style*.css` and `app*.js`, not checked on screen): no `prefers-reduced-transparency` or `prefers-contrast` fallback although blur is used; one `:active` press rule; check whether `map.flyTo` moves respect reduced motion.
